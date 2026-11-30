@@ -1,6 +1,6 @@
 // 金价看板（api/_lib/gold/compute.js）：用合成日线验证回归、预测冻结与对照、内外价差拆分。
 import { describe, it, expect } from "vitest";
-import { buildGold, ols, normalCdf, weekKey, premiumSeries, trackForecasts, summarizeGold, OZ_GRAMS } from "../api/_lib/gold/compute.js";
+import { buildGold, ols, normalCdf, weekKey, premiumSeries, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
 
 // 生成工作日日线：金价由实际利率、美元、布油决定，叠加可复现的噪声
 function synthetic(days = 560, { end = "2026-11-27" } = {}) {
@@ -40,6 +40,34 @@ describe("金价看板计算", () => {
     expect(normalCdf(1.96)).toBeCloseTo(0.975, 3);
     expect(weekKey("2026-11-27")).toBe("2026-11-23");
     expect(weekKey("2026-11-23")).toBe("2026-11-23");
+  });
+
+  it("方向：45%–55% 之间为方向不明；区间宽度取金价实际 4 周波动", () => {
+    expect(directionOf(0.56)).toBe("上涨");
+    expect(directionOf(0.53)).toBe("方向不明");
+    expect(directionOf(0.44)).toBe("下跌");
+    const series = synthetic();
+    const sigma = realizedSigma(series.comex);
+    const { snapshot } = buildGold({ series });
+    expect(snapshot.model.sigmaPct).toBeCloseTo(sigma * 100, 1);
+    // 大概率区间（50%）：上下沿各约 0.67 倍标准差
+    expect(Math.log(snapshot.model.high / snapshot.model.mean)).toBeCloseTo(0.6745 * sigma, 2);
+    expect(snapshot.forecast.path.length).toBeGreaterThan(0);
+  });
+
+  it("因子敏感度：散点、近半年与近一年拟合、情景表；默认选近半年相关性最强的因子", () => {
+    const { snapshot } = buildGold({ series: synthetic() });
+    const sens = snapshot.sensitivity;
+    expect(sens.factors.map((f) => f.key)).toEqual(["realYield", "dxy", "brent"]);
+    const dxy = sens.factors.find((f) => f.key === "dxy");
+    expect(dxy.points.length).toBeGreaterThan(50);
+    expect(dxy.points.filter((p) => p.recent).length).toBe(26);
+    // 合成数据里美元走强压金价：斜率为负
+    expect(dxy.year.slope).toBeLessThan(0);
+    expect(dxy.scenarios.map((s) => s.shock)).toEqual(["-2%", "-1%", "+1%", "+2%"]);
+    expect(dxy.scenarios[3].pct).toBeLessThan(0);
+    const best = sens.factors.reduce((a, b) => (Math.abs(b.recent.r) > Math.abs(a.recent.r) ? b : a));
+    expect(sens.defaultKey).toBe(best.key);
   });
 
   it("历史足够时给出合理价、4 周概率与回测命中率，并冻结一版预测", () => {

@@ -1,59 +1,85 @@
-/* 金价看板 /gold（2026-11-30，先上 Exp） */
+/* 金价看板 /gold（2026-11-30，先上 Exp）。字号对齐站内：标题 15px、指标 17px（主报价 20px）、正文 12–13px、注释 11px */
 .gd-page { display: grid; gap: 10px; align-content: start; }
 .gd-page [hidden] { display: none !important; }
-.gd-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-.gd-quotes div, .gd-kpis div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
-.gd-quotes span, .gd-kpis span { color: var(--muted); font-size: 11px; }
-.gd-quotes b { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gd-quotes small, .gd-kpis small { font-family: "Manrope", sans-serif; font-size: 12px; font-variant-numeric: tabular-nums; }
-.gd-prob { display: grid; gap: 8px; margin-top: 10px; padding: 12px; background: var(--panel); }
-.gd-prob-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.gd-prob-head span { color: var(--muted); font-size: 12px; }
-.gd-prob-head strong { font-family: "Manrope", sans-serif; font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.gd-bar { display: flex; height: 8px; overflow: hidden; background: var(--border); }
-.gd-bar i { display: block; height: 100%; }
-.gd-bar .up { background: var(--price-up); }
-.gd-bar .down { background: var(--price-down); }
-.gd-prob-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.gd-signal { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--muted); background: var(--panel); font-size: 13px; line-height: 1.6; }
-.gd-signal b { font-weight: 600; }
-.gd-signal[data-signal="机会"] { border-color: var(--price-down); }
-.gd-signal[data-signal="风险"] { border-color: var(--price-up); }
-.gd-chart { width: 100%; margin-top: 10px; }
-.gd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gd-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.gd-share-wrap { position: relative; flex: none; }
+.gd-share-wrap .export-menu { top: calc(100% + 8px); right: 0; }
+.gd-signal[data-signal="机会"] { color: var(--price-down); border-color: color-mix(in srgb, var(--price-down) 40%, transparent); }
+.gd-signal[data-signal="风险"] { color: var(--price-up); border-color: color-mix(in srgb, var(--price-up) 40%, transparent); }
+
+/* 报价：COMEX 为主，Au9999 / 沪金为次 */
+.gd-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.gd-quotes > div { display: grid; gap: 3px; min-width: 0; padding: 10px; background: var(--panel); }
+.gd-quotes > div:first-child { grid-column: 1 / -1; }
+.gd-quotes span, .gd-quotes em { color: var(--muted); font-size: 11px; font-style: normal; }
+.gd-quotes b { display: flex; align-items: baseline; gap: 6px; font-family: "Manrope", sans-serif; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-quotes > div:first-child b { font-size: 20px; }
+.gd-quotes small { font-size: 12px; font-weight: 600; }
+
+.gd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.gd-kpis > div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
+.gd-kpis span { color: var(--muted); font-size: 11px; }
+.gd-kpis b { font-family: "Manrope", "Noto Sans SC", sans-serif; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-line { margin: 10px 0 0; font-size: 12px; line-height: 1.7; }
+.gd-line b { margin: 0 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gd-muted { color: var(--muted); }
+
+.gd-chart { width: 100%; margin-top: 10px; overflow: hidden; }
+.gd-chart svg { display: block; max-width: 100%; height: auto; }
 .gd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: var(--muted); font-size: 11px; }
 .gd-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .gd-legend i { display: inline-block; width: 14px; height: 2px; background: var(--ink); }
-.gd-legend .gd-l-fair { background: none; border-top: 2px dashed var(--muted); height: 0; }
-.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, #d9a32b 25%, transparent); }
+.gd-legend .gd-l-fair { height: 0; background: none; border-top: 2px dashed var(--muted); }
+.gd-legend .gd-l-mean { height: 0; background: none; border-top: 2px dashed #d9a32b; }
+.gd-legend .gd-l-fit { height: 0; background: none; border-top: 2px dashed var(--ink); }
+.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, #d9a32b 22%, transparent); }
 .gd-legend .gd-l-au { background: #d9a32b; }
-.gd-legend .gd-l-supply { background: #d9a32b; height: 8px; }
-.gd-legend .gd-l-fx { background: var(--muted); height: 8px; }
-.gd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-.gd-kpis b { font-family: "Manrope", sans-serif; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gd-track { display: grid; gap: 8px; margin-top: 12px; }
-.gd-track dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.gd-track dl div { min-width: 0; padding: 10px; background: var(--panel); }
-.gd-track dt { color: var(--muted); font-size: 11px; }
-.gd-track dd { margin: 4px 0 0; font-family: "Manrope", sans-serif; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.gd-progress { height: 4px; background: var(--border); }
-.gd-progress i { display: block; height: 100%; background: var(--ink); }
-.gd-track p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.gd-legend .gd-l-supply { background: #d9a32b; }
+.gd-legend .gd-l-fx { background: var(--muted); }
+.gd-legend .gd-dot { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.gd-legend .gd-dot-recent { background: #d9a32b; }
+.gd-legend .gd-dot-now { width: 8px; height: 8px; background: none; border: 1.5px solid var(--ink); }
+
+.gd-track { display: grid; gap: 0; margin-top: 4px; }
 .gd-history { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
 .gd-history li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; }
-.gd-history small { color: var(--muted); }
+.gd-history li > span { display: grid; gap: 2px; }
+.gd-history small { color: var(--muted); font-size: 11px; }
 .gd-history strong { font-family: "Manrope", sans-serif; font-size: 13px; }
 .gd-history em { font-style: normal; font-weight: 600; }
+
 .gd-factors { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
-.gd-factors li { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-.gd-factors li:first-child { border-top: 0; color: var(--muted); font-size: 11px; padding-bottom: 4px; }
-.gd-factors b { font-size: 14px; font-weight: 600; }
+.gd-factors li { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.gd-factors li:first-child { border-top: 0; padding-bottom: 4px; color: var(--muted); font-size: 11px; }
+.gd-factors b { display: grid; gap: 2px; font-size: 13px; font-weight: 600; }
+.gd-factors b small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .gd-factors span { font-family: "Manrope", sans-serif; font-size: 13px; text-align: right; }
 .gd-factors li:first-child span { font-family: inherit; font-size: 11px; }
-.gd-sub { margin: 16px 0 0; font-size: 13px; font-weight: 600; }
+.gd-sub { margin: 0; font-size: 13px; font-weight: 600; }
+.gd-factors + .gd-sens-head, #gd-sens + .gd-sub { margin-top: 18px; }
+.gd-sens-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gd-seg { display: flex; gap: 4px; margin-left: auto; }
+.gd-seg button { min-height: 28px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.gd-seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.gd-scen { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.gd-scen th, .gd-scen td { padding: 6px 4px; border-top: 1px solid var(--border); text-align: right; font-weight: 400; }
+.gd-scen th { color: var(--muted); font-size: 11px; }
+.gd-scen th:first-child, .gd-scen td:first-child { text-align: left; color: var(--muted); }
+.gd-scen td { font-family: "Manrope", sans-serif; font-weight: 600; }
+.gd-scen td small { display: block; font-size: 11px; font-weight: 500; }
+
 .gd-help summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 .gd-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .gd-help b { color: var(--ink); font-weight: 600; }
+
+/* 导出图片（600px 宽） */
+.gd-export > .card + .card { margin-top: 8px; }
+.gd-export .card-title { margin: 0 0 10px; }
+.gd-export .gd-quotes, .gd-export .gd-kpis { margin-top: 0; }
+.gd-export .gd-quotes + .gd-kpis { margin-top: 8px; }
+
 @media (min-width: 768px) {
   .gd-page { max-width: 960px; margin-inline: auto; width: 100%; }
+  .gd-quotes { grid-template-columns: 1.4fr 1fr 1fr; }
+  .gd-quotes > div:first-child { grid-column: auto; }
 }

@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=3"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=4">
-  <link rel="stylesheet" href="/gold/gold.css?v=1">
+  <link rel="stylesheet" href="/gold/gold.css?v=2">
 </head>
 <body class="wide-page wide-gold">
   <div class="app-shell">
@@ -42,17 +42,15 @@
     </nav>
     <main class="gd-page">
       <section class="card" aria-labelledby="gd-title">
-        <div class="card-head"><h1 id="gd-title" class="card-title">金价看板</h1><span id="gd-date" class="pill">读取中</span></div>
+        <div class="card-head"><h1 id="gd-title" class="card-title">金价看板</h1><div class="gd-head-actions"><span id="gd-signal" class="pill gd-signal" hidden></span><span id="gd-date" class="pill">读取中</span><div class="gd-share-wrap"><button id="gd-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">按利率、美元、油价等驱动因子推算金价未来 4 周的方向，每天用实际金价检验。</p>
-        <div id="gd-quotes" class="gd-quotes" aria-label="金价"></div>
-        <div id="gd-prob" class="gd-prob" aria-label="4 周涨跌概率"></div>
-        <div id="gd-signal" class="gd-signal" hidden></div>
+        <div id="gd-overview"><div class="loading">读取中…</div></div>
       </section>
       <section class="card" aria-labelledby="gd-chart-title">
         <div class="card-head"><h2 id="gd-chart-title" class="card-title">走势与预测</h2></div>
-        <p class="card-desc">COMEX 金价周线、模型合理价，以及未来 4 周的预测区间。</p>
+        <p class="card-desc">COMEX 金价近半年周线、模型合理价，以及未来 4 周的大概率区间。</p>
         <div id="gd-chart" class="gd-chart"></div>
-        <div class="gd-legend"><span><i class="gd-l-price"></i>COMEX 金价</span><span><i class="gd-l-fair"></i>合理价</span><span><i class="gd-l-band"></i>4 周预测区间</span></div>
+        <div class="gd-legend"><span><i class="gd-l-price"></i>COMEX 金价</span><span><i class="gd-l-fair"></i>合理价</span><span><i class="gd-l-band"></i>4 周大概率区间</span></div>
       </section>
       <section class="card" aria-labelledby="gd-track-title">
         <div class="card-head"><h2 id="gd-track-title" class="card-title">本期预测对照</h2><span id="gd-hit" class="pill"></span></div>
@@ -71,8 +69,11 @@
       </section>
       <section class="card" aria-labelledby="gd-factor-title">
         <div class="card-head"><h2 id="gd-factor-title" class="card-title">驱动因子</h2></div>
-        <p class="card-desc">近 4 周各因子的变化，以及它们把金价往哪个方向推。</p>
+        <p class="card-desc">近 4 周各因子的变化，以及它们把合理价往哪个方向推。</p>
         <ol id="gd-factors" class="gd-factors"></ol>
+        <div class="gd-sens-head"><h3 class="gd-sub">因子敏感度</h3><div id="gd-sens-tabs" class="gd-seg" role="group" aria-label="选择因子"></div></div>
+        <p class="gd-line gd-muted">每点为一周：横轴是因子近 4 周的变化，纵轴是金价近 4 周的涨跌；深色为近半年。</p>
+        <div id="gd-sens"></div>
         <h3 class="gd-sub">中国央行黄金储备变动（月）</h3>
         <div id="gd-pboc" class="gd-chart gd-chart-xs"></div>
       </section>
@@ -80,9 +81,11 @@
         <details class="gd-help">
           <summary>怎么看</summary>
           <ul>
-            <li><b>上涨 / 下跌概率</b>：模型对 4 周后金价高于或低于当前价的判断，概率越接近 50% 越没有方向。</li>
+            <li><b>上涨 / 下跌概率</b>：模型对 4 周后金价高于或低于当前价的判断；在 45%–55% 之间时视为方向不明。</li>
+            <li><b>大概率区间</b>：4 周后金价有一半机会落在这个区间里，宽度取自金价近期的实际波动。</li>
             <li><b>合理价</b>：按当前利率、美元、油价推算的金价水平；实际价高于合理价，说明情绪或持仓在推升。</li>
-            <li><b>机会 / 风险</b>：金价跑出预测区间时给出。驱动因子没变而价格偏离，更像错价；驱动因子已变，说明预测前提变了。</li>
+            <li><b>机会 / 风险</b>：金价明显跑出预测路径时给出。驱动因子没变而价格偏离，更像错价；驱动因子已变，说明预测前提变了。</li>
+            <li><b>因子敏感度</b>：看因子变化多少、金价通常跟着变多少；相关性弱时说明这段时间金价不太跟这个因子走。情景表已扣除其他因子的影响。</li>
             <li><b>内外价差</b>：国内金价偏贵，可能是国内买盘强（黄金供需溢价），也可能是人民币走弱（汇率分歧）。</li>
           </ul>
         </details>
@@ -92,6 +95,6 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=9"></script>
-  <script type="module" src="/gold/gold.js?v=1"></script>
+  <script type="module" src="/gold/gold.js?v=2"></script>
 </body>
 </html>

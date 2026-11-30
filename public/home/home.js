@@ -468,7 +468,7 @@ async function loadGold() {
     renderAsof($("#gold-home-pill"), { at: payload.meta?.generatedAt, day: payload.meta?.tradeDate, closed: true }, { fallback: "—" });
     const signal = payload.signal?.signal;
     $("#gold-home-note").textContent = payload.model?.ready
-      ? `4 周预期 ${num(payload.model.mean, 0)}（${num(payload.model.low, 0)}–${num(payload.model.high, 0)} 美元）${signal && signal !== "中性" ? ` · 当前提示：${signal}` : ""}`
+      ? `${payload.model.direction || ""} · 4 周大概率区间 ${num(payload.model.low, 0)}–${num(payload.model.high, 0)} 美元${signal && signal !== "中性" ? ` · 当前提示：${signal}` : ""}`
       : "预测模型尚未就绪";
   } catch (error) {
     $("#gold-home-pill").textContent = "—";

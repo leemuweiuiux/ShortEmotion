@@ -4,7 +4,11 @@
 // 模型（因子回归，不用 LLM）：
 //   合理价：周频 ln(COMEX) ~ 10 年期实际利率 + ln(美元指数) + ln(布油)，滚动 52 周。
 //   4 周预测：合理价（因子按当前值不变）+ 残差按 AR(1) 衰减 4 周。
-//   不确定性：滚动回测（每周用此前 52 周拟合、预测 4 周后）的误差均方根 → 上涨/下跌概率与区间。
+//   不确定性：金价近半年的实际 4 周波动（20 个交易日对数收益的标准差）→ 上涨/下跌概率与区间。
+//     （2026-11-30 改：回测误差约 8.7%，比金价本身的 4 周波动 6–7% 还大，用它定区间会虚宽）
+//   展示「大概率区间」= 50% 区间；对照时跑出 1 倍标准差才给机会 / 风险提示。
+//   概率在 45%–55% 之间显示「方向不明」。
+//   滚动回测（每周用此前 52 周拟合、预测 4 周后）只用来报告方向命中率。
 //   每周第一次运行冻结一版预测，之后只拿实际价对照，不改预测。
 // 内外价差：黄金隐含汇率 = Au9999 × 31.1035 ÷ COMEX；
 //   总溢价（按在岸）≈ 黄金供需溢价（隐含汇率 ÷ CNH − 1）+ 汇率分歧（CNH ÷ CNY − 1）。
@@ -12,6 +16,8 @@
 export const WINDOW = 52;
 export const HORIZON = 4;
 export const OZ_GRAMS = 31.1035;
+export const Z50 = 0.6745;
+export const directionOf = (pUp) => (pUp >= 0.55 ? "上涨" : pUp <= 0.45 ? "下跌" : "方向不明");
 const FACTORS = [
   { key: "realYield", name: "实际利率", unit: "%", log: false },
   { key: "dxy", name: "美元指数", unit: "", log: true },
@@ -107,7 +113,17 @@ function fitWindow(rows) {
   return { b, res, phi };
 }
 
-export function runModel(rows) {
+// 近 125 个交易日里，每 20 个交易日对数收益的标准差（≈ 4 周波动）
+export function realizedSigma(comex, windowDays = 125, step = 20) {
+  const closes = clean(comex).map((item) => item.c);
+  const returns = [];
+  for (let i = Math.max(step, closes.length - windowDays); i < closes.length; i += 1) returns.push(Math.log(closes[i] / closes[i - step]));
+  if (returns.length < 20) return null;
+  const mean = returns.reduce((sum, r) => sum + r, 0) / returns.length;
+  return Math.sqrt(returns.reduce((sum, r) => sum + (r - mean) ** 2, 0) / returns.length);
+}
+
+export function runModel(rows, { sigma: marketSigma = null } = {}) {
   if (rows.length < WINDOW + HORIZON + 8) return { ready: false, reason: `历史周数不足（${rows.length}）` };
   const errors = [];
   let hits = 0;
@@ -120,7 +136,8 @@ export function runModel(rows) {
     if (Math.sign(mean - rows[t].y) === Math.sign(actual - rows[t].y)) hits += 1;
   }
   const recent = errors.slice(-52);
-  const sigma = Math.sqrt(recent.reduce((sum, e) => sum + e * e, 0) / Math.max(1, recent.length));
+  const backtestSigma = Math.sqrt(recent.reduce((sum, e) => sum + e * e, 0) / Math.max(1, recent.length));
+  const sigma = marketSigma || backtestSigma;
   const fit = fitWindow(rows.slice(-WINDOW));
   if (!fit || !sigma) return { ready: false, reason: "拟合失败" };
   const now = rows.at(-1);
@@ -152,14 +169,55 @@ export function runModel(rows) {
     fittedLog: fitted,
     x: now.x,
     mean: Math.exp(mean),
-    low: Math.exp(mean - sigma),
-    high: Math.exp(mean + sigma),
+    low: Math.exp(mean - Z50 * sigma),
+    high: Math.exp(mean + Z50 * sigma),
     pUp,
+    direction: directionOf(pUp),
     hitRate: errors.length ? hits / errors.length : null,
     samples: errors.length,
     factors,
-    fairSeries: rows.slice(-WINDOW).map((row) => ({ week: row.week, day: row.day, price: round(row.price, 1), fair: round(Math.exp(dot(fit.b, row.x)), 1) }))
+    fairSeries: rows.slice(-26).map((row) => ({ week: row.week, day: row.day, price: round(row.price, 1), fair: round(Math.exp(dot(fit.b, row.x)), 1) }))
   };
+}
+
+// ── 因子敏感度：每周看「因子近 4 周变化」与「金价近 4 周涨跌」的关系 ──
+// 散点与拟合用单因子变化（直观）；情景表用多因子回归系数（扣除其他因子的影响）。
+const SENS = {
+  realYield: { unit: "bp", toX: (row, back) => (row.raw[0] - back.raw[0]) * 100, scenarios: [-50, -25, 25, 50], shock: (fit, v) => fit.b[1] * (v / 100), label: (v) => `${v > 0 ? "+" : ""}${v}bp` },
+  dxy: { unit: "%", toX: (row, back) => (row.raw[1] / back.raw[1] - 1) * 100, scenarios: [-2, -1, 1, 2], shock: (fit, v) => fit.b[2] * Math.log(1 + v / 100), label: (v) => `${v > 0 ? "+" : ""}${v}%` },
+  brent: { unit: "%", toX: (row, back) => (row.raw[2] / back.raw[2] - 1) * 100, scenarios: [-20, -10, 10, 20], shock: (fit, v) => fit.b[3] * Math.log(1 + v / 100), label: (v) => `${v > 0 ? "+" : ""}${v}%` }
+};
+function simpleFit(points) {
+  const n = points.length;
+  if (n < 8) return null;
+  const mx = points.reduce((a, p) => a + p.x, 0) / n;
+  const my = points.reduce((a, p) => a + p.y, 0) / n;
+  let sxy = 0; let sxx = 0; let syy = 0;
+  for (const p of points) { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; }
+  if (!sxx || !syy) return null;
+  return { slope: sxy / sxx, intercept: my - (sxy / sxx) * mx, r: sxy / Math.sqrt(sxx * syy), n };
+}
+export function sensitivity(rows, model) {
+  if (rows.length < 30) return null;
+  const factors = FACTORS.map((factor, i) => {
+    const spec = SENS[factor.key];
+    const points = [];
+    for (let t = Math.max(HORIZON, rows.length - 104); t < rows.length; t += 1) {
+      const row = rows[t];
+      const back = rows[t - HORIZON];
+      points.push({ week: row.week, x: round(spec.toX(row, back), 3), y: round((row.price / back.price - 1) * 100, 3), recent: t >= rows.length - 26 });
+    }
+    const pack = (fit) => (fit ? { slope: round(fit.slope, 4), intercept: round(fit.intercept, 4), r: round(fit.r, 3), n: fit.n } : null);
+    const fitRecent = pack(simpleFit(points.filter((p) => p.recent)));
+    const fitYear = pack(simpleFit(points.slice(-52)));
+    const scenarios = model?.ready ? spec.scenarios.map((v) => {
+      const fair = model.fair * Math.exp(spec.shock({ b: model.coef }, v));
+      return { shock: spec.label(v), fair: round(fair, 0), pct: round((fair / model.fair - 1) * 100, 1) };
+    }) : [];
+    return { key: factor.key, name: factor.name, unit: spec.unit, points, current: points.at(-1) || null, recent: fitRecent, year: fitYear, scenarios };
+  });
+  const strongest = factors.filter((f) => f.recent).sort((a, b) => Math.abs(b.recent.r) - Math.abs(a.recent.r))[0];
+  return { factors, defaultKey: strongest?.key || "realYield", fair: model?.ready ? round(model.fair, 0) : null };
 }
 
 // ── 预测冻结与对照 ────────────────────────────────────────────────────
@@ -175,6 +233,7 @@ export function freezeForecast(forecasts, model, generatedAt) {
     low: round(model.low, 2),
     high: round(model.high, 2),
     pUp: round(model.pUp, 4),
+    direction: model.direction,
     sigma: model.sigma,
     coef: model.coef,
     startX: model.x
@@ -203,7 +262,7 @@ export function trackForecasts(forecasts, comex, xNow) {
     const elapsed = Math.min(1, Math.max(0, (toTime(last.d) - toTime(active.startDate)) / (HORIZON * 7 * DAY)));
     const startLog = Math.log(active.startPrice);
     const pathLog = startLog + (Math.log(active.mean) - startLog) * elapsed;
-    const width = active.sigma * Math.sqrt(Math.max(elapsed, 1 / 28));
+    const width = active.sigma * Math.sqrt(Math.max(elapsed, 1 / 28)); // 提示阈值：1 倍标准差
     const nowLog = Math.log(last.c);
     const deviation = nowLog - pathLog;
     const factorDrift = xNow && active.coef ? dot(active.coef, xNow) - dot(active.coef, active.startX) : 0;
@@ -236,8 +295,11 @@ export function trackForecasts(forecasts, comex, xNow) {
       pUp: active.pUp,
       elapsed: round(elapsed, 3),
       expected: round(Math.exp(pathLog), 2),
-      bandLow: round(Math.exp(pathLog - width), 2),
-      bandHigh: round(Math.exp(pathLog + width), 2),
+      bandLow: round(Math.exp(pathLog - Z50 * width), 2),
+      bandHigh: round(Math.exp(pathLog + Z50 * width), 2),
+      sigma: active.sigma,
+      direction: active.direction || directionOf(active.pUp),
+      path: series.filter((item) => item.d >= active.startDate).map((item) => ({ d: item.d, c: round(item.c, 2) })),
       actual: round(last.c, 2),
       deviationPct: round(deviation * 100, 2),
       factorPct: round(factorDrift * 100, 2),
@@ -285,7 +347,7 @@ function quote(series) {
 
 export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new Date().toISOString() }) {
   const rows = weeklyRows(series);
-  const model = runModel(rows);
+  const model = runModel(rows, { sigma: realizedSigma(series.comex) });
   const nextForecasts = freezeForecast(forecasts, model, generatedAt);
   const tracking = trackForecasts(nextForecasts, series.comex, model.ready ? model.x : null);
   const premium = premiumSeries(series);
@@ -300,6 +362,8 @@ export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new
       deviationPct: round((model.price / model.fair - 1) * 100, 2),
       pUp: round(model.pUp, 4),
       pDown: round(1 - model.pUp, 4),
+      direction: model.direction,
+      sigmaPct: round(model.sigma * 100, 2),
       mean: round(model.mean, 1),
       low: round(model.low, 1),
       high: round(model.high, 1),
@@ -311,6 +375,7 @@ export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new
       ...(ust2y.length > 20 ? [{ key: "ust2y", name: "2 年期美债", unit: "%", value: round(ust2y.at(-1).c, 2), change4w: round(ust2y.at(-1).c - ust2y.at(-21).c, 2), changeUnit: "pp", impact4w: null, direction: "参考" }] : [])
     ] : [],
     fairSeries: model.ready ? model.fairSeries : [],
+    sensitivity: sensitivity(rows, model),
     forecast: tracking.active,
     history: tracking.history,
     liveHitRate: tracking.hitRate,
@@ -325,7 +390,7 @@ export function summarizeGold(snapshot) {
   return {
     meta: snapshot.meta,
     price: { comex: snapshot.price?.comex || null, au9999: snapshot.price?.au9999 || null },
-    model: snapshot.model?.ready ? { ready: true, pUp: snapshot.model.pUp, pDown: snapshot.model.pDown, mean: snapshot.model.mean, low: snapshot.model.low, high: snapshot.model.high } : { ready: false },
+    model: snapshot.model?.ready ? { ready: true, pUp: snapshot.model.pUp, pDown: snapshot.model.pDown, direction: snapshot.model.direction, mean: snapshot.model.mean, low: snapshot.model.low, high: snapshot.model.high } : { ready: false },
     signal: snapshot.forecast ? { signal: snapshot.forecast.signal, status: snapshot.forecast.status } : null,
     premium: snapshot.premium?.at(-1) || null
   };
