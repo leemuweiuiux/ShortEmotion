@@ -81,13 +81,25 @@
         </div>
         <div id="sw-home-body" class="home-anomaly-body"><div class="loading">正在读取题材二波…</div></div></div>
       </section>
+      <section id="gold-card" class="card home-card home-gold" aria-labelledby="home-gold-title" hidden>
+        <div class="card-head"><h2 id="home-gold-title" class="card-title"><a href="/gold">金价</a></h2><a class="home-more" href="/gold" aria-label="查看更多金价">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="gold-home-pill" class="pill">读取中</span></div>
+        <p class="card-desc">按利率、美元、油价推算金价未来 4 周的涨跌概率，每天用实际金价检验。</p>
+        <div class="home-market" aria-label="金价概况">
+          <div><span>COMEX 黄金</span><b id="gold-home-comex">—</b></div>
+          <div><span>Au9999</span><b id="gold-home-au">—</b></div>
+          <div><span>4 周上涨</span><b id="gold-home-up" class="up-text">—</b></div>
+          <div><span>4 周下跌</span><b id="gold-home-down" class="down-text">—</b></div>
+        </div>
+        <p id="gold-home-note" class="card-desc"></p></div>
+      </section>
       <footer class="legal">
         <p>仅用于研究与情绪观察，不构成投资建议。</p>
       </footer>
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=30"></script>
+  <script type="module" src="/home/home.js?v=31"></script>
   <script type="module" src="/shared/nav-points.js?v=2"></script>
   <script type="module" src="/shared/global-header.js?v=9"></script>
   <script type="module" src="/shared/primary-tabs.js?v=4"></script>
