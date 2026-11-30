@@ -1,0 +1,328 @@
+// 金价看板（2026-11-30，先上 Exp）：纯计算，不调用 Wind。
+// 输入：refresh.mjs 缓存的日线序列 + 已冻结的历史预测；输出：看板快照 + 更新后的预测记录。
+//
+// 模型（因子回归，不用 LLM）：
+//   合理价：周频 ln(COMEX) ~ 10 年期实际利率 + ln(美元指数) + ln(布油)，滚动 52 周。
+//   4 周预测：合理价（因子按当前值不变）+ 残差按 AR(1) 衰减 4 周。
+//   不确定性：滚动回测（每周用此前 52 周拟合、预测 4 周后）的误差均方根 → 上涨/下跌概率与区间。
+//   每周第一次运行冻结一版预测，之后只拿实际价对照，不改预测。
+// 内外价差：黄金隐含汇率 = Au9999 × 31.1035 ÷ COMEX；
+//   总溢价（按在岸）≈ 黄金供需溢价（隐含汇率 ÷ CNH − 1）+ 汇率分歧（CNH ÷ CNY − 1）。
+
+export const WINDOW = 52;
+export const HORIZON = 4;
+export const OZ_GRAMS = 31.1035;
+const FACTORS = [
+  { key: "realYield", name: "实际利率", unit: "%", log: false },
+  { key: "dxy", name: "美元指数", unit: "", log: true },
+  { key: "brent", name: "布油", unit: "美元", log: true }
+];
+
+const DAY = 86_400_000;
+const num = (value) => (value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? null : Number(value));
+const round = (value, digits = 2) => (value == null || !Number.isFinite(value) ? null : Math.round(value * 10 ** digits) / 10 ** digits);
+const toTime = (day) => Date.parse(`${day}T00:00:00Z`);
+export const addDays = (day, days) => new Date(toTime(day) + days * DAY).toISOString().slice(0, 10);
+export function weekKey(day) {
+  const time = toTime(day);
+  const weekday = (new Date(time).getUTCDay() + 6) % 7; // 周一 = 0
+  return new Date(time - weekday * DAY).toISOString().slice(0, 10);
+}
+
+// ── 数学 ──────────────────────────────────────────────────────────────
+function solve(matrix, vector) {
+  const n = vector.length;
+  const a = matrix.map((row, i) => [...row, vector[i]]);
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let row = col + 1; row < n; row += 1) if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+    if (Math.abs(a[pivot][col]) < 1e-12) return null;
+    [a[col], a[pivot]] = [a[pivot], a[col]];
+    for (let row = 0; row < n; row += 1) {
+      if (row === col) continue;
+      const factor = a[row][col] / a[col][col];
+      for (let k = col; k <= n; k += 1) a[row][k] -= factor * a[col][k];
+    }
+  }
+  return a.map((row, i) => row[n] / row[i]);
+}
+export function ols(xs, ys) {
+  const k = xs[0].length;
+  const xtx = Array.from({ length: k }, () => Array(k).fill(0));
+  const xty = Array(k).fill(0);
+  xs.forEach((x, row) => {
+    for (let i = 0; i < k; i += 1) {
+      xty[i] += x[i] * ys[row];
+      for (let j = 0; j < k; j += 1) xtx[i][j] += x[i] * x[j];
+    }
+  });
+  return solve(xtx, xty);
+}
+const dot = (b, x) => b.reduce((sum, value, i) => sum + value * x[i], 0);
+export function normalCdf(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+// ── 序列整理 ──────────────────────────────────────────────────────────
+const clean = (series = []) => series.filter((item) => item?.d && num(item.c) != null).sort((a, b) => a.d.localeCompare(b.d));
+function weeklyLast(series) {
+  const map = new Map();
+  for (const item of clean(series)) map.set(weekKey(item.d), item);
+  return map;
+}
+const lastOnOrBefore = (series, day) => {
+  let found = null;
+  for (const item of series) { if (item.d > day) break; found = item; }
+  return found;
+};
+const change = (series, back = 1) => (series.length > back ? series.at(-1).c / series.at(-1 - back).c - 1 : null);
+
+export function weeklyRows(series) {
+  const gold = weeklyLast(series.comex);
+  const maps = Object.fromEntries(FACTORS.map((factor) => [factor.key, weeklyLast(series[factor.key])]));
+  const rows = [];
+  for (const [week, item] of gold) {
+    const values = FACTORS.map((factor) => maps[factor.key].get(week)?.c);
+    if (values.some((value) => num(value) == null) || values.some((value, i) => FACTORS[i].log && value <= 0)) continue;
+    rows.push({ week, day: item.d, price: item.c, y: Math.log(item.c), x: [1, ...values.map((value, i) => (FACTORS[i].log ? Math.log(value) : Number(value)))], raw: values.map(Number) });
+  }
+  return rows.sort((a, b) => a.week.localeCompare(b.week));
+}
+
+function fitWindow(rows) {
+  const b = ols(rows.map((row) => row.x), rows.map((row) => row.y));
+  if (!b) return null;
+  const res = rows.map((row) => row.y - dot(b, row.x));
+  let num1 = 0;
+  let den = 0;
+  for (let i = 1; i < res.length; i += 1) { num1 += res[i] * res[i - 1]; den += res[i - 1] ** 2; }
+  const phi = Math.min(0.98, Math.max(0, den ? num1 / den : 0));
+  return { b, res, phi };
+}
+
+export function runModel(rows) {
+  if (rows.length < WINDOW + HORIZON + 8) return { ready: false, reason: `历史周数不足（${rows.length}）` };
+  const errors = [];
+  let hits = 0;
+  for (let t = WINDOW - 1; t + HORIZON < rows.length; t += 1) {
+    const fit = fitWindow(rows.slice(t - WINDOW + 1, t + 1));
+    if (!fit) continue;
+    const mean = rows[t].y - fit.res.at(-1) * (1 - fit.phi ** HORIZON);
+    const actual = rows[t + HORIZON].y;
+    errors.push(actual - mean);
+    if (Math.sign(mean - rows[t].y) === Math.sign(actual - rows[t].y)) hits += 1;
+  }
+  const recent = errors.slice(-52);
+  const sigma = Math.sqrt(recent.reduce((sum, e) => sum + e * e, 0) / Math.max(1, recent.length));
+  const fit = fitWindow(rows.slice(-WINDOW));
+  if (!fit || !sigma) return { ready: false, reason: "拟合失败" };
+  const now = rows.at(-1);
+  const fitted = dot(fit.b, now.x);
+  const residual = now.y - fitted;
+  const mean = fitted + residual * fit.phi ** HORIZON;
+  const pUp = normalCdf((mean - now.y) / sigma);
+  const back = rows.at(-1 - HORIZON);
+  const factors = FACTORS.map((factor, i) => ({
+    key: factor.key,
+    name: factor.name,
+    unit: factor.unit,
+    value: round(now.raw[i], factor.log ? 2 : 2),
+    change4w: back ? round(factor.log ? (now.raw[i] / back.raw[i] - 1) * 100 : now.raw[i] - back.raw[i], 2) : null,
+    changeUnit: factor.log ? "%" : "pp",
+    // 因子 4 周变化对合理价的拉动（%）
+    impact4w: back ? round((fit.b[i + 1] * (now.x[i + 1] - back.x[i + 1])) * 100, 2) : null,
+    direction: fit.b[i + 1] >= 0 ? "同向" : "反向"
+  }));
+  return {
+    ready: true,
+    week: now.week,
+    day: now.day,
+    price: now.price,
+    coef: fit.b,
+    phi: fit.phi,
+    sigma,
+    fair: Math.exp(fitted),
+    fittedLog: fitted,
+    x: now.x,
+    mean: Math.exp(mean),
+    low: Math.exp(mean - sigma),
+    high: Math.exp(mean + sigma),
+    pUp,
+    hitRate: errors.length ? hits / errors.length : null,
+    samples: errors.length,
+    factors,
+    fairSeries: rows.slice(-WINDOW).map((row) => ({ week: row.week, day: row.day, price: round(row.price, 1), fair: round(Math.exp(dot(fit.b, row.x)), 1) }))
+  };
+}
+
+// ── 预测冻结与对照 ────────────────────────────────────────────────────
+export function freezeForecast(forecasts, model, generatedAt) {
+  if (!model.ready || forecasts.some((item) => item.id === model.week)) return forecasts;
+  const next = [...forecasts, {
+    id: model.week,
+    frozenAt: generatedAt,
+    startDate: model.day,
+    startPrice: round(model.price, 2),
+    targetDate: addDays(model.day, HORIZON * 7),
+    mean: round(model.mean, 2),
+    low: round(model.low, 2),
+    high: round(model.high, 2),
+    pUp: round(model.pUp, 4),
+    sigma: model.sigma,
+    coef: model.coef,
+    startX: model.x
+  }];
+  return next.slice(-30);
+}
+
+export function trackForecasts(forecasts, comex, xNow) {
+  const series = clean(comex);
+  const last = series.at(-1);
+  if (!last) return { active: null, history: [], hitRate: null };
+  const history = [];
+  let active = null;
+  for (const item of forecasts) {
+    if (last.d >= item.targetDate) {
+      const actual = lastOnOrBefore(series, item.targetDate);
+      if (!actual) continue;
+      const hit = Math.sign(item.mean - item.startPrice) === Math.sign(actual.c - item.startPrice);
+      history.push({ id: item.id, startDate: item.startDate, targetDate: item.targetDate, startPrice: item.startPrice, mean: item.mean, low: item.low, high: item.high, pUp: item.pUp, actual: round(actual.c, 2), hit, inBand: actual.c >= item.low && actual.c <= item.high });
+    } else {
+      active = item;
+    }
+  }
+  let current = null;
+  if (active) {
+    const elapsed = Math.min(1, Math.max(0, (toTime(last.d) - toTime(active.startDate)) / (HORIZON * 7 * DAY)));
+    const startLog = Math.log(active.startPrice);
+    const pathLog = startLog + (Math.log(active.mean) - startLog) * elapsed;
+    const width = active.sigma * Math.sqrt(Math.max(elapsed, 1 / 28));
+    const nowLog = Math.log(last.c);
+    const deviation = nowLog - pathLog;
+    const factorDrift = xNow && active.coef ? dot(active.coef, xNow) - dot(active.coef, active.startX) : 0;
+    let status = "inline";
+    let signal = "中性";
+    let note = "金价在预测区间内运行，符合预期。";
+    if (Math.abs(deviation) > width) {
+      if (Math.sign(factorDrift) === Math.sign(deviation) && Math.abs(factorDrift) >= Math.abs(deviation) * 0.5) {
+        status = "premise";
+        signal = "风险";
+        note = deviation > 0 ? "金价高于预测，主要由驱动因子变化推动，预测前提已变，留意趋势延续与重新定价。" : "金价低于预测，主要由驱动因子转弱推动，预测前提已变，下行风险上升。";
+      } else if (deviation < 0) {
+        status = "below";
+        signal = "机会";
+        note = "金价低于预测且驱动因子未明显转弱，偏离更像情绪或持仓造成，存在回归机会。";
+      } else {
+        status = "above";
+        signal = "风险";
+        note = "金价高于预测但缺少驱动因子支撑，偏离更像情绪或持仓推升，留意回落风险。";
+      }
+    }
+    current = {
+      id: active.id,
+      startDate: active.startDate,
+      targetDate: active.targetDate,
+      startPrice: active.startPrice,
+      mean: active.mean,
+      low: active.low,
+      high: active.high,
+      pUp: active.pUp,
+      elapsed: round(elapsed, 3),
+      expected: round(Math.exp(pathLog), 2),
+      bandLow: round(Math.exp(pathLog - width), 2),
+      bandHigh: round(Math.exp(pathLog + width), 2),
+      actual: round(last.c, 2),
+      deviationPct: round(deviation * 100, 2),
+      factorPct: round(factorDrift * 100, 2),
+      status,
+      signal,
+      note
+    };
+  }
+  const recent = history.slice(-26);
+  return { active: current, history: history.slice(-12).reverse(), hitRate: recent.length ? round(recent.filter((item) => item.hit).length / recent.length, 4) : null, matured: recent.length };
+}
+
+// ── 内外价差 ──────────────────────────────────────────────────────────
+export function premiumSeries(series, days = 60) {
+  const comex = clean(series.comex);
+  const cnh = clean(series.cnh);
+  const cny = clean(series.cny);
+  const rows = [];
+  for (const au of clean(series.au9999)) {
+    const g = comex.find((item) => item.d === au.d);
+    const h = cnh.find((item) => item.d === au.d);
+    const y = lastOnOrBefore(cny, au.d);
+    if (!g || !h) continue;
+    const comexCny = (g.c * h.c) / OZ_GRAMS;
+    const implied = (au.c * OZ_GRAMS) / g.c;
+    rows.push({
+      d: au.d,
+      au: round(au.c, 2),
+      comexCny: round(comexCny, 2),
+      premium: round((au.c / comexCny - 1) * 100, 3),
+      supply: round((implied / h.c - 1) * 100, 3),
+      fxGap: y ? round((h.c / y.c - 1) * 100, 3) : null,
+      total: y ? round((implied / y.c - 1) * 100, 3) : null
+    });
+  }
+  return rows.slice(-days);
+}
+
+// ── 快照 ──────────────────────────────────────────────────────────────
+function quote(series) {
+  const rows = clean(series);
+  const last = rows.at(-1);
+  return last ? { day: last.d, price: round(last.c, 2), chg: round((change(rows) ?? NaN) * 100, 2) } : null;
+}
+
+export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new Date().toISOString() }) {
+  const rows = weeklyRows(series);
+  const model = runModel(rows);
+  const nextForecasts = freezeForecast(forecasts, model, generatedAt);
+  const tracking = trackForecasts(nextForecasts, series.comex, model.ready ? model.x : null);
+  const premium = premiumSeries(series);
+  const comex = quote(series.comex);
+  const ust2y = clean(series.ust2y);
+  const snapshot = {
+    meta: { generatedAt, tradeDate: comex?.day || null, auDate: quote(series.au9999)?.day || null, horizonWeeks: HORIZON },
+    price: { comex, au9999: quote(series.au9999), shfe: quote(series.shfe), cnh: quote(series.cnh), cny: quote(series.cny) },
+    model: model.ready ? {
+      ready: true,
+      fair: round(model.fair, 1),
+      deviationPct: round((model.price / model.fair - 1) * 100, 2),
+      pUp: round(model.pUp, 4),
+      pDown: round(1 - model.pUp, 4),
+      mean: round(model.mean, 1),
+      low: round(model.low, 1),
+      high: round(model.high, 1),
+      backtestHitRate: round(model.hitRate, 4),
+      backtestSamples: model.samples
+    } : { ready: false, reason: model.reason },
+    factors: model.ready ? [
+      ...model.factors,
+      ...(ust2y.length > 20 ? [{ key: "ust2y", name: "2 年期美债", unit: "%", value: round(ust2y.at(-1).c, 2), change4w: round(ust2y.at(-1).c - ust2y.at(-21).c, 2), changeUnit: "pp", impact4w: null, direction: "参考" }] : [])
+    ] : [],
+    fairSeries: model.ready ? model.fairSeries : [],
+    forecast: tracking.active,
+    history: tracking.history,
+    liveHitRate: tracking.hitRate,
+    liveSamples: tracking.matured,
+    premium,
+    pboc: pboc.slice(-12)
+  };
+  return { snapshot, forecasts: nextForecasts };
+}
+
+export function summarizeGold(snapshot) {
+  return {
+    meta: snapshot.meta,
+    price: { comex: snapshot.price?.comex || null, au9999: snapshot.price?.au9999 || null },
+    model: snapshot.model?.ready ? { ready: true, pUp: snapshot.model.pUp, pDown: snapshot.model.pDown, mean: snapshot.model.mean, low: snapshot.model.low, high: snapshot.model.high } : { ready: false },
+    signal: snapshot.forecast ? { signal: snapshot.forecast.signal, status: snapshot.forecast.status } : null,
+    premium: snapshot.premium?.at(-1) || null
+  };
+}

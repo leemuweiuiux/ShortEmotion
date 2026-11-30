@@ -1,0 +1,68 @@
+name: Gold board
+
+# 金价看板（2026-11-30 先上 Exp）：COMEX 收盘后取数计算，结果写入 gold-data 分支，/api/gold 读取。
+# 准点触发（接入主站后）：Supabase Cron 北京时间周二至周六 07:50 主取、09:10 备援（经主站 /api/cron 手动运行本工作流）；
+# GitHub 自带定时只作最后后备。定时与手动运行用 main 的脚本；推送触发用推送的分支。
+on:
+  schedule:
+    - cron: '30 2 * * 2-6' # 北京时间 10:30，备援之后的最后后备
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "primary（07:50）/ backup（09:10，当天已生成则跳过）"
+        type: choice
+        options: [primary, backup]
+        default: primary
+  push:
+    branches: [main, exp, feat/gold-board]
+    paths:
+      - .github/workflows/gold.yml
+      - scripts/gold/**
+      - api/_lib/gold/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_BRANCH: gold-data
+      DATA_DIR: ${{ github.workspace }}/../gold-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Load last published data
+        run: |
+          branch=$(git ls-remote --heads origin "refs/heads/$DATA_BRANCH")
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add --detach "$DATA_DIR" FETCH_HEAD
+          else
+            mkdir -p "$DATA_DIR"
+            git -C "$DATA_DIR" init -q
+          fi
+      - name: Fetch and model
+        run: node scripts/gold/refresh.mjs "$DATA_DIR" ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Publish data
+        run: |
+          cd "$DATA_DIR"
+          [ -f snapshot.json ] || exit 0
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add snapshot.json bars.json vercel.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update gold board data"
+          data_commit=$(git rev-parse HEAD)
+          git -C "$GITHUB_WORKSPACE" fetch "$DATA_DIR" "$data_commit"
+          git -C "$GITHUB_WORKSPACE" push origin "FETCH_HEAD:refs/heads/$DATA_BRANCH"
