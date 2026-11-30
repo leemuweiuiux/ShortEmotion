@@ -16,13 +16,16 @@ if (!dataDir) throw new Error("用法：node scripts/gold/refresh.mjs <数据目
 const cachePath = join(dataDir, "bars.json");
 const snapshotPath = join(dataDir, "snapshot.json");
 
+// zone：K 线按哪里的日期标注。只保留已收盘的 K 线，避免把盘中半根当成收盘价（凍结预测、算价差都会受影响）：
+//   us：COMEX、外汇、布油近乎 24 小时交易，按美东日期标注，美东 17:00 换日 → 当天的 K 线要到美东 17:00 后才算收盘
+//   cn：上金所 / 上期所按北京日期标注，夜盘计入下一交易日 → 当天的 K 线要到北京时间 15:30 后才算收盘
 const KLINES = [
-  { key: "comex", code: "GC.CMX", volume: true },
-  { key: "au9999", code: "AU9999.SGE", volume: true },
-  { key: "shfe", code: "AU.SHF", volume: true },
-  { key: "cnh", code: "USDCNH.FX" },
-  { key: "dxy", code: "USDX.FX" },
-  { key: "brent", code: "B.IPE", volume: true }
+  { key: "comex", code: "GC.CMX", volume: true, zone: "us" },
+  { key: "au9999", code: "AU9999.SGE", volume: true, zone: "cn" },
+  { key: "shfe", code: "AU.SHF", volume: true, zone: "cn" },
+  { key: "cnh", code: "USDCNH.FX", zone: "us" },
+  { key: "dxy", code: "USDX.FX", zone: "us" },
+  { key: "brent", code: "B.IPE", volume: true, zone: "us" }
 ];
 const EDB = [
   { key: "realYield", name: "美国:国债实际收益率:10年(美国财政部)" },
@@ -45,6 +48,18 @@ const day = (value) => {
 const beijingDay = (offsetDays = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" })
   .format(new Date(Date.now() + offsetDays * 86_400_000));
 const compact = (iso) => iso.replace(/-/g, "");
+function zoneClock(timeZone, now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(now).map(({ type, value }) => [type, value]));
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+// 最后一个已收盘的日期：当地收盘时刻之前，当天的 K 线还在交易中
+function lastClosedDay(zone, now = new Date()) {
+  const clock = zoneClock(zone === "us" ? "America/New_York" : "Asia/Shanghai", now);
+  const close = zone === "us" ? 17 * 60 : 15 * 60 + 30;
+  if (clock.minute >= close) return clock.day;
+  return new Date(Date.parse(`${clock.day}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+}
 
 function payloadOf(result) {
   const payload = JSON.parse(result?.content?.[0]?.text ?? "null");
@@ -116,7 +131,9 @@ for (const spec of KLINES) {
   const old = cache.series[spec.key] || [];
   const begin = old.length > 300 ? beijingDay(-15) : beijingDay(-BACKFILL_DAYS);
   try {
-    cache.series[spec.key] = merge(old, await kline(spec, compact(begin), compact(today)));
+    const closed = lastClosedDay(spec.zone);
+    // 缓存里若有之前存进去的盘中半根，一并去掉，由本次的完整 K 线覆盖
+    cache.series[spec.key] = merge(old.filter((bar) => bar.d <= closed), (await kline(spec, compact(begin), compact(today))).filter((bar) => bar.d <= closed));
   } catch (error) {
     failures.push(`${spec.code}: ${String(error?.message || error).slice(0, 160)}`);
   }
