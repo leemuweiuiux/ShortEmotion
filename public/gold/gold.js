@@ -176,11 +176,19 @@ function renderPremium(data) {
   const rows = data.premium || [];
   if (!rows.length) { $("gd-premium-kpis").innerHTML = '<div class="empty">暂无数据</div>'; return; }
   const last = rows.at(-1);
-  const kpi = (label, value) => `<div><span>${label}</span><b class="${tone(value)}">${signed(value, 2)}</b></div>`;
-  $("gd-premium-kpis").innerHTML = kpi("总溢价（按在岸）", last.total) + kpi("黄金供需溢价", last.supply) + kpi("汇率分歧", last.fxGap);
+  // 两地收盘时点不同，单日价差噪声大：数值与价差线都用近 5 日均值
+  const ma = (key) => rows.map((_, i) => {
+    const values = rows.slice(Math.max(0, i - 4), i + 1).map((r) => r[key]).filter(ok);
+    return values.length ? values.reduce((a, b) => a + Number(b), 0) / values.length : null;
+  });
+  const supply = ma("supply");
+  const fxGap = ma("fxGap");
+  const total = ma("total");
+  const kpi = (label, value) => `<div><span>${label}</span><b class="${tone(value)}">${signed(value, 2)}</b><small>近 5 日均</small></div>`;
+  $("gd-premium-kpis").innerHTML = kpi("总溢价（按在岸）", total.at(-1)) + kpi("黄金供需溢价", supply.at(-1)) + kpi("汇率分歧", fxGap.at(-1));
   const labels = [md(rows[0].d), md(last.d)];
   $("gd-premium-chart").innerHTML = lineChart({ lines: [{ values: rows.map((r) => r.comexCny), color: "ink" }, { values: rows.map((r) => r.au), color: GOLD }], labels, height: 170, digits: 0 });
-  $("gd-spread-chart").innerHTML = lineChart({ lines: [{ values: rows.map((r) => r.supply), color: GOLD }, { values: rows.map((r) => r.fxGap), color: "muted" }], labels, height: 130, zero: true, digits: 1, unit: "%" });
+  $("gd-spread-chart").innerHTML = lineChart({ lines: [{ values: supply, color: GOLD }, { values: fxGap, color: "muted" }], labels, height: 130, zero: true, digits: 1, unit: "%" });
 }
 
 // ── 驱动因子 ──

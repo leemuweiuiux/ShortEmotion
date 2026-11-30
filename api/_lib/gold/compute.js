@@ -82,10 +82,14 @@ const change = (series, back = 1) => (series.length > back ? series.at(-1).c / s
 
 export function weeklyRows(series) {
   const gold = weeklyLast(series.comex);
-  const maps = Object.fromEntries(FACTORS.map((factor) => [factor.key, weeklyLast(series[factor.key])]));
+  const factorSeries = Object.fromEntries(FACTORS.map((factor) => [factor.key, clean(series[factor.key])]));
   const rows = [];
   for (const [week, item] of gold) {
-    const values = FACTORS.map((factor) => maps[factor.key].get(week)?.c);
+    // 因子取金价当天或之前最近一个值（经济数据常晚一天发布），超过 7 天视为缺失
+    const values = FACTORS.map((factor) => {
+      const found = lastOnOrBefore(factorSeries[factor.key], item.d);
+      return found && toTime(item.d) - toTime(found.d) <= 7 * DAY ? found.c : null;
+    });
     if (values.some((value) => num(value) == null) || values.some((value, i) => FACTORS[i].log && value <= 0)) continue;
     rows.push({ week, day: item.d, price: item.c, y: Math.log(item.c), x: [1, ...values.map((value, i) => (FACTORS[i].log ? Math.log(value) : Number(value)))], raw: values.map(Number) });
   }

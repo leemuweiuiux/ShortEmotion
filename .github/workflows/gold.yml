@@ -14,7 +14,7 @@ on:
         options: [primary, backup]
         default: primary
   push:
-    branches: [main, exp, feat/gold-board]
+    branches: [main, exp]
     paths:
       - .github/workflows/gold.yml
       - scripts/gold/**
