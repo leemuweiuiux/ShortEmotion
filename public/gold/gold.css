@@ -1,0 +1,59 @@
+/* 金价看板 /gold（2026-11-30，先上 Exp） */
+.gd-page { display: grid; gap: 10px; align-content: start; }
+.gd-page [hidden] { display: none !important; }
+.gd-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.gd-quotes div, .gd-kpis div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
+.gd-quotes span, .gd-kpis span { color: var(--muted); font-size: 11px; }
+.gd-quotes b { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-quotes small, .gd-kpis small { font-family: "Manrope", sans-serif; font-size: 12px; font-variant-numeric: tabular-nums; }
+.gd-prob { display: grid; gap: 8px; margin-top: 10px; padding: 12px; background: var(--panel); }
+.gd-prob-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gd-prob-head span { color: var(--muted); font-size: 12px; }
+.gd-prob-head strong { font-family: "Manrope", sans-serif; font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.gd-bar { display: flex; height: 8px; overflow: hidden; background: var(--border); }
+.gd-bar i { display: block; height: 100%; }
+.gd-bar .up { background: var(--price-up); }
+.gd-bar .down { background: var(--price-down); }
+.gd-prob-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.gd-signal { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--muted); background: var(--panel); font-size: 13px; line-height: 1.6; }
+.gd-signal b { font-weight: 600; }
+.gd-signal[data-signal="机会"] { border-color: var(--price-down); }
+.gd-signal[data-signal="风险"] { border-color: var(--price-up); }
+.gd-chart { width: 100%; margin-top: 10px; }
+.gd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: var(--muted); font-size: 11px; }
+.gd-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.gd-legend i { display: inline-block; width: 14px; height: 2px; background: var(--ink); }
+.gd-legend .gd-l-fair { background: none; border-top: 2px dashed var(--muted); height: 0; }
+.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, #d9a32b 25%, transparent); }
+.gd-legend .gd-l-au { background: #d9a32b; }
+.gd-legend .gd-l-supply { background: #d9a32b; height: 8px; }
+.gd-legend .gd-l-fx { background: var(--muted); height: 8px; }
+.gd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.gd-kpis b { font-family: "Manrope", sans-serif; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-track { display: grid; gap: 8px; margin-top: 12px; }
+.gd-track dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.gd-track dl div { min-width: 0; padding: 10px; background: var(--panel); }
+.gd-track dt { color: var(--muted); font-size: 11px; }
+.gd-track dd { margin: 4px 0 0; font-family: "Manrope", sans-serif; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gd-progress { height: 4px; background: var(--border); }
+.gd-progress i { display: block; height: 100%; background: var(--ink); }
+.gd-track p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.gd-history { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.gd-history li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; }
+.gd-history small { color: var(--muted); }
+.gd-history strong { font-family: "Manrope", sans-serif; font-size: 13px; }
+.gd-history em { font-style: normal; font-weight: 600; }
+.gd-factors { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+.gd-factors li { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); align-items: baseline; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.gd-factors li:first-child { border-top: 0; color: var(--muted); font-size: 11px; padding-bottom: 4px; }
+.gd-factors b { font-size: 14px; font-weight: 600; }
+.gd-factors span { font-family: "Manrope", sans-serif; font-size: 13px; text-align: right; }
+.gd-factors li:first-child span { font-family: inherit; font-size: 11px; }
+.gd-sub { margin: 16px 0 0; font-size: 13px; font-weight: 600; }
+.gd-help summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.gd-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.gd-help b { color: var(--ink); font-weight: 600; }
+@media (min-width: 768px) {
+  .gd-page { max-width: 960px; margin-inline: auto; width: 100%; }
+}

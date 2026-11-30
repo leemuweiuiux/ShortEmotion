@@ -1,7 +1,7 @@
 // 金价看板：每日取数并计算（2026-11-30，先上 Exp）。
 // 用法：node scripts/gold/refresh.mjs <数据目录> [--skip-if-fresh]
 //   数据目录（gold-data 分支）：bars.json 日线缓存 + 已冻结的预测；snapshot.json 看板数据。
-// 取数（每次约 10 次 Wind 调用；首次回填近 2 年，单次返回约 60KB，低于 100KB 上限）：
+// 取数（日常约 10 次 Wind 调用；首次回填近 2 年约 28 次，单次返回最多约 60KB，低于 100KB 上限）：
 //   固定参数 get_index_kline：COMEX 黄金 GC.CMX、上金所 AU9999.SGE、沪金主力 AU.SHF、离岸人民币 USDCNH.FX、美元指数 USDX.FX、布油 B.IPE
 //   经济数据（analytics_data 按完整指标名提问）：10 年期实际利率、2 年期美债、CFETS 美元兑人民币即期、中国央行黄金储备变动
 //   （USDCNY.EX 返回的不是即期价，探针 2026-11-30 确认，在岸汇率改用 CFETS 即期）
@@ -123,9 +123,16 @@ for (const spec of KLINES) {
 }
 for (const spec of EDB) {
   const old = cache.series[spec.key] || [];
-  const phrase = old.length > 300 ? "最近20个交易日数据" : `${beijingDay(-BACKFILL_DAYS)}至${today}每日数据`;
   try {
-    const rows = await edb(spec.name, phrase);
+    let rows = [];
+    if (old.length > 300) {
+      rows = await edb(spec.name, "最近20个交易日数据");
+    } else {
+      // 经济数据单次最多返回 100 条（取区间内最近的），首次回填按 120 个日历日分段（约 85 个交易日）
+      for (let offset = BACKFILL_DAYS; offset > 0; offset -= 120) {
+        rows.push(...await edb(spec.name, `${beijingDay(-offset)}至${beijingDay(Math.min(0, -offset + 120))}每日数据`));
+      }
+    }
     if (!rows.length) throw new Error("无数据");
     cache.series[spec.key] = merge(old, rows);
   } catch (error) {

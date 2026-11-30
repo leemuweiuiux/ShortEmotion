@@ -454,6 +454,28 @@ async function loadSecondWave() {
   }
 }
 
+// ── 金价（题材页，2026-11-30 先只在 Exp 显示）：当前金价 + 4 周上涨/下跌概率 ──
+async function loadGold() {
+  try {
+    const { response, payload } = await request("/api/gold?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取金价");
+    const num = (value, digits) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : "—");
+    const share = (value) => (Number.isFinite(Number(value)) ? `${Math.round(value * 100)}%` : "—");
+    $("#gold-home-comex").textContent = num(payload.price?.comex?.price, 1);
+    $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
+    $("#gold-home-up").textContent = payload.model?.ready ? share(payload.model.pUp) : "—";
+    $("#gold-home-down").textContent = payload.model?.ready ? share(payload.model.pDown) : "—";
+    renderAsof($("#gold-home-pill"), { at: payload.meta?.generatedAt, day: payload.meta?.tradeDate, closed: true }, { fallback: "—" });
+    const signal = payload.signal?.signal;
+    $("#gold-home-note").textContent = payload.model?.ready
+      ? `4 周预期 ${num(payload.model.mean, 0)}（${num(payload.model.low, 0)}–${num(payload.model.high, 0)} 美元）${signal && signal !== "中性" ? ` · 当前提示：${signal}` : ""}`
+      : "预测模型尚未就绪";
+  } catch (error) {
+    $("#gold-home-pill").textContent = "—";
+    $("#gold-home-note").textContent = error.message || "暂时无法读取金价";
+  }
+}
+
 // 只加载本页有的卡（whenNearViewport 拿到 null 会立即加载，所以先判断）
 if (linkageCard) whenNearViewport(linkageCard, loadGlobalLinkageCard);
 
@@ -498,4 +520,8 @@ if (etfHomeButton) etfHomeButton.addEventListener('click',async()=>{
 if (etfHomeButton) {
   whenNearViewport($("#etf-home-card"),loadEtfHome);
   addEventListener('pageshow',event=>{if(event.persisted)loadEtfHome();});
+}
+if ($("#gold-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+  $("#gold-card").hidden = false;
+  whenNearViewport($("#gold-card"), loadGold);
 }
