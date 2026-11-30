@@ -1,0 +1,26 @@
+# 临时：金价看板 Wind 数据探针，仅在推送 probe/gold 分支时运行，用完随分支删除。
+name: Gold probe (temporary)
+on:
+  push:
+    branches: [probe/gold]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run probe
+        run: node scripts/gold/probe.mjs
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-probe-report
+          path: scripts/gold/probe-report.txt
