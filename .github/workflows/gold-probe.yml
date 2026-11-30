@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - name: Run probe
-        run: node scripts/gold/probe.mjs
+        run: node scripts/gold/probe2.mjs
         env:
           WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
       - name: Upload report
