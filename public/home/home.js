@@ -476,6 +476,28 @@ async function loadGold() {
   }
 }
 
+// ── 事件进程（题材页，2026-12-01 先只在 Exp 显示）：各阶段数量 + 落地 / 发酵中的事件 ──
+async function loadEvents() {
+  const box = $("#ev-home-body");
+  try {
+    const { response, payload } = await request("/api/events?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取事件");
+    const phase = payload.summary?.byPhase || {};
+    for (const key of ["spread", "land", "expect", "verify"]) $(`#ev-home-${key}`).textContent = phase[key] ?? "—";
+    renderAsof($("#ev-home-pill"), { at: payload.generatedAt, day: payload.day, closed: true }, { fallback: "—" });
+    const pct = (value) => (Number.isFinite(Number(value)) ? `${value > 0 ? "+" : ""}${Number(value).toFixed(2)}%` : "—");
+    const distance = (item) => (item.endDate ? (item.daysToStart > 0 ? `距开幕 ${item.daysToStart} 天` : item.daysAfter != null ? `已闭幕 ${item.daysAfter} 天` : "会期内") : item.daysElapsed >= 0 ? `已运行 ${item.daysElapsed} 天` : "");
+    const rows = (payload.active || []).slice(0, 4).map((item) => `<li><a class="home-preview-link" href="/events" aria-label="查看${esc(item.title)}"><b>${esc(item.title)}</b><strong class="${Number(item.changePct) > 0 ? "up-text" : Number(item.changePct) < 0 ? "down-text" : ""}">${esc(pct(item.changePct))}</strong><small>${esc(item.phase)}${distance(item) ? ` · ${esc(distance(item))}` : ""}</small></a></li>`);
+    const next = (payload.upcoming || [])[0];
+    box.innerHTML = rows.length
+      ? `<ol class="home-anomaly-list">${rows.join("")}</ol>`
+      : `<p class="card-desc">暂无落地或发酵中的事件${next ? `；${esc(next.title)}距开幕 ${esc(next.daysToStart)} 天` : ""}</p>`;
+  } catch (error) {
+    $("#ev-home-pill").textContent = "—";
+    box.innerHTML = `<p class="card-desc">${esc(error.message || "暂时无法读取事件")}</p>`;
+  }
+}
+
 // 只加载本页有的卡（whenNearViewport 拿到 null 会立即加载，所以先判断）
 if (linkageCard) whenNearViewport(linkageCard, loadGlobalLinkageCard);
 
@@ -524,4 +546,8 @@ if (etfHomeButton) {
 if ($("#gold-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
   $("#gold-card").hidden = false;
   whenNearViewport($("#gold-card"), loadGold);
+}
+if ($("#events-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+  $("#events-card").hidden = false;
+  whenNearViewport($("#events-card"), loadEvents);
 }

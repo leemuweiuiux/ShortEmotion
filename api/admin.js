@@ -6,7 +6,13 @@
 // POST /api/admin?action=grant  body { email, amount, reason }  积分发放（上限由数据库决定；原因 recharge / campaign）
 // POST /api/admin?action=undo   body { ledgerId }               撤销自己几分钟内的一笔发放
 // GET  /api/admin?action=redemption-list|redemption-detail|redemption-stats；POST redemption-create|redemption-disable  兑换码管理
-import { adminOverview, adminLedger, adminLookup, adminGrant, adminUndo, adminMessage, ADMIN } from "./_lib/admin.js";
+// GET  /api/admin?action=events                                事件看板：已登记事件、新闻发现的候选事件、取数降级明细
+// POST /api/admin?action=event-register   body { keyword, indexCode }  登记候选事件（手动运行 events.yml，几分钟后出现在看板）
+// POST /api/admin?action=event-unregister body { id }                  取消后台登记的事件
+import { adminOverview, adminLedger, adminLookup, adminGrant, adminUndo, adminMessage, ADMIN, isAdmin } from "./_lib/admin.js";
+import { readEvents } from "./_lib/events/handler.js";
+import { cleanKeyword, cleanIndexCode } from "./_lib/events/registry.js";
+import { dispatchEventsRegistry } from "./_lib/short-emotion/github.js";
 import { adminRedemption } from "./_lib/redemption.js";
 import { cleanEmail } from "./_lib/login.js";
 import { authConfig, resolveSession, isSecureNodeRequest } from "./_lib/session.js";
@@ -35,7 +41,7 @@ const NOT_FOUND = { error: "接口不存在", code: "not_found" };
 export default async function handler(req, res) {
   const action = String(req.query?.action || "");
   const route = `${req.method} ${action}`;
-  if (!["GET overview", "GET ledger", "GET lookup", "POST grant", "POST undo", "GET redemption-list", "GET redemption-detail", "GET redemption-stats", "POST redemption-create", "POST redemption-disable"].includes(route)) return send(res, 404, NOT_FOUND);
+  if (!["GET overview", "GET ledger", "GET lookup", "POST grant", "POST undo", "GET redemption-list", "GET redemption-detail", "GET redemption-stats", "POST redemption-create", "POST redemption-disable", "GET events", "POST event-register", "POST event-unregister"].includes(route)) return send(res, 404, NOT_FOUND);
   if (req.method === "POST" && !sameOrigin(req)) return send(res, 404, NOT_FOUND);
   const config = authConfig();
   if (!config) return send(res, 404, NOT_FOUND);
@@ -48,6 +54,28 @@ export default async function handler(req, res) {
   if (!session.user || !session.accessToken) return send(res, 404, NOT_FOUND, session.setCookies || []);
   const token = session.accessToken;
   try {
+    if (action === "events" || action.startsWith("event-")) {
+      if (!(await isAdmin(config, token))) return send(res, 404, NOT_FOUND, session.setCookies);
+      if (action === "events") {
+        const data = await readEvents({ fresh: true });
+        return send(res, 200, data ? { day: data.day, generatedAt: data.generatedAt, registered: data.registered || [], candidates: data.candidates || [], errors: data.errors || [] } : { day: null, registered: [], candidates: [], errors: [] }, session.setCookies);
+      }
+      const body = readJson(req.body);
+      if (action === "event-register") {
+        const keyword = cleanKeyword(body.keyword);
+        const indexCode = body.indexCode ? cleanIndexCode(body.indexCode) : "";
+        if (!keyword) return send(res, 400, { ok: false, message: "题材名称只能是 20 字以内的中英文或数字" }, session.setCookies);
+        if (body.indexCode && !indexCode) return send(res, 400, { ok: false, message: "指数代码格式不对（如 8841246.WI）" }, session.setCookies);
+        const result = await dispatchEventsRegistry({ op: "register", keyword, indexCode });
+        console.log(`short-emotion admin event-register ${session.user.id} ${keyword} ${indexCode}`);
+        return send(res, 200, { ok: true, ...result }, session.setCookies);
+      }
+      const id = String(body.id || "");
+      if (!/^news-[\u4e00-\u9fa5A-Za-z0-9]{1,20}$/.test(id)) return send(res, 400, { ok: false, message: "只能取消后台登记的事件" }, session.setCookies);
+      const result = await dispatchEventsRegistry({ op: "unregister", id });
+      console.log(`short-emotion admin event-unregister ${session.user.id} ${id}`);
+      return send(res, 200, { ok: true, ...result }, session.setCookies);
+    }
     if (action.startsWith("redemption-")) {
       const payload = req.method === "POST" ? readJson(req.body) : req.query;
       return send(res, 200, await adminRedemption(config, token, action.slice(11), payload), session.setCookies);
