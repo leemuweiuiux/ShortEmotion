@@ -221,8 +221,9 @@ export function sensitivity(rows, model) {
 }
 
 // ── 预测冻结与对照 ────────────────────────────────────────────────────
+// 一期一份、不重疊（2026-12-01）：上一份預測到期驗證完，才固化下一份；期間每天只更新驗證進度。
 export function freezeForecast(forecasts, model, generatedAt) {
-  if (!model.ready || forecasts.some((item) => item.id === model.week)) return forecasts;
+  if (!model.ready || forecasts.some((item) => item.id === model.week || model.day < item.targetDate)) return forecasts;
   const next = [...forecasts, {
     id: model.week,
     frozenAt: generatedAt,
@@ -298,6 +299,12 @@ export function trackForecasts(forecasts, comex, xNow) {
       expected: round(Math.exp(pathLog), 2),
       bandLow: round(Math.exp(pathLog - Z50 * width), 2),
       bandHigh: round(Math.exp(pathLog + Z50 * width), 2),
+      // 今日预期范围：与「机会 / 风险」提示同一阈值（1 倍标准差），在范围内即 status = inline
+      rangeLow: round(Math.exp(pathLog - width), 2),
+      rangeHigh: round(Math.exp(pathLog + width), 2),
+      inRange: status === "inline",
+      daysElapsed: Math.max(0, Math.round((toTime(last.d) - toTime(active.startDate)) / DAY)),
+      daysLeft: Math.max(0, Math.round((toTime(active.targetDate) - toTime(last.d)) / DAY)),
       sigma: active.sigma,
       direction: active.direction || directionOf(active.pUp),
       path: series.filter((item) => item.d >= active.startDate).map((item) => ({ d: item.d, c: round(item.c, 2) })),
@@ -393,6 +400,8 @@ export function summarizeGold(snapshot) {
     price: { comex: snapshot.price?.comex || null, au9999: snapshot.price?.au9999 || null },
     model: snapshot.model?.ready ? { ready: true, pUp: snapshot.model.pUp, pDown: snapshot.model.pDown, direction: snapshot.model.direction, mean: snapshot.model.mean, low: snapshot.model.low, high: snapshot.model.high } : { ready: false },
     signal: snapshot.forecast ? { signal: snapshot.forecast.signal, status: snapshot.forecast.status } : null,
+    // 固化的那份预测（题材页卡片显示它，不显示每天重算的模型）
+    forecast: snapshot.forecast ? (({ frozenAt, startDate, startPrice, targetDate, mean, low, high, pUp, direction, inRange, actual }) => ({ frozenAt, startDate, startPrice, targetDate, mean, low, high, pUp, direction, inRange, actual }))(snapshot.forecast) : null,
     premium: snapshot.premium?.at(-1) || null
   };
 }
