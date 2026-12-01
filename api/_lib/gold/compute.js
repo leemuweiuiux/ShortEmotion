@@ -286,6 +286,7 @@ export function trackForecasts(forecasts, comex, xNow) {
     }
     current = {
       id: active.id,
+      frozenAt: active.frozenAt || null,
       startDate: active.startDate,
       targetDate: active.targetDate,
       startPrice: active.startPrice,
