@@ -1,5 +1,6 @@
 import { paidCardsHtml, BALANCE_BUCKETS } from "/admin/overview.js?v=6";
 import { initRedemption } from "/admin/redemption.js?v=7";
+import { initEvents } from "/admin/events.js?v=1";
 import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=2";
 // 管理后台 /admin（只给管理员）：概览、积分流水、直接发放、兑换码管理。
 // 流水沿用匿名代号；兑换码详情仅管理员可查看邮箱与名单。接口见 api/admin.js。
@@ -8,7 +9,7 @@ import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow"];
-const TITLES = { overview: "总览", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理" };
+const TITLES = { overview: "总览", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记" };
 const REASONS = { recharge: "积分充值", campaign: "活动奖励" };
 let kinds = {};
 let limits = null; // 发放上限：只来自数据库（总览或发放的回应）
@@ -109,6 +110,7 @@ function showTab(name) {
   document.title = `${TITLES[tab]} · 管理后台 · Market Emotion`;
   if (tab === "ledger" && !ledgerLoaded) loadLedger(false);
   if (tab === "redemption") redemption.load();
+  if (tab === "events") eventsAdmin.load();
   if (location.hash.slice(1) !== tab) history.replaceState(null, "", tab === "overview" ? location.pathname : `#${tab}`);
   window.scrollTo(0, 0);
 }
@@ -455,6 +457,7 @@ $("#grant-undo").addEventListener("click", async () => {
 
 try { lastGrant = JSON.parse(sessionStorage.getItem(LAST_KEY) || "null"); } catch {}
 renderLast();
+const eventsAdmin = initEvents({ api, toast, confirmSheet });
 const redemption = initRedemption({ api, toast, confirmSheet, onChange: () => { ledgerLoaded = false; loadOverview(); } });
 loadOverview();
 

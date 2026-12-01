@@ -1,0 +1,98 @@
+name: Events board
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.op != '' && format('events {0} {1}{2}', inputs.op, inputs.keyword, inputs.id) || 'Events board data' }}
+
+# 事件看板（2026-12-01 先上 Exp）：每日盘后取数建卡，结果写入 events-data 分支，/api/events 读取。
+# 管理后台登记 / 取消登记候选事件：/api/admin 手动运行本工作流（op=register|unregister）。
+# 准点触发（接入主站后）：Supabase Cron 北京时间工作日 16:20 主取、18:20 备援（经主站 /api/cron 手动运行本工作流）；
+# GitHub 自带定时只作最后后备。定时用 main 的脚本；推送与手动运行用触发的分支。
+on:
+  schedule:
+    - cron: '50 10 * * 1-5' # 北京时间 18:50，备援之后的最后后备
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "primary（16:20）/ backup（18:20，当天已生成则跳过）"
+        type: choice
+        options: [primary, backup]
+        default: primary
+      op:
+        description: "留空=全量；register=登记候选事件；unregister=取消登记"
+        type: string
+        default: ""
+      keyword:
+        description: "登记的题材名称"
+        type: string
+        default: ""
+      index_code:
+        description: "登记的题材指数代码（可留空，用内置对照）"
+        type: string
+        default: ""
+      id:
+        description: "取消登记的事件 id"
+        type: string
+        default: ""
+  push:
+    branches: [main, exp]
+    paths:
+      - .github/workflows/events.yml
+      - scripts/events/**
+      - api/_lib/events/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: events-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATA_BRANCH: events-data
+      DATA_DIR: ${{ github.workspace }}/../events-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 推送与手动运行用触发的分支（后台登记在 Exp 阶段会用 exp），定时用 main
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Load last published data
+        run: |
+          branch=$(git ls-remote --heads origin "refs/heads/$DATA_BRANCH")
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add --detach "$DATA_DIR" FETCH_HEAD
+          else
+            mkdir -p "$DATA_DIR"
+            git -C "$DATA_DIR" init -q
+          fi
+      - name: Fetch and build
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+          OP: ${{ inputs.op }}
+          KEYWORD: ${{ inputs.keyword }}
+          INDEX_CODE: ${{ inputs.index_code }}
+          EVENT_ID: ${{ inputs.id }}
+          SKIP: ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
+        run: |
+          case "$OP" in
+            register) node scripts/events/refresh.mjs "$DATA_DIR" --op=register "--keyword=$KEYWORD" "--index-code=$INDEX_CODE" ;;
+            unregister) node scripts/events/refresh.mjs "$DATA_DIR" --op=unregister "--id=$EVENT_ID" ;;
+            *) node scripts/events/refresh.mjs "$DATA_DIR" $SKIP ;;
+          esac
+      - name: Publish data
+        run: |
+          cd "$DATA_DIR"
+          [ -f snapshot.json ] || exit 0
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add snapshot.json vercel.json
+          for file in registry.json cache.json history.json; do [ -f "$file" ] && git add "$file"; done
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update events board data"
+          data_commit=$(git rev-parse HEAD)
+          git -C "$GITHUB_WORKSPACE" fetch "$DATA_DIR" "$data_commit"
+          git -C "$GITHUB_WORKSPACE" push origin "FETCH_HEAD:refs/heads/$DATA_BRANCH"

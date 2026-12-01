@@ -81,6 +81,18 @@
         </div>
         <div id="sw-home-body" class="home-anomaly-body"><div class="loading">正在读取题材二波…</div></div></div>
       </section>
+      <section id="events-card" class="card home-card home-events" aria-labelledby="home-ev-title" hidden>
+        <div class="card-head"><h2 id="home-ev-title" class="card-title"><a href="/events">事件进程</a></h2><a class="home-more" href="/events" aria-label="查看更多事件进程">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="ev-home-pill" class="pill">读取中</span></div>
+        <p class="card-desc">重大会议、政策与产业链事件走到哪一步。</p>
+        <div class="home-market" aria-label="事件阶段">
+          <div><span>发酵扩散</span><b id="ev-home-spread" class="up-text">—</b></div>
+          <div><span>催化落地</span><b id="ev-home-land">—</b></div>
+          <div><span>预期形成</span><b id="ev-home-expect">—</b></div>
+          <div><span>兑现/证伪</span><b id="ev-home-verify">—</b></div>
+        </div>
+        <div id="ev-home-body" class="home-anomaly-body"><div class="loading">正在读取事件…</div></div></div>
+      </section>
       <section id="gold-card" class="card home-card home-gold" aria-labelledby="home-gold-title" hidden>
         <div class="card-head"><h2 id="home-gold-title" class="card-title"><a href="/gold">金价</a></h2><a class="home-more" href="/gold" aria-label="查看更多金价">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="gold-home-pill" class="pill">读取中</span></div>
@@ -99,7 +111,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=31"></script>
+  <script type="module" src="/home/home.js?v=32"></script>
   <script type="module" src="/shared/nav-points.js?v=2"></script>
   <script type="module" src="/shared/global-header.js?v=9"></script>
   <script type="module" src="/shared/primary-tabs.js?v=4"></script>

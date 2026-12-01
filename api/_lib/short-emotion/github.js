@@ -86,7 +86,7 @@ export async function requestRefresh(market, { charge } = {}) {
 // 改由外部定时器按时调用本站接口，再走手动运行（workflow_dispatch，触发后立即排队）。
 // short-emotion 用 force=false：与 GitHub 定时任务同一套逻辑，按 schedule.js 判断本时段跑什么，
 // 同一个 30 分钟时段只调用一次 Wind，所以 GitHub 自带的定时任务可以留作备用，不会重复花额度。
-const SEPARATE_WORKFLOWS = new Set(["etf-flow.yml", "global-linkage-exp.yml", "qdii.yml"]);
+const SEPARATE_WORKFLOWS = new Set(["etf-flow.yml", "global-linkage-exp.yml", "qdii.yml", "events.yml"]);
 export const SCHEDULED_JOBS = {
   "short-emotion": { workflow: WORKFLOW, inputs: { target: "short-emotion", force: "false", market: "all" } },
   "morning-report": { workflow: "morning-report.yml", inputs: { edition: "morning" } },
@@ -106,7 +106,10 @@ export const SCHEDULED_JOBS = {
   "second-wave-backup": { workflow: "second-wave-exp.yml", inputs: { slot: "backup" } },
   // 金价看板（2026-11-30，先上 Exp）：COMEX 收盘后，北京时间周二至周六 07:50 主取、09:10 备援
   "gold-primary": { workflow: "gold.yml", inputs: { slot: "primary" } },
-  "gold-backup": { workflow: "gold.yml", inputs: { slot: "backup" } }
+  "gold-backup": { workflow: "gold.yml", inputs: { slot: "backup" } },
+  // 事件看板（2026-12-01 先上 Exp）：北京时间工作日 16:20 主取、18:20 备援
+  "events-primary": { workflow: "events.yml", inputs: { slot: "primary" } },
+  "events-backup": { workflow: "events.yml", inputs: { slot: "backup" } }
 };
 
 // 排队中（还没开始跑）的状态。正在跑的（in_progress）不算：新任务排在它后面不会挤掉任何人。
@@ -135,6 +138,19 @@ export async function dispatchScheduled(job) {
     body: { ref: "main", ...(inputs ? { inputs } : {}) }
   });
   return { job, workflow, dispatched: true, dispatchedAt: new Date().toISOString() };
+}
+
+/**
+ * 事件看板后台登记 / 取消登记（2026-12-01）：手动运行 events.yml，由工作流改写 events-data 分支的 registry.json 并建卡。
+ * Exp 部署（VERCEL_GIT_COMMIT_REF=exp）在 exp 分支上运行，其余在 main 上运行。
+ */
+export async function dispatchEventsRegistry({ op, keyword = "", indexCode = "", id = "" }) {
+  const ref = process.env.VERCEL_GIT_COMMIT_REF === "exp" ? "exp" : "main";
+  await github(`/repos/${REPO}/actions/workflows/events.yml/dispatches`, {
+    method: "POST",
+    body: { ref, inputs: { slot: "primary", op, keyword, index_code: indexCode, id } }
+  });
+  return { dispatched: true, ref, dispatchedAt: new Date().toISOString() };
 }
 
 /** 数据分支最新提交（读快照时按提交读取，绕开 raw.githubusercontent.com 约 5 分钟的缓存）。 */
