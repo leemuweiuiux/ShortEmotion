@@ -1,5 +1,5 @@
 // 金价看板详情页 /gold（2026-11-30 先上 Exp）：读 /api/gold（每日早上生成的快照，不调用 Wind）。
-// 概览（COMEX / Au9999 / 沪金、4 周涨跌概率与大概率区间、信号）、走势与预测、本期预测对照、内外价差、驱动因子与因子敏感度；导出长图 / 小卡。
+// 概览（COMEX / Au9999 / 沪金、4 周涨跌概率与大概率区间、信号）、走势与预测、近期趋势对照、内外价差、驱动因子与因子敏感度；导出长图 / 小卡。
 // 字号与站内一致：卡片标题 15px、指标数字 17px、正文 12–13px；图表按容器实际宽度绘制，坐标文字 11px 不被缩小。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
@@ -216,7 +216,7 @@ function trendChart(width) {
   });
 }
 
-// ── 本期预测对照：冻结时的路径与区间 + 之后每天的实际价 ──
+// ── 近期趋势对照：最近一次预测的路径与区间 + 之后每天的实际价（对用户不提「冻结」，只说预测时间）──
 function trackChart(width) {
   const f = data.forecast;
   const start = Date.parse(`${f.startDate}T00:00:00Z`);
@@ -242,20 +242,33 @@ function trackChart(width) {
     lines: [{ values: expected, color: GOLD, dash: true }, { values: actual, color: "ink", connect: true, width: 1.8 }],
     band: { low, high },
     notes: [{ i: lastK, v: actual[lastK], text: `实际 ${fmt(actual[lastK], 0)}`, color: "ink", below: actual[lastK] < expected[lastK] }],
-    labels: [`${md(f.startDate)} 冻结`, `${md(f.targetDate)} 到期`]
+    labels: [`${md(f.startDate)} 收盘`, `${md(f.targetDate)} 目标日`]
   });
 }
 function trackMarkup(width) {
   const f = data.forecast;
   if (!f) return '<div class="empty">本周预测尚未生成</div>';
   return `<div class="gd-chart">${trackChart(width)}</div>
-    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-mean"></i>冻结时的预测路径</span><span><i class="gd-l-band"></i>大概率区间</span></div>
+    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-mean"></i>预测路径</span><span><i class="gd-l-band"></i>大概率区间</span></div>
     <div class="gd-kpis">
-      <div><span>${md(f.startDate)} 冻结价</span><b>${fmt(f.startPrice, 1)}</b></div>
+      <div><span>预测时金价</span><b>${fmt(f.startPrice, 1)}</b></div>
       <div><span>今日实际</span><b>${fmt(f.actual, 1)}</b></div>
       <div><span>偏离预测路径</span><b class="${tone(f.deviationPct)}">${signed(f.deviationPct)}</b></div>
     </div>
-    <p class="gd-line">本期判断<b class="${directionTone(f.direction)}">${esc(f.direction)}</b>（上涨 ${pct(f.pUp)}），已走过 ${Math.round((f.elapsed || 0) * 100)}%，${md(f.targetDate)} 到期。</p>`;
+    <p class="gd-line">本次判断<b class="${directionTone(f.direction)}">${esc(f.direction)}</b>（上涨 ${pct(f.pUp)}），已走过 ${Math.round((f.elapsed || 0) * 100)}%，${md(f.targetDate)} 为目标日${hitText() ? `；${hitText()}` : ""}。</p>`;
+}
+// 预测生成时间（北京时间）；旧数据没有生成时间时只显示日期
+function forecastTime(f) {
+  if (!f.frozenAt) return md(f.startDate);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(f.frozenAt)).map(({ type, value }) => [type, value]));
+  return `${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
+}
+// 过往预测的方向命中：有到期记录用实际记录，否则用回测
+function hitText() {
+  if (ok(data.liveHitRate) && data.liveSamples) return `过往预测方向命中 ${pct(data.liveHitRate)}（${data.liveSamples} 次）`;
+  if (data.model?.ready && ok(data.model.backtestHitRate)) return `历史回测方向命中 ${pct(data.model.backtestHitRate)}`;
+  return "";
 }
 function historyMarkup() {
   return (data.history || []).map((item) => `<li>
@@ -264,9 +277,7 @@ function historyMarkup() {
       <em class="${item.hit ? "up-text" : "down-text"}">${item.hit ? "命中" : "未中"}</em></li>`).join("");
 }
 function renderTrack() {
-  const live = ok(data.liveHitRate) && data.liveSamples ? `实盘命中 ${pct(data.liveHitRate)}（${data.liveSamples} 期）` : "";
-  const back = data.model?.ready && ok(data.model.backtestHitRate) ? `回测方向命中 ${pct(data.model.backtestHitRate)}` : "";
-  $("gd-hit").textContent = live || back || "—";
+  $("gd-hit").textContent = data.forecast ? `预测时间 ${forecastTime(data.forecast)}` : "—";
   $("gd-track").innerHTML = trackMarkup(widthOf("gd-track"));
   $("gd-history").innerHTML = historyMarkup();
 }
@@ -394,7 +405,7 @@ window.addEventListener("resize", () => {
 });
 
 // ── 导出（长图直接分享/下载，小卡先预览）──
-// 长图：概览、走势与预测、本期预测对照、内外价差、驱动因子与因子敏感度；小卡：概览、走势与预测、本期预测对照、因子敏感度各一张
+// 长图：概览、走势与预测、本期趋势对照、内外价差、驱动因子与因子敏感度；小卡：概览、走势与预测、近期趋势对照、因子敏感度各一张
 let exporting = false;
 const goldAsof = () => asofLabel({ at: data.meta?.generatedAt, day: data.meta?.tradeDate, closed: true });
 const footer = () => exportFooter({ title: "Market Emotion · 金价", line: "按利率、美元、油价推算金价未来 4 周的方向，每天用实际金价检验", note: "仅供研究，不构成投资建议。" });
@@ -406,7 +417,7 @@ function exportSection(title, markup) {
 }
 const exportOverview = () => exportSection("今日概览", overviewMarkup() + (data.forecast ? `<p class="gd-line">当前提示：<b>${esc(signalLabel(data.forecast.signal))}</b></p>` : ""));
 const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart">${trendChart(EXPORT_WIDTH)}</div><div class="gd-legend"><span><i class="gd-l-price"></i>COMEX 金价</span><span><i class="gd-l-fair"></i>合理价</span><span><i class="gd-l-band"></i>4 周大概率区间</span></div>`);
-const exportTrack = () => exportSection("本期预测对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
+const exportTrack = () => exportSection("近期趋势对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
 const exportSens = () => {
   const factor = data.sensitivity?.factors?.find((f) => f.key === (sensKey || data.sensitivity.defaultKey));
   return factor ? exportSection(`因子敏感度 · ${factor.name}`, sensMarkup(factor, EXPORT_WIDTH)) : null;
@@ -436,7 +447,7 @@ async function runExport(kind) {
       toast("长图已生成");
     } else {
       const cards = [{ title: "今日概览", section: exportOverview() }, { title: "走势与预测", section: exportTrend() }];
-      if (data.forecast) cards.push({ title: "本期预测对照", section: exportTrack() });
+      if (data.forecast) cards.push({ title: "近期趋势对照", section: exportTrack() });
       const sens = exportSens();
       if (sens) cards.push({ title: "因子敏感度", section: sens });
       const files = [];
@@ -469,7 +480,7 @@ $("gd-export").addEventListener("click", (event) => {
   const menu = document.createElement("div");
   menu.className = "export-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、走势与预测、预测对照、内外价差、驱动因子与敏感度，合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、预测对照、因子敏感度各一张</small></button>';
+  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、走势与预测、趋势对照、内外价差、驱动因子与敏感度，合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、趋势对照、因子敏感度各一张</small></button>';
   menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) void runExport(item.dataset.kind); });
   $("gd-export").parentElement.append(menu);
   $("gd-export").setAttribute("aria-expanded", "true");
