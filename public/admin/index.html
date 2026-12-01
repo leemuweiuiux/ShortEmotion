@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/shared/form.css?v=1">
   <link rel="stylesheet" href="/shared/date-range.css?v=1">
   <link rel="stylesheet" href="/account/account.css?v=14">
-  <link rel="stylesheet" href="/admin/admin.css?v=share-usage-1">
+  <link rel="stylesheet" href="/admin/admin.css?v=events-1">
   <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
 </head>
 <body class="sub-page admin-page wide-account wide-admin">
@@ -49,6 +49,7 @@
         <a href="#ledger" data-tab="ledger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分列表</a>
         <a href="#grant" data-tab="grant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分发放</a>
         <a href="#redemption" data-tab="redemption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5zM14 5v2m0 4v2m0 4v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>兑换码管理</a>
+        <a href="#events" data-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7M17 14l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>事件登记</a>
       </nav>
       <a class="admin-menu-back" href="/home">返回首页</a>
     </div>
@@ -200,6 +201,27 @@
         <button id="grant-undo" class="btn-secondary" type="button">撤销</button>
       </section>
     </div>
+    <div id="tab-events" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span id="events-meta" class="admin-muted">—</span><button id="events-reload" type="button" class="btn-secondary">重新读取</button></div>
+      <section class="sub-card">
+        <div class="section-title">新闻发现的候选事件</div>
+        <p class="admin-muted">每个交易日收盘后从新闻中发现、尚未登记的题材。登记后几分钟内出现在事件看板，之后每天盘后自动更新。</p>
+        <div id="events-candidates" class="ev-admin-list"></div>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">手动登记</div>
+        <form id="events-manual" class="ev-admin-actions">
+          <input id="events-keyword" class="se-input" maxlength="20" placeholder="题材名称，如 储能">
+          <input id="events-code" class="se-input" maxlength="16" placeholder="题材指数代码，如 884036.WI">
+          <button class="btn-primary" type="submit">登记跟踪</button>
+        </form>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">后台已登记的事件</div>
+        <div id="events-registered"></div>
+        <details id="events-errors" class="admin-details" hidden></details>
+      </section>
+    </div>
     <div id="tab-redemption" class="admin-panel" hidden>
       <div class="admin-toolbar"><span class="admin-muted">生成兑换码后可直接分享链接、文案或卡片图片</span><button id="code-new" type="button" class="btn-primary">生成兑换码</button></div>
       <section class="sub-card">
@@ -280,6 +302,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/short-emotion/vendor/qrcode-generator.js" defer></script>
   <script src="/short-emotion/vendor/html-to-image.js" defer></script>
-  <script type="module" src="/admin/admin.js?v=9"></script>
+  <script type="module" src="/admin/admin.js?v=10"></script>
 </body>
 </html>

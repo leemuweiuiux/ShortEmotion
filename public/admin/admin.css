@@ -223,3 +223,11 @@
 .cc-foot { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .code-export-host { position: fixed; top: 0; left: -10000px; pointer-events: none; }
 .admin-toolbar .btn-primary { flex: none; white-space: nowrap; }
+/* 事件登记（2026-12-01） */
+.ev-admin-list { display: grid; gap: 10px; margin-top: 10px; }
+.ev-admin-cand { padding: 10px 12px; border: 1px dashed var(--border); }
+.ev-admin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.ev-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ev-admin-actions .se-input { flex: 1 1 180px; min-width: 0; }
+.ev-admin-btn { flex: none; }
+.admin-table .ev-admin-btn { min-height: 28px; padding: 2px 10px; font-size: 12px; }

@@ -8,7 +8,7 @@ import { duePlan } from "../api/_lib/short-emotion/schedule.js";
 
 const root = resolve(import.meta.dirname, "..");
 // 准点定时分散在几个迁移文件里（短线情绪与早报、午间看点），合起来看
-const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql"]
+const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql", "20261201030000_events_cron.sql"]
   .map((name) => readFileSync(resolve(root, "supabase/migrations", name), "utf8")).join("\n");
 const SECRET = "test-cron-secret";
 
@@ -239,6 +239,14 @@ describe("Supabase 准点定时表", () => {
     expect(triggersFor("gold-primary")).toEqual(days.map((day) => `${day} 07:50`).sort());
     expect(triggersFor("gold-backup")).toEqual(days.map((day) => `${day} 09:10`).sort());
     expect(SCHEDULED_JOBS["gold-backup"]).toEqual({ workflow: "gold.yml", inputs: { slot: "backup" } });
+  });
+
+  it("事件看板：北京时间周一至周五 16:20 主取、18:20 备援，定时取 main 的脚本", () => {
+    expect(triggersFor("events-primary")).toEqual(WEEKDAYS.map((day) => `${day} 16:20`).sort());
+    expect(triggersFor("events-backup")).toEqual(WEEKDAYS.map((day) => `${day} 18:20`).sort());
+    expect(SCHEDULED_JOBS["events-backup"]).toEqual({ workflow: "events.yml", inputs: { slot: "backup" } });
+    const workflow = readFileSync(resolve(root, ".github/workflows/events.yml"), "utf8");
+    expect(workflow).toContain("ref: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}");
   });
 
   it("调用正式网址的 /api/cron，密钥从 Vault 读取、不写进仓库", () => {

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>金价 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色主题与红涨/绿涨配色（twsvp_*）。
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      if (get("twsvp_price_scheme") === "green_up") {
+        root.style.setProperty("--price-up", "#76BB40");
+        root.style.setProperty("--price-down", "#FF4015");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+  <script defer src="/shared/usage.js?v=3"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=4">
+  <link rel="stylesheet" href="/gold/gold.css?v=2">
+</head>
+<body class="wide-page wide-gold">
+  <div class="app-shell">
+    <nav class="nav" aria-label="页面导航">
+      <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
+      <div class="nav-title">金价</div>
+    </nav>
+    <main class="gd-page">
+      <section class="card" aria-labelledby="gd-title">
+        <div class="card-head"><h1 id="gd-title" class="card-title">金价看板</h1><div class="gd-head-actions"><span id="gd-signal" class="pill gd-signal" hidden></span><span id="gd-date" class="pill">读取中</span><div class="gd-share-wrap"><button id="gd-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
+        <p class="card-desc">按利率、美元、油价等驱动因子推算金价未来 4 周的方向，每天用实际金价检验。</p>
+        <div id="gd-overview"><div class="loading">读取中…</div></div>
+      </section>
+      <section class="card" aria-labelledby="gd-chart-title">
+        <div class="card-head"><h2 id="gd-chart-title" class="card-title">走势与预测</h2></div>
+        <p class="card-desc">COMEX 金价近半年周线、模型合理价，以及未来 4 周的大概率区间。</p>
+        <div id="gd-chart" class="gd-chart"></div>
+        <div class="gd-legend"><span><i class="gd-l-price"></i>COMEX 金价</span><span><i class="gd-l-fair"></i>合理价</span><span><i class="gd-l-band"></i>4 周大概率区间</span></div>
+      </section>
+      <section class="card" aria-labelledby="gd-track-title">
+        <div class="card-head"><h2 id="gd-track-title" class="card-title">近期趋势对照</h2><span id="gd-hit" class="pill"></span></div>
+        <p class="card-desc">最近一次预测与之后实际金价的走势对照。</p>
+        <div id="gd-track" class="gd-track"><div class="loading">读取中…</div></div>
+        <ol id="gd-history" class="gd-history"></ol>
+      </section>
+      <section class="card" aria-labelledby="gd-premium-title">
+        <div class="card-head"><h2 id="gd-premium-title" class="card-title">内外价差</h2></div>
+        <p class="card-desc">上金所 Au9999 与 COMEX 折人民币对比，溢价拆成黄金本身的供需与人民币汇率两部分。</p>
+        <div id="gd-premium-kpis" class="gd-kpis"></div>
+        <div id="gd-premium-chart" class="gd-chart gd-chart-sm"></div>
+        <div class="gd-legend"><span><i class="gd-l-au"></i>Au9999</span><span><i class="gd-l-price"></i>COMEX 折人民币</span></div>
+        <div id="gd-spread-chart" class="gd-chart gd-chart-xs"></div>
+        <div class="gd-legend"><span><i class="gd-l-supply"></i>黄金供需溢价</span><span><i class="gd-l-fx"></i>汇率分歧</span><span>近 5 日均</span></div>
+      </section>
+      <section class="card" aria-labelledby="gd-factor-title">
+        <div class="card-head"><h2 id="gd-factor-title" class="card-title">驱动因子</h2></div>
+        <p class="card-desc">近 4 周各因子的变化，以及它们把合理价往哪个方向推。</p>
+        <ol id="gd-factors" class="gd-factors"></ol>
+        <div class="gd-sens-head"><h3 class="gd-sub">因子敏感度</h3><div id="gd-sens-tabs" class="gd-seg" role="group" aria-label="选择因子"></div></div>
+        <p class="gd-line gd-muted">每点为一周：横轴是因子近 4 周的变化，纵轴是金价近 4 周的涨跌；深色为近半年。</p>
+        <div id="gd-sens"></div>
+        <h3 class="gd-sub">中国央行黄金储备变动（月）</h3>
+        <div id="gd-pboc" class="gd-chart gd-chart-xs"></div>
+      </section>
+      <section class="card">
+        <details class="gd-help">
+          <summary>怎么看</summary>
+          <ul>
+            <li><b>上涨 / 下跌概率</b>：模型对 4 周后金价高于或低于当前价的判断；在 45%–55% 之间时视为方向不明。</li>
+            <li><b>大概率区间</b>：4 周后金价有一半机会落在这个区间里，宽度取自金价近期的实际波动。</li>
+            <li><b>合理价</b>：按当前利率、美元、油价推算的金价水平；实际价高于合理价，说明情绪或持仓在推升。</li>
+            <li><b>机会 / 风险</b>：金价明显跑出预测路径时给出。驱动因子没变而价格偏离，更像错价；驱动因子已变，说明预测前提变了。</li>
+            <li><b>因子敏感度</b>：看因子变化多少、金价通常跟着变多少；相关性弱时说明这段时间金价不太跟这个因子走。情景表已扣除其他因子的影响。</li>
+            <li><b>内外价差</b>：国内金价偏贵，可能是国内买盘强（黄金供需溢价），也可能是人民币走弱（汇率分歧）。</li>
+          </ul>
+        </details>
+      </section>
+      <footer class="legal"><p>仅用于研究与情绪观察，不构成投资建议。</p></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/shared/global-header.js?v=9"></script>
+  <script type="module" src="/gold/gold.js?v=3"></script>
+</body>
+</html>
