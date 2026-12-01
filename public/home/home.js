@@ -454,6 +454,50 @@ async function loadSecondWave() {
   }
 }
 
+// ── 金价（题材页，2026-11-30 上 Exp，2026-12-01 上主站）：当前金价 + 4 周上涨/下跌概率 ──
+async function loadGold() {
+  try {
+    const { response, payload } = await request("/api/gold?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取金价");
+    const num = (value, digits) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : "—");
+    const share = (value) => (Number.isFinite(Number(value)) ? `${Math.round(value * 100)}%` : "—");
+    $("#gold-home-comex").textContent = num(payload.price?.comex?.price, 1);
+    $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
+    $("#gold-home-up").textContent = payload.model?.ready ? share(payload.model.pUp) : "—";
+    $("#gold-home-down").textContent = payload.model?.ready ? share(payload.model.pDown) : "—";
+    renderAsof($("#gold-home-pill"), { at: payload.meta?.generatedAt, day: payload.meta?.tradeDate, closed: true }, { fallback: "—" });
+    const signal = payload.signal?.signal;
+    $("#gold-home-note").textContent = payload.model?.ready
+      ? `${payload.model.direction || ""} · 4 周大概率区间 ${num(payload.model.low, 0)}–${num(payload.model.high, 0)} 美元${signal && signal !== "中性" ? ` · 当前提示：${signal}` : ""}`
+      : "预测模型尚未就绪";
+  } catch (error) {
+    $("#gold-home-pill").textContent = "—";
+    $("#gold-home-note").textContent = error.message || "暂时无法读取金价";
+  }
+}
+
+// ── 事件进程（题材页，2026-12-01 上 Exp 与主站）：各阶段数量 + 落地 / 发酵中的事件 ──
+async function loadEvents() {
+  const box = $("#ev-home-body");
+  try {
+    const { response, payload } = await request("/api/events?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取事件");
+    const phase = payload.summary?.byPhase || {};
+    for (const key of ["spread", "land", "expect", "verify"]) $(`#ev-home-${key}`).textContent = phase[key] ?? "—";
+    renderAsof($("#ev-home-pill"), { at: payload.generatedAt, day: payload.day, closed: true }, { fallback: "—" });
+    const pct = (value) => (Number.isFinite(Number(value)) ? `${value > 0 ? "+" : ""}${Number(value).toFixed(2)}%` : "—");
+    const distance = (item) => (item.endDate ? (item.daysToStart > 0 ? `距开幕 ${item.daysToStart} 天` : item.daysAfter != null ? `已闭幕 ${item.daysAfter} 天` : "会期内") : item.daysElapsed >= 0 ? `已运行 ${item.daysElapsed} 天` : "");
+    const rows = (payload.active || []).slice(0, 4).map((item) => `<li><a class="home-preview-link" href="/events" aria-label="查看${esc(item.title)}"><b>${esc(item.title)}</b><strong class="${Number(item.changePct) > 0 ? "up-text" : Number(item.changePct) < 0 ? "down-text" : ""}">${esc(pct(item.changePct))}</strong><small>${esc(item.phase)}${distance(item) ? ` · ${esc(distance(item))}` : ""}</small></a></li>`);
+    const next = (payload.upcoming || [])[0];
+    box.innerHTML = rows.length
+      ? `<ol class="home-anomaly-list">${rows.join("")}</ol>`
+      : `<p class="card-desc">暂无落地或发酵中的事件${next ? `；${esc(next.title)}距开幕 ${esc(next.daysToStart)} 天` : ""}</p>`;
+  } catch (error) {
+    $("#ev-home-pill").textContent = "—";
+    box.innerHTML = `<p class="card-desc">${esc(error.message || "暂时无法读取事件")}</p>`;
+  }
+}
+
 // 只加载本页有的卡（whenNearViewport 拿到 null 会立即加载，所以先判断）
 if (linkageCard) whenNearViewport(linkageCard, loadGlobalLinkageCard);
 
@@ -498,4 +542,12 @@ if (etfHomeButton) etfHomeButton.addEventListener('click',async()=>{
 if (etfHomeButton) {
   whenNearViewport($("#etf-home-card"),loadEtfHome);
   addEventListener('pageshow',event=>{if(event.persisted)loadEtfHome();});
+}
+if ($("#gold-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+  $("#gold-card").hidden = false;
+  whenNearViewport($("#gold-card"), loadGold);
+}
+if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+  $("#events-card").hidden = false;
+  whenNearViewport($("#events-card"), loadEvents);
 }

@@ -2,6 +2,7 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { initRedemption } from '../public/admin/redemption.js';
+import { initEvents } from '../public/admin/events.js';
 import { paidCardsHtml, BALANCE_BUCKETS } from '../public/admin/overview.js';
 import { buildUsageTree, usageRowsHtml } from '../public/admin/usage-tree.js';
 const html = readFileSync('public/admin/index.html','utf8');
@@ -11,7 +12,7 @@ afterEach(()=>{vi.unstubAllGlobals();document.documentElement.innerHTML='';});
 it('概览完整初始化并切换兑换码管理，六卡与六档均可渲染',async()=>{
  vi.stubGlobal('fetch',vi.fn(async url=>Response.json(String(url).includes('redemption-list')?{ok:true,rows:[]}:{generatedAt:'2026-11-05T02:00:00Z',paidFeatures:[],usage:{rows:[]},balances:{accounts:0},points:{},limits:{maxAmount:1000,dailyLimit:50,undoMinutes:10}})));
  const source=readFileSync('public/admin/admin.js','utf8').replace(/^import .*;\n/gm,'');
- new Function('paidCardsHtml','BALANCE_BUCKETS','initRedemption','buildUsageTree','usageRowsHtml','openDateRange','rangeLabel',source)(paidCardsHtml,BALANCE_BUCKETS,initRedemption,buildUsageTree,usageRowsHtml,()=>{},()=>null);
+ new Function('paidCardsHtml','BALANCE_BUCKETS','initRedemption','initEvents','buildUsageTree','usageRowsHtml','openDateRange','rangeLabel',source)(paidCardsHtml,BALANCE_BUCKETS,initRedemption,initEvents,buildUsageTree,usageRowsHtml,()=>{},()=>null);
  await vi.waitFor(()=>expect($('#paid-features').children.length).toBe(6));
  expect($('#balance-bars').children.length).toBe(6);
  document.querySelector('[data-tab="redemption"]').click();
