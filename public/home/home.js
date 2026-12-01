@@ -463,13 +463,18 @@ async function loadGold() {
     const share = (value) => (Number.isFinite(Number(value)) ? `${Math.round(value * 100)}%` : "—");
     $("#gold-home-comex").textContent = num(payload.price?.comex?.price, 1);
     $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
-    $("#gold-home-up").textContent = payload.model?.ready ? share(payload.model.pUp) : "—";
-    $("#gold-home-down").textContent = payload.model?.ready ? share(payload.model.pDown) : "—";
-    renderAsof($("#gold-home-pill"), { at: payload.meta?.generatedAt, day: payload.meta?.tradeDate, closed: true }, { fallback: "—" });
-    const signal = payload.signal?.signal;
-    $("#gold-home-note").textContent = payload.model?.ready
-      ? `${payload.model.direction || ""} · 4 周大概率区间 ${num(payload.model.low, 0)}–${num(payload.model.high, 0)} 美元${signal && signal !== "中性" ? ` · 当前提示：${signal}` : ""}`
-      : "预测模型尚未就绪";
+    // 题材页卡片显示固化的那份预测（2026-12-01）；更新时间不套用 A 股的「盘中 / 已收盘」
+    const f = payload.forecast;
+    const src = f || (payload.model?.ready ? payload.model : null);
+    $("#gold-home-up").textContent = src ? share(src.pUp) : "—";
+    $("#gold-home-down").textContent = src ? share(1 - src.pUp) : "—";
+    const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
+    const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
+    $("#gold-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
+    const md = (day) => String(day || "").slice(5);
+    $("#gold-home-note").textContent = f
+      ? `${f.direction || ""} · 目标 ${num(f.mean, 0)}（${md(f.targetDate)} 到期）· 当前${f.inRange ? "在" : "不在"}预期范围内`
+      : src ? `${src.direction || ""} · 下一期预测尚未生成` : "预测模型尚未就绪";
   } catch (error) {
     $("#gold-home-pill").textContent = "—";
     $("#gold-home-note").textContent = error.message || "暂时无法读取金价";
