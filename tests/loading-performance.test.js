@@ -104,14 +104,15 @@ describe('homepage loading',()=>{
     expect(dom.document.querySelector('#mini-secondwave').hidden).toBe(true);
     expect(dom.document.querySelectorAll('#home-minis button').length).toBe(0);
   });
-  it('题材页只加载题材异动与涨停情绪',async()=>{
+  it('题材页只加载题材异动与资金流向',async()=>{
     const calls=await loadPage('themes');
-    expect(calls.sort()).toEqual(['/api/limitup?resource=summary','/api/short-emotion?market=cn&resource=anomalies&preview=1']);
+    expect(calls.sort()).toEqual(['/api/sectorflow?resource=summary','/api/short-emotion?market=cn&resource=anomalies&preview=1']);
   });
-  it('资金页加载资金流向与全球联动，不加载情绪与题材',async()=>{
+  it('市场页加载涨停情绪与全球联动，不加载情绪、题材与资金流向',async()=>{
     const calls=await loadPage('funds');
-    expect(calls).toEqual(expect.arrayContaining(['/api/sectorflow?resource=summary','/api/short-emotion?market=cn&resource=global-linkage']));
+    expect(calls).toEqual(expect.arrayContaining(['/api/limitup?resource=summary','/api/short-emotion?market=cn&resource=global-linkage']));
     expect(calls).not.toContain('/api/short-emotion?market=cn&resource=emotion');
+    expect(calls).not.toContain('/api/sectorflow?resource=summary');
   });
   it('keeps ranking and total count while omitting heavy theme details',()=>{
     const items=Array.from({length:6},(_,i)=>({name:`题材${i}`,score:90-i,signals:['news'],limitStocks:[{code:'x'}],news:['large body']}));
