@@ -23,6 +23,21 @@ describe("网址：介绍页、登录页与看板", () => {
     }
   });
 
+  it("底部 Tab 按 市场 → 题材 → 个股 排（2026-12-02）：资金流向在题材页，涨停情绪与金价在市场页", () => {
+    const tabs = readFileSync(resolve(root, "public/shared/primary-tabs.js"), "utf8");
+    const order = ["/home", "/funds", "/themes", "/watchlist", "/account"].map((href) => tabs.indexOf(`["${href}"`));
+    expect(order.every((pos, i) => pos > 0 && (i === 0 || pos > order[i - 1]))).toBe(true);
+    expect(tabs).toContain('["/funds", "市场"');
+    expect(tabs).not.toContain('"资金"');
+    const themes = readFileSync(resolve(root, "public/themes/index.html"), "utf8");
+    const market = readFileSync(resolve(root, "public/funds/index.html"), "utf8");
+    for (const id of ["anomaly-card", "sectorflow-card", "secondwave-card", "events-card"]) expect(themes).toContain(`id="${id}"`);
+    for (const id of ["limitup-card", "gold-card"]) expect(themes).not.toContain(`id="${id}"`);
+    for (const id of ["limitup-card", "etf-home-card", "global-linkage-card", "qdii-card", "gold-card"]) expect(market).toContain(`id="${id}"`);
+    expect(market).not.toContain('id="sectorflow-card"');
+    expect(market).toContain('<div class="nav-title">市场</div>');
+  });
+
   it("介绍页底部是「登录」按钮，指向 /login", () => {
     const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     expect(html).toMatch(/<a class="drawer-cta" href="\/login">登录<\/a>/);
