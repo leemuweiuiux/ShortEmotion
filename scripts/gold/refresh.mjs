@@ -166,8 +166,9 @@ try {
 }
 
 if (!(cache.series.comex?.length > 0)) throw new Error(`COMEX 黄金没有数据，未发布\n${failures.join("\n")}`);
-const { snapshot, forecasts } = buildGold({ series: cache.series, pboc: cache.pboc, forecasts: cache.forecasts || [], generatedAt: new Date().toISOString() });
+const { snapshot, forecasts, weekly } = buildGold({ series: cache.series, pboc: cache.pboc, forecasts: cache.forecasts || [], weekly: cache.weekly || [], generatedAt: new Date().toISOString() });
 cache.forecasts = forecasts;
+cache.weekly = weekly;
 snapshot.meta.failures = failures;
 snapshot.meta.points = Object.fromEntries(Object.entries(cache.series).map(([key, bars]) => [key, bars.length]));
 

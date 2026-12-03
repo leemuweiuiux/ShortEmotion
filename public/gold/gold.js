@@ -30,12 +30,12 @@ function palette() {
 const colorOf = (name, c) => (name === "ink" ? c.ink : name === "muted" ? c.muted : name || c.ink);
 
 // 折线图：按实际像素宽度绘制。lines = [{ values, color, dash, connect }]，band = { low, high }，notes = [{ i, v, text }]
-function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "", xs = null }) {
+function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "", xs = null, ranges = [] }) {
   const c = palette();
   const W = Math.max(280, Math.round(width));
   const H = height;
   const pad = { l: 2, r: 46, t: 12, b: 20 };
-  const all = [...lines.flatMap((line) => line.values), ...(band ? [...band.low, ...band.high] : []), ...(zero ? [0] : [])].filter(ok).map(Number);
+  const all = [...lines.flatMap((line) => line.values), ...(band ? [...band.low, ...band.high] : []), ...ranges.flatMap((r) => [r.low, r.high]), ...(zero ? [0] : [])].filter(ok).map(Number);
   if (!all.length) return '<div class="empty">暂无数据</div>';
   let min = Math.min(...all);
   let max = Math.max(...all);
@@ -74,6 +74,15 @@ function lineChart({ width, height = 190, lines, band, notes = [], labels = [], 
   }
   for (const line of lines) {
     svg += `<path d="${path(line.values, line.connect)}" fill="none" stroke="${colorOf(line.color, c)}" stroke-width="${line.width || 1.6}" ${line.dash ? 'stroke-dasharray="4 3"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  // ranges：在某一点画竖线区间（如每周预测到期日的大概率区间）与目标点
+  for (const r of ranges) {
+    if (!ok(r.low) || !ok(r.high)) continue;
+    const rx = x(r.i).toFixed(1);
+    const color = colorOf(r.color, c);
+    svg += `<line x1="${rx}" x2="${rx}" y1="${y(r.high).toFixed(1)}" y2="${y(r.low).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`;
+    for (const v of [r.low, r.high]) svg += `<line x1="${(x(r.i) - 3).toFixed(1)}" x2="${(x(r.i) + 3).toFixed(1)}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${color}" stroke-width="1.2"/>`;
+    if (ok(r.v)) svg += `<circle cx="${rx}" cy="${y(r.v).toFixed(1)}" r="2.5" fill="${color}"/>`;
   }
   for (const note of notes) {
     if (!ok(note.v)) continue;
@@ -280,26 +289,58 @@ function trackChart(width) {
     if (k >= 0 && k <= days) actual[k] = point.c;
   }
   const lastK = actual.reduce((acc, v, k) => (ok(v) ? k : acc), 0);
+  // 每周的 1 周预测（红色）：从当周起点价走到下周一目标价，到期日画大概率区间
+  const red = palette().up;
+  const weekLines = [];
+  const ranges = [];
+  for (const w of weeklyItems()) {
+    const k0 = Math.round((dayTime(w.startDate) - start) / DAY_MS);
+    const k1 = Math.round((dayTime(w.targetDate) - start) / DAY_MS);
+    if (k1 <= k0 || k0 < 0 || k1 > days) continue;
+    const values = Array(days + 1).fill(null);
+    for (let k = k0; k <= k1; k += 1) values[k] = Math.exp(Math.log(w.startPrice) + (Math.log(w.mean) - Math.log(w.startPrice)) * ((k - k0) / (k1 - k0)));
+    weekLines.push({ values, color: red, width: 1.4 });
+    ranges.push({ i: k1, low: w.low, high: w.high, v: w.mean, color: red });
+  }
   return lineChart({
     width,
-    height: 170,
-    lines: [{ values: expected, color: GOLD, dash: true }, { values: actual, color: "ink", connect: true, width: 1.8 }],
+    height: 190,
+    lines: [{ values: expected, color: GOLD, dash: true }, ...weekLines, { values: actual, color: "ink", connect: true, width: 1.8 }],
+    ranges,
     band: { low, high },
     notes: [{ i: lastK, v: actual[lastK], text: `实际 ${fmt(actual[lastK], 0)}`, color: "ink", below: actual[lastK] < expected[lastK] }],
     labels: [`${md(f.startDate)} 收盘`, `${md(f.targetDate)} 目标日`]
   });
 }
+// 近期趋势对照：红色专指每周的 1 周预测，本卡不再用红绿表示涨跌（2026-12-03）
+const weeklyItems = () => data.weekly?.items || [];
+function weeklyMarkup() {
+  const items = weeklyItems();
+  if (!items.length) return '<p class="gd-line gd-muted">每周预测：每周一收盘后固化一份，看到下周一；本期从下一周开始。</p>';
+  const rows = items.map((w) => `<tr>
+      <td>${md(w.startDate)}→${md(w.targetDate)}</td>
+      <td>${fmt(w.startPrice, 0)}→<b class="gd-week">${fmt(w.mean, 0)}</b></td>
+      <td>${fmt(w.actual, 0)}${w.matured ? "" : "<small>最新</small>"}</td>
+      <td>${signed(w.deviationPct)}</td>
+      <td>${w.matured ? (w.hit ? "命中" : "未中") : "进行中"}</td></tr>`).join("");
+  const weekly = data.weekly || {};
+  const rate = ok(weekly.hitRate) && weekly.samples ? `每周预测方向命中 ${pct(weekly.hitRate)}（${weekly.samples} 次）`
+    : ok(weekly.backtestHitRate) ? `每周预测历史回测方向命中 ${pct(weekly.backtestHitRate)}` : "";
+  return `<table class="gd-weeks"><thead><tr><th>周期</th><th>起点→一周目标</th><th>实际</th><th>偏移</th><th>方向</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="gd-line gd-muted">偏移：到期的按目标日收盘对比一周目标；进行中的按最新价对比当天预测路径。${rate ? rate + "。" : ""}</p>`;
+}
 function trackMarkup(width) {
   const f = data.forecast;
-  if (!f) return '<div class="empty">本周预测尚未生成</div>';
+  if (!f) return '<div class="empty">本期预测尚未生成</div>';
   return `<div class="gd-chart">${trackChart(width)}</div>
-    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-mean"></i>预测路径</span><span><i class="gd-l-band"></i>大概率区间</span></div>
+    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-mean"></i>4 周预测</span><span><i class="gd-l-band"></i>大概率区间</span><span><i class="gd-l-week"></i>每周预测</span></div>
     <div class="gd-kpis">
       <div><span>预测时金价</span><b>${fmt(f.startPrice, 1)}</b></div>
       <div><span>今日实际</span><b>${fmt(f.actual, 1)}</b></div>
-      <div><span>偏离预测路径</span><b class="${tone(f.deviationPct)}">${signed(f.deviationPct)}</b></div>
+      <div><span>偏离 4 周路径</span><b>${signed(f.deviationPct)}</b></div>
     </div>
-    <p class="gd-line">本次判断<b class="${directionTone(f.direction)}">${esc(f.direction)}</b>（上涨 ${pct(f.pUp)}），已走过 ${Math.round((f.elapsed || 0) * 100)}%，${md(f.targetDate)} 为目标日${hitText() ? `；${hitText()}` : ""}。</p>`;
+    <p class="gd-line">4 周判断<b>${esc(f.direction)}</b>（上涨 ${pct(f.pUp)}），已走过 ${Math.round((f.elapsed || 0) * 100)}%，${md(f.targetDate)} 为目标日${hitText() ? `；${hitText()}` : ""}。</p>
+    ${weeklyMarkup()}`;
 }
 // 预测生成时间（北京时间）；旧数据没有生成时间时只显示日期
 function forecastTime(f) {
@@ -317,8 +358,8 @@ function hitText() {
 function historyMarkup() {
   return (data.history || []).map((item) => `<li>
       <span>${md(item.startDate)} → ${md(item.targetDate)}<small>判断${esc(item.direction || (item.mean >= item.startPrice ? "上涨" : "下跌"))} · ${fmt(item.startPrice, 0)} → ${fmt(item.actual, 0)}</small></span>
-      <strong class="${tone(item.actual - item.startPrice)}">${signed((item.actual / item.startPrice - 1) * 100, 1)}</strong>
-      <em class="${item.hit ? "up-text" : "down-text"}">${item.hit ? "命中" : "未中"}</em></li>`).join("");
+      <strong>${signed((item.actual / item.startPrice - 1) * 100, 1)}</strong>
+      <em>${item.hit ? "命中" : "未中"}</em></li>`).join("");
 }
 function renderTrack() {
   $("gd-hit").textContent = data.forecast ? `预测时间 ${forecastTime(data.forecast)}` : "—";
