@@ -1637,9 +1637,11 @@ async function getDailyWindow(server, tool, code, { begin, end }, deadline, sign
     const data = await windCall(server, tool, {
       windcode: code, begin_date: begin, end_date: end, period: "1d", aftype: "0", issusp: "1"
     }, 0, Math.max(1, deadline - Date.now()), signal);
+    // 停牌日（issusp=1 会以前收价补一根、成交量为空）不是真实交易日：剔除后再算指标，
+    // 与常见行情软件的日 K 口径一致，也避免近 120 根里夹着停牌日就整份降级。
     const rows = cleanDailyRows(table(data)).filter(row => {
       const day = dailyRowDay(row);
-      return day >= begin && day <= end;
+      return day >= begin && day <= end && Number(row.VOLUME) > 0;
     });
     return [...new Map(rows.map(row => [dailyRowDay(row), row])).values()];
   } catch (error) {
