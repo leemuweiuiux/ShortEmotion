@@ -30,7 +30,7 @@ function palette() {
 const colorOf = (name, c) => (name === "ink" ? c.ink : name === "muted" ? c.muted : name || c.ink);
 
 // 折线图：按实际像素宽度绘制。lines = [{ values, color, dash, connect }]，band = { low, high }，notes = [{ i, v, text }]
-function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "" }) {
+function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "", xs = null }) {
   const c = palette();
   const W = Math.max(280, Math.round(width));
   const H = height;
@@ -43,7 +43,10 @@ function lineChart({ width, height = 190, lines, band, notes = [], labels = [], 
   const span = max - min;
   min -= span * 0.08; max += span * 0.08;
   const n = Math.max(...lines.map((line) => line.values.length), band ? band.low.length : 0);
-  const x = (i) => pad.l + (n <= 1 ? 0 : (i / (n - 1)) * (W - pad.l - pad.r));
+  // xs（可选）：每个点的实际时间，横轴按时间比例排，周线与日期不齐的预测节点可以放在同一张图
+  const x0 = xs ? xs[0] : 0;
+  const x1 = xs ? xs[xs.length - 1] : n - 1;
+  const x = (i) => pad.l + (x1 <= x0 ? 0 : (((xs ? xs[i] : i) - x0) / (x1 - x0)) * (W - pad.l - pad.r));
   const y = (v) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
   const path = (values, connect) => {
     let d = "";
@@ -195,7 +198,6 @@ function overviewMarkup() {
       <div><span>方向判断</span><b class="${directionTone(f.direction)}">${esc(f.direction || "—")}</b></div>
     </div>${forecastTable(f)}`;
     if (f.note) html += `<p class="gd-line gd-muted">${esc(f.note)}</p>`;
-    if (m.ready) html += `<p class="gd-line gd-muted">最新模型读数（每日更新，仅供参考）：合理价 ${fmt(m.fair, 0)}，当前${m.deviationPct >= 0 ? "高于" : "低于"}合理价 ${fmt(Math.abs(m.deviationPct), 1)}%。</p>`;
     return html;
   }
   if (!m.ready) return `${html}<p class="gd-line">${esc(m.reason || "预测模型尚未就绪")}</p>`;
@@ -212,37 +214,51 @@ function renderOverview() {
   }
 }
 
-// ── 走势与预测：近 26 周 + 未来 4 周 ──
+// ── 走势与预测：近 26 周 + 本期预测（2026-12-03）──
+// 整个看板只有一份预测：未来段与「近期趋势对照」、概览、题材页卡片用同一份固化预测，
+// 从预测起点（起点价）走到到期日目标价，区间随时间展开；之后每天只多一个实际价，路径不重画。
+const DAY_MS = 86_400_000;
+const dayTime = (day) => Date.parse(`${String(day).slice(0, 10)}T00:00:00Z`);
+function forecastAt(f, time) {
+  const total = dayTime(f.targetDate) - dayTime(f.startDate);
+  const e = total > 0 ? Math.min(1, Math.max(0, (time - dayTime(f.startDate)) / total)) : 1;
+  const mean = Math.exp(Math.log(f.startPrice) + (Math.log(f.mean) - Math.log(f.startPrice)) * e);
+  const w = Z50 * f.sigma * Math.sqrt(e);
+  return { mean, low: mean * Math.exp(-w), high: mean * Math.exp(w) };
+}
 function trendChart(width) {
   const rows = data.fairSeries || [];
-  // 未来部分画固化的那份预测：从当前价走向目标价，剩余周数按到期日算（2026-12-01）
-  const m = data.forecast || data.model || {};
-  if (!rows.length || !(data.forecast || m.ready)) return '<div class="empty">历史数据不足，暂不显示</div>';
-  const last = rows.at(-1).price;
-  const sigma = Math.log(m.high / m.mean) / Z50;
-  const weeks = data.forecast && ok(data.forecast.daysLeft) ? Math.max(1, Math.round(data.forecast.daysLeft / 7)) : 4;
-  const future = Array.from({ length: weeks }, (_, i) => {
-    const k = i + 1;
-    const mean = Math.exp(Math.log(last) + (Math.log(m.mean) - Math.log(last)) * (k / weeks));
-    const w = Z50 * sigma * Math.sqrt(k / 4);
-    return { mean, low: mean * Math.exp(-w), high: mean * Math.exp(w) };
-  });
-  const none = future.map(() => null);
-  const anchor = rows.map((_, i) => (i === rows.length - 1 ? last : null));
+  if (!rows.length) return '<div class="empty">历史数据不足，暂不显示</div>';
+  const f = data.forecast;
+  const points = new Map(rows.map((r) => [dayTime(r.day), { price: r.price, fair: r.fair }]));
+  if (f) {
+    const start = dayTime(f.startDate);
+    const target = dayTime(f.targetDate);
+    const node = points.get(start) || {};
+    points.set(start, { ...node, price: node.price ?? f.startPrice });
+    for (let t = start + 7 * DAY_MS; t < target; t += 7 * DAY_MS) if (!points.has(t)) points.set(t, {});
+    if (!points.has(target)) points.set(target, {});
+  }
+  const xs = [...points.keys()].sort((a, b) => a - b);
+  const at = xs.map((t) => points.get(t));
+  const lastRow = xs.findIndex((t) => t === dayTime(rows.at(-1).day));
+  const band = f ? xs.map((t) => (t >= dayTime(f.startDate) ? forecastAt(f, t) : null)) : [];
+  const targetIndex = f ? xs.indexOf(dayTime(f.targetDate)) : -1;
   return lineChart({
     width,
     height: 210,
+    xs,
     lines: [
-      { values: [...rows.map((r) => r.fair), ...none], color: "muted", dash: true, width: 1.2 },
-      { values: [...rows.map((r) => r.price), ...none], color: "ink" },
-      { values: [...anchor, ...future.map((p) => p.mean)], color: GOLD, dash: true }
+      { values: at.map((p) => p.fair ?? null), color: "muted", dash: true, width: 1.2, connect: true },
+      { values: at.map((p) => p.price ?? null), color: "ink", connect: true },
+      ...(f ? [{ values: band.map((p) => p?.mean ?? null), color: GOLD, dash: true }] : [])
     ],
-    band: { low: [...anchor, ...future.map((p) => p.low)], high: [...anchor, ...future.map((p) => p.high)] },
+    band: f ? { low: band.map((p) => p?.low ?? null), high: band.map((p) => p?.high ?? null) } : null,
     notes: [
-      { i: rows.length - 1, v: last, text: `现 ${fmt(last, 0)}`, color: "ink", below: true },
-      { i: rows.length + weeks - 1, v: future.at(-1).mean, text: `目标 ${fmt(future.at(-1).mean, 0)}`, color: GOLD }
+      { i: lastRow, v: rows.at(-1).price, text: `现 ${fmt(rows.at(-1).price, 0)}`, color: "ink", below: true },
+      ...(f ? [{ i: targetIndex, v: f.mean, text: `目标 ${fmt(f.mean, 0)}`, color: GOLD }] : [])
     ],
-    labels: [md(rows[0].day), data.forecast ? `${md(data.forecast.targetDate)} 到期` : "4 周后"]
+    labels: [md(rows[0].day), f ? `${md(f.targetDate)} 到期` : md(rows.at(-1).day)]
   });
 }
 
@@ -255,10 +271,8 @@ function trackChart(width) {
   const low = [];
   const high = [];
   for (let k = 0; k <= days; k += 1) {
-    const e = k / days;
-    const mean = Math.exp(Math.log(f.startPrice) + (Math.log(f.mean) - Math.log(f.startPrice)) * e);
-    const w = Z50 * f.sigma * Math.sqrt(e);
-    expected.push(mean); low.push(mean * Math.exp(-w)); high.push(mean * Math.exp(w));
+    const p = forecastAt(f, start + k * DAY_MS);
+    expected.push(p.mean); low.push(p.low); high.push(p.high);
   }
   const actual = Array(days + 1).fill(null);
   for (const point of f.path || []) {
