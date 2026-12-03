@@ -1,6 +1,6 @@
 // 金价看板（api/_lib/gold/compute.js）：用合成日线验证回归、预测冻结与对照、内外价差拆分。
 import { describe, it, expect } from "vitest";
-import { buildGold, freezeForecast, ols, normalCdf, weekKey, premiumSeries, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
+import { buildGold, freezeForecast, freezeWeekly, ols, normalCdf, weekKey, premiumSeries, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
 
 // 生成工作日日线：金价由实际利率、美元、布油决定，叠加可复现的噪声
 function synthetic(days = 560, { end = "2026-11-27" } = {}) {
@@ -125,6 +125,36 @@ describe("金价看板计算", () => {
     // 因子同向转弱解释了下跌 → 前提变化（风险）
     const drift = trackForecasts([{ ...forecasts[1], coef: [0, 1, 0, 0] }], comex, [1, -0.2, 0, 0]);
     expect(drift.active).toMatchObject({ status: "premise", signal: "风险" });
+  });
+
+  it("1 周预测：周一/二固化一份到下周一，同周不重复，周中不补算；本期内各周对照偏移", () => {
+    const mon = buildGold({ series: synthetic(560, { end: "2026-11-30" }), generatedAt: "2026-11-30T23:50:00Z" });
+    expect(mon.weekly).toHaveLength(1);
+    expect(mon.weekly[0]).toMatchObject({ id: "2026-11-30", startDate: "2026-11-30", targetDate: "2026-12-07" });
+    expect(mon.weekly[0].low).toBeLessThan(mon.weekly[0].mean);
+    expect(mon.weekly[0].high).toBeGreaterThan(mon.weekly[0].mean);
+    expect(mon.snapshot.weekly.items).toHaveLength(1);
+    expect(mon.snapshot.weekly.items[0].matured).toBe(false);
+    expect(mon.snapshot.weekly.backtestHitRate).toBeGreaterThan(0);
+
+    // 周三再跑：不重复固化，路径照旧
+    const wed = buildGold({ series: synthetic(560, { end: "2026-12-02" }), forecasts: mon.forecasts, weekly: mon.weekly, generatedAt: "2026-12-02T23:50:00Z" });
+    expect(wed.weekly).toEqual(mon.weekly);
+    // 周中第一次上线：当周不补算
+    expect(buildGold({ series: synthetic(560, { end: "2026-12-02" }), generatedAt: "2026-12-02T23:50:00Z" }).weekly).toEqual([]);
+
+    // 下周二：固化第 2 周；第 1 周到期，按目标日收盘判定命中与偏移
+    const tue = buildGold({ series: synthetic(560, { end: "2026-12-08" }), forecasts: wed.forecasts, weekly: wed.weekly, generatedAt: "2026-12-08T23:50:00Z" });
+    expect(tue.weekly.map((item) => item.id)).toEqual(["2026-11-30", "2026-12-07"]);
+    expect(tue.weekly[1]).toMatchObject({ startDate: "2026-12-08", targetDate: "2026-12-14" });
+    const [first, second] = tue.snapshot.weekly.items;
+    expect(first).toMatchObject({ matured: true, actualDate: "2026-12-07" });
+    expect(typeof first.hit).toBe("boolean");
+    expect(Number.isFinite(first.deviationPct)).toBe(true);
+    expect(second.matured).toBe(false);
+    // 首页卡片只带 4 周预测
+    expect(summarizeGold(tue.snapshot)).not.toHaveProperty("weekly");
+    expect(freezeWeekly([], { ready: false }, "x")).toEqual([]);
   });
 
   it("内外价差：总溢价 ≈ 黄金供需溢价 + 汇率分歧", () => {
