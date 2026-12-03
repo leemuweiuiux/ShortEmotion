@@ -116,6 +116,8 @@ const merge = (old = [], fresh = []) => {
 };
 
 const cache = (await readJson(cachePath)) || { series: {}, pboc: [], forecasts: [] };
+// 2026-12-01 改为一期一份、不重叠：11-23 那份是 11-30 事后补算的（不是事前固化），从记录中去掉；当前这一期为 12-01 07:50 固化的那份
+cache.forecasts = (cache.forecasts || []).filter((item) => item.id !== "2026-11-23");
 cache.series ||= {};
 if (flags.includes("--skip-if-fresh")) {
   const old = await readJson(snapshotPath);

@@ -2,7 +2,6 @@
 // 概览（COMEX / Au9999 / 沪金、4 周涨跌概率与大概率区间、信号）、走势与预测、近期趋势对照、内外价差、驱动因子与因子敏感度；导出长图 / 小卡。
 // 字号与站内一致：卡片标题 15px、指标数字 17px、正文 12–13px；图表按容器实际宽度绘制，坐标文字 11px 不被缩小。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
-import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { loadImageExporter } from "/shared/export-loader.js?v=1";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=2";
 
@@ -31,7 +30,7 @@ function palette() {
 const colorOf = (name, c) => (name === "ink" ? c.ink : name === "muted" ? c.muted : name || c.ink);
 
 // 折线图：按实际像素宽度绘制。lines = [{ values, color, dash, connect }]，band = { low, high }，notes = [{ i, v, text }]
-function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "" }) {
+function lineChart({ width, height = 190, lines, band, notes = [], labels = [], zero = false, digits = 0, unit = "", xs = null }) {
   const c = palette();
   const W = Math.max(280, Math.round(width));
   const H = height;
@@ -44,7 +43,10 @@ function lineChart({ width, height = 190, lines, band, notes = [], labels = [], 
   const span = max - min;
   min -= span * 0.08; max += span * 0.08;
   const n = Math.max(...lines.map((line) => line.values.length), band ? band.low.length : 0);
-  const x = (i) => pad.l + (n <= 1 ? 0 : (i / (n - 1)) * (W - pad.l - pad.r));
+  // xs（可选）：每个点的实际时间，横轴按时间比例排，周线与日期不齐的预测节点可以放在同一张图
+  const x0 = xs ? xs[0] : 0;
+  const x1 = xs ? xs[xs.length - 1] : n - 1;
+  const x = (i) => pad.l + (x1 <= x0 ? 0 : (((xs ? xs[i] : i) - x0) / (x1 - x0)) * (W - pad.l - pad.r));
   const y = (v) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
   const path = (values, connect) => {
     let d = "";
@@ -158,24 +160,51 @@ function scatterChart(factor, width) {
 
 const widthOf = (id) => $(id)?.clientWidth || 340;
 
-// ── 概览 ──
+// ── 概览：顶部只显示固化的那份预测与每日验证（2026-12-01）；每天重算的模型读数只作参考 ──
+// 更新时间（北京时间 月-日 时:分）：金价近乎 24 小时交易，不套用 A 股的「盘中 / 已收盘」标签
+function timeLabel(value) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "";
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(date).map(({ type, value: v }) => [type, v]));
+  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
+const updatedLabel = () => (timeLabel(data?.meta?.generatedAt) ? `更新 ${timeLabel(data.meta.generatedAt)}` : "—");
+function rangeVerdict(f) {
+  if (f.inRange) return '<b class="gd-in">在区间内</b>';
+  return f.actual > f.rangeHigh ? '<b class="up-text">高于区间</b>' : '<b class="down-text">低于区间</b>';
+}
+function forecastTable(f) {
+  const c = data.price?.comex || {};
+  const rows = [
+    ["当前价", `COMEX <b>${fmt(c.price, 1)}</b> 美元（${md(c.day)} 收盘）`],
+    ["预测生成", `${esc(forecastTime(f))}（以 ${md(f.startDate)} 收盘 ${fmt(f.startPrice, 1)} 为起点）`],
+    ["看多远", `${data.meta?.horizonWeeks || 4} 周，到 ${md(f.targetDate)}${ok(f.daysLeft) ? `（已过 ${f.daysElapsed} 天，剩 ${f.daysLeft} 天）` : ""}`],
+    ["目标价", `预期 <b>${fmt(f.mean, 0)}</b>（${signed((f.mean / f.startPrice - 1) * 100, 1)}）；大概率区间 ${fmt(f.low, 0)}–${fmt(f.high, 0)}`],
+    ["当前是否在区间", ok(f.rangeLow) ? `${rangeVerdict(f)}（今日预期范围 ${fmt(f.rangeLow, 0)}–${fmt(f.rangeHigh, 0)}）` : "—"]
+  ];
+  return `<dl class="gd-fc">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
 function overviewMarkup() {
   const p = data.price || {};
   const m = data.model || {};
+  const f = data.forecast;
   const quote = (label, item, unit, digits) => `<div><span>${label}</span><b>${fmt(item?.price, digits)}<small class="${tone(item?.chg)}">${signed(item?.chg)}</small></b><em>${unit}</em></div>`;
   let html = `<div class="gd-quotes">${quote("COMEX 黄金", p.comex, "美元/盎司", 1)}${quote("上金所 Au9999", p.au9999, "元/克", 2)}${quote("沪金主力", p.shfe, "元/克", 2)}</div>`;
+  if (f) {
+    html += `<div class="gd-kpis">
+      <div><span>4 周上涨</span><b class="up-text">${pct(f.pUp)}</b></div>
+      <div><span>4 周下跌</span><b class="down-text">${pct(1 - f.pUp)}</b></div>
+      <div><span>方向判断</span><b class="${directionTone(f.direction)}">${esc(f.direction || "—")}</b></div>
+    </div>${forecastTable(f)}`;
+    if (f.note) html += `<p class="gd-line gd-muted">${esc(f.note)}</p>`;
+    return html;
+  }
   if (!m.ready) return `${html}<p class="gd-line">${esc(m.reason || "预测模型尚未就绪")}</p>`;
-  html += `<div class="gd-kpis">
-      <div><span>4 周上涨</span><b class="up-text">${pct(m.pUp)}</b></div>
-      <div><span>4 周下跌</span><b class="down-text">${pct(m.pDown)}</b></div>
-      <div><span>方向判断</span><b class="${directionTone(m.direction)}">${esc(m.direction || "—")}</b></div>
-    </div>
-    <p class="gd-line">4 周后大概率区间 <b>${fmt(m.low, 0)}–${fmt(m.high, 0)}</b> 美元，预期 ${fmt(m.mean, 0)}；合理价 ${fmt(m.fair, 0)}，当前${m.deviationPct >= 0 ? "高于" : "低于"}合理价 ${fmt(Math.abs(m.deviationPct), 1)}%。</p>`;
-  if (data.forecast?.note) html += `<p class="gd-line gd-muted">${esc(data.forecast.note)}</p>`;
-  return html;
+  return `${html}<p class="gd-line">下一期预测尚未生成；合理价 ${fmt(m.fair, 0)}，当前${m.deviationPct >= 0 ? "高于" : "低于"}合理价 ${fmt(Math.abs(m.deviationPct), 1)}%。</p>`;
 }
 function renderOverview() {
-  renderAsof($("gd-date"), { at: data.meta?.generatedAt, day: data.meta?.tradeDate, closed: true }, { fallback: "—" });
+  $("gd-date").textContent = updatedLabel();
   $("gd-overview").innerHTML = overviewMarkup();
   const f = data.forecast;
   if (f) {
@@ -185,34 +214,51 @@ function renderOverview() {
   }
 }
 
-// ── 走势与预测：近 26 周 + 未来 4 周 ──
+// ── 走势与预测：近 26 周 + 本期预测（2026-12-03）──
+// 整个看板只有一份预测：未来段与「近期趋势对照」、概览、题材页卡片用同一份固化预测，
+// 从预测起点（起点价）走到到期日目标价，区间随时间展开；之后每天只多一个实际价，路径不重画。
+const DAY_MS = 86_400_000;
+const dayTime = (day) => Date.parse(`${String(day).slice(0, 10)}T00:00:00Z`);
+function forecastAt(f, time) {
+  const total = dayTime(f.targetDate) - dayTime(f.startDate);
+  const e = total > 0 ? Math.min(1, Math.max(0, (time - dayTime(f.startDate)) / total)) : 1;
+  const mean = Math.exp(Math.log(f.startPrice) + (Math.log(f.mean) - Math.log(f.startPrice)) * e);
+  const w = Z50 * f.sigma * Math.sqrt(e);
+  return { mean, low: mean * Math.exp(-w), high: mean * Math.exp(w) };
+}
 function trendChart(width) {
   const rows = data.fairSeries || [];
-  const m = data.model || {};
-  if (!rows.length || !m.ready) return '<div class="empty">历史数据不足，暂不显示</div>';
-  const last = rows.at(-1).price;
-  const sigma = Math.log(m.high / m.mean) / Z50;
-  const future = [1, 2, 3, 4].map((k) => {
-    const mean = Math.exp(Math.log(last) + (Math.log(m.mean) - Math.log(last)) * (k / 4));
-    const w = Z50 * sigma * Math.sqrt(k / 4);
-    return { mean, low: mean * Math.exp(-w), high: mean * Math.exp(w) };
-  });
-  const none = [null, null, null, null];
-  const anchor = rows.map((_, i) => (i === rows.length - 1 ? last : null));
+  if (!rows.length) return '<div class="empty">历史数据不足，暂不显示</div>';
+  const f = data.forecast;
+  const points = new Map(rows.map((r) => [dayTime(r.day), { price: r.price, fair: r.fair }]));
+  if (f) {
+    const start = dayTime(f.startDate);
+    const target = dayTime(f.targetDate);
+    const node = points.get(start) || {};
+    points.set(start, { ...node, price: node.price ?? f.startPrice });
+    for (let t = start + 7 * DAY_MS; t < target; t += 7 * DAY_MS) if (!points.has(t)) points.set(t, {});
+    if (!points.has(target)) points.set(target, {});
+  }
+  const xs = [...points.keys()].sort((a, b) => a - b);
+  const at = xs.map((t) => points.get(t));
+  const lastRow = xs.findIndex((t) => t === dayTime(rows.at(-1).day));
+  const band = f ? xs.map((t) => (t >= dayTime(f.startDate) ? forecastAt(f, t) : null)) : [];
+  const targetIndex = f ? xs.indexOf(dayTime(f.targetDate)) : -1;
   return lineChart({
     width,
     height: 210,
+    xs,
     lines: [
-      { values: [...rows.map((r) => r.fair), ...none], color: "muted", dash: true, width: 1.2 },
-      { values: [...rows.map((r) => r.price), ...none], color: "ink" },
-      { values: [...anchor, ...future.map((p) => p.mean)], color: GOLD, dash: true }
+      { values: at.map((p) => p.fair ?? null), color: "muted", dash: true, width: 1.2, connect: true },
+      { values: at.map((p) => p.price ?? null), color: "ink", connect: true },
+      ...(f ? [{ values: band.map((p) => p?.mean ?? null), color: GOLD, dash: true }] : [])
     ],
-    band: { low: [...anchor, ...future.map((p) => p.low)], high: [...anchor, ...future.map((p) => p.high)] },
+    band: f ? { low: band.map((p) => p?.low ?? null), high: band.map((p) => p?.high ?? null) } : null,
     notes: [
-      { i: rows.length - 1, v: last, text: `现 ${fmt(last, 0)}`, color: "ink", below: true },
-      { i: rows.length + 3, v: future[3].mean, text: `预期 ${fmt(future[3].mean, 0)}`, color: GOLD }
+      { i: lastRow, v: rows.at(-1).price, text: `现 ${fmt(rows.at(-1).price, 0)}`, color: "ink", below: true },
+      ...(f ? [{ i: targetIndex, v: f.mean, text: `目标 ${fmt(f.mean, 0)}`, color: GOLD }] : [])
     ],
-    labels: [md(rows[0].day), "4 周后"]
+    labels: [md(rows[0].day), f ? `${md(f.targetDate)} 到期` : md(rows.at(-1).day)]
   });
 }
 
@@ -225,10 +271,8 @@ function trackChart(width) {
   const low = [];
   const high = [];
   for (let k = 0; k <= days; k += 1) {
-    const e = k / days;
-    const mean = Math.exp(Math.log(f.startPrice) + (Math.log(f.mean) - Math.log(f.startPrice)) * e);
-    const w = Z50 * f.sigma * Math.sqrt(e);
-    expected.push(mean); low.push(mean * Math.exp(-w)); high.push(mean * Math.exp(w));
+    const p = forecastAt(f, start + k * DAY_MS);
+    expected.push(p.mean); low.push(p.low); high.push(p.high);
   }
   const actual = Array(days + 1).fill(null);
   for (const point of f.path || []) {
@@ -262,7 +306,7 @@ function forecastTime(f) {
   if (!f.frozenAt) return md(f.startDate);
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(new Date(f.frozenAt)).map(({ type, value }) => [type, value]));
-  return `${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
+  return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 // 过往预测的方向命中：有到期记录用实际记录，否则用回测
 function hitText() {
@@ -407,7 +451,7 @@ window.addEventListener("resize", () => {
 // ── 导出（长图直接分享/下载，小卡先预览）──
 // 长图：概览、走势与预测、本期趋势对照、内外价差、驱动因子与因子敏感度；小卡：概览、走势与预测、近期趋势对照、因子敏感度各一张
 let exporting = false;
-const goldAsof = () => asofLabel({ at: data.meta?.generatedAt, day: data.meta?.tradeDate, closed: true });
+const goldAsof = () => updatedLabel();
 const footer = () => exportFooter({ title: "Market Emotion · 金价", line: "按利率、美元、油价推算金价未来 4 周的方向，每天用实际金价检验", note: "仅供研究，不构成投资建议。" });
 function exportSection(title, markup) {
   const section = document.createElement("section");
