@@ -78,6 +78,39 @@ describe("个股技术分析算法（离线样本）", () => {
     }
   });
 
+  it("近 120 根里有停牌日：剔除停牌日后仍输出完整评分", async () => {
+    const original = wind.callWindTool;
+    const suspended = [];
+    const calls = vi.spyOn(wind, "callWindTool").mockImplementation(async (server, tool, params, options) => {
+      const raw = await original(server, tool, params, options);
+      if (tool !== "get_stock_kline" || params.end_date !== "2026-10-20") return raw;
+      const payload = JSON.parse(raw.content[0].text);
+      const names = payload.data.columns.map((c) => c.name);
+      const at = (name) => names.indexOf(name);
+      const rows = payload.data.rows;
+      // 模拟停牌 5 天：价格停在前收、成交量为空（与 Wind issusp=1 的回包一致）
+      for (let i = rows.length - 60; i < rows.length - 55; i++) {
+        const prev = rows[i - 1][at("MATCH")];
+        for (const col of ["OPEN", "MATCH", "HIGH", "LOW"]) rows[i][at(col)] = prev;
+        rows[i][at("VOLUME")] = null;
+        rows[i][at("TURNOVER")] = null;
+        suspended.push(rows[i][at("TIME")]);
+      }
+      return { ...raw, content: [{ type: "text", text: JSON.stringify(payload) }] };
+    });
+    try {
+      const result = await engine.analyze("603936");
+      expect(result.partial).not.toBe(true);
+      expect(result.score).toBeGreaterThanOrEqual(0);
+      expect(result.dims).toHaveLength(7);
+      expect(result.daily).toHaveLength(120);
+      expect(result.daily.every((bar) => bar.v > 0)).toBe(true);
+      expect(result.daily.some((bar) => suspended.includes(String(bar.t).slice(0, 10)))).toBe(false);
+    } finally {
+      calls.mockRestore();
+    }
+  });
+
   it("输出不标注数据来源", async () => {
     const text = JSON.stringify(await engine.analyze("688001"));
     expect(text).not.toMatch(/Wind|万得/);
