@@ -9,7 +9,9 @@
 //   展示「大概率区间」= 50% 区间；对照时跑出 1 倍标准差才给机会 / 风险提示。
 //   概率在 45%–55% 之间显示「方向不明」。
 //   滚动回测（每周用此前 52 周拟合、预测 4 周后）只用来报告方向命中率。
-//   每周第一次运行冻结一版预测，之后只拿实际价对照，不改预测。
+//   4 周预测一期一份（上一份到期才固化下一份），之后只拿实际价对照，不改预测。
+//   1 周预测（2026-12-03）：同一模型、预测期改为 1 周；每周一/二（当周第一次运行）固化一份，
+//     到下周一为止，只在「近期趋势对照」里看每周偏移；周中上线时当周不补算。
 // 内外价差：黄金隐含汇率 = Au9999 × 31.1035 ÷ COMEX；
 //   总溢价（按在岸）≈ 黄金供需溢价（隐含汇率 ÷ CNH − 1）+ 汇率分歧（CNH ÷ CNY − 1）。
 
@@ -178,6 +180,83 @@ export function runModel(rows, { sigma: marketSigma = null } = {}) {
     factors,
     fairSeries: rows.slice(-26).map((row) => ({ week: row.week, day: row.day, price: round(row.price, 1), fair: round(Math.exp(dot(fit.b, row.x)), 1) }))
   };
+}
+
+// ── 1 周预测：同一模型，残差按 AR(1) 衰减 1 周；区间用金价近半年实际 1 周（5 个交易日）波动 ──
+export function runWeeklyModel(rows, { sigma: marketSigma = null } = {}) {
+  if (rows.length < WINDOW + 1 + 8) return { ready: false };
+  let hits = 0;
+  let samples = 0;
+  for (let t = WINDOW - 1; t + 1 < rows.length; t += 1) {
+    const fit = fitWindow(rows.slice(t - WINDOW + 1, t + 1));
+    if (!fit) continue;
+    const mean = rows[t].y - fit.res.at(-1) * (1 - fit.phi);
+    if (Math.sign(mean - rows[t].y) === Math.sign(rows[t + 1].y - rows[t].y)) hits += 1;
+    samples += 1;
+  }
+  const fit = fitWindow(rows.slice(-WINDOW));
+  if (!fit || !marketSigma) return { ready: false };
+  const now = rows.at(-1);
+  const fitted = dot(fit.b, now.x);
+  const mean = fitted + (now.y - fitted) * fit.phi;
+  const pUp = normalCdf((mean - now.y) / marketSigma);
+  return {
+    ready: true, week: now.week, day: now.day, price: now.price, sigma: marketSigma,
+    mean: Math.exp(mean), low: Math.exp(mean - Z50 * marketSigma), high: Math.exp(mean + Z50 * marketSigma),
+    pUp, direction: directionOf(pUp), hitRate: samples ? hits / samples : null, samples
+  };
+}
+
+// 每周第一次运行（周一或周二，含备援）固化一份 1 周预测，到下周一为止；同一周不重复，周中不补算。
+export function freezeWeekly(weekly, model, generatedAt) {
+  if (!model.ready || weekly.some((item) => item.id === model.week)) return weekly;
+  const weekday = (new Date(toTime(model.day)).getUTCDay() + 6) % 7; // 周一 = 0
+  if (weekday > 1) return weekly;
+  return [...weekly, {
+    id: model.week,
+    frozenAt: generatedAt,
+    startDate: model.day,
+    startPrice: round(model.price, 2),
+    targetDate: addDays(model.week, 7),
+    mean: round(model.mean, 2),
+    low: round(model.low, 2),
+    high: round(model.high, 2),
+    pUp: round(model.pUp, 4),
+    direction: model.direction,
+    sigma: model.sigma
+  }].slice(-60);
+}
+
+// 近期趋势对照里的每周预测：本期（4 周预测）内的各周；到期的拿目标日收盘对照，未到期的拿最新价对照当天路径
+export function trackWeekly(weekly, comex, active) {
+  const series = clean(comex);
+  const last = series.at(-1);
+  if (!last) return { items: [], hitRate: null, samples: 0 };
+  const inPeriod = active
+    ? weekly.filter((item) => item.startDate >= active.startDate && item.startDate < active.targetDate)
+    : weekly.slice(-4);
+  const items = inPeriod.map((item) => {
+    const matured = last.d >= item.targetDate;
+    const actual = matured ? lastOnOrBefore(series, item.targetDate) : last;
+    if (!actual) return null;
+    const total = toTime(item.targetDate) - toTime(item.startDate);
+    const e = matured || total <= 0 ? 1 : Math.min(1, Math.max(0, (toTime(last.d) - toTime(item.startDate)) / total));
+    const expected = Math.exp(Math.log(item.startPrice) + (Math.log(item.mean) - Math.log(item.startPrice)) * e);
+    return {
+      id: item.id, startDate: item.startDate, targetDate: item.targetDate, frozenAt: item.frozenAt || null,
+      startPrice: item.startPrice, mean: item.mean, low: item.low, high: item.high, pUp: item.pUp,
+      direction: item.direction || directionOf(item.pUp), matured,
+      actual: round(actual.c, 2), actualDate: actual.d,
+      deviationPct: round((actual.c / expected - 1) * 100, 2),
+      hit: matured ? Math.sign(item.mean - item.startPrice) === Math.sign(actual.c - item.startPrice) : null,
+      inBand: matured ? actual.c >= item.low && actual.c <= item.high : null
+    };
+  }).filter(Boolean);
+  const done = weekly.filter((item) => last.d >= item.targetDate).slice(-26).map((item) => {
+    const actual = lastOnOrBefore(series, item.targetDate);
+    return actual ? Math.sign(item.mean - item.startPrice) === Math.sign(actual.c - item.startPrice) : null;
+  }).filter((hit) => hit !== null);
+  return { items, hitRate: done.length ? round(done.filter(Boolean).length / done.length, 4) : null, samples: done.length };
 }
 
 // ── 因子敏感度：每周看「因子近 4 周变化」与「金价近 4 周涨跌」的关系 ──
@@ -353,11 +432,14 @@ function quote(series) {
   return last ? { day: last.d, price: round(last.c, 2), chg: round((change(rows) ?? NaN) * 100, 2) } : null;
 }
 
-export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new Date().toISOString() }) {
+export function buildGold({ series, pboc = [], forecasts = [], weekly = [], generatedAt = new Date().toISOString() }) {
   const rows = weeklyRows(series);
   const model = runModel(rows, { sigma: realizedSigma(series.comex) });
   const nextForecasts = freezeForecast(forecasts, model, generatedAt);
   const tracking = trackForecasts(nextForecasts, series.comex, model.ready ? model.x : null);
+  const weekModel = runWeeklyModel(rows, { sigma: realizedSigma(series.comex, 125, 5) });
+  const nextWeekly = freezeWeekly(weekly, weekModel, generatedAt);
+  const weeklyTracking = trackWeekly(nextWeekly, series.comex, tracking.active);
   const premium = premiumSeries(series);
   const comex = quote(series.comex);
   const ust2y = clean(series.ust2y);
@@ -388,10 +470,11 @@ export function buildGold({ series, pboc = [], forecasts = [], generatedAt = new
     history: tracking.history,
     liveHitRate: tracking.hitRate,
     liveSamples: tracking.matured,
+    weekly: { ...weeklyTracking, backtestHitRate: weekModel.ready ? round(weekModel.hitRate, 4) : null, backtestSamples: weekModel.ready ? weekModel.samples : 0 },
     premium,
     pboc: pboc.slice(-12)
   };
-  return { snapshot, forecasts: nextForecasts };
+  return { snapshot, forecasts: nextForecasts, weekly: nextWeekly };
 }
 
 export function summarizeGold(snapshot) {
