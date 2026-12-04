@@ -8,7 +8,7 @@ const apiUrl = `https://api.github.com/repos${repoPath}/contents/snapshot.json?r
 let cachedSnapshot;
 let cachedUntil = 0;
 
-async function readSnapshot() {
+export async function readSnapshot() {
   if (Date.now() < cachedUntil) return cachedSnapshot;
   let response = await fetch(snapshotUrl, { signal: AbortSignal.timeout(2500) }).catch(() => null);
   if (!response?.ok) {

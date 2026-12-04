@@ -8,6 +8,7 @@ import { getStore } from "../short-emotion/store.js";
 import { summarize } from "../../short-emotion.js";
 import { authConfig } from "../session.js";
 import { accountKey, chargeKey, refundKey } from "./keys.js";
+import { BOARD_TOOLS, defaultReaders, registerBoardTools } from "./board-tools.js";
 
 const dateInput = z.iso.date().optional().describe("交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。");
 const rowLimit = z.number().int().min(1).max(10).optional();
@@ -23,8 +24,9 @@ const unavailable = (message, code = "data_unavailable") => ({
 const toolOutput = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-// 每次调用扣的积分（2026-12-04 确认）：情绪分、历史、账户免费；看板类（每日看点）1 分
-export const TOOL_COST = { get_market_sentiment: 0, get_market_sentiment_history: 0, get_account: 0, get_daily_brief: 1 };
+// 每次调用扣的积分（2026-12-04 确认）：情绪分、历史、账户免费；看板类（每日看点与各看板）1 分
+export const TOOL_COST = { get_market_sentiment: 0, get_market_sentiment_history: 0, get_account: 0, get_daily_brief: 1,
+  ...Object.fromEntries(BOARD_TOOLS.map((name) => [name, 1])) };
 const defaultPoints = () => {
   const config = authConfig();
   return {
@@ -61,11 +63,11 @@ function publicReport(article, site) {
   };
 }
 
-export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn"), points = defaultPoints() } = {}) {
+export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn"), points = defaultPoints(), boardReaders = defaultReaders } = {}) {
   return createMcpHandler((ctx) => {
     const key = ctx?.authInfo?.token || null;
     const server = new McpServer({ name: "market-emotion", title: "Market Emotion", version: "1.0.0", websiteUrl: `${site}/ai` }, {
-      instructions: "Market Emotion 提供 A 股短线情绪分（0–100）、情绪阶段与每日看点等我们自己的分析结果，不提供原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
+      instructions: "Market Emotion 提供 A 股短线情绪分、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）与每日看点的结果，内容与网站看板一致，不提供看板以外的原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
     });
 
     // 收费工具：先扣分（余额不足直接返回），执行失败或无结果时退回；结果附上本次扣分与剩余积分。
@@ -158,6 +160,8 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
       return items.length ? toolOutput({ items, timezone, sourceUrl: `${site}/news` })
         : unavailable("该日期没有已发布的每日看点。", "no_snapshot");
     });
+
+    registerBoardTools(register, { site, readers: boardReaders, toolOutput, unavailable });
 
     return server;
   }, { maxRequestBodySize: 16_384, legacy: "stateless" });

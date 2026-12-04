@@ -3,6 +3,7 @@ import { createPublicMcp } from "../api/_lib/mcp/public-tools.js";
 import { PassThrough } from "node:stream";
 import mcpRoute from "../api/mcp.js";
 import { bearerKey, rpcMethod } from "../api/_lib/mcp/keys.js";
+import { BOARD_SPECS, BOARD_TOOLS } from "../api/_lib/mcp/board-tools.js";
 
 const date = "2026-11-19";
 const older = "20261118";
@@ -37,7 +38,7 @@ describe("Market Emotion MCP tools", () => {
     const ready = await request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test-client", version: "1" } });
     expect(ready.serverInfo.name).toBe("market-emotion");
     const listed = await request("tools/list", {});
-    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief"]);
+    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief", ...BOARD_TOOLS]);
     expect(listed.tools.find(({ name }) => name === "get_daily_brief").description).toContain("扣 1 积分");
     expect(listed.tools.every(({ annotations }) => annotations.readOnlyHint)).toBe(true);
   });
@@ -132,7 +133,7 @@ describe("MCP Key gate", () => {
     expect(authorize).toHaveBeenCalledWith({}, KEY, "tools/list");
     const text = await res.text;
     const payload = JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]);
-    expect(payload.result.tools).toHaveLength(4);
+    expect(payload.result.tools).toHaveLength(4 + BOARD_TOOLS.length);
   });
 });
 
@@ -179,5 +180,65 @@ describe("MCP points", () => {
     const account = (await make(points)("tools/call", { name: "get_account", arguments: {} })).structuredContent;
     expect(account).toMatchObject({ balance: 120, mcpCallsToday: 3, prices: { get_daily_brief: 1 } });
     expect(points.charge).not.toHaveBeenCalled();
+  });
+});
+
+describe("MCP board tools", () => {
+  const qdii = {
+    now: { date: "2026-12-04", state: "overheat", since: "2026-09-24", age: 50 }, horizons: [5],
+    indices: [{ id: "ndx", short: "纳指100", reference: { 5: { total: 10, down: 4, up: 6 } } }],
+    signals: [
+      { id: "overheat", label: "过热", line: "大面积暂停申购", expect: "down", events: [{ returns: { ndx: { 5: -0.01 } } }, { returns: { ndx: { 5: 0.02 } } }] },
+      { id: "normal", label: "正常", line: "", expect: null, events: [] }
+    ]
+  };
+
+  it("computes QDII win rates in the signal's expected direction without exposing thresholds", () => {
+    const out = BOARD_SPECS.get_qdii_thermometer.build(qdii);
+    expect(out.current).toEqual({ level: "过热", meaning: "大面积暂停申购", since: "2026-09-24", days: 50 });
+    expect(out.levels[0].winRates["纳指100"]["T+5"]).toEqual({ winRate: 0.5, samples: 2 });
+    expect(out.levels[1].winRates["纳指100"]["T+5"]).toBeNull();
+    expect(out.baseline["纳指100"]["T+5"]).toEqual({ downRatio: 0.4, upRatio: 0.6 });
+  });
+
+  it("ranks sector flows and keeps only page-level fields", () => {
+    const rows = [
+      { code: "a", name: "A", today: 5, avg5: 1, vsAvg: 4, n5: 9, n20: 30, streak: 2, accel: 1 },
+      { code: "b", name: "B", today: -3, avg5: 0, vsAvg: -3, n5: -1, n20: 50, streak: -1, accel: 0 }
+    ];
+    const out = BOARD_SPECS.get_sector_flows.build({ ready: true, rows, rank: { day: "20261204", top: [rows[0]] }, live: false });
+    expect(out.inflowToday.map((row) => row.code)).toEqual(["a", "b"]);
+    expect(out.outflowToday[0].code).toBe("b");
+    expect(out.inflow20d[0].code).toBe("b");
+    expect(out.acceleration[0]).not.toHaveProperty("accel");
+    expect(out.tradingDate).toBe("2026-12-04");
+  });
+
+  it("keeps second-wave calculation details off the output", () => {
+    const data = { meta: { tradeDate: "2026-12-03", generatedAt: "x" }, stats: { total: 2, started: 1, watch: 0, observe: 1, fade: 0 },
+      indices: [{ name: "氦气", code: "c1", band: "已启动", score: 62.4, chg: 6.5, retCum: 10, drawdown: 0, sWater: 1, water: 0.7, launch2: 0.8, series: [] }] };
+    const out = BOARD_SPECS.get_second_wave.build(data);
+    expect(out.candidates).toHaveLength(1);
+    expect(out.candidates[0]).toMatchObject({ name: "氦气", band: "已启动", score: 62.4 });
+    const text = JSON.stringify(out);
+    for (const secret of ["sWater", "water", "launch2", "series"]) expect(text).not.toContain(secret);
+  });
+
+  it("charges 1 point per board call and refunds when the board has no data", async () => {
+    const points = { charge: vi.fn(async () => ({ ok: true, charged: 1, balance: 9, ledgerId: 5 })), refund: vi.fn(async () => ({ ok: true })), account: vi.fn() };
+    const boardReaders = Object.fromEntries(Object.values(BOARD_SPECS).map((spec) => [spec.read, async () => null]));
+    boardReaders.qdii = async () => qdii;
+    const handler = createPublicMcp({ store: () => store, points, boardReaders });
+    const ask = (name) => handler.fetch(new Request("https://www.lfjmwl.com/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } })
+    }), { authInfo: { token: KEY, clientId: "key:1", scopes: [] } }).then(async (r) => { const t = await r.text(); return JSON.parse(t.startsWith("{") ? t : t.match(/^data: (.+)$/m)[1]).result; });
+    const ok = await ask("get_qdii_thermometer");
+    expect(ok.structuredContent).toMatchObject({ current: { level: "过热" }, sourceUrl: "https://www.lfjmwl.com/qdiitrend", points: { charged: 1, balance: 9 } });
+    expect(points.charge).toHaveBeenCalledWith(KEY, "get_qdii_thermometer", 1);
+    const empty = await ask("get_gold_outlook");
+    expect(empty.structuredContent.code).toBe("no_snapshot");
+    expect(points.refund).toHaveBeenCalledWith(KEY, 5);
   });
 });
