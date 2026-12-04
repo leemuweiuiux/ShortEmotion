@@ -11,7 +11,8 @@ description: 当用户询问 A 股短线情绪、市场情绪阶段、近几日�
 
 - `get_market_sentiment`：最新的情绪分（0–100）、情绪阶段与各维度分；传入 `tradingDate`（`YYYY-MM-DD`）读取该交易日发布的结果。
 - `get_market_sentiment_history`：最近最多 10 个交易日的情绪分与阶段，新到旧。
-- `get_daily_brief`：已发布的每日看点标题与摘要，最多 3 篇。
+- `get_daily_brief`：已发布的每日看点标题与摘要，最多 3 篇。每次扣 1 积分。
+- `get_account`：剩余积分、今天的调用次数与各工具价格（免费）。
 
 ## 回答规则
 
@@ -23,4 +24,5 @@ description: 当用户询问 A 股短线情绪、市场情绪阶段、近几日�
 ## 连接问题
 
 - 返回 401：Key 缺失、无效或已撤销。请用户登录 https://www.lfjmwl.com/account/mcp 重新生成。不要请用户把 Key、验证码或 Cookie 贴进对话。
+- 返回 `insufficient_points`：积分不足，请用户到个人中心签到或兑换积分；不要反复重试。
 - 返回 429：调用太频繁（每把 Key 每分钟 30 次、每人每天 1000 次），稍后再试。

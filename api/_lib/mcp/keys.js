@@ -49,3 +49,8 @@ export async function revokeKey(config, token, id) {
   if (!Number.isSafeInteger(keyId) || keyId <= 0) throw Object.assign(new Error("找不到这把 Key"), { code: "not_found", statusCode: 404 });
   return rpc(config, token, "mcp_key_revoke", { p_id: keyId });
 }
+
+// 扣积分（20261204100000_mcp_points.sql）：先扣、失败退回；Key 本身证明身份。
+export const chargeKey = (config, key, tool, cost) => rpc(config, null, "mcp_charge", { p_key: key, p_tool: tool, p_cost: cost }, 4_000);
+export const refundKey = (config, key, ledgerId) => rpc(config, null, "mcp_refund", { p_key: key, p_ledger_id: ledgerId }, 4_000);
+export const accountKey = (config, key) => rpc(config, null, "mcp_account", { p_key: key }, 4_000);

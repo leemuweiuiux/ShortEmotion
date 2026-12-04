@@ -37,7 +37,8 @@ describe("Market Emotion MCP tools", () => {
     const ready = await request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test-client", version: "1" } });
     expect(ready.serverInfo.name).toBe("market-emotion");
     const listed = await request("tools/list", {});
-    expect(listed.tools.map(({ name }) => name)).toEqual(["get_market_sentiment", "get_market_sentiment_history", "get_daily_brief"]);
+    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief"]);
+    expect(listed.tools.find(({ name }) => name === "get_daily_brief").description).toContain("扣 1 积分");
     expect(listed.tools.every(({ annotations }) => annotations.readOnlyHint)).toBe(true);
   });
 
@@ -131,6 +132,52 @@ describe("MCP Key gate", () => {
     expect(authorize).toHaveBeenCalledWith({}, KEY, "tools/list");
     const text = await res.text;
     const payload = JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]);
-    expect(payload.result.tools).toHaveLength(3);
+    expect(payload.result.tools).toHaveLength(4);
+  });
+});
+
+describe("MCP points", () => {
+  const withKey = (handler) => (method, params) => handler.fetch(new Request("https://www.lfjmwl.com/mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+  }), { authInfo: { token: KEY, clientId: "key:1", scopes: [] } }).then(async (response) => {
+    const text = await response.text();
+    return JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]).result;
+  });
+  const make = (points, extra = {}) => withKey(createPublicMcp({ store: () => store, points, ...extra }));
+
+  it("charges paid tools and reports the remaining balance; free tools are not charged", async () => {
+    const points = { charge: vi.fn(async () => ({ ok: true, charged: 1, balance: 49, ledgerId: 9 })), refund: vi.fn(), account: vi.fn() };
+    const call = make(points);
+    const brief = await call("tools/call", { name: "get_daily_brief", arguments: {} });
+    expect(points.charge).toHaveBeenCalledWith(KEY, "get_daily_brief", 1);
+    expect(brief.structuredContent.points).toEqual({ charged: 1, balance: 49 });
+    await call("tools/call", { name: "get_market_sentiment_history", arguments: {} });
+    expect(points.charge).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses when points are insufficient without running the tool", async () => {
+    const listReports = vi.fn();
+    const points = { charge: async () => ({ ok: false, reason: "insufficient", balance: 0, cost: 1 }), refund: vi.fn(), account: vi.fn() };
+    const result = await make(points)("tools/call", { name: "get_daily_brief", arguments: {} });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent.code).toBe("insufficient_points");
+    expect(listReports).not.toHaveBeenCalled();
+  });
+
+  it("refunds when a paid tool has no result", async () => {
+    const points = { charge: async () => ({ ok: true, charged: 1, balance: 49, ledgerId: 9 }), refund: vi.fn(async () => ({ ok: true })), account: vi.fn() };
+    const empty = { ...store, kvGet: async () => ({ value: [] }) };
+    const result = await make(points, { store: () => empty })("tools/call", { name: "get_daily_brief", arguments: {} });
+    expect(result.structuredContent.code).toBe("no_snapshot");
+    expect(points.refund).toHaveBeenCalledWith(KEY, 9);
+  });
+
+  it("reports the account balance and prices", async () => {
+    const points = { charge: vi.fn(), refund: vi.fn(), account: async () => ({ ok: true, balance: 120, unlimited: false, callsToday: 3 }) };
+    const account = (await make(points)("tools/call", { name: "get_account", arguments: {} })).structuredContent;
+    expect(account).toMatchObject({ balance: 120, mcpCallsToday: 3, prices: { get_daily_brief: 1 } });
+    expect(points.charge).not.toHaveBeenCalled();
   });
 });
