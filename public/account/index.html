@@ -98,17 +98,13 @@
       <p class="invite-entry-copy">好友完成首次签到，双方各得 <em>50</em> 积分。</p>
     </a>
 
-    <section class="sub-card" aria-labelledby="mcp-title">
+    <a class="sub-card invite-entry" href="/account/mcp">
       <div class="card-row">
-        <h2 id="mcp-title" class="section-title">Market Emotion MCP</h2>
-        <a class="row-link" href="/ai">接入说明 ›</a>
+        <div class="section-title">MCP 接入</div>
+        <span class="row-link">管理 Key<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
-      <div class="setting-item">
-        <input id="endpoint" class="se-input" aria-label="Market Emotion MCP 地址" value="https://www.lfjmwl.com/mcp" readonly spellcheck="false">
-        <button id="copy-endpoint" class="btn-secondary" type="button">复制地址</button>
-      </div>
-      <p id="copy-status" class="invite-entry-copy" role="status">公开查询无需登录。</p>
-    </section>
+      <p class="invite-entry-copy">生成专属 Key，在自己的 AI 客户端里使用 Market Emotion。</p>
+    </a>
 
     <a class="sub-card invite-entry" href="/download"><div class="card-row"><div class="section-title">Android App</div><span class="row-link">下载与更新 ›</span></div></a>
 
@@ -125,7 +121,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/account/account.js?v=26"></script>
-  <script type="module" src="/ai/ai.js"></script>
   <script type="module" src="/shared/global-header.js?v=7"></script>
   <script type="module" src="/shared/primary-tabs.js?v=2"></script>
 </body>

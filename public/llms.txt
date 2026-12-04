@@ -14,7 +14,7 @@
 ## MCP 与 Agent Skill
 
 - [连接说明](https://www.lfjmwl.com/ai)
-- [远程 MCP](https://www.lfjmwl.com/mcp)：公开情绪分、历史趋势与看板摘要
+- [远程 MCP](https://www.lfjmwl.com/mcp)：情绪分、历史趋势与每日看点（需登录后在个人中心生成 MCP Key）
 - [MCP JSON](https://www.lfjmwl.com/ai/mcp.json) · [Agent Skill](https://www.lfjmwl.com/ai/market-emotion/SKILL.md)
 
 ## 情绪分

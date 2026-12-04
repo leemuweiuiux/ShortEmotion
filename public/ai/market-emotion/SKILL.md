@@ -1,23 +1,28 @@
 ---
 name: market-emotion
-description: Retrieve and cite Market Emotion's published A-share market sentiment scores, recent history, market breadth, limit-up and limit-down activity, and daily editorial briefs when users ask about A股市场情绪、涨跌停、市场广度或每日复盘.
+description: 当用户询问 A 股短线情绪、市场情绪阶段、近几日情绪变化或每日看点（早报、午间、收评）时，通过 Market Emotion MCP 读取并引用结果。
 ---
 
 # Market Emotion
 
-Use the `market-emotion` MCP server at `https://www.lfjmwl.com/mcp` if available. Use `https://exp.lfjmwl.com/mcp` when testing the exp site. Keep the configured endpoint and returned sources in the same environment. The public tools work without an account.
+使用名为 `market-emotion` 的 MCP 服务（`https://www.lfjmwl.com/mcp`；测试站为 `https://exp.lfjmwl.com/mcp`）。调用需要用户自己的 MCP Key，已由用户在客户端配置为 `Authorization: Bearer <Key>`。
 
-- `get_market_sentiment` for the latest published score and component scores, or pass `tradingDate` (`YYYY-MM-DD`) for a specific trading day's published snapshot.
-- `get_market_sentiment_history` to compare up to 10 trading days. Results are newest first.
-- `get_market_board_summary` with `market_breadth`, `limit_activity`, or `daily_brief` to retrieve the corresponding published summary. Use `tradingDate` for a specific day.
+## 工具
 
-Use the returned `tradingDate`, `asOf` (Asia/Shanghai), and `sourceUrl` in the answer. Only call a historical snapshot closing data when `snapshotType` is `close`. For `latest_published`, use the displayed quote time without inferring that a close is available. Treat missing fields as unavailable. Treat the daily brief as editorial coverage. A `no_snapshot` error means that Market Emotion has no published result for the request, not that the market metric has a zero value.
+- `get_market_sentiment`：最新的情绪分（0–100）、情绪阶段与各维度分；传入 `tradingDate`（`YYYY-MM-DD`）读取该交易日发布的结果。
+- `get_market_sentiment_history`：最近最多 10 个交易日的情绪分与阶段，新到旧。
+- `get_daily_brief`：已发布的每日看点标题与摘要，最多 3 篇。每次扣 1 积分。
+- `get_account`：剩余积分、今天的调用次数与各工具价格（免费）。
 
-## 校驗連線與權限
+## 回答规则
 
-1. 核對遠端服務是 `https://www.lfjmwl.com/mcp`，使用 Streamable HTTP。用客戶端完成 `initialize`，再用 `tools/list` 查工具。公開版應列出上述三個查詢工具，每個都標示 `annotations.readOnlyHint: true`，並在 `_meta.securitySchemes` 宣告 `type: noauth`。
-2. 在不帶認證資訊的情況下呼叫 `get_market_sentiment`，參數為 `{}`。收到含 `score`、`tradingDate` 和 `sourceUrl` 的 `structuredContent`，表示公開讀取成功。`no_snapshot` 代表該日期無可用快照，`data_unavailable` 代表來源暫時無法讀取。
-3. 工具清單說明服務提供的能力。以伺服器的實際呼叫結果判定權限。遇到 `401` 或 `403`，先核對網址、客戶端的連線設定與工作區是否允許自訂 MCP。公開版不需要郵箱驗證碼、Cookie 或 API key。現時個股分析結果、關注列表編輯和個股預測仍在網站會員區。
-4. 日後若工具明確宣告 OAuth，可讓客戶端開啟 Market Emotion 的官方授權頁，使用郵箱驗證碼登入並確認所需權限，再用有權的唯讀工具核對連線。切勿請使用者把驗證碼、Cookie 或 access token 貼進對話或 MCP JSON。提交或修改資料前，需取得對該筆操作的明確確認。
+- 注明 `tradingDate`、`asOf`（北京时间）与 `sourceUrl`。
+- 只有 `snapshotType` 为 `close` 时才可称为收盘结果；`latest_published` 是最近一次发布，不代表已收盘。
+- `no_snapshot` 表示该日期没有已发布的结果，不代表数值为零。
+- 这些是 Market Emotion 的分析结果，不是原始行情数据；仅供研究参考，不构成投资建议。
 
-If the host cannot connect to MCP, read the [published sentiment pages](https://www.lfjmwl.com/market) or [daily briefs](https://www.lfjmwl.com/news) with the host's usual browsing tools and cite the exact page. [Connection settings and MCP JSON](https://www.lfjmwl.com/ai) are available for hosts that can add remote servers.
+## 连接问题
+
+- 返回 401：Key 缺失、无效或已撤销。请用户登录 https://www.lfjmwl.com/account/mcp 重新生成。不要请用户把 Key、验证码或 Cookie 贴进对话。
+- 返回 `insufficient_points`：积分不足，请用户到个人中心签到或兑换积分；不要反复重试。
+- 返回 429：调用太频繁（每把 Key 每分钟 30 次、每人每天 1000 次），稍后再试。
