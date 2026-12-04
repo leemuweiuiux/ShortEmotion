@@ -14,7 +14,7 @@ export const FREE_REFRESH = !PAID_POINTS;
 export const FREE_ANALYSIS = !PAID_POINTS;
 export const ANALYSIS_DAILY_LIMIT = 10;
 export const POINTS = { signup: 50, signin: 5, refresh: 5, unlock: 10, unlockHours: 12, analysis: 10, invite: 50, unlockLimitup: 10, unlockSectorflow: 5, unlockEtfflow: 5 };
-export const POINT_KINDS = { signup: "注册赠送", signin: "每日签到", refresh: "刷新数据", unlock: "解锁题材异动", refund: "刷新未执行，退回", analysis: "个股分析", analysis_refund: "分析未完成，退回", invite_reward: "邀请好友奖励", invite_bonus: "受邀奖励", redemption: "兑换码领取", admin_grant: "平台发放", admin_revoke: "平台发放撤销", unlock_limitup: "解锁涨停情绪", unlock_sectorflow: "解锁板块资金", unlock_etfflow: "解锁宽基ETF资金" };
+export const POINT_KINDS = { signup: "注册赠送", signin: "每日签到", refresh: "刷新数据", unlock: "解锁题材异动", refund: "刷新未执行，退回", analysis: "个股分析", analysis_refund: "分析未完成，退回", invite_reward: "邀请好友奖励", invite_bonus: "受邀奖励", redemption: "兑换码领取", admin_grant: "平台发放", admin_revoke: "平台发放撤销", unlock_limitup: "解锁涨停情绪", unlock_sectorflow: "解锁板块资金", unlock_etfflow: "解锁宽基ETF资金", mcp: "MCP 调用", mcp_refund: "MCP 调用失败，退回" };
 
 /** 调用一个 points_* 函数；失败时抛出带 statusCode 的错误。 */
 export async function pointsRpc(config, accessToken, name, args = {}) {
@@ -67,7 +67,7 @@ export async function pointsHistory(config, token, { before = null, limit = 20 }
   return (Array.isArray(rows) ? rows : []).map((row) => ({
     id: row.id,
     kind: row.kind,
-    label: row.delta === 0 && ["refresh", "analysis"].includes(row.kind) ? `${POINT_KINDS[row.kind]}（不限额）` : POINT_KINDS[row.kind] || row.kind,
+    label: row.delta === 0 && ["refresh", "analysis", "mcp"].includes(row.kind) ? `${POINT_KINDS[row.kind]}（不限额）` : POINT_KINDS[row.kind] || row.kind,
     note: row.note || null,
     delta: row.delta,
     balanceAfter: row.balance_after,

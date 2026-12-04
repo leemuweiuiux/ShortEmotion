@@ -6,6 +6,8 @@ import { listReports } from "../morning-report/service.js";
 import { readResource } from "../short-emotion/service.js";
 import { getStore } from "../short-emotion/store.js";
 import { summarize } from "../../short-emotion.js";
+import { authConfig } from "../session.js";
+import { accountKey, chargeKey, refundKey } from "./keys.js";
 
 const dateInput = z.iso.date().optional().describe("交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。");
 const rowLimit = z.number().int().min(1).max(10).optional();
@@ -20,6 +22,17 @@ const unavailable = (message, code = "data_unavailable") => ({
 });
 const toolOutput = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+// 每次调用扣的积分（2026-12-04 确认）：情绪分、历史、账户免费；看板类（每日看点）1 分
+export const TOOL_COST = { get_market_sentiment: 0, get_market_sentiment_history: 0, get_account: 0, get_daily_brief: 1 };
+const defaultPoints = () => {
+  const config = authConfig();
+  return {
+    charge: (key, tool, cost) => chargeKey(config, key, tool, cost),
+    refund: (key, ledgerId) => refundKey(config, key, ledgerId),
+    account: (key) => accountKey(config, key)
+  };
+};
 
 function dailySnapshot(record, site) {
   const { day, close, closed, live } = record;
@@ -48,22 +61,58 @@ function publicReport(article, site) {
   };
 }
 
-export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn") } = {}) {
-  return createMcpHandler(() => {
+export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn"), points = defaultPoints() } = {}) {
+  return createMcpHandler((ctx) => {
+    const key = ctx?.authInfo?.token || null;
     const server = new McpServer({ name: "market-emotion", title: "Market Emotion", version: "1.0.0", websiteUrl: `${site}/ai` }, {
-      instructions: "Market Emotion 提供 A 股短线情绪分（0–100）、情绪阶段与每日看点等我们自己的分析结果，不提供原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。"
+      instructions: "Market Emotion 提供 A 股短线情绪分（0–100）、情绪阶段与每日看点等我们自己的分析结果，不提供原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
     });
 
+    // 收费工具：先扣分（余额不足直接返回），执行失败或无结果时退回；结果附上本次扣分与剩余积分。
+    // 没有 Key（只在单元测试里直接调用 handler）时不扣分。
     function register(name, config, handler) {
-      server.registerTool(name, { ...config, annotations: readOnly }, async (input, extra) => {
+      const cost = TOOL_COST[name] ?? 0;
+      const costNote = cost ? `每次调用扣 ${cost} 积分。` : "免费。";
+      server.registerTool(name, { ...config, description: `${config.description}${costNote}`, annotations: readOnly }, async (input) => {
+        let charge = null;
+        if (key && cost > 0) {
+          try { charge = await points.charge(key, name, cost); }
+          catch { return unavailable("积分服务暂时不可用，请稍后再试。", "points_unavailable"); }
+          if (charge?.reason === "insufficient") {
+            return unavailable(`积分不足：本次需要 ${charge.cost} 积分，剩余 ${charge.balance}。可到 ${site}/account 签到或兑换积分。`, "insufficient_points");
+          }
+          if (!charge?.ok) return unavailable("MCP Key 无效或已撤销。", "invalid_key");
+        }
+        let result;
         try {
-          return await handler(input, extra);
+          result = await handler(input);
         } catch (error) {
           console.error("Market Emotion MCP data unavailable", name, error?.name);
-          return unavailable("暂时无法读取 Market Emotion 数据，请稍后再试。");
+          result = unavailable("暂时无法读取 Market Emotion 数据，请稍后再试。");
         }
+        if (charge?.ledgerId && charge.charged > 0 && result.isError) {
+          await points.refund(key, charge.ledgerId).catch((error) => console.error("Market Emotion MCP refund failed", name, error?.code));
+          return result;
+        }
+        if (charge && !result.isError && result.structuredContent) {
+          result.structuredContent = { ...result.structuredContent, points: { charged: charge.charged, balance: charge.balance } };
+          result.content = [{ type: "text", text: JSON.stringify(result.structuredContent) }];
+        }
+        return result;
       });
     }
+
+    register("get_account", {
+      title: "我的积分",
+      description: "查看当前 MCP Key 所属账户的剩余积分、是否不限额，以及今天的 MCP 调用次数。",
+      inputSchema: z.strictObject({})
+    }, async () => {
+      if (!key) return unavailable("需要 MCP Key。", "key_required");
+      const account = await points.account(key);
+      if (!account?.ok) return unavailable("MCP Key 无效或已撤销。", "invalid_key");
+      return toolOutput({ balance: account.balance, unlimited: Boolean(account.unlimited), mcpCallsToday: account.callsToday,
+        prices: TOOL_COST, topUpUrl: `${site}/account` });
+    });
 
     register("get_market_sentiment", {
       title: "A 股短线情绪分",
