@@ -100,6 +100,8 @@
     {"source": "/redeem/", "destination": "/redeem/index.html"},
     {"source": "/account/redeem", "destination": "/redeem/index.html"},
     {"source": "/account/redeem/", "destination": "/redeem/index.html"},
+    {"source": "/account/mcp/new", "destination": "/account/mcp/new/index.html"},
+    {"source": "/account/mcp/new/", "destination": "/account/mcp/new/index.html"},
     {"source": "/account/mcp", "destination": "/account/mcp/index.html"},
     {"source": "/account/mcp/", "destination": "/account/mcp/index.html"},
     {"source": "/account/points", "destination": "/account/points/index.html"},
