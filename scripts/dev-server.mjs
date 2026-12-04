@@ -21,7 +21,8 @@ const API_ROUTES = {
   "technical-analysis": () => import("../api/technical-analysis.js"),
   admin: () => import("../api/admin.js"),
   "market-data": () => import("../api/market-data.js"),
-  news: () => import("../api/news.js")
+  news: () => import("../api/news.js"),
+  mcp: () => import("../api/mcp.js")
 };
 
 /** vercel.json 改写：完整路径，或带「:参数」的路径（例如 /news/:id → /api/news?id=:id）。 */
