@@ -2,50 +2,110 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="生成 Market Emotion MCP Key，在 Claude Code、Cursor、Codex 等 AI 客户端中查看 A 股情绪分、历史趋势与每日看点。">
-  <link rel="canonical" href="https://www.lfjmwl.com/ai">
-  <link rel="icon" href="/short-emotion/favicon-32.png" type="image/png">
-  <link rel="stylesheet" href="/ai/ai.css">
-  <script src="/ai/ai.js" type="module"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>连接我的 AI · Market Emotion</title>
+  <meta name="description" content="生成 Market Emotion MCP Key，把一段话贴给你的 AI Agent，就能在 Claude Code、Codex、Cursor 等工具里查看 A 股短线情绪分、历史趋势与每日看点。">
+  <link rel="canonical" href="https://www.lfjmwl.com/ai">
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/about/about.css?v=14">
+  <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <script defer src="/shared/usage.js?v=3"></script>
 </head>
 <body>
+  <nav class="nav" data-account-actions="hidden">
+    <a class="brand" href="/about" aria-label="Market Emotion 介绍">
+      <img class="brand-logo" src="/short-emotion/logo.svg?v=2" alt="">
+      <span class="brand-text">
+        <b>Market Emotion</b>
+        <small>看懂A股情绪与走势</small>
+      </span>
+    </a>
+    <a class="app-download-link" href="/download">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+      <span>android 下载</span>
+    </a>
+  </nav>
+
   <main class="page">
-    <a class="brand" href="/about"><img src="/short-emotion/logo.svg?v=2" width="28" height="28" alt="">Market Emotion</a>
-    <h1    <p class="intro">在自己的 AI 客户端中查看 A 股情绪分、近几日趋势与每日看点。使用前需要登录，并在个人中心生成专属的 MCP Key。</p>
-    <section class="endpoint" aria-labelledby="endpoint-heading">
-      <h2 id="endpoint-heading">MCP 地址</h2>
-      <div class="copy-row">
-        <input id="endpoint" aria-label="MCP 地址" readonly value="https://www.lfjmwl.com/mcp" spellcheck="false">
-        <button type="button" id="copy-endpoint">复制地址</button>
-      </div>
-      <p class="status" id="copy-status" role="status"></p>
+    <header class="hero">
+      <h1 class="hero-title"><span class="hero-word">连接</span><span class="hero-object">你的 AI</span></h1>
+      <p class="hero-lead">把 Market Emotion 的短线情绪分、历史趋势与每日看点接进你自己的 AI Agent。生成一把 Key，复制一段话贴给 Agent，它会自己完成设置。</p>
+      <div class="board-links"><a class="board-link" href="/account/mcp">登录并生成 Key</a></div>
+    </header>
+
+    <section class="steps-intro">
+      <h2>三步接入</h2>
+      <p>支持 Claude Code、Codex、Cursor、VS Code 等可以添加 MCP 或安装 Skill 的 AI 工具。</p>
     </section>
-    <section class="connections" aria-label="接入方式">
-      <article>
-        <h2>1. 生成 Key</h2>
-        <p>用邮箱验证码登录后，到「个人中心 › MCP 接入」生成 Key。生成前需要再验证一次邮箱，完整 Key 只显示一次，每人最多 3 把，可随时撤销。</p>
-        <a href="/account/mcp">前往生成 Key</a>
-      </article>
-      <article>
-        <h2>2. 加入客户端</h2>
-        <p>生成后页面会给出 Claude Code 命令、Cursor 与 VS Code 一键安装、Codex 配置和通用 JSON，Key 已经填好。其他客户端在请求头加上 <code>Authorization: Bearer 你的 Key</code> 即可。</p>
-        <div class="downloads">
-          <a href="/ai/mcp.json" data-mcp-config download>下载 MCP JSON 模板</a>
-          <a href="/ai/market-emotion/SKILL.md" download>下载 Skill</a>
+
+    <section class="boards tab-cards">
+      <article class="board tab-card">
+        <div>
+          <h3>1. 生成 Key</h3>
+          <p>用邮箱验证码登录后，到「我的 › MCP 接入」生成 Key。生成前会再验证一次邮箱，完整 Key 只显示一次。</p>
         </div>
       </article>
-      <article>
-        <h2>使用规则</h2>
-        <p>情绪分、历史趋势与积分查询免费；每日看点每次调用扣 1 积分，查询失败自动退回。每把 Key 每分钟最多 30 次、每人每天最多 1000 次调用。我们只提供自己的分析结果（情绪分、阶段、看点等），不提供原始行情数据。</p>
+      <article class="board tab-card">
+        <div>
+          <h3>2. 复制给你的 Agent</h3>
+          <p>生成后按「复制给我的 Agent」，把这段话贴进 Agent 的对话框。Agent 会读取 Skill、完成 MCP 设置，并查询一次积分确认连上。</p>
+        </div>
+      </article>
+      <article class="board tab-card">
+        <div>
+          <h3>3. 直接提问</h3>
+          <p>例如：「A 股最近一个交易日的短线情绪如何？和前五个交易日相比有什么变化？请附上数据时间和来源。」</p>
+        </div>
       </article>
     </section>
-   </section>
-    <section class="example" aria-labelledby="example-heading">
-      <h2 id="example-heading">试着问</h2>
-      <p>「A 股最近一个交易日的短线情绪如何？和前五个交易日相比有什么变化？请附上数据时间和来源。」</p>
+
+    <section class="data-source">
+      <h2>可以查什么、怎么计费</h2>
+      <p>我们只提供自己的分析结果，不提供原始行情数据。收费工具先扣积分，查询失败或没有结果自动退回。</p>
+      <ul class="source-list">
+        <li><b>短线情绪分</b><span>最新情绪分、阶段与各维度分 · 免费</span></li>
+        <li><b>情绪历史</b><span>最近 10 个交易日的情绪分与阶段 · 免费</span></li>
+        <li><b>每日看点</b><span>早报、午间、收评的标题与摘要 · 每次 1 积分</span></li>
+        <li><b>我的积分</b><span>剩余积分与今日调用次数 · 免费</span></li>
+      </ul>
     </section>
+
+    <section class="news-intro">
+      <h2>安全与限制</h2>
+      <p>每人最多 3 把 Key，可随时撤销；每把 Key 每分钟最多 30 次、每人每天最多 1000 次调用。Key 等同你的账号凭证，请只贴给自己信任的 Agent，一旦外泄请立即撤销。</p>
+      <div class="board-links">
+        <a class="board-link" href="/ai/market-emotion/SKILL.md">查看 Skill</a>
+        <a class="board-link" href="/ai/mcp.json" download>MCP JSON 模板</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>仅用于研究与情绪观察，不构成投资建议。</p>
+      <p>© 2026 Market Emotion</p>
+    </footer>
   </main>
+
+  <script type="module" src="/shared/global-header.js?v=7"></script>
 </body>
 </html>
