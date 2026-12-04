@@ -1,6 +1,6 @@
 ---
 name: market-emotion
-description: 当用户询问 A 股短线情绪、市场情绪阶段、近几日情绪变化或每日看点（早报、午间、收评）时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
+description: 当用户询问 A 股短线情绪、涨停情绪、题材异动、板块资金、宽基 ETF、全球联动、QDII 温度、金价预测、题材二波、事件驱动或每日看点时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
 ---
 
 # Market Emotion
@@ -38,6 +38,18 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 - `get_market_sentiment_history`：最近最多 10 个交易日的情绪分与阶段，新到旧。免费。
 - `get_daily_brief`：已发布的每日看点标题与摘要，最多 3 篇。每次 1 积分。
 - `get_account`：剩余积分、今天的调用次数与各工具价格。免费。
+
+看板工具（内容与网站看板一致，每次 1 积分）：
+
+- `get_limit_up_emotion`：涨停情绪——涨跌停家数、最高连板、晋级率、昨日涨停溢价、题材强弱、看板结论与连板天梯。
+- `get_theme_anomalies`：题材异动——正在被攻击的题材、强度与状态，个股分层（点火、核心、跟风、候选）。
+- `get_sector_flows`：资金流向——板块主力净流入今日前十、流出前五、增速榜、近 5 日与 20 日累计。
+- `get_etf_flows`：宽基 ETF 资金——按指数分组的最新一日、近 5 日、近 20 日净流入。
+- `get_global_linkage`：全球联动——中美、中韩题材与个股配对及其涨跌。
+- `get_qdii_thermometer`：QDII 温度计——纳指、标普 QDII 的当前温度等级与各等级历史胜率。
+- `get_gold_outlook`：金价看板——4 周与 1 周预测、上涨概率、合理价偏离、因子影响、内外盘价差。
+- `get_second_wave`：题材二波——已启动与待确认的概念指数。
+- `get_events`：事件看板——已登记事件的阶段、指数表现、估值、观察指标与相关个股。
 
 收费工具先扣积分，查询失败或没有结果自动退回；结果中的 `points` 是本次扣分与剩余积分。
 
