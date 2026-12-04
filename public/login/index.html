@@ -27,12 +27,12 @@
   <link rel="stylesheet" href="/about/about.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
   <link rel="stylesheet" href="/legal/legal.css?v=2">
-  <link rel="stylesheet" href="/login/login.css?v=7">
+  <link rel="stylesheet" href="/login/login.css?v=8">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=4">
-  <script defer src="/shared/usage.js?v=3"></script>
+  <script defer src="/shared/usage.js?v=5"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
 </head>
 <body class="wide-login">
@@ -65,8 +65,12 @@
           <input id="invite" class="se-input" name="invite" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="例如 SEK7MX2Q">
         </label>
         <p id="invite-note" class="invite-note" hidden></p>
+        <div class="agree-list">
+          <label class="agree-check"><input id="agree-docs" type="checkbox"> <span>我已阅读并同意《<a href="/terms" target="_blank" rel="noopener">用户协议</a>》和《<a href="/privacy" target="_blank" rel="noopener">隐私政策</a>》</span></label>
+          <label class="agree-check"><input id="agree-cross" type="checkbox"> <span><b>单独同意</b>：为提供本服务，我的邮箱、账号与使用数据将存储在中国境外（韩国、美国等）的服务商处（见《隐私政策》第五部分）</span></label>
+          <label class="agree-check"><input id="agree-mail" type="checkbox"> <span>接收产品更新邮件（选填，可随时退订）</span></label>
+        </div>
         <button id="send" class="btn-primary" type="submit">发送验证码</button>
-        <p class="agree">点击「发送验证码」即表示你已阅读并同意《<a href="/terms" target="_blank" rel="noopener">用户协议</a>》和《<a href="/privacy" target="_blank" rel="noopener">隐私政策</a>》。</p>
       </form>
 
       <form id="code-form" class="login-form" novalidate hidden>
@@ -88,7 +92,7 @@
     <footer class="legal-links"><a href="/terms">用户协议</a><span aria-hidden="true">·</span><a href="/privacy">隐私政策</a></footer>
   </main>
 
-  <script type="module" src="/login/login.js?v=24"></script>
-  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/login/login.js?v=25"></script>
+  <script type="module" src="/shared/global-header.js?v=10"></script>
 </body>
 </html>

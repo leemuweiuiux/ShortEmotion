@@ -51,22 +51,42 @@ describe('功能统计口径', () => {
     expect(record.mock.calls[0][1].outcome).toBe('partial');
   });
   it('所有产品页面均接入采集，后台不计入产品数据', () => {
-    for (const page of ['home','about','login','short-emotion','technical-analysis','sectorflow','limitup','kandian','account','account/signin','account/invite','account/points','account/settings','account/edit','privacy','terms','qdii','watchlist']) {
-      expect(readFileSync(`public/${page}/index.html`,'utf8')).toContain('/shared/usage.js?v=3');
+    for (const page of ['home','about','login','short-emotion','technical-analysis','sectorflow','limitup','kandian','account','account/signin','account/invite','account/points','account/settings','account/edit','account/delete','account/mcp','privacy','terms','cookies','refund','changelog','qdii','watchlist','themes','funds','gold','events','second-wave','ai']) {
+      expect(readFileSync(`public/${page}/index.html`,'utf8')).toContain('/shared/usage.js?v=5');
     }
-    expect(readFileSync('public/kandian/article.html','utf8')).toContain('/shared/usage.js?v=3');
+    expect(readFileSync('public/kandian/article.html','utf8')).toContain('/shared/usage.js?v=5');
     expect(readFileSync('public/admin/index.html','utf8')).not.toContain('/shared/usage.js');
   });
 });
 
 describe('浏览器采集', () => {
+  // 简易 cookie 罐：赋值时按名称覆盖，读取时拼成「a=1; b=2」（同浏览器）；raw 保留最后一次写入的完整字串。
+  const fakeDoc = (listeners, initial = '') => {
+    const jar = new Map(initial ? initial.split('; ').map((c) => c.split('=')) : []);
+    let raw = initial;
+    return { get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join('; '); }, set cookie(v) { raw = v; const [kv] = v.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i), kv.slice(i + 1)); },
+      get raw() { return raw; }, addEventListener:(name,fn)=>{listeners[name]=fn;}, querySelector:()=>null, createElement:()=>({dataset:{}}), head:{append:()=>{}} };
+  };
+  it('选了「仅必要」：不记录、不写统计 cookie；首次落地记下来源（不含完整网址）', async () => {
+    const { runInNewContext } = await import('node:vm');
+    const { randomUUID } = await import('node:crypto');
+    const requests=[];
+    const declined = fakeDoc({}, 'se_consent=necessary');
+    runInNewContext(readFileSync('public/shared/usage.js','utf8'), { document:declined, location:{pathname:'/home',search:'?from=qr',protocol:'https:'}, crypto:{randomUUID}, URL, URLSearchParams, addEventListener:()=>{}, fetch:(_u,o)=>{requests.push(o);return Promise.resolve({});} });
+    expect(requests).toHaveLength(0);
+    expect(declined.cookie).toBe('se_consent=necessary');
+    const fresh = fakeDoc({});
+    runInNewContext(readFileSync('public/shared/usage.js','utf8'), { document:fresh, location:{pathname:'/about',search:'?from=QR&x=private',protocol:'https:'}, crypto:{randomUUID}, URL, URLSearchParams, addEventListener:()=>{}, fetch:()=>Promise.resolve({}) });
+    expect(fresh.cookie).toContain('se_src=qr');
+    expect(fresh.cookie).not.toContain('private');
+  });
   it('只传功能与控件标识，不传查询参数和输入内容；手机返回另记一次访问', async () => {
     const { runInNewContext } = await import('node:vm');
     const { randomUUID } = await import('node:crypto');
     const listeners={}, requests=[];
-    const doc={cookie:'',addEventListener:(name,fn)=>{listeners[name]=fn;}};
+    const doc=fakeDoc(listeners);
     runInNewContext(readFileSync('public/shared/usage.js','utf8'), {
-      document:doc,location:{pathname:'/technicalanalysis',search:'?q=private-stock',protocol:'https:'},crypto:{randomUUID},
+      document:doc,location:{pathname:'/technicalanalysis',search:'?q=private-stock',protocol:'https:'},crypto:{randomUUID},URL,URLSearchParams,
       addEventListener:(name,fn)=>{listeners[name]=fn;},fetch:(_url,options)=>{requests.push(JSON.parse(options.body));return Promise.resolve({});}
     });
     expect(requests[0]).toMatchObject({feature:'technicalanalysis',action:'page_view'});
@@ -86,7 +106,7 @@ describe('浏览器采集', () => {
     expect(requests.at(-1).action).toBe('click:section-lu-ladder-section');
     listeners.click({target:{closest:()=>({...anchor,getAttribute:key=>key==='href'?'https://external.example/private':null})}});
     expect(requests.at(-1).action).toBe('click:navigation');
-    expect(doc.cookie).toContain('SameSite=Lax');
+    expect(doc.raw).toContain('SameSite=Lax');
   });
   it('登录成功按新登录凭证记到用户，退出使用原用户凭证', async () => {
     const jobs=[],record=vi.fn().mockResolvedValue(true);

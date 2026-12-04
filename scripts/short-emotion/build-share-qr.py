@@ -4,7 +4,7 @@ import qrcode
 
 # 直接用最终网址：https://lfjmwl.com 会先跳 www、再跳介绍页或看板，多层跳转容易被微信判成风险链接、弹「非微信官方网页」提示。
 # 介绍页 /about 公开、不经过登录判断（已登录的人在页上点「进入看板」）。
-URL = "https://www.lfjmwl.com/about"
+URL = "https://www.lfjmwl.com/about?from=qr"  # from=qr：注册渠道统计用（分享图扫码）
 qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=2, box_size=1)
 qr.add_data(URL)
 qr.make(fit=True)

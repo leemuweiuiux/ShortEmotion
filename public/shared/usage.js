@@ -1,9 +1,22 @@
 // 只采集功能标识，不采集输入文本、股票、文章 ID、邮箱、完整 URL 或查询参数。
 (() => {
-  const routes = {'/':'about','/home':'home','/about':'about','/login':'login','/shortemotion/cn':'shortemotion','/short-emotion':'shortemotion','/technicalanalysis':'technicalanalysis','/technical-analysis':'technicalanalysis','/sectorflow':'sectorflow','/etfflow':'etfflow','/account/redeem':'redemption','/redeem':'redemption','/limitup':'limitup','/qdiitrend':'qdii','/watchlist':'watchlist','/kandian':'kandian','/kandian/article':'article','/account':'account','/account/signin':'signin','/account/points':'points','/account/settings':'settings','/account/edit':'profile','/account/invite':'invite','/terms':'legal','/privacy':'legal'};
+  const routes = {'/':'about','/home':'home','/about':'about','/login':'login','/shortemotion/cn':'shortemotion','/short-emotion':'shortemotion','/technicalanalysis':'technicalanalysis','/technical-analysis':'technicalanalysis','/sectorflow':'sectorflow','/etfflow':'etfflow','/account/redeem':'redemption','/redeem':'redemption','/limitup':'limitup','/qdiitrend':'qdii','/watchlist':'watchlist','/kandian':'kandian','/kandian/article':'article','/account':'account','/account/signin':'signin','/account/points':'points','/account/settings':'settings','/account/edit':'profile','/account/invite':'invite','/terms':'legal','/privacy':'legal','/cookies':'legal','/refund':'legal','/funds':'market','/themes':'themes','/gold':'gold','/events':'events','/secondwave':'secondwave','/ai':'ai','/account/mcp':'mcp','/account/mcp/new':'mcp','/account/delete':'settings','/account/buy-points':'buypoints','/download':'download','/changelog':'changelog'};
+  // Cookie 横幅、协议更新确认：所有页面共用（见 /shared/consent.js）。
+  if (!document.querySelector('script[data-se-consent]')) { const c = document.createElement('script'); c.src = '/shared/consent.js?v=1'; c.defer = true; c.dataset.seConsent = ''; document.head.append(c); }
+  const cookie = (name) => document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='))?.slice(name.length + 1);
+  // 选了「仅必要」：不记录任何统计、不记来源。
+  if (cookie('se_consent') === 'necessary') return;
+  // 注册渠道（首次落地记一次，30 天）：邀请链接 / 兑换码 / ?from= / utm_source / 外站来源域名 / 直接访问。只存来源标识，不存完整网址。
+  if (!cookie('se_src')) {
+    const q = new URLSearchParams(location.search);
+    let src = q.get('from') || q.get('utm_source') || (q.get('invite') ? 'invite' : '') || (/^\/(account\/)?redeem/.test(location.pathname) && q.get('code') ? 'redeem' : '');
+    if (!src && document.referrer) { try { const h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (!/(^|\.)lfjmwl\.com$/.test(h)) src = h; } catch {} }
+    src = String(src || 'direct').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 40) || 'direct';
+    document.cookie = `se_src=${src}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+  }
   const path = location.pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/';
   // 公开的每日看点：列表算「看点」，文章算「文章」（简繁同一类）
-  const feature = routes[path] || (/^(?:\/zh-hant)?\/news$/.test(path) ? 'kandian' : /^(?:\/zh-hant)?\/news\/[\w-]+$/.test(path) ? 'article' : undefined);
+  const feature = routes[path] || (/^(?:\/zh-hant)?\/news$/.test(path) ? 'kandian' : /^(?:\/zh-hant)?\/news\/[\w-]+$/.test(path) ? 'article' : /^(?:\/zh-hant)?\/market(\/[\w-]+)?$/.test(path) ? 'marketdata' : undefined);
   if (!feature || !crypto.randomUUID) return; // 管理员自身操作不混入产品使用量。
   if (!document.cookie.split(';').some(c => c.trim().startsWith('se_usage_visit='))) {
     document.cookie = `se_usage_visit=${crypto.randomUUID()}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;

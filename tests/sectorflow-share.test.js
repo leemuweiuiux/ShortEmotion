@@ -96,10 +96,10 @@ describe("资金曲线坐标与累计（2026-10-24 与产品确认）", () => {
 });
 
 describe("分享出去的网址直达、不跳转（微信对多层跳转与陌生网址会弹「非微信官方网页」）", () => {
-  it("分享图二维码是 https://www.lfjmwl.com/about，不是会再跳转的 lfjmwl.com", () => {
+  it("分享图二维码是 https://www.lfjmwl.com/about?from=qr（直达、不跳转；from=qr 只用于注册渠道统计）", () => {
     const svg = read("public/short-emotion/qr-site.svg");
-    expect(svg).toContain('aria-label="https://www.lfjmwl.com/about"');
-    expect(read("scripts/short-emotion/build-share-qr.py")).toContain('URL = "https://www.lfjmwl.com/about"');
+    expect(svg).toContain('aria-label="https://www.lfjmwl.com/about?from=qr"');
+    expect(read("scripts/short-emotion/build-share-qr.py")).toContain('URL = "https://www.lfjmwl.com/about?from=qr"');
   });
   it("邀请链接固定用正式网址，不随当前打开的网址（vercel.app、预览部署）变化", () => {
     const invite = read("public/account/invite.js");

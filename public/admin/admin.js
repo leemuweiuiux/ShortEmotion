@@ -1,6 +1,8 @@
 import { paidCardsHtml, BALANCE_BUCKETS } from "/admin/overview.js?v=6";
 import { initRedemption } from "/admin/redemption.js?v=7";
 import { initEvents } from "/admin/events.js?v=1";
+import { initInsights } from "/admin/insights.js?v=1";
+import { initOps } from "/admin/ops.js?v=1";
 import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=2";
 // 管理后台 /admin（只给管理员）：概览、积分流水、直接发放、兑换码管理。
 // 流水沿用匿名代号；兑换码详情仅管理员可查看邮箱与名单。接口见 api/admin.js。
@@ -9,7 +11,7 @@ import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow", "mcp", "mcp_refund"];
-const TITLES = { overview: "总览", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记" };
+const TITLES = { overview: "总览", users: "用户与渠道", modules: "模块使用", paths: "用户路径", points: "积分收支", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记", banner: "首页 Banner", changelog: "更新日志", mail: "产品更新邮件" };
 const REASONS = { recharge: "积分充值", campaign: "活动奖励" };
 let kinds = {};
 let limits = null; // 发放上限：只来自数据库（总览或发放的回应）
@@ -111,6 +113,8 @@ function showTab(name) {
   if (tab === "ledger" && !ledgerLoaded) loadLedger(false);
   if (tab === "redemption") redemption.load();
   if (tab === "events") eventsAdmin.load();
+  insights.load(tab);
+  ops.load(tab);
   if (location.hash.slice(1) !== tab) history.replaceState(null, "", tab === "overview" ? location.pathname : `#${tab}`);
   window.scrollTo(0, 0);
 }
@@ -459,6 +463,8 @@ try { lastGrant = JSON.parse(sessionStorage.getItem(LAST_KEY) || "null"); } catc
 renderLast();
 const eventsAdmin = initEvents({ api, toast, confirmSheet });
 const redemption = initRedemption({ api, toast, confirmSheet, onChange: () => { ledgerLoaded = false; loadOverview(); } });
+const insights = initInsights({ api, $, toast });
+const ops = initOps({ api, $, toast, confirmSheet });
 loadOverview();
 
 showTab(location.hash.slice(1));

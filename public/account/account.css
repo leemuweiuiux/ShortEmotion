@@ -283,3 +283,22 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 .nickname-hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .nickname-shuffle { flex: none; min-height: 36px; padding: 0 12px; font-size: 14px; }
 .nickname-shuffle svg { width: 16px; height: 16px; }
+
+/* 设置：隐私与通知、注销账号入口 */
+.privacy-card .section-title { margin-bottom: 4px; }
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pref-row:first-of-type { border-top: 0; }
+.pref-row b { display: block; font-size: 14px; font-weight: 600; }
+.pref-row small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 2px; }
+.pref-switch { flex: none; grid-template-columns: repeat(2, auto); }
+.pref-switch button { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.pref-note { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
+.delete-link { display: block; width: max-content; margin: 4px auto 0; padding: 8px 12px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.delete-link:hover, .delete-link:focus-visible { color: #d92d20; text-decoration: underline; text-underline-offset: 3px; outline: none; }
+/* 注销账号页 */
+.danger-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.btn-danger { width: 100%; min-height: 44px; border: 1px solid #d92d20; background: #d92d20; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.btn-danger:disabled { opacity: .5; cursor: default; }
+.danger-list strong { color: var(--ink); }
+#delete-form .agree-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); line-height: 1.6; cursor: pointer; }
+#delete-form .agree-check input { margin-top: 3px; accent-color: #d92d20; }
