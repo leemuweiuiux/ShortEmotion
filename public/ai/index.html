@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="连接 Market Emotion，直接在 ChatGPT、Claude 或自己的 AI 中查看 A 股情绪分、历史趋势与公开看板摘要。">
+  <link rel="canonical" href="https://www.lfjmwl.com/ai">
+  <link rel="icon" href="/short-emotion/favicon-32.png" type="image/png">
+  <link rel="stylesheet" href="/ai/ai.css">
+  <script src="/ai/ai.js" type="module"></script>
+  <title>连接我的 AI · Market Emotion</title>
+</head>
+<body>
+  <main class="page">
+    <a class="brand" href="/about"><img src="/short-emotion/logo.svg?v=2" width="28" height="28" alt="">Market Emotion</a>
+    <h1>连接我的 AI</h1>
+    <p class="intro">在你自己的 AI 中查看 A 股情绪分、近几日趋势、涨跌停与每日看点。公开查询无需登录。</p>
+    <section class="endpoint" aria-labelledby="endpoint-heading">
+      <h2 id="endpoint-heading">MCP 地址</h2>
+      <div class="copy-row">
+        <input id="endpoint" aria-label="MCP 地址" readonly value="https://www.lfjmwl.com/mcp" spellcheck="false">
+        <button type="button" id="copy-endpoint">复制地址</button>
+      </div>
+      <p class="status" id="copy-status" role="status"></p>
+    </section>
+    <section class="connections" aria-label="接入方式">
+      <article>
+        <h2>ChatGPT</h2>
+        <p>在 Plugins 中选择添加自定义 MCP 服务器，粘贴地址，认证选择「无需认证」。自定义连接取决于账户和工作区权限。</p>
+        <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT 连接说明</a>
+      </article>
+      <article>
+        <h2>Claude</h2>
+        <p>在 Customize → Connectors 添加自定义连接器，粘贴地址，选择「无需登录」。</p>
+        <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude 连接说明</a>
+      </article>
+      <article>
+        <h2>其他 Agent</h2>
+        <p>导入 MCP JSON，或按平台支持的远程 MCP 格式填写上方地址。支持 Agent Skills 的平台可加入 Skill。</p>
+        <div class="downloads">
+          <a href="/ai/mcp.json" data-mcp-config download>下载 MCP JSON</a>
+          <a href="/ai/market-emotion/SKILL.md" download>下载 Skill</a>
+        </div>
+      </article>
+    </section>
+    <section class="example" aria-labelledby="example-heading">
+      <h2 id="example-heading">试着问</h2>
+      <p>「A 股最近一个交易日的短线情绪如何？和前五个交易日相比有什么变化？请附上数据时间和来源。」</p>
+    </section>
+  </main>
+</body>
+</html>

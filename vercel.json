@@ -41,6 +41,9 @@
   "rewrites": [
     {"source": "/:name", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
     {"source": "/:name/", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
+    {"source": "/mcp", "destination": "/api/mcp"},
+    {"source": "/ai", "destination": "/ai/index.html"},
+    {"source": "/ai/", "destination": "/ai/index.html"},
     {"source": "/download", "destination": "/download/index.html"},
     {"source": "/download/", "destination": "/download/index.html"},
     {"source": "/api/sectorflow", "destination": "/api/market-data?__se_board=sectorflow"},

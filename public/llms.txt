@@ -11,6 +11,12 @@
 - [RSS](https://www.lfjmwl.com/news/feed.xml)
 - [站点地图](https://www.lfjmwl.com/sitemap.xml)
 
+## MCP 与 Agent Skill
+
+- [连接说明](https://www.lfjmwl.com/ai)
+- [远程 MCP](https://www.lfjmwl.com/mcp)：公开情绪分、历史趋势与看板摘要
+- [MCP JSON](https://www.lfjmwl.com/ai/mcp.json) · [Agent Skill](https://www.lfjmwl.com/ai/market-emotion/SKILL.md)
+
 ## 情绪分
 
 由市场广度、极端反馈、连板梯队、赚钱效应、题材聚焦、成交环境六个维度合成 0–100 的分数，越高代表短线情绪越热；并给出对应的交易姿态（进攻、精选、防守）。
