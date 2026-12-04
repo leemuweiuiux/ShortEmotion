@@ -98,6 +98,18 @@
       <p class="invite-entry-copy">好友完成首次签到，双方各得 <em>50</em> 积分。</p>
     </a>
 
+    <section class="sub-card" aria-labelledby="mcp-title">
+      <div class="card-row">
+        <h2 id="mcp-title" class="section-title">Market Emotion MCP</h2>
+        <a class="row-link" href="/ai">接入说明 ›</a>
+      </div>
+      <div class="setting-item">
+        <input id="endpoint" class="se-input" aria-label="Market Emotion MCP 地址" value="https://www.lfjmwl.com/mcp" readonly spellcheck="false">
+        <button id="copy-endpoint" class="btn-secondary" type="button">复制地址</button>
+      </div>
+      <p id="copy-status" class="invite-entry-copy" role="status">公开查询无需登录。</p>
+    </section>
+
     <a class="sub-card invite-entry" href="/download"><div class="card-row"><div class="section-title">Android App</div><span class="row-link">下载与更新 ›</span></div></a>
 
     <!-- 我发布的观点：最新 5 条；没有时引导去发布（直接打开看点的发布框） -->
@@ -113,6 +125,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/account/account.js?v=26"></script>
+  <script type="module" src="/ai/ai.js"></script>
   <script type="module" src="/shared/global-header.js?v=10"></script>
   <script type="module" src="/shared/primary-tabs.js?v=5"></script>
 </body>
