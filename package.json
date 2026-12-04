@@ -17,7 +17,9 @@
     "vitest": "4.0.17"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
     "@vercel/functions": "3.9.9",
-    "opencc-js": "1.0.5"
+    "opencc-js": "1.0.5",
+    "zod": "4.6.7"
   }
 }
