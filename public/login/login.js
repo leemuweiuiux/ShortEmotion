@@ -231,6 +231,10 @@ emailForm.addEventListener("submit", async (event) => {
     emailInput.focus();
     return;
   }
+  if (!$("#agree-docs").checked || !$("#agree-cross").checked) {
+    showError("请先勾选同意《用户协议》《隐私政策》以及境外处理的单独同意。");
+    return;
+  }
   const code = cleanInvite(inviteInput.value);
   inviteInput.value = code;
   if (code && !INVITE_PATTERN.test(code)) {
@@ -291,6 +295,15 @@ codeInput.addEventListener("input", () => {
   codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 10);
 });
 
+/** 登录完成后记下这次的同意（协议、隐私政策、境外处理、产品更新邮件）。失败时其他页面会再请用户确认。 */
+async function recordConsent() {
+  const items = [{ kind: "terms", granted: true }, { kind: "privacy", granted: true }, { kind: "cross_border", granted: true }, { kind: "marketing", granted: $("#agree-mail").checked }];
+  try {
+    await requestJson("/api/auth?action=consent", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items, channel: "login" }) }, 6000);
+    try { sessionStorage.setItem("se_policy_ok", "1"); } catch {}
+  } catch {}
+}
+
 /** 登录完成后上报邀请码；显示结果时返回 true（稍后再跳转）。失败不影响登录。 */
 async function redeemInvite(code) {
   let payload = null;
@@ -342,6 +355,7 @@ codeForm.addEventListener("submit", async (event) => {
       () => requestJson("/api/auth?action=me", { credentials: "same-origin", cache: "no-store" }, 6000),
       email
     );
+    await recordConsent();
     if (invite && await redeemInvite(invite)) {
       setTimeout(() => location.replace(NEXT), 2600); // 留一点时间看邀请结果
       return;

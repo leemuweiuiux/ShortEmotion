@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Cookie 政策 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与介绍页、看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/about/about.css?v=13">
+  <link rel="stylesheet" href="/legal/legal.css?v=3">
+  <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/shared/usage.js?v=5"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+</head>
+<body class="legal-page wide-account wide-reading">
+  <nav class="subnav">
+    <a id="back" class="subnav-btn" href="/about" aria-label="返回">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="subnav-title">Cookie 政策</div>
+  </nav>
+  <main class="sub-frame">
+    <article class="sub-card legal-doc">
+      <h1>Market Emotion Cookie 政策</h1>
+      <p class="legal-meta"><span>版本 1.0</span> · <span>生效日期 2026 年 12 月 5 日</span> · <span>运营者 LFJMWL 工作室</span></p>
+      <p class="legal-lead">本页说明 Market Emotion 使用的 Cookie 与浏览器本地存储。我们只使用本站自有的 Cookie，<strong>不使用广告 Cookie，也不做跨站追踪</strong>。</p>
+      <h2>一、必要 Cookie（始终启用）</h2>
+      <p>没有这些 Cookie，登录与基本功能无法运作。</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>名称</th><th>用途</th><th>有效期</th></tr></thead>
+        <tbody>
+          <tr><td><code>se_at</code>、<code>se_rt</code></td><td>保持登录状态（HttpOnly，页面脚本读不到）</td><td>最长 90 天，退出登录时清除</td></tr>
+          <tr><td><code>se_consent</code></td><td>记住你在 Cookie 横幅上的选择</td><td>1 年</td></tr>
+          <tr><td><code>se_seen</code></td><td>同一天只记录一次“今天来过”，用于活跃统计与成本控制</td><td>2 天</td></tr>
+        </tbody>
+      </table></div>
+      <h2>二、统计 Cookie（可以关闭）</h2>
+      <p>用于了解哪些功能被使用、用户从哪里来，只看汇总结果。</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>名称</th><th>用途</th><th>有效期</th></tr></thead>
+        <tbody>
+          <tr><td><code>se_usage_visit</code></td><td>随机浏览器标识，用来区分未登录的访问</td><td>30 天</td></tr>
+          <tr><td><code>se_src</code></td><td>首次来到本站的来源标识（如邀请链接、二维码、来源网站域名），注册时记入账号一次</td><td>30 天</td></tr>
+        </tbody>
+      </table></div>
+      <p>网站托管服务 Vercel 的页面浏览量统计不使用 Cookie，只做汇总。</p>
+      <h2>三、浏览器本地存储</h2>
+      <p>以下内容只存在你的浏览器里，不会上传：深浅色与涨跌颜色等外观设置；邀请码（7 天）；验证码发送时间、刷新冷却时间；已关闭的公告；本次浏览是否已确认协议。</p>
+      <h2>四、怎样更改选择</h2>
+      <ul>
+        <li>第一次访问时，可以在页面底部的横幅选择「仅必要」或「接受统计」。</li>
+        <li>之后可以随时更改：<button type="button" class="legal-inline-btn" data-analytics="necessary">改为仅必要</button> <button type="button" class="legal-inline-btn" data-analytics="all">接受统计</button>（登录后也可在「设置 → 隐私与通知」更改）。<span id="cookie-state" class="legal-meta"></span></li>
+        <li>你也可以在浏览器设置中删除或阻止 Cookie；阻止必要 Cookie 会导致无法登录。</li>
+      </ul>
+      <h2>五、联系我们</h2>
+      <p>运营者：LFJMWL 工作室<br>邮箱：<a href="mailto:pai.product.manager@gmail.com">pai.product.manager@gmail.com</a></p>
+    </article>
+    <footer class="legal-links"><a href="/terms">用户协议</a><span aria-hidden="true">·</span><a href="/privacy">隐私政策</a><span aria-hidden="true">·</span><a href="/cookies" aria-current="page">Cookie 政策</a><span aria-hidden="true">·</span><a href="/refund">退款政策</a></footer>
+  </main>
+
+  <script type="module" src="/legal/legal.js?v=5"></script>
+</body>
+</html>
