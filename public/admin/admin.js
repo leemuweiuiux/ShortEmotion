@@ -8,7 +8,7 @@ import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
 
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow"];
+const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow", "mcp", "mcp_refund"];
 const TITLES = { overview: "总览", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记" };
 const REASONS = { recharge: "积分充值", campaign: "活动奖励" };
 let kinds = {};
