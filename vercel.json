@@ -8,6 +8,7 @@
       "maxDuration": 60
     },
     "api/mcp.js": { "maxDuration": 60 },
+    "api/admin.js": { "maxDuration": 60 },
     "api/technical-analysis.js": {
       "maxDuration": 60
     }
@@ -88,6 +89,14 @@
     {"source": "/terms/", "destination": "/terms/index.html"},
     {"source": "/privacy", "destination": "/privacy/index.html"},
     {"source": "/privacy/", "destination": "/privacy/index.html"},
+    {"source": "/cookies", "destination": "/cookies/index.html"},
+    {"source": "/cookies/", "destination": "/cookies/index.html"},
+    {"source": "/refund", "destination": "/refund/index.html"},
+    {"source": "/refund/", "destination": "/refund/index.html"},
+    {"source": "/changelog", "destination": "/changelog/index.html"},
+    {"source": "/changelog/", "destination": "/changelog/index.html"},
+    {"source": "/account/delete", "destination": "/account/delete/index.html"},
+    {"source": "/account/delete/", "destination": "/account/delete/index.html"},
     {"source": "/about/", "destination": "/about/index.html"},
     {"source": "/login", "destination": "/login/index.html"},
     {"source": "/login/", "destination": "/login/index.html"},

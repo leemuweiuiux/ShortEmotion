@@ -60,3 +60,21 @@ body.legal-page { background: var(--bg); }
 .legal-links a { color: var(--muted); text-decoration: none; }
 .legal-links a:hover, .legal-links a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; outline: none; }
 .legal-links a[aria-current="page"] { color: var(--ink); }
+
+/* 2026-12：表格（境外接收方、Cookie 清单）、Cookie 选择按钮、更新日志 */
+.legal-doc h3 { font-size: 15px; margin: 16px 0 6px; }
+.legal-table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+.legal-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
+.legal-table th, .legal-table td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+.legal-table th { background: var(--panel); font-weight: 600; white-space: nowrap; }
+.legal-table code, .legal-doc code { font-size: 12px; background: var(--panel); padding: 1px 4px; }
+.legal-inline-btn { appearance: none; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 13px; padding: 3px 10px; cursor: pointer; margin: 2px 4px 2px 0; }
+.legal-inline-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.legal-links { flex-wrap: wrap; }
+.changelog-entry { border-top: 1px solid var(--border); padding: 16px 0 6px; }
+.changelog-entry:first-child { border-top: 0; padding-top: 4px; }
+.changelog-entry header { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.changelog-entry time { color: var(--muted); font-size: 13px; font-family: "Manrope", sans-serif; }
+.changelog-entry .tag { font-size: 12px; border: 1px solid var(--border); padding: 0 6px; color: var(--muted); }
+.changelog-entry .tag.feature { border-color: var(--heat); color: var(--heat); }
+.changelog-entry h2 { font-size: 17px; margin: 6px 0 8px; }

@@ -1,4 +1,4 @@
-// 设置 /account/settings（个人中心右上角进入）：外观、积分流水、用户协议、隐私政策、退出登录。
+// 设置 /account/settings（个人中心右上角进入）：外观、隐私与通知（产品更新邮件、使用统计）、积分流水、法律文件、退出登录、注销账号。
 import { $ } from "/account/common.js?v=11";
 import { installedAndroidVersion, isNewerVersion, readAndroidRelease } from "/download/android-release.js?v=1";
 
@@ -65,3 +65,44 @@ $("#logout").addEventListener("click", async (event) => {
   try { await fetch("/api/auth?action=logout", { method: "POST", credentials: "same-origin" }); } catch {}
   location.replace("/about");
 });
+
+// ── 隐私与通知 ──
+// 产品更新邮件：读写同意记录（GET / POST /api/auth?action=consent），同时同步到邮件服务的订阅状态。
+const toast = (message) => { const el = $("#toast"); if (!el) return; el.textContent = message; el.className = "toast show"; setTimeout(() => { el.className = "toast"; }, 2400); };
+const fmt = (value) => { const d = new Date(value); return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function markMail(on) { document.querySelectorAll("[data-mail]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.mail === "on") === on))); }
+async function loadConsents() {
+  try {
+    const res = await fetch("/api/auth?action=consent", { credentials: "same-origin", headers: { Accept: "application/json" } });
+    const data = await res.json();
+    if (!data.loggedIn) return;
+    const items = data.items || {};
+    markMail(items.marketing?.granted === true);
+    const docs = items.privacy?.granted && items.privacy?.at ? `你于 ${fmt(items.privacy.at)} 同意了现行版本（${items.privacy.version}）的用户协议与隐私政策，并单独同意了境外处理。` : "";
+    $("#consent-record").textContent = docs;
+  } catch {}
+}
+document.querySelectorAll("[data-mail]").forEach((button) => button.addEventListener("click", async () => {
+  const on = button.dataset.mail === "on";
+  if (button.getAttribute("aria-checked") === "true") return;
+  markMail(on);
+  try {
+    const res = await fetch("/api/auth?action=consent", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ kind: "marketing", granted: on }], channel: "settings" }) });
+    if (!res.ok) throw new Error();
+    toast(on ? "已开启产品更新邮件" : "已关闭产品更新邮件");
+  } catch { markMail(!on); toast("保存失败，请稍后再试"); }
+}));
+// 使用统计：存在这台设备的 se_consent cookie（与 Cookie 横幅同一个选择）。
+const readAnalytics = () => (document.cookie.split(";").map((c) => c.trim()).find((c) => c.startsWith("se_consent="))?.slice(11) === "necessary" ? "necessary" : "all");
+function markAnalytics(value) { document.querySelectorAll("[data-analytics]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.analytics === value))); }
+document.querySelectorAll("[data-analytics]").forEach((button) => button.addEventListener("click", () => {
+  const allowed = button.dataset.analytics === "all";
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `se_consent=${allowed ? "all" : "necessary"}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  if (!allowed) ["se_usage_visit", "se_src"].forEach((name) => { document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`; });
+  document.querySelector(".se-cookie")?.remove();
+  markAnalytics(allowed ? "all" : "necessary");
+  toast(allowed ? "已允许使用统计" : "已改为仅必要 Cookie");
+}));
+markAnalytics(readAnalytics());
+loadConsents();

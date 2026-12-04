@@ -22,6 +22,11 @@
 
 /* 「发送验证码」下方：点击即表示同意用户协议与隐私政策（2026-10-24：不用勾选框） */
 .agree { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.agree-list { display: grid; gap: 8px; margin: 2px 0 4px; }
+.agree-check { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12px; line-height: 1.65; cursor: pointer; }
+.agree-check input { flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--ink); }
+.agree-check a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.agree-check b { color: var(--ink); font-weight: 600; }
 .agree a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .login-page .legal-links { justify-self: center; margin-top: 4px; }
 

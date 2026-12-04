@@ -26,12 +26,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/about/about.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/account/account.css?v=15">
+  <link rel="stylesheet" href="/account/account.css?v=16">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=4">
-  <script defer src="/shared/usage.js?v=3"></script>
+  <script defer src="/shared/usage.js?v=5"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
 </head>
 <body class="sub-page wide-account wide-form">
@@ -55,11 +55,33 @@
       <p class="theme-hint">仅对本设备生效。</p>
     </section>
 
+    <section class="sub-card privacy-card" aria-label="隐私与通知">
+      <div class="section-title">隐私与通知</div>
+      <div class="pref-row">
+        <div><b>产品更新邮件</b><small>新功能上线时发到你的邮箱，可随时关闭</small></div>
+        <div class="theme-switch pref-switch" role="radiogroup" aria-label="产品更新邮件">
+          <button type="button" role="radio" aria-checked="false" data-mail="on">接收</button>
+          <button type="button" role="radio" aria-checked="false" data-mail="off">不接收</button>
+        </div>
+      </div>
+      <div class="pref-row">
+        <div><b>使用统计</b><small>本站自有的匿名统计，用来了解功能使用情况</small></div>
+        <div class="theme-switch pref-switch" role="radiogroup" aria-label="使用统计">
+          <button type="button" role="radio" aria-checked="false" data-analytics="all">允许</button>
+          <button type="button" role="radio" aria-checked="false" data-analytics="necessary">仅必要</button>
+        </div>
+      </div>
+      <p id="consent-record" class="pref-note"></p>
+    </section>
+
     <nav class="sub-card settings-list" aria-label="设置">
       <a class="settings-row" href="/account/points"><span>积分流水</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="settings-row" href="/ai"><span>连接我的 AI</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="settings-row" href="/terms"><span>用户协议</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="settings-row" href="/privacy"><span>隐私政策</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="settings-row" href="/cookies"><span>Cookie 政策</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="settings-row" href="/refund"><span>退款政策</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="settings-row" href="/changelog"><span>更新日志</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </nav>
 
     <section id="android-update" class="sub-card settings-list" aria-label="App 版本" hidden>
@@ -73,11 +95,12 @@
     </section>
 
     <button id="logout" class="logout-link" type="button">退出登录</button>
+    <a class="delete-link" href="/account/delete">注销账号</a>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/account/settings.js?v=5"></script>
+  <script type="module" src="/account/settings.js?v=6"></script>
   <script type="module" src="/shared/global-header.js?v=10"></script>
 </body>
 </html>

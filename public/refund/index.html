@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>退款政策 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与介绍页、看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/about/about.css?v=13">
+  <link rel="stylesheet" href="/legal/legal.css?v=3">
+  <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/shared/usage.js?v=5"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+</head>
+<body class="legal-page wide-account wide-reading">
+  <nav class="subnav">
+    <a id="back" class="subnav-btn" href="/about" aria-label="返回">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="subnav-title">退款政策</div>
+  </nav>
+  <main class="sub-frame">
+    <article class="sub-card legal-doc">
+      <h1>Market Emotion 退款政策</h1>
+      <p class="legal-meta"><span>版本 1.0</span> · <span>生效日期 2026 年 12 月 5 日</span> · <span>运营者 LFJMWL 工作室</span></p>
+      <p class="legal-lead">本政策适用于在 Market Emotion 付费购买积分（开放积分充值后）。付款前请确认套餐与金额。</p>
+      <h2>一、积分到账后不支持退款</h2>
+      <ul>
+        <li><strong>积分是即时到账、可立即使用的虚拟权益，一经到账即不支持退款</strong>，也不能兑换现金、提现或转让。</li>
+        <li>注销账号时，剩余积分（包括付费获得的积分）一并清零，不予退还。请在注销前用完或确认放弃。</li>
+      </ul>
+      <h2>二、我们会处理的付款异常</h2>
+      <ul>
+        <li><strong>重复扣款</strong>：同一订单被扣款多次，多扣的款项全额退回。</li>
+        <li><strong>付款成功但积分未到账</strong>：我们核实后补发积分；无法补发的，全额退款。</li>
+        <li><strong>金额错误</strong>：实际扣款与页面显示的价格不一致，退回差额。</li>
+        <li><strong>未成年人未经监护人同意的充值</strong>：监护人可联系我们，核实后按法律规定处理。</li>
+      </ul>
+      <h2>三、怎样申请</h2>
+      <ol>
+        <li>发送邮件至 <a href="mailto:pai.product.manager@gmail.com">pai.product.manager@gmail.com</a>，标题写「充值异常」。</li>
+        <li>写明注册邮箱、订单号（或付款时间与金额）以及问题说明，可附付款截图。</li>
+        <li>我们在 3 个工作日内回复，核实后 15 个工作日内处理完毕；退款原路退回，到账时间以支付渠道为准。</li>
+      </ol>
+      <h2>四、服务停止运营</h2>
+      <p>如我们决定停止运营本服务，会至少提前 30 天在站内公告，并在公告中说明尚未使用的付费积分的处理方式。</p>
+      <h2>五、其他</h2>
+      <p>本政策是《<a href="/terms">用户协议</a>》的一部分；本政策未说明的事项，适用《用户协议》与相关法律法规。法律法规赋予你的权利不因本政策而受影响。</p>
+      <p>运营者：LFJMWL 工作室<br>邮箱：<a href="mailto:pai.product.manager@gmail.com">pai.product.manager@gmail.com</a></p>
+    </article>
+    <footer class="legal-links"><a href="/terms">用户协议</a><span aria-hidden="true">·</span><a href="/privacy">隐私政策</a><span aria-hidden="true">·</span><a href="/cookies">Cookie 政策</a><span aria-hidden="true">·</span><a href="/refund" aria-current="page">退款政策</a></footer>
+  </main>
+
+  <script type="module" src="/legal/legal.js?v=5"></script>
+</body>
+</html>

@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="/shared/etf-overview.css?v=1">
 <link rel="stylesheet" href="/home/home.css?v=23">
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
-  <script defer src="/shared/usage.js?v=3"></script>
+  <script defer src="/shared/usage.js?v=5"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
   <link rel="stylesheet" href="/shared/primary-tabs.css?v=5">
 </head>
@@ -54,6 +54,7 @@
     </nav>
 
     <main class="wide-home-grid">
+      <div data-site-banner="home"></div>
       <section id="emotion-card" class="card home-card home-emotion">
         <div class="card-head"><h2 class="card-title"><a href="/shortemotion/cn">今日短线情绪</a></h2><a class="home-more" href="/shortemotion/cn" aria-label="查看更多今日短线情绪">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body">
@@ -101,6 +102,7 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/home/home.js?v=33"></script>
+  <script defer src="/shared/site-banner.js?v=1"></script>
   <script type="module" src="/home/mini-cards.js?v=5"></script>
   <script type="module" src="/home/forecast-card.js?v=1"></script>
   <script type="module" src="/kandian/reports.js?v=9"></script>
