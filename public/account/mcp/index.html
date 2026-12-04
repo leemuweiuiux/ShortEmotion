@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=4">
   <script defer src="/shared/usage.js?v=3"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
-  <link rel="stylesheet" href="/account/mcp.css?v=1">
+  <link rel="stylesheet" href="/account/mcp.css?v=2">
 </head>
 <body class="sub-page wide-account wide-form">
   <nav class="subnav">
@@ -44,72 +44,29 @@
   </nav>
 
   <main class="sub-frame">
-    <!-- 生成成功：完整 Key 只显示这一次 -->
-    <section id="created" class="sub-card mcp-created" hidden aria-labelledby="created-title">
-      <div class="section-title" id="created-title">Key 已生成</div>
-      <p class="mcp-warn">请现在复制保存。离开本页后无法再次查看完整 Key，遗失只能撤销后重新生成。</p>
-      <div class="mcp-copy">
-        <code id="created-key" class="mcp-code"></code>
-        <button class="btn-secondary" type="button" data-copy="key">复制 Key</button>
-      </div>
-      <div class="section-title">接入方式</div>
-      <div class="mcp-clients">
-        <div class="mcp-client">
-          <div class="card-row"><strong>Claude Code</strong><button class="btn-secondary" type="button" data-copy="claude">复制命令</button></div>
-          <pre id="cfg-claude" class="mcp-pre"></pre>
-        </div>
-        <div class="mcp-client">
-          <div class="card-row"><strong>Cursor / VS Code</strong>
-            <span class="mcp-links"><a id="install-cursor" class="row-link" href="#">Cursor 一键安装</a><a id="install-vscode" class="row-link" href="#">VS Code 一键安装</a></span>
-          </div>
-        </div>
-        <div class="mcp-client">
-          <div class="card-row"><strong>Codex</strong><button class="btn-secondary" type="button" data-copy="codex">复制配置</button></div>
-          <pre id="cfg-codex" class="mcp-pre"></pre>
-          <small>加入 ~/.codex/config.toml</small>
-        </div>
-        <div class="mcp-client">
-          <div class="card-row"><strong>其他客户端（JSON）</strong><button class="btn-secondary" type="button" data-copy="json">复制 JSON</button></div>
-          <pre id="cfg-json" class="mcp-pre"></pre>
-        </div>
-      </div>
-      <button id="created-done" class="btn-primary" type="button">我已保存</button>
-    </section>
-
     <section class="sub-card" aria-labelledby="keys-title">
       <div class="card-row">
         <div class="section-title" id="keys-title">我的 Key</div>
         <a class="row-link" href="/ai">接入说明 ›</a>
       </div>
-      <p class="mcp-note">在自己的 AI 客户端中使用 Market Emotion 的情绪分、看板结论与个股分析。情绪分免费，每日看点每次 1 积分。每人最多 3 把，可随时撤销。</p>
       <ul id="keys" class="mcp-keys" aria-live="polite"><li class="mcp-empty">读取中…</li></ul>
-      <button id="new-key" class="btn-primary" type="button" hidden>生成新的 Key</button>
+      <a id="new-key" class="btn-primary mcp-wide" href="/account/mcp/new" hidden>生成新的 Key</a>
+      <p id="key-limit" class="mcp-note" hidden>已达 3 把上限，请先撤销不用的 Key。</p>
     </section>
 
-    <!-- 生成：先确认邮箱（验证码），再生成 -->
-    <section id="create" class="sub-card" hidden aria-labelledby="create-title">
-      <div class="section-title" id="create-title">生成新的 Key</div>
-      <form id="create-form" class="mcp-form" novalidate>
-        <label class="field"><span>名称<small>方便以后辨认，例如 Cursor、公司电脑</small></span>
-          <input id="key-name" class="se-input" maxlength="20" autocomplete="off" placeholder="MCP Key">
-        </label>
-        <p id="verify-hint" class="mcp-note"></p>
-        <button id="send-code" class="btn-secondary" type="button">发送验证码</button>
-        <label id="code-field" class="field" hidden><span>验证码</span>
-          <input id="code" class="se-input se-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="邮件里的验证码">
-        </label>
-        <p id="create-error" class="mcp-error" role="alert" hidden></p>
-        <div class="mcp-actions">
-          <button id="create-cancel" class="btn-secondary" type="button">取消</button>
-          <button id="create-submit" class="btn-primary" type="submit" disabled>确认生成</button>
-        </div>
-      </form>
+    <section class="sub-card" aria-labelledby="price-title">
+      <div class="section-title" id="price-title">计费</div>
+      <ul class="mcp-prices">
+        <li><span>短线情绪分、情绪历史、我的积分</span><b>免费</b></li>
+        <li><span>每日看点</span><b>1 积分 / 次</b></li>
+      </ul>
+      <p class="mcp-note">先扣积分，查询失败或没有结果自动退回，扣分记录在积分流水里。每把 Key 每分钟最多 30 次、每人每天最多 1000 次。</p>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/account/mcp.js?v=1"></script>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/account/mcp.js?v=2"></script>
+  <script type="module" src="/shared/global-header.js?v=7"></script>
 </body>
 </html>

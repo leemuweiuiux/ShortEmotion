@@ -22,7 +22,18 @@
 .mcp-client strong { font-size: 13px; }
 .mcp-client small { color: var(--muted); font-size: 12px; }
 .mcp-client .btn-secondary { flex: none; height: 32px; padding: 0 12px; font-size: 12px; }
-.mcp-links { display: inline-flex; gap: 12px; }
+.mcp-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mcp-links .btn-secondary { display: flex; align-items: center; justify-content: center; height: 36px; font-size: 12px; text-decoration: none; }
 .mcp-pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); background: var(--panel); font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
-.mcp-created .btn-primary, #new-key { width: 100%; }
+
 [hidden] { display: none !important; }
+.mcp-wide { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 4px; text-decoration: none; }
+.mcp-wide + .mcp-note, .mcp-wide + .mcp-wide { margin-top: 10px; }
+.mcp-prices { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+.mcp-prices li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.mcp-prices li:first-child { border-top: 0; }
+.mcp-prices b { flex: none; font-weight: 600; }
+.mcp-manual { margin: 4px 0 14px; }
+.mcp-manual summary { padding: 10px 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.mcp-manual[open] summary { margin-bottom: 8px; }
+.mcp-manual .mcp-client { margin-bottom: 12px; }
