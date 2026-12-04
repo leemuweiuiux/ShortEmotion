@@ -36,7 +36,7 @@ export async function dayRecord(store, day) {
     .filter((row) => row && row.quoteTime && num(row.score))
     .sort((a, b) => String(a.quoteTime).localeCompare(String(b.quoteTime)));
   if (!rows.length) return null;
-  const time = (row) => (String(row.quoteTime).match(/T(\d{2}:\d{2})/) || [])[1] || "";
+  const time = (row) => (String(row.quoteTime).match(/[T ](\d{2}:\d{2})/) || [])[1] || "";
   const close = rows.at(-1);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date()).replace(/-/g, "");
   return {
