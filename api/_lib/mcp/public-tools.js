@@ -72,7 +72,7 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
   return createMcpHandler((ctx) => {
     const key = ctx?.authInfo?.token || null;
     const server = new McpServer({ name: "market-emotion", title: "Market Emotion", version: "1.0.0", websiteUrl: `${site}/ai` }, {
-      instructions: "Market Emotion 提供 A 股短线情绪分、个股分析、关注与每日预测、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）与每日看点的结果，内容与网站看板一致，不提供看板以外的原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
+      instructions: "Market Emotion 提供 A 股短线情绪分、个股分析、关注与每日预测、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）与每日看点的结果，内容与网站看板一致，不提供看板以外的原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额与价格表。工具会随网站看板增加，以 tools/list 为准；加入或移除关注前先向用户确认。接入说明：https://www.lfjmwl.com/ai/market-emotion/SKILL.md"
     });
 
     // 收费工具：先扣分（余额不足直接返回），执行失败或无结果时退回；结果附上本次扣分与剩余积分。
