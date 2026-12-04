@@ -4,6 +4,7 @@ import { PassThrough } from "node:stream";
 import mcpRoute from "../api/mcp.js";
 import { bearerKey, rpcMethod } from "../api/_lib/mcp/keys.js";
 import { BOARD_SPECS, BOARD_TOOLS } from "../api/_lib/mcp/board-tools.js";
+import { STOCK_TOOLS, publicReport } from "../api/_lib/mcp/stock-tools.js";
 
 const date = "2026-11-19";
 const older = "20261118";
@@ -38,9 +39,10 @@ describe("Market Emotion MCP tools", () => {
     const ready = await request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test-client", version: "1" } });
     expect(ready.serverInfo.name).toBe("market-emotion");
     const listed = await request("tools/list", {});
-    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief", ...BOARD_TOOLS]);
+    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief", ...BOARD_TOOLS, ...STOCK_TOOLS]);
     expect(listed.tools.find(({ name }) => name === "get_daily_brief").description).toContain("扣 1 积分");
-    expect(listed.tools.every(({ annotations }) => annotations.readOnlyHint)).toBe(true);
+    const writers = listed.tools.filter(({ annotations }) => !annotations.readOnlyHint).map(({ name }) => name);
+    expect(writers).toEqual(["add_to_watchlist", "remove_from_watchlist"]);
   });
 
   it("returns only public metrics and identifies the true closing snapshot", async () => {
@@ -133,7 +135,7 @@ describe("MCP Key gate", () => {
     expect(authorize).toHaveBeenCalledWith({}, KEY, "tools/list");
     const text = await res.text;
     const payload = JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]);
-    expect(payload.result.tools).toHaveLength(4 + BOARD_TOOLS.length);
+    expect(payload.result.tools).toHaveLength(4 + BOARD_TOOLS.length + STOCK_TOOLS.length);
   });
 });
 
@@ -240,5 +242,97 @@ describe("MCP board tools", () => {
     const empty = await ask("get_gold_outlook");
     expect(empty.structuredContent.code).toBe("no_snapshot");
     expect(points.refund).toHaveBeenCalledWith(KEY, 5);
+  });
+});
+
+describe("MCP stock tools", () => {
+  const report = { code: "600519.SH", name: "贵州茅台", price: 1500, score: 70, summary: "结论", daily: [{ c: 1 }], intraday: [{ p: 1 }], market: ["x", 1, 1, [1, 2]] };
+  function setup(overrides = {}) {
+    const points = { charge: vi.fn(async (key, tool, cost) => ({ ok: true, charged: cost, balance: 100 - cost, ledgerId: 77 })), refund: vi.fn(async () => ({ ok: true })), account: vi.fn() };
+    const services = {
+      configured: () => true,
+      resolve: vi.fn(async () => ({ code: "600519.SH", name: "贵州茅台" })),
+      analyze: vi.fn(async () => report),
+      shared: vi.fn(async () => null),
+      quota: vi.fn(async () => ({ used: 0, limit: 10, unlimited: false })),
+      chargeQuota: vi.fn(async () => ({ ok: true, ledgerId: 88 })),
+      publish: vi.fn(async () => 1),
+      refundQuota: vi.fn(async () => ({ ok: true })),
+      watchlist: vi.fn(async () => ({ stocks: [{ code: "600519.SH", name: "贵州茅台", slot: 1 }], forecasts: [], outcomes: [], cached: [{ code: "600519.SH", quote: { day: "2026-12-03", close: 1485, change: 0.22 } }] })),
+      add: vi.fn(async () => ({ ok: true, added: true })),
+      remove: vi.fn(async () => ({ ok: true, removed: true })),
+      ...overrides
+    };
+    const handler = createPublicMcp({ store: () => store, points, stockServices: services });
+    const ask = (name, args = {}) => handler.fetch(new Request("https://www.lfjmwl.com/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } })
+    }), { authInfo: { token: KEY, clientId: "key:1", scopes: [] } }).then(async (r) => { const t = await r.text(); return JSON.parse(t.startsWith("{") ? t : t.match(/^data: (.+)$/m)[1]).result; });
+    return { points, services, ask };
+  }
+
+  it("strips raw K-line series from reports", () => {
+    expect(Object.keys(publicReport(report))).toEqual(["code", "name", "price", "score", "summary"]);
+  });
+
+  it("runs a fresh analysis for 10 points, uses the shared daily quota and publishes it", async () => {
+    const { points, services, ask } = setup();
+    const result = (await ask("analyze_stock", { query: "茅台" })).structuredContent;
+    expect(points.charge).toHaveBeenCalledWith(KEY, "analyze_stock", 10);
+    expect(services.chargeQuota).toHaveBeenCalledWith(KEY, "贵州茅台 600519.SH");
+    expect(services.publish).toHaveBeenCalledWith(KEY, report, 88);
+    expect(result).toMatchObject({ code: "600519.SH", reused: false, points: { charged: 10, balance: 90 } });
+    expect(result).not.toHaveProperty("daily");
+  });
+
+  it("reuses a current shared report for 2 points without running Wind", async () => {
+    const { points, services, ask } = setup({ shared: vi.fn(async () => ({ result: report, updatedAt: new Date().toISOString() })) });
+    const result = (await ask("analyze_stock", { query: "600519" })).structuredContent;
+    expect(points.charge).toHaveBeenCalledWith(KEY, "analyze_stock", 2);
+    expect(services.analyze).not.toHaveBeenCalled();
+    expect(result.reused).toBe(true);
+  });
+
+  it("stops before charging when the daily quota is used up", async () => {
+    const { points, services, ask } = setup({ quota: vi.fn(async () => ({ used: 10, limit: 10, unlimited: false })) });
+    const result = (await ask("analyze_stock", { query: "600519" })).structuredContent;
+    expect(result.code).toBe("quota_exhausted");
+    expect(points.charge).not.toHaveBeenCalled();
+    expect(services.analyze).not.toHaveBeenCalled();
+  });
+
+  it("refunds points when the analysis fails, and refunds both when publishing fails", async () => {
+    const failed = setup({ analyze: vi.fn(async () => { throw Object.assign(new Error("x"), { code: "timeout" }); }) });
+    expect((await failed.ask("analyze_stock", { query: "600519" })).structuredContent.code).toBe("timeout");
+    expect(failed.points.refund).toHaveBeenCalledWith(KEY, 77);
+    const unsaved = setup({ publish: vi.fn(async () => { throw new Error("db"); }) });
+    expect((await unsaved.ask("analyze_stock", { query: "600519" })).isError).toBe(true);
+    expect(unsaved.services.refundQuota).toHaveBeenCalledWith(KEY, 88);
+    expect(unsaved.points.refund).toHaveBeenCalledWith(KEY, 77);
+  });
+
+  it("manages the watchlist for free and charges 1 point for forecasts", async () => {
+    const { points, services, ask } = setup();
+    const list = (await ask("get_watchlist")).structuredContent;
+    expect(list.stocks[0]).toMatchObject({ code: "600519.SH", close: 1485, changePct: 0.22 });
+    const added = (await ask("add_to_watchlist", { query: "贵州茅台" })).structuredContent;
+    expect(services.add).toHaveBeenCalledWith(KEY, "600519.SH", "贵州茅台");
+    expect(added.added).toBe(true);
+    await ask("remove_from_watchlist", { code: "600519.sh" });
+    expect(services.remove).toHaveBeenCalledWith(KEY, "600519.SH");
+    expect(points.charge).not.toHaveBeenCalled();
+    const forecast = (await ask("get_watchlist_forecast")).structuredContent;
+    expect(forecast.code).toBe("no_snapshot");
+    expect(points.charge).toHaveBeenCalledWith(KEY, "get_watchlist_forecast", 1);
+    expect(points.refund).toHaveBeenCalled();
+  });
+
+  it("reports a full watchlist and unknown stocks clearly", async () => {
+    const full = setup({ add: vi.fn(async () => ({ ok: false, reason: "full", limit: 10 })) });
+    expect((await full.ask("add_to_watchlist", { query: "600519" })).structuredContent.code).toBe("watchlist_full");
+    const { StockNotFoundError } = await import("../api/_lib/technical-analysis/engine.js");
+    const unknown = setup({ resolve: vi.fn(async () => { throw new StockNotFoundError("x"); }) });
+    expect((await unknown.ask("resolve_stock", { query: "不存在" })).structuredContent.code).toBe("not_found");
   });
 });

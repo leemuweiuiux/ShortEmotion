@@ -1,6 +1,6 @@
 ---
 name: market-emotion
-description: 当用户询问 A 股短线情绪、涨停情绪、题材异动、板块资金、宽基 ETF、全球联动、QDII 温度、金价预测、题材二波、事件驱动或每日看点时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
+description: 当用户询问个股分析、关注列表与每日预测，或 A 股短线情绪、涨停情绪、题材异动、板块资金、宽基 ETF、全球联动、QDII 温度、金价预测、题材二波、事件驱动或每日看点时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
 ---
 
 # Market Emotion
@@ -51,6 +51,14 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 - `get_second_wave`：题材二波——已启动与待确认的概念指数。
 - `get_events`：事件看板——已登记事件的阶段、指数表现、估值、观察指标与相关个股。
 
+个股工具：
+
+- `resolve_stock`：名称或代码转标准代码（例如 贵州茅台 → 600519.SH）。免费。
+- `analyze_stock`：任意一只 A 股的个股分析（趋势结构、胜率与赔率、关键价位、短线与波段判断、历史同类结构、事件驱动）。今天已有有效报告时沿用，扣 2 积分；否则重新分析，扣 10 积分并占用每人每天 10 次的额度（与网站共用），约需 20–40 秒。
+- `get_watchlist`：关注列表与最近收盘价、涨跌幅。免费。
+- `add_to_watchlist` / `remove_from_watchlist`：加入（最多 10 只）或移除关注。免费。移除前先向用户确认。
+- `get_watchlist_forecast`：关注股的每日看涨、看跌预测与命中结果（含是否跑赢大盘）。每次 1 积分。
+
 收费工具先扣积分，查询失败或没有结果自动退回；结果中的 `points` 是本次扣分与剩余积分。
 
 ## 回答规则
@@ -78,5 +86,6 @@ curl -s https://www.lfjmwl.com/mcp \
 ## 出错时
 
 - `401`：Key 缺失、无效或已撤销。请用户到 https://www.lfjmwl.com/account/mcp 重新生成；不要请用户把验证码或 Cookie 贴进对话。
+- `quota_exhausted`：今天的个股分析额度已用完，明天再试。
 - `insufficient_points`：积分不足，请用户到个人中心签到或兑换积分；不要反复重试。
 - `429`：调用太频繁（每把 Key 每分钟 30 次、每人每天 1000 次），稍后再试。
