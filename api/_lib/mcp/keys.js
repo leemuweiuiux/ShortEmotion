@@ -21,7 +21,8 @@ async function rpc(config, token, name, args = {}, timeout = 6_000) {
   if (!response.ok) {
     const text = await response.text().catch(() => "");
     console.error(`short-emotion mcp ${name} ${response.status}: ${text.slice(0, 200)}`);
-    throw Object.assign(new Error("MCP 服务暂时不可用，请稍后再试"), { code: response.status === 401 ? "login_required" : "mcp_unavailable", statusCode: response.status === 401 ? 401 : 503 });
+    const denied = response.status === 401 || response.status === 403;
+    throw Object.assign(new Error("MCP 服务暂时不可用，请稍后再试"), { code: denied ? "login_required" : "mcp_unavailable", statusCode: denied ? 401 : 503 });
   }
   return response.json();
 }
@@ -54,3 +55,9 @@ export async function revokeKey(config, token, id) {
 export const chargeKey = (config, key, tool, cost) => rpc(config, null, "mcp_charge", { p_key: key, p_tool: tool, p_cost: cost }, 4_000);
 export const refundKey = (config, key, ledgerId) => rpc(config, null, "mcp_refund", { p_key: key, p_ledger_id: ledgerId }, 4_000);
 export const accountKey = (config, key) => rpc(config, null, "mcp_account", { p_key: key }, 4_000);
+
+// 个股工具的 mcp_analysis_* / mcp_watchlist_* 函数（20261204110000_mcp_stock_tools.sql）；Key 无效时数据库返回 401/403。
+export async function mcpRpc(config, name, args) {
+  try { return await rpc(config, null, name, args, 8_000); }
+  catch (error) { if (error.statusCode === 401) error.code = "invalid_key"; throw error; }
+}
