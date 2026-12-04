@@ -3,9 +3,7 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "api/kandian.js": {
-      "maxDuration": 60
-    },
+    "api/kandian.js": { "maxDuration": 60 },
     "api/short-emotion.js": {
       "maxDuration": 60
     },
@@ -14,542 +12,128 @@
     }
   },
   "redirects": [
-    {
-      "source": "/qdii",
-      "destination": "/qdiitrend",
-      "permanent": false
-    },
-    {
-      "source": "/qdii/",
-      "destination": "/qdiitrend",
-      "permanent": false
-    },
-    {
-      "source": "/",
-      "missing": [
-        {
-          "type": "host",
-          "value": "demo.lfjmwl.com"
-        }
-      ],
-      "destination": "/about",
-      "permanent": false
-    },
-    {
-      "source": "/like",
-      "has": [
-        {
-          "type": "host",
-          "value": "demo.lfjmwl.com"
-        }
-      ],
-      "destination": "/study1",
-      "permanent": false
-    },
-    {
-      "source": "/like/",
-      "has": [
-        {
-          "type": "host",
-          "value": "demo.lfjmwl.com"
-        }
-      ],
-      "destination": "/study1",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/cn",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/cn/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/tw",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/tw/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/cn-short-emotion",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/cn-short-emotion/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/tw-short-emotion",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/tw-short-emotion/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/short-emotion",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/short-emotion/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion/tw",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion/tw/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion/hk",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    },
-    {
-      "source": "/shortemotion/hk/",
-      "destination": "/shortemotion/cn",
-      "permanent": false
-    }
+    {"source": "/qdii", "destination": "/qdiitrend", "permanent": false},
+    {"source": "/qdii/", "destination": "/qdiitrend", "permanent": false},
+    {"source": "/", "missing": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/about", "permanent": false},
+    {"source": "/like", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/study1", "permanent": false},
+    {"source": "/like/", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/study1", "permanent": false},
+    {"source": "/shortemotion", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/shortemotion/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/cn", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/cn/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/tw", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/tw/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/cn-short-emotion", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/cn-short-emotion/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/tw-short-emotion", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/tw-short-emotion/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/short-emotion", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/short-emotion/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/shortemotion/tw", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/shortemotion/tw/", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/shortemotion/hk", "destination": "/shortemotion/cn", "permanent": false},
+    {"source": "/shortemotion/hk/", "destination": "/shortemotion/cn", "permanent": false}
   ],
   "headers": [
-    {
-      "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "exp.lfjmwl.com"
-        }
-      ],
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    }
+    {"source": "/download/android/:file(.*\\.apk)", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment"}, {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+    {"source": "/download/android/latest.json", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
   ],
   "rewrites": [
-    {
-      "source": "/:name",
-      "has": [
-        {
-          "type": "host",
-          "value": "demo.lfjmwl.com"
-        }
-      ],
-      "destination": "/demo/:name/index.html"
-    },
-    {
-      "source": "/:name/",
-      "has": [
-        {
-          "type": "host",
-          "value": "demo.lfjmwl.com"
-        }
-      ],
-      "destination": "/demo/:name/index.html"
-    },
-    {
-      "source": "/mcp",
-      "destination": "/api/mcp"
-    },
-    {
-      "source": "/ai",
-      "destination": "/ai/index.html"
-    },
-    {
-      "source": "/ai/",
-      "destination": "/ai/index.html"
-    },
-    {
-      "source": "/download",
-      "destination": "/download/index.html"
-    },
-    {
-      "source": "/download/",
-      "destination": "/download/index.html"
-    },
-    {
-      "source": "/api/sectorflow",
-      "destination": "/api/market-data?__se_board=sectorflow"
-    },
-    {
-      "source": "/api/sectorflow/",
-      "destination": "/api/market-data?__se_board=sectorflow"
-    },
-    {
-      "source": "/api/etf-flow",
-      "destination": "/api/market-data?__se_board=etf-flow"
-    },
-    {
-      "source": "/api/etf-flow/",
-      "destination": "/api/market-data?__se_board=etf-flow"
-    },
-    {
-      "source": "/api/limitup",
-      "destination": "/api/market-data?__se_board=limitup"
-    },
-    {
-      "source": "/api/second-wave",
-      "destination": "/api/market-data?__se_board=second-wave"
-    },
-    {
-      "source": "/api/second-wave/",
-      "destination": "/api/market-data?__se_board=second-wave"
-    },
-    {
-      "source": "/secondwave",
-      "destination": "/second-wave/index.html"
-    },
-    {
-      "source": "/secondwave/",
-      "destination": "/second-wave/index.html"
-    },
-    {
-      "source": "/api/gold",
-      "destination": "/api/market-data?__se_board=gold"
-    },
-    {
-      "source": "/api/gold/",
-      "destination": "/api/market-data?__se_board=gold"
-    },
-    {
-      "source": "/gold",
-      "destination": "/gold/index.html"
-    },
-    {
-      "source": "/gold/",
-      "destination": "/gold/index.html"
-    },
-    {
-      "source": "/api/events",
-      "destination": "/api/market-data?__se_board=events"
-    },
-    {
-      "source": "/api/events/",
-      "destination": "/api/market-data?__se_board=events"
-    },
-    {
-      "source": "/events",
-      "destination": "/events/index.html"
-    },
-    {
-      "source": "/events/",
-      "destination": "/events/index.html"
-    },
-    {
-      "source": "/api/limitup/",
-      "destination": "/api/market-data?__se_board=limitup"
-    },
-    {
-      "source": "/api/morning-report",
-      "destination": "/api/kandian?__se_report=1"
-    },
-    {
-      "source": "/api/morning-report/",
-      "destination": "/api/kandian?__se_report=1"
-    },
-    {
-      "source": "/kandian/article",
-      "destination": "/kandian/article.html"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/news?view=sitemap"
-    },
-    {
-      "source": "/news/feed.xml",
-      "destination": "/api/news?view=rss"
-    },
-    {
-      "source": "/zh-hant/news/feed.xml",
-      "destination": "/api/news?view=rss&lang=hant"
-    },
-    {
-      "source": "/news",
-      "destination": "/api/news"
-    },
-    {
-      "source": "/market",
-      "destination": "/api/news?view=market"
-    },
-    {
-      "source": "/market/",
-      "destination": "/api/news?view=market"
-    },
-    {
-      "source": "/market/:date",
-      "destination": "/api/news?view=market&date=:date"
-    },
-    {
-      "source": "/zh-hant/market",
-      "destination": "/api/news?view=market&lang=hant"
-    },
-    {
-      "source": "/zh-hant/market/",
-      "destination": "/api/news?view=market&lang=hant"
-    },
-    {
-      "source": "/zh-hant/market/:date",
-      "destination": "/api/news?view=market&lang=hant&date=:date"
-    },
-    {
-      "source": "/news/",
-      "destination": "/api/news"
-    },
-    {
-      "source": "/news/:id",
-      "destination": "/api/news?id=:id"
-    },
-    {
-      "source": "/zh-hant/news",
-      "destination": "/api/news?lang=hant"
-    },
-    {
-      "source": "/zh-hant/news/",
-      "destination": "/api/news?lang=hant"
-    },
-    {
-      "source": "/zh-hant/news/:id",
-      "destination": "/api/news?lang=hant&id=:id"
-    },
-    {
-      "source": "/about",
-      "destination": "/about/index.html"
-    },
-    {
-      "source": "/terms",
-      "destination": "/terms/index.html"
-    },
-    {
-      "source": "/terms/",
-      "destination": "/terms/index.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/privacy/index.html"
-    },
-    {
-      "source": "/privacy/",
-      "destination": "/privacy/index.html"
-    },
-    {
-      "source": "/about/",
-      "destination": "/about/index.html"
-    },
-    {
-      "source": "/login",
-      "destination": "/login/index.html"
-    },
-    {
-      "source": "/login/",
-      "destination": "/login/index.html"
-    },
-    {
-      "source": "/account",
-      "destination": "/account/index.html"
-    },
-    {
-      "source": "/account/",
-      "destination": "/account/index.html"
-    },
-    {
-      "source": "/account/edit",
-      "destination": "/account/edit/index.html"
-    },
-    {
-      "source": "/account/edit/",
-      "destination": "/account/edit/index.html"
-    },
-    {
-      "source": "/account/signin",
-      "destination": "/account/signin/index.html"
-    },
-    {
-      "source": "/account/signin/",
-      "destination": "/account/signin/index.html"
-    },
-    {
-      "source": "/redeem",
-      "destination": "/redeem/index.html"
-    },
-    {
-      "source": "/redeem/",
-      "destination": "/redeem/index.html"
-    },
-    {
-      "source": "/account/redeem",
-      "destination": "/redeem/index.html"
-    },
-    {
-      "source": "/account/redeem/",
-      "destination": "/redeem/index.html"
-    },
-    {
-      "source": "/account/points",
-      "destination": "/account/points/index.html"
-    },
-    {
-      "source": "/account/points/",
-      "destination": "/account/points/index.html"
-    },
-    {
-      "source": "/account/buy-points",
-      "has": [
-        {
-          "type": "host",
-          "value": "exp.lfjmwl.com"
-        }
-      ],
-      "destination": "/account/buy-points/index.html"
-    },
-    {
-      "source": "/account/settings",
-      "destination": "/account/settings/index.html"
-    },
-    {
-      "source": "/account/settings/",
-      "destination": "/account/settings/index.html"
-    },
-    {
-      "source": "/admin",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/admin/",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/account/invite",
-      "destination": "/account/invite/index.html"
-    },
-    {
-      "source": "/account/invite/",
-      "destination": "/account/invite/index.html"
-    },
-    {
-      "source": "/kandian",
-      "destination": "/kandian/index.html"
-    },
-    {
-      "source": "/kandian/",
-      "destination": "/kandian/index.html"
-    },
-    {
-      "source": "/qdii/data.json",
-      "destination": "/api/market-data?__se_board=qdii"
-    },
-    {
-      "source": "/qdiitrend",
-      "destination": "/qdii/index.html"
-    },
-    {
-      "source": "/qdiitrend/",
-      "destination": "/qdii/index.html"
-    },
-    {
-      "source": "/watchlist",
-      "destination": "/watchlist/index.html"
-    },
-    {
-      "source": "/watchlist/",
-      "destination": "/watchlist/index.html"
-    },
-    {
-      "source": "/home",
-      "destination": "/home/index.html"
-    },
-    {
-      "source": "/home/",
-      "destination": "/home/index.html"
-    },
-    {
-      "source": "/themes",
-      "destination": "/themes/index.html"
-    },
-    {
-      "source": "/themes/",
-      "destination": "/themes/index.html"
-    },
-    {
-      "source": "/funds",
-      "destination": "/funds/index.html"
-    },
-    {
-      "source": "/funds/",
-      "destination": "/funds/index.html"
-    },
-    {
-      "source": "/technicalanalysis",
-      "destination": "/technical-analysis/index.html"
-    },
-    {
-      "source": "/technicalanalysis/",
-      "destination": "/technical-analysis/index.html"
-    },
-    {
-      "source": "/etfflow",
-      "destination": "/etfflow/index.html"
-    },
-    {
-      "source": "/etfflow/",
-      "destination": "/etfflow/index.html"
-    },
-    {
-      "source": "/sectorflow",
-      "destination": "/sectorflow/index.html"
-    },
-    {
-      "source": "/sectorflow/",
-      "destination": "/sectorflow/index.html"
-    },
-    {
-      "source": "/limitup",
-      "destination": "/limitup/index.html"
-    },
-    {
-      "source": "/limitup/",
-      "destination": "/limitup/index.html"
-    },
-    {
-      "source": "/shortemotion/cn",
-      "destination": "/short-emotion/index.html"
-    },
-    {
-      "source": "/shortemotion/cn/",
-      "destination": "/short-emotion/index.html"
-    }
+    {"source": "/:name", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
+    {"source": "/:name/", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
+    {"source": "/mcp", "destination": "/api/mcp"},
+    {"source": "/ai", "destination": "/ai/index.html"},
+    {"source": "/ai/", "destination": "/ai/index.html"},
+    {"source": "/download", "destination": "/download/index.html"},
+    {"source": "/download/", "destination": "/download/index.html"},
+    {"source": "/api/sectorflow", "destination": "/api/market-data?__se_board=sectorflow"},
+    {"source": "/api/sectorflow/", "destination": "/api/market-data?__se_board=sectorflow"},
+    {"source": "/api/etf-flow", "destination": "/api/market-data?__se_board=etf-flow"},
+    {"source": "/api/etf-flow/", "destination": "/api/market-data?__se_board=etf-flow"},
+    {"source": "/api/limitup", "destination": "/api/market-data?__se_board=limitup"},
+    {"source": "/api/second-wave", "destination": "/api/market-data?__se_board=second-wave"},
+    {"source": "/api/second-wave/", "destination": "/api/market-data?__se_board=second-wave"},
+    {"source": "/secondwave", "destination": "/second-wave/index.html"},
+    {"source": "/secondwave/", "destination": "/second-wave/index.html"},
+    {"source": "/api/gold", "destination": "/api/market-data?__se_board=gold"},
+    {"source": "/api/gold/", "destination": "/api/market-data?__se_board=gold"},
+    {"source": "/gold", "destination": "/gold/index.html"},
+    {"source": "/gold/", "destination": "/gold/index.html"},
+    {"source": "/api/events", "destination": "/api/market-data?__se_board=events"},
+    {"source": "/api/events/", "destination": "/api/market-data?__se_board=events"},
+    {"source": "/events", "destination": "/events/index.html"},
+    {"source": "/events/", "destination": "/events/index.html"},
+    {"source": "/api/limitup/", "destination": "/api/market-data?__se_board=limitup"},
+    {"source": "/api/morning-report", "destination": "/api/kandian?__se_report=1"},
+    {"source": "/api/morning-report/", "destination": "/api/kandian?__se_report=1"},
+    {"source": "/kandian/article", "destination": "/kandian/article.html"},
+    {"source": "/sitemap.xml", "destination": "/api/news?view=sitemap"},
+    {"source": "/news/feed.xml", "destination": "/api/news?view=rss"},
+    {"source": "/zh-hant/news/feed.xml", "destination": "/api/news?view=rss&lang=hant"},
+    {"source": "/news", "destination": "/api/news"},
+    {"source": "/market", "destination": "/api/news?view=market"},
+    {"source": "/market/", "destination": "/api/news?view=market"},
+    {"source": "/market/:date", "destination": "/api/news?view=market&date=:date"},
+    {"source": "/zh-hant/market", "destination": "/api/news?view=market&lang=hant"},
+    {"source": "/zh-hant/market/", "destination": "/api/news?view=market&lang=hant"},
+    {"source": "/zh-hant/market/:date", "destination": "/api/news?view=market&lang=hant&date=:date"},
+    {"source": "/news/", "destination": "/api/news"},
+    {"source": "/news/:id", "destination": "/api/news?id=:id"},
+    {"source": "/zh-hant/news", "destination": "/api/news?lang=hant"},
+    {"source": "/zh-hant/news/", "destination": "/api/news?lang=hant"},
+    {"source": "/zh-hant/news/:id", "destination": "/api/news?lang=hant&id=:id"},
+    {"source": "/about", "destination": "/about/index.html"},
+    {"source": "/terms", "destination": "/terms/index.html"},
+    {"source": "/terms/", "destination": "/terms/index.html"},
+    {"source": "/privacy", "destination": "/privacy/index.html"},
+    {"source": "/privacy/", "destination": "/privacy/index.html"},
+    {"source": "/about/", "destination": "/about/index.html"},
+    {"source": "/login", "destination": "/login/index.html"},
+    {"source": "/login/", "destination": "/login/index.html"},
+    {"source": "/account", "destination": "/account/index.html"},
+    {"source": "/account/", "destination": "/account/index.html"},
+    {"source": "/account/edit", "destination": "/account/edit/index.html"},
+    {"source": "/account/edit/", "destination": "/account/edit/index.html"},
+    {"source": "/account/signin", "destination": "/account/signin/index.html"},
+    {"source": "/account/signin/", "destination": "/account/signin/index.html"},
+    {"source": "/redeem", "destination": "/redeem/index.html"},
+    {"source": "/redeem/", "destination": "/redeem/index.html"},
+    {"source": "/account/redeem", "destination": "/redeem/index.html"},
+    {"source": "/account/redeem/", "destination": "/redeem/index.html"},
+    {"source": "/account/points", "destination": "/account/points/index.html"},
+    {"source": "/account/points/", "destination": "/account/points/index.html"},
+    {"source": "/account/buy-points", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "destination": "/account/buy-points/index.html"},
+    {"source": "/account/settings", "destination": "/account/settings/index.html"},
+    {"source": "/account/settings/", "destination": "/account/settings/index.html"},
+    {"source": "/admin", "destination": "/admin/index.html"},
+    {"source": "/admin/", "destination": "/admin/index.html"},
+    {"source": "/account/invite", "destination": "/account/invite/index.html"},
+    {"source": "/account/invite/", "destination": "/account/invite/index.html"},
+    {"source": "/kandian", "destination": "/kandian/index.html"},
+    {"source": "/kandian/", "destination": "/kandian/index.html"},
+    {"source": "/qdii/data.json", "destination": "/api/market-data?__se_board=qdii"},
+    {"source": "/qdiitrend", "destination": "/qdii/index.html"},
+    {"source": "/qdiitrend/", "destination": "/qdii/index.html"},
+    {"source": "/watchlist", "destination": "/watchlist/index.html"},
+    {"source": "/watchlist/", "destination": "/watchlist/index.html"},
+    {"source": "/home", "destination": "/home/index.html"},
+    {"source": "/home/", "destination": "/home/index.html"},
+    {"source": "/themes", "destination": "/themes/index.html"},
+    {"source": "/themes/", "destination": "/themes/index.html"},
+    {"source": "/funds", "destination": "/funds/index.html"},
+    {"source": "/funds/", "destination": "/funds/index.html"},
+    {"source": "/technicalanalysis", "destination": "/technical-analysis/index.html"},
+    {"source": "/technicalanalysis/", "destination": "/technical-analysis/index.html"},
+    {"source": "/etfflow", "destination": "/etfflow/index.html"},
+    {"source": "/etfflow/", "destination": "/etfflow/index.html"},
+    {"source": "/sectorflow", "destination": "/sectorflow/index.html"},
+    {"source": "/sectorflow/", "destination": "/sectorflow/index.html"},
+    {"source": "/limitup", "destination": "/limitup/index.html"},
+    {"source": "/limitup/", "destination": "/limitup/index.html"},
+    {"source": "/shortemotion/cn", "destination": "/short-emotion/index.html"},
+    {"source": "/shortemotion/cn/", "destination": "/short-emotion/index.html"}
   ],
-  "git": {
-    "deploymentEnabled": {
-      "feat/market-emotion-mcp-exp": false
-    }
-  }
+  "headers": [
+    {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}
+  ]
 }
