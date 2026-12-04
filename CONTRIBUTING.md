@@ -35,6 +35,11 @@ git push -u origin feat/new-logo
 7. 請對方看一下，沒問題就按 **Squash and merge**（把分支的多個提交壓成一個，`main` 的歷史比較乾淨），然後刪掉分支。
 8. 合併後 Vercel 會自動部署到線上。
 
+## Market Emotion MCP 發布
+
+- MCP 端點、個人中心的複製功能、連接頁和 Skill 的改動，同一批準備以 `exp` 和 `main` 為目標的 PR。兩邊通過測試與審查後，在同一發布窗口合併。
+- 部署後在 `exp.lfjmwl.com/account` 和 `www.lfjmwl.com/account` 各確認複製的是本站 `/mcp`。驗證兩邊的 `tools/list` 和 `get_market_sentiment`，並確認來源網址與所在環境相符。exp 以既有 Vercel 授權驗證，主站另外驗證匿名連線。
+
 ## 分工與溝通
 
 - 開工前到 GitHub **Issues** 開一張卡，寫「我在改什麼」，並指派給自己。兩個人就不會同時改同一處。
