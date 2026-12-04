@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPublicMcp } from "../api/_lib/mcp/public-tools.js";
+import { PassThrough } from "node:stream";
 import mcpRoute from "../api/mcp.js";
+import { bearerKey, rpcMethod } from "../api/_lib/mcp/keys.js";
 
 const date = "2026-11-19";
 const older = "20261118";
@@ -30,16 +32,13 @@ async function request(method, params, server = handler) {
 }
 const call = (name, args = {}) => request("tools/call", { name, arguments: args });
 
-describe("public Market Emotion MCP", () => {
-  it("negotiates Streamable HTTP and lists only the published read-only tools", async () => {
+describe("Market Emotion MCP tools", () => {
+  it("negotiates Streamable HTTP and lists the read-only tools", async () => {
     const ready = await request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test-client", version: "1" } });
     expect(ready.serverInfo.name).toBe("market-emotion");
     const listed = await request("tools/list", {});
-    expect(listed.tools.map(({ name }) => name)).toEqual(["get_market_sentiment", "get_market_sentiment_history", "get_market_board_summary"]);
+    expect(listed.tools.map(({ name }) => name)).toEqual(["get_market_sentiment", "get_market_sentiment_history", "get_daily_brief"]);
     expect(listed.tools.every(({ annotations }) => annotations.readOnlyHint)).toBe(true);
-    expect(listed.tools.map((tool) => tool._meta?.securitySchemes)).toEqual(
-      Array(3).fill([{ type: "noauth" }])
-    );
   });
 
   it("returns only public metrics and identifies the true closing snapshot", async () => {
@@ -49,14 +48,15 @@ describe("public Market Emotion MCP", () => {
     const daily = (await call("get_market_sentiment", { tradingDate: date })).structuredContent;
     expect(daily).toMatchObject({ snapshotType: "close", score: 57, sourceUrl: `https://www.lfjmwl.com/market/${date}` });
     expect(daily).not.toHaveProperty("privateData");
+    // 只给我们自己的结果：不回传涨跌家数、涨跌停家数等原始统计
+    expect(daily).not.toHaveProperty("breadth");
+    expect(daily).not.toHaveProperty("limitActivity");
     expect((await call("get_market_sentiment_history")).structuredContent.items).toHaveLength(1);
     expect((await call("get_market_sentiment", { tradingDate: "2026-11-18" })).structuredContent.code).toBe("no_snapshot");
   });
 
-  it("keeps missing counts as null and filters unpublished articles and internal fields", async () => {
-    const limit = (await call("get_market_board_summary", { board: "limit_activity", tradingDate: date })).structuredContent;
-    expect(limit.data).toEqual({ limitUp: 55, limitDown: null, priorLimitUpPremiumPct: 0.7 });
-    const brief = (await call("get_market_board_summary", { board: "daily_brief" })).structuredContent;
+  it("filters unpublished articles and internal fields from the daily brief", async () => {
+    const brief = (await call("get_daily_brief")).structuredContent;
     expect(brief.items).toHaveLength(1);
     expect(brief.items[0]).not.toHaveProperty("sources");
   });
@@ -71,5 +71,66 @@ describe("public Market Emotion MCP", () => {
     const res = { setHeader: vi.fn(), end: vi.fn() };
     await mcpRoute({ headers: { origin: "https://untrusted.example" }, method: "POST" }, res);
     expect(res.statusCode).toBe(403);
+  });
+});
+
+const KEY = `me_${"a1".repeat(24)}`;
+function routeRes() {
+  const res = new PassThrough();
+  res.headers = {};
+  res.setHeader = (name, value) => { res.headers[name.toLowerCase()] = value; };
+  res.text = new Promise((resolve) => { const chunks = []; res.on("data", (c) => chunks.push(c)); res.on("end", () => resolve(Buffer.concat(chunks).toString())); });
+  return res;
+}
+const routeReq = (authorization, body = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) => ({
+  method: "POST",
+  headers: { host: "www.lfjmwl.com", "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-11-25", ...(authorization ? { authorization } : {}) },
+  body
+});
+
+describe("MCP Key gate", () => {
+  it("parses only well-formed bearer keys and records the tool name", () => {
+    expect(bearerKey(`Bearer ${KEY}`)).toBe(KEY);
+    expect(bearerKey("Bearer me_short")).toBeNull();
+    expect(bearerKey(KEY)).toBeNull();
+    expect(rpcMethod({ method: "tools/call", params: { name: "get_market_sentiment" } })).toBe("tools/call:get_market_sentiment");
+    expect(rpcMethod(null)).toBe("unknown");
+  });
+
+  it("rejects requests without a key before touching the database", async () => {
+    const authorize = vi.fn();
+    const res = routeRes();
+    await mcpRoute(routeReq(), res, { authorize, config: {} });
+    expect(res.statusCode).toBe(401);
+    expect(res.headers["www-authenticate"]).toContain("Bearer");
+    expect(JSON.parse(await res.text).error.data.code).toBe("key_required");
+    expect(authorize).not.toHaveBeenCalled();
+  });
+
+  it("rejects revoked keys and rate-limited keys", async () => {
+    const revoked = routeRes();
+    await mcpRoute(routeReq(`Bearer ${KEY}`), revoked, { authorize: async () => ({ ok: false, reason: "invalid_key" }), config: {} });
+    expect(revoked.statusCode).toBe(401);
+    const limited = routeRes();
+    await mcpRoute(routeReq(`Bearer ${KEY}`), limited, { authorize: async () => ({ ok: false, reason: "rate_limited", retryAfter: 60 }), config: {} });
+    expect(limited.statusCode).toBe(429);
+    expect(limited.headers["retry-after"]).toBe("60");
+  });
+
+  it("returns 503 when the key cannot be checked", async () => {
+    const res = routeRes();
+    await mcpRoute(routeReq(`Bearer ${KEY}`), res, { authorize: async () => { throw new Error("down"); }, config: {} });
+    expect(res.statusCode).toBe(503);
+  });
+
+  it("serves MCP once the key is authorized and logs the called method", async () => {
+    const authorize = vi.fn(async () => ({ ok: true, userId: "u1", keyId: 7, unlimited: false }));
+    const res = routeRes();
+    await mcpRoute(routeReq(`Bearer ${KEY}`), res, { authorize, config: {} });
+    expect(res.statusCode).toBe(200);
+    expect(authorize).toHaveBeenCalledWith({}, KEY, "tools/list");
+    const text = await res.text;
+    const payload = JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]);
+    expect(payload.result.tools).toHaveLength(3);
   });
 });

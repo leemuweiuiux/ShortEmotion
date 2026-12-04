@@ -210,6 +210,51 @@ async function handler(req, res) {
     return;
   }
 
+  // MCP Key：GET mcp-keys 列表；POST mcp-otp 向自己的邮箱发验证码；POST mcp-key-create { token?, name } 生成（10 分钟内要验证过邮箱）；
+  // POST mcp-key-revoke { id } 撤销。规则在数据库里（20261204090000_mcp_keys.sql）。
+  if ((action === "mcp-keys" && req.method === "GET") || (["mcp-otp", "mcp-key-create", "mcp-key-revoke"].includes(action) && req.method === "POST")) {
+    if (!config) return send(res, 404, { error: "登录未开启", code: "auth_disabled" });
+    if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "来源不允许", code: "forbidden" });
+    try {
+      const session = await resolveSession(req.headers?.cookie, { config, secure, clearOnFailure: false });
+      if (!session.user) return send(res, 401, { error: "请先登录", code: "login_required" }, session.setCookies);
+      if (!session.accessToken) return send(res, 503, { error: "MCP 服务暂时不可用，请稍后再试", code: "mcp_unavailable" }, session.setCookies);
+      const keys = await import("./_lib/mcp/keys.js");
+      if (action === "mcp-keys") return send(res, 200, { keys: await keys.listKeys(config, session.accessToken) }, session.setCookies);
+      if (action === "mcp-otp") {
+        const email = cleanEmail(session.user.email);
+        if (!email) return send(res, 400, { error: "账号没有可用的邮箱", code: "email_address_invalid" }, session.setCookies);
+        await sendOtp(config, email);
+        return send(res, 200, { ok: true, email }, session.setCookies);
+      }
+      if (action === "mcp-key-revoke") {
+        const result = await keys.revokeKey(config, session.accessToken, readJson(req.body).id);
+        return send(res, result.ok ? 200 : 404, result.ok ? result : { error: "找不到这把 Key", code: "not_found" }, session.setCookies);
+      }
+      const body = readJson(req.body);
+      let accessToken = session.accessToken;
+      let setCookies = session.setCookies;
+      if (body.token != null) {
+        const token = cleanToken(body.token);
+        const email = cleanEmail(session.user.email);
+        if (!token || !email) return send(res, 400, { error: "请输入邮件里的完整验证码", code: "validation_failed" }, session.setCookies);
+        const fresh = await verifyOtp(config, email, token);
+        accessToken = fresh.accessToken;
+        setCookies = sessionCookies(fresh, { secure });
+      }
+      const result = await keys.createKey(config, accessToken, body.name);
+      if (result.ok) {
+        console.log(`short-emotion mcp key created ${session.user.id} ${result.prefix}`);
+        return send(res, 200, result, setCookies);
+      }
+      if (result.reason === "limit") return send(res, 409, { error: `最多只能有 ${result.limit} 把 Key，请先撤销不用的`, code: "key_limit" }, setCookies);
+      return send(res, 403, { error: "请先验证邮箱", code: "reverify_required" }, setCookies);
+    } catch (error) {
+      send(res, error.statusCode || 503, { error: error.message, code: error.code || "mcp_unavailable", ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}) });
+    }
+    return;
+  }
+
   if (req.method !== "POST" || !["otp", "verify", "session", "logout"].includes(action)) {
     res.setHeader("Allow", "GET, POST");
     send(res, 404, { error: "接口不存在" });
