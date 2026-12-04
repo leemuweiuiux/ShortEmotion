@@ -2,7 +2,10 @@
   "mcpServers": {
     "market-emotion": {
       "type": "http",
-      "url": "https://exp.lfjmwl.com/mcp"
+      "url": "https://exp.lfjmwl.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <你的 MCP Key>"
+      }
     }
   }
 }
