@@ -9,6 +9,7 @@ import { summarize } from "../../short-emotion.js";
 import { authConfig } from "../session.js";
 import { accountKey, chargeKey, refundKey } from "./keys.js";
 import { BOARD_TOOLS, defaultReaders, registerBoardTools } from "./board-tools.js";
+import { ANALYSIS_COST, defaultStockServices, forecastHandler, registerStockTools } from "./stock-tools.js";
 
 const dateInput = z.iso.date().optional().describe("交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。");
 const rowLimit = z.number().int().min(1).max(10).optional();
@@ -26,7 +27,10 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: t
 
 // 每次调用扣的积分（2026-12-04 确认）：情绪分、历史、账户免费；看板类（每日看点与各看板）1 分
 export const TOOL_COST = { get_market_sentiment: 0, get_market_sentiment_history: 0, get_account: 0, get_daily_brief: 1,
-  ...Object.fromEntries(BOARD_TOOLS.map((name) => [name, 1])) };
+  ...Object.fromEntries(BOARD_TOOLS.map((name) => [name, 1])), get_watchlist_forecast: 1 };
+// get_account 显示的价格表（个股分析按是否新跑计价，在 stock-tools.js 内自行扣分）
+export const PRICES = { ...TOOL_COST, resolve_stock: 0, get_watchlist: 0, add_to_watchlist: 0, remove_from_watchlist: 0,
+  analyze_stock: { fresh: ANALYSIS_COST.fresh, reuse: ANALYSIS_COST.reuse } };
 const defaultPoints = () => {
   const config = authConfig();
   return {
@@ -63,11 +67,12 @@ function publicReport(article, site) {
   };
 }
 
-export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn"), points = defaultPoints(), boardReaders = defaultReaders } = {}) {
+export function createPublicMcp({ site = SITE, store = () => getStore("cn"), readEmotion = () => readResource("emotion", "cn"), points = defaultPoints(), boardReaders = defaultReaders, stockServices = null } = {}) {
+  const services = stockServices || defaultStockServices();
   return createMcpHandler((ctx) => {
     const key = ctx?.authInfo?.token || null;
     const server = new McpServer({ name: "market-emotion", title: "Market Emotion", version: "1.0.0", websiteUrl: `${site}/ai` }, {
-      instructions: "Market Emotion 提供 A 股短线情绪分、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）与每日看点的结果，内容与网站看板一致，不提供看板以外的原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
+      instructions: "Market Emotion 提供 A 股短线情绪分、个股分析、关注与每日预测、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）与每日看点的结果，内容与网站看板一致，不提供看板以外的原始行情数据。回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。部分工具每次调用会扣积分（工具说明里有写），余额不足会返回 insufficient_points；可用 get_account 查询余额。"
     });
 
     // 收费工具：先扣分（余额不足直接返回），执行失败或无结果时退回；结果附上本次扣分与剩余积分。
@@ -113,7 +118,7 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
       const account = await points.account(key);
       if (!account?.ok) return unavailable("MCP Key 无效或已撤销。", "invalid_key");
       return toolOutput({ balance: account.balance, unlimited: Boolean(account.unlimited), mcpCallsToday: account.callsToday,
-        prices: TOOL_COST, topUpUrl: `${site}/account` });
+        prices: PRICES, topUpUrl: `${site}/account` });
     });
 
     register("get_market_sentiment", {
@@ -162,6 +167,12 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
     });
 
     registerBoardTools(register, { site, readers: boardReaders, toolOutput, unavailable });
+    registerStockTools(server, { site, key, points, services, toolOutput, unavailable, readOnly });
+    register("get_watchlist_forecast", {
+      title: "关注股每日预测",
+      description: "读取关注列表的每日预测：最近交易日各挑一只看涨、看跌，附命中结果、涨跌幅与是否跑赢大盘。",
+      inputSchema: z.strictObject({})
+    }, forecastHandler({ key, site, services, toolOutput, unavailable }));
 
     return server;
   }, { maxRequestBodySize: 16_384, legacy: "stateless" });
