@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.lfjmwl/market-emotion",
+  "title": "Market Emotion",
+  "description": "A 股短线情绪、市场与题材看板、个股分析、关注与每日预测",
+  "version": "1.2.0",
+  "websiteUrl": "https://www.lfjmwl.com/ai",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.lfjmwl.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <MCP Key>，登录后在 https://www.lfjmwl.com/account/mcp 生成",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
