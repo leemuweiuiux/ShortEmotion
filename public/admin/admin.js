@@ -1,8 +1,9 @@
-import { paidCardsHtml, BALANCE_BUCKETS } from "/admin/overview.js?v=6";
+import { BALANCE_BUCKETS } from "/admin/overview.js?v=6";
 import { initRedemption } from "/admin/redemption.js?v=7";
 import { initEvents } from "/admin/events.js?v=1";
 import { initInsights } from "/admin/insights.js?v=1";
 import { initOps } from "/admin/ops.js?v=1";
+import { initDashboard } from "/admin/dashboard.js?v=1";
 import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=2";
 // 管理后台 /admin（只给管理员）：概览、积分流水、直接发放、兑换码管理。
 // 流水沿用匿名代号；兑换码详情仅管理员可查看邮箱与名单。接口见 api/admin.js。
@@ -11,7 +12,7 @@ import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow", "mcp", "mcp_refund"];
-const TITLES = { overview: "总览", users: "用户与渠道", modules: "模块使用", paths: "用户路径", points: "积分收支", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记", banner: "首页 Banner", changelog: "更新日志", mail: "产品更新邮件" };
+const TITLES = { overview: "总览", health: "看板更新", users: "用户与渠道", modules: "模块使用", paths: "用户路径", points: "积分收支", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记", banner: "首页 Banner", changelog: "更新日志", mail: "产品更新邮件" };
 const REASONS = { recharge: "积分充值", campaign: "活动奖励" };
 let kinds = {};
 let limits = null; // 发放上限：只来自数据库（总览或发放的回应）
@@ -113,6 +114,8 @@ function showTab(name) {
   if (tab === "ledger" && !ledgerLoaded) loadLedger(false);
   if (tab === "redemption") redemption.load();
   if (tab === "events") eventsAdmin.load();
+  if (tab === "health") dashboard.loadHealth();
+  if (tab === "users" && !dashboard.data) dashboard.load();
   insights.load(tab);
   ops.load(tab);
   if (location.hash.slice(1) !== tab) history.replaceState(null, "", tab === "overview" ? location.pathname : `#${tab}`);
@@ -129,47 +132,49 @@ function kindCell(row) {
 const sum = (list, key) => (list || []).reduce((total, row) => total + Number(row[key] || 0), 0);
 const percent = (part, whole) => (Number(whole) > 0 ? `${Math.round((100 * Number(part)) / Number(whole))}%` : "—");
 
+const setText = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
+const setHtml = (selector, value) => { const el = $(selector); if (el) el.innerHTML = value; };
+
 function renderOverview(data) {
   kinds = data.kinds || kinds;
   limits = data.limits || limits;
-  $("#overview-time").textContent = `统计时间 ${timeLabel(data.generatedAt)}`;
+  setText("#overview-time", `统计时间 ${timeLabel(data.generatedAt)}`);
 
-  $("#users-total").textContent = number(data.users?.total);
-  $("#users-new-today").textContent = number(data.users?.newToday);
-  $("#users-new-7d").textContent = number(data.users?.new7d);
-  $("#users-active-today").textContent = number(data.users?.activeToday);
-  $("#users-active-7d").textContent = number(data.users?.active7d);
+  setText("#users-total", number(data.users?.total));
+  setText("#users-new-today", number(data.users?.newToday));
+  setText("#users-new-7d", number(data.users?.new7d));
+  setText("#users-active-today", number(data.users?.activeToday));
+  setText("#users-active-7d", number(data.users?.active7d));
 
   const today = data.points?.today || [];
   const week = data.points?.week || [];
-  $("#points-circulating").textContent = number(data.points?.circulating);
-  $("#points-issued-today").textContent = signed(sum(today, "issued"));
-  $("#points-spent-today").textContent = signed(sum(today, "spent"));
-  $("#points-issued-week").textContent = signed(sum(week, "issued"));
-  $("#points-spent-week").textContent = signed(sum(week, "spent"));
+  setText("#points-circulating", number(data.points?.circulating));
+  setText("#points-issued-today", signed(sum(today, "issued")));
+  setText("#points-spent-today", signed(sum(today, "spent")));
+  setText("#points-issued-week", signed(sum(week, "issued")));
+  setText("#points-spent-week", signed(sum(week, "spent")));
 
   const todayBy = Object.fromEntries(today.map((row) => [row.kind, row]));
   const weekBy = Object.fromEntries(week.map((row) => [row.kind, row]));
   const rows = sortKinds(Object.keys(weekBy));
-  $("#points-kinds").innerHTML = rows.length
+  setHtml("#points-kinds", rows.length
     ? rows.map((kind) => `<tr><th scope="row">${esc(weekBy[kind]?.label || kinds[kind] || kind)}</th><td>${kindCell(todayBy[kind])}</td><td>${kindCell(weekBy[kind])}</td></tr>`).join("")
-    : '<tr><td colspan="3" class="admin-empty">近 7 日没有积分变动</td></tr>';
+    : '<tr><td colspan="3" class="admin-empty">近 7 日没有积分变动</td></tr>');
 
   const balances = data.balances || {};
   const buckets = BALANCE_BUCKETS.map(([name, key]) => [name, balances[key], key === "lt20" ? "warn" : ""]);
   const accounts = Number(balances.accounts) || 0;
-  $("#balance-bars").innerHTML = buckets.map(([name, count, tone]) => {
+  setHtml("#balance-bars", buckets.map(([name, count, tone]) => {
     const width = accounts ? Math.round((100 * Number(count || 0)) / accounts) : 0;
     return `<div class="admin-bar${tone ? ` ${tone}` : ""}"><span>${esc(name)}</span><div class="admin-bar-track"><i style="width:${width}%"></i></div><b>${number(count)}<small>${percent(count, accounts)}</small></b></div>`;
-  }).join("");
+  }).join(""));
   const spenders = Number(data.spend7d?.users) || 0;
-  $("#spend-7d").textContent = `近 7 日消耗（已扣除退款）${number(spenders)} 人，人均消耗 ${spenders ? number(Math.round(Number(data.spend7d.points) / spenders)) : "—"} 分。`;
+  setText("#spend-7d", `近 7 日消耗（已扣除退款）${number(spenders)} 人，人均消耗 ${spenders ? number(Math.round(Number(data.spend7d.points) / spenders)) : "—"} 分。`);
 
-  $("#invites-bound").textContent = number(data.invites?.bound);
-  $("#invites-rewarded").textContent = number(data.invites?.rewarded);
-  $("#invites-rate").textContent = percent(data.invites?.rewarded, data.invites?.bound);
+  setText("#invites-bound", number(data.invites?.bound));
+  setText("#invites-rewarded", number(data.invites?.rewarded));
+  setText("#invites-rate", percent(data.invites?.rewarded, data.invites?.bound));
 
-  $("#paid-features").innerHTML = paidCardsHtml(data.paidFeatures);
   renderWatchlist(data.watchlist);
 
   renderUsage(data.usage);
@@ -239,7 +244,8 @@ async function loadOverview() {
   const button = $("#overview-refresh");
   button.disabled = true;
   try {
-    renderOverview(await api("action=overview"));
+    const [overview] = await Promise.all([api("action=overview"), dashboard.load(), dashboard.loadHealth()]);
+    renderOverview(overview);
     redemption.loadStats();
   } catch (error) {
     $("#overview-time").textContent = "暂时无法读取";
@@ -464,6 +470,7 @@ renderLast();
 const eventsAdmin = initEvents({ api, toast, confirmSheet });
 const redemption = initRedemption({ api, toast, confirmSheet, onChange: () => { ledgerLoaded = false; loadOverview(); } });
 const insights = initInsights({ api, $, toast });
+const dashboard = initDashboard({ api, $, toast });
 const ops = initOps({ api, $, toast, confirmSheet });
 loadOverview();
 
