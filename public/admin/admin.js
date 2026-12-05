@@ -244,7 +244,8 @@ async function loadOverview() {
   const button = $("#overview-refresh");
   button.disabled = true;
   try {
-    const [overview] = await Promise.all([api("action=overview"), dashboard.load(), dashboard.loadHealth()]);
+    dashboard.loadHealth(); // 看板更新要查 GitHub，较慢，不阻塞总览其他数字
+    const [overview] = await Promise.all([api("action=overview"), dashboard.load()]);
     renderOverview(overview);
     redemption.loadStats();
   } catch (error) {
