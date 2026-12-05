@@ -1,0 +1,27 @@
+/* /ai/docs：MCP 服务文档（由 scripts/build-mcp-docs.mjs 生成，沿用 /about 版型） */
+.doc-section { margin-top: 28px; }
+.doc-section > h2 { margin: 0 0 12px; font-size: 18px; }
+.doc-muted { color: var(--muted, #8a8a8a); font-size: 13px; }
+.doc-toc { display: grid; gap: 10px; margin-top: 24px; padding: 16px; border: 1px solid var(--border, #e5e5e5); }
+.doc-toc div { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; }
+.doc-toc b { min-width: 3em; }
+.doc-toc a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.doc-tool { padding: 18px 0; border-top: 1px solid var(--border, #e5e5e5); }
+.doc-tool h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.doc-tool h3 span { color: var(--muted, #8a8a8a); font-weight: 500; font-size: 13px; }
+.doc-tool h4 { margin: 14px 0 6px; font-size: 13px; }
+.doc-tool p { margin: 6px 0; font-size: 14px; line-height: 1.7; }
+.doc-price { font-weight: 600; }
+.doc-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.doc-badge { padding: 2px 8px; border: 1px solid var(--border, #e5e5e5); font-size: 12px; }
+.doc-badge.paid { border-color: var(--heat, #ff4015); color: var(--heat, #ff4015); }
+.doc-badge.write { border-style: dashed; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.doc-table th, .doc-table td { padding: 6px 8px; border-bottom: 1px solid var(--border, #e5e5e5); text-align: left; vertical-align: top; }
+.doc-table th { color: var(--muted, #8a8a8a); font-weight: 500; white-space: nowrap; }
+.doc-table code, .doc-tool code, .doc-section code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
+.doc-example summary { cursor: pointer; font-size: 13px; color: var(--muted, #8a8a8a); margin-top: 10px; }
+.doc-example pre { margin: 8px 0 0; padding: 10px; overflow-x: auto; border: 1px solid var(--border, #e5e5e5); font-size: 11px; white-space: pre-wrap; word-break: break-all; }
+@media (max-width: 640px) { .doc-table { display: block; overflow-x: auto; } }
+.doc-table td:nth-child(2) { white-space: nowrap; }
+.doc-table td:first-child code { word-break: normal; white-space: nowrap; }
