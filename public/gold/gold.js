@@ -198,7 +198,10 @@ function overviewMarkup() {
   const p = data.price || {};
   const m = data.model || {};
   const f = data.forecast;
-  const quote = (label, item, unit, digits) => `<div><span>${label}</span><b>${fmt(item?.price, digits)}<small class="${tone(item?.chg)}">${signed(item?.chg)}</small></b><em>${unit}</em></div>`;
+  // 周末的国内金价取周五夜盘收盘价（周六 02:30），在单位后注明
+  const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const session = (item) => (item?.session === "night" ? ` · ${WEEK[new Date(`${item.day}T00:00:00Z`).getUTCDay()] || ""}夜盘` : "");
+  const quote = (label, item, unit, digits) => `<div><span>${label}</span><b>${fmt(item?.price, digits)}<small class="${tone(item?.chg)}">${signed(item?.chg)}</small></b><em>${unit}${session(item)}</em></div>`;
   let html = `<div class="gd-quotes">${quote("COMEX 黄金", p.comex, "美元/盎司", 1)}${quote("上金所 Au9999", p.au9999, "元/克", 2)}${quote("沪金主力", p.shfe, "元/克", 2)}</div>`;
   if (f) {
     html += `<div class="gd-kpis">
