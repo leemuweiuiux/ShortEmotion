@@ -128,14 +128,22 @@ if (flags.includes("--skip-if-fresh")) {
 }
 
 const today = beijingDay();
+// 周末（北京时间周六、周日）：上金所 / 上期所周五夜盘（到周六 02:30）计入下周一的 K 线，周六取数时那根已能取到（探针 2026-12-05 确认）。
+// 它不写进日线缓存，只把最新价交给看板作周末现价，见 compute.js nightQuote
+const weekend = ["Sat", "Sun"].includes(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Shanghai", weekday: "short" }).format(new Date()));
+const night = {};
 const failures = [];
 for (const spec of KLINES) {
   const old = cache.series[spec.key] || [];
   const begin = old.length > 300 ? beijingDay(-15) : beijingDay(-BACKFILL_DAYS);
   try {
     const closed = lastClosedDay(spec.zone);
+    // 国内品种的结束日往后放 7 天，周末才取得到下周一那根（只含周五夜盘）
+    const bars = await kline(spec, compact(begin), compact(spec.zone === "cn" ? beijingDay(7) : today));
     // 缓存里若有之前存进去的盘中半根，一并去掉，由本次的完整 K 线覆盖
-    cache.series[spec.key] = merge(old.filter((bar) => bar.d <= closed), (await kline(spec, compact(begin), compact(today))).filter((bar) => bar.d <= closed));
+    cache.series[spec.key] = merge(old.filter((bar) => bar.d <= closed), bars.filter((bar) => bar.d <= closed));
+    const open = bars.filter((bar) => bar.d > closed);
+    if (spec.zone === "cn" && weekend && open.length) night[spec.key] = open.at(-1);
   } catch (error) {
     failures.push(`${spec.code}: ${String(error?.message || error).slice(0, 160)}`);
   }
@@ -166,7 +174,7 @@ try {
 }
 
 if (!(cache.series.comex?.length > 0)) throw new Error(`COMEX 黄金没有数据，未发布\n${failures.join("\n")}`);
-const { snapshot, forecasts, weekly } = buildGold({ series: cache.series, pboc: cache.pboc, forecasts: cache.forecasts || [], weekly: cache.weekly || [], generatedAt: new Date().toISOString() });
+const { snapshot, forecasts, weekly } = buildGold({ series: cache.series, pboc: cache.pboc, forecasts: cache.forecasts || [], weekly: cache.weekly || [], night, generatedAt: new Date().toISOString() });
 cache.forecasts = forecasts;
 cache.weekly = weekly;
 snapshot.meta.failures = failures;
@@ -177,7 +185,7 @@ cache.updatedAt = new Date().toISOString();
 await writeFile(cachePath, JSON.stringify(cache));
 await writeFile(snapshotPath, JSON.stringify(snapshot));
 const m = snapshot.model;
-console.log(`金价看板 ${snapshot.meta.tradeDate}：COMEX ${snapshot.price.comex?.price}，Au9999 ${snapshot.price.au9999?.price}，`
+console.log(`金价看板 ${snapshot.meta.tradeDate}：COMEX ${snapshot.price.comex?.price}，Au9999 ${snapshot.price.au9999?.price}${snapshot.price.au9999?.session === "night" ? "（周五夜盘）" : ""}，`
   + (m.ready ? `4 周上涨概率 ${(m.pUp * 100).toFixed(1)}%，合理价 ${m.fair}，回测方向命中 ${(m.backtestHitRate * 100).toFixed(1)}%（${m.backtestSamples} 次）` : `模型未就绪：${m.reason}`)
   + `，Wind 调用 ${calls} 次，失败 ${failures.length} 个`);
 console.log(`数据点：${JSON.stringify(snapshot.meta.points)}`);
