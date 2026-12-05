@@ -400,12 +400,15 @@ export function trackForecasts(forecasts, comex, xNow) {
 }
 
 // ── 内外价差 ──────────────────────────────────────────────────────────
-export function premiumSeries(series, days = 60) {
+// nightAu：周末快照用周五夜盘收盘价（见 nightQuote）替换最后一个交易日的 Au9999，与 COMEX 同日收盘对齐，该行标 night
+export function premiumSeries(series, days = 60, nightAu = null) {
   const comex = clean(series.comex);
   const cnh = clean(series.cnh);
   const cny = clean(series.cny);
   const rows = [];
-  for (const au of clean(series.au9999)) {
+  const auRows = clean(series.au9999);
+  if (nightAu?.price > 0 && auRows.at(-1)?.d === nightAu.day) auRows[auRows.length - 1] = { d: nightAu.day, c: nightAu.price, night: true };
+  for (const au of auRows) {
     const g = comex.find((item) => item.d === au.d);
     const h = cnh.find((item) => item.d === au.d);
     const y = lastOnOrBefore(cny, au.d);
@@ -419,7 +422,8 @@ export function premiumSeries(series, days = 60) {
       premium: round((au.c / comexCny - 1) * 100, 3),
       supply: round((implied / h.c - 1) * 100, 3),
       fxGap: y ? round((h.c / y.c - 1) * 100, 3) : null,
-      total: y ? round((implied / y.c - 1) * 100, 3) : null
+      total: y ? round((implied / y.c - 1) * 100, 3) : null,
+      ...(au.night ? { night: true } : {})
     });
   }
   return rows.slice(-days);
@@ -432,7 +436,16 @@ function quote(series) {
   return last ? { day: last.d, price: round(last.c, 2), chg: round((change(rows) ?? NaN) * 100, 2) } : null;
 }
 
-export function buildGold({ series, pboc = [], forecasts = [], weekly = [], generatedAt = new Date().toISOString() }) {
+// 周末（2026-12-05）：上金所 / 上期所周五夜盘到周六 02:30 结束，但计入下周一的 K 线（周一 15:30 才收盘）。
+// 周末快照的现价与内外价差改用这段夜盘的收盘价；日线缓存、模型与预测仍只用已收盘的 K 线
+export function nightQuote(series, bar) {
+  const rows = clean(series);
+  const last = rows.at(-1);
+  if (!last || !bar?.d || !(num(bar.c) > 0) || bar.d <= last.d) return null;
+  return { day: last.d, price: round(Number(bar.c), 2), chg: round((Number(bar.c) / last.c - 1) * 100, 2), session: "night", asOf: `${addDays(last.d, 1)}T02:30:00+08:00` };
+}
+
+export function buildGold({ series, pboc = [], forecasts = [], weekly = [], night = {}, generatedAt = new Date().toISOString() }) {
   const rows = weeklyRows(series);
   const model = runModel(rows, { sigma: realizedSigma(series.comex) });
   const nextForecasts = freezeForecast(forecasts, model, generatedAt);
@@ -440,12 +453,14 @@ export function buildGold({ series, pboc = [], forecasts = [], weekly = [], gene
   const weekModel = runWeeklyModel(rows, { sigma: realizedSigma(series.comex, 125, 5) });
   const nextWeekly = freezeWeekly(weekly, weekModel, generatedAt);
   const weeklyTracking = trackWeekly(nextWeekly, series.comex, tracking.active);
-  const premium = premiumSeries(series);
+  const au9999 = nightQuote(series.au9999, night?.au9999) || quote(series.au9999);
+  const shfe = nightQuote(series.shfe, night?.shfe) || quote(series.shfe);
+  const premium = premiumSeries(series, 60, au9999?.session === "night" ? au9999 : null);
   const comex = quote(series.comex);
   const ust2y = clean(series.ust2y);
   const snapshot = {
     meta: { generatedAt, tradeDate: comex?.day || null, auDate: quote(series.au9999)?.day || null, horizonWeeks: HORIZON },
-    price: { comex, au9999: quote(series.au9999), shfe: quote(series.shfe), cnh: quote(series.cnh), cny: quote(series.cny) },
+    price: { comex, au9999, shfe, cnh: quote(series.cnh), cny: quote(series.cny) },
     model: model.ready ? {
       ready: true,
       fair: round(model.fair, 1),

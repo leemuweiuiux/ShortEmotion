@@ -1,6 +1,6 @@
 // 金价看板（api/_lib/gold/compute.js）：用合成日线验证回归、预测冻结与对照、内外价差拆分。
 import { describe, it, expect } from "vitest";
-import { buildGold, freezeForecast, freezeWeekly, ols, normalCdf, weekKey, premiumSeries, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
+import { buildGold, freezeForecast, freezeWeekly, ols, normalCdf, weekKey, premiumSeries, nightQuote, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
 
 // 生成工作日日线：金价由实际利率、美元、布油决定，叠加可复现的噪声
 function synthetic(days = 560, { end = "2026-11-27" } = {}) {
@@ -168,5 +168,29 @@ describe("金价看板计算", () => {
     expect(row.comexCny).toBeCloseTo((3681.1 * 6.66) / OZ_GRAMS, 1);
     expect(row.supply).toBeCloseTo(row.premium, 2);
     expect(row.total).toBeCloseTo(row.supply + row.fxGap, 1);
+  });
+  it("周末：国内金价用周五夜盘收盘价（周六 02:30），内外价差最后一行同步替换；日线、模型、预测不受影响", () => {
+    const series = synthetic(560, { end: "2026-12-04" });
+    const friday = series.au9999.at(-1);
+    expect(friday.d).toBe("2026-12-04");
+    expect(nightQuote(series.au9999, null)).toBe(null);
+    expect(nightQuote(series.au9999, { d: "2026-12-04", c: 800 })).toBe(null); // 不晚于最后一根已收盘 K 线，不算夜盘
+    const night = { au9999: { d: "2026-12-07", c: friday.c * 1.03 }, shfe: { d: "2026-12-07", c: series.shfe.at(-1).c * 1.03 } };
+    const base = buildGold({ series, generatedAt: "2026-12-05T00:00:00.000Z" }).snapshot;
+    const { snapshot } = buildGold({ series, night, generatedAt: "2026-12-05T00:00:00.000Z" });
+    expect(base.price.au9999.session).toBeUndefined();
+    expect(snapshot.price.au9999).toMatchObject({ day: "2026-12-04", session: "night", asOf: "2026-12-05T02:30:00+08:00" });
+    expect(snapshot.price.au9999.price).toBeCloseTo(friday.c * 1.03, 1);
+    expect(snapshot.price.au9999.chg).toBeCloseTo(3, 1);
+    expect(snapshot.price.shfe.session).toBe("night");
+    expect(snapshot.meta.auDate).toBe("2026-12-04");
+    const last = snapshot.premium.at(-1);
+    expect(last).toMatchObject({ d: "2026-12-04", night: true });
+    expect(last.au).toBeCloseTo(friday.c * 1.03, 1);
+    expect(snapshot.premium.at(-2)).toEqual(base.premium.at(-2));
+    expect(snapshot.premium.at(-2).night).toBeUndefined();
+    expect(snapshot.model).toEqual(base.model);
+    expect(snapshot.forecast).toEqual(base.forecast);
+    expect(series.au9999.at(-1)).toEqual(friday); // 不改动日线
   });
 });
