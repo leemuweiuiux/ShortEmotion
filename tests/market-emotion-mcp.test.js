@@ -4,7 +4,9 @@ import { PassThrough } from "node:stream";
 import mcpRoute from "../api/mcp.js";
 import { bearerKey, rpcMethod } from "../api/_lib/mcp/keys.js";
 import { BOARD_SPECS, BOARD_TOOLS } from "../api/_lib/mcp/board-tools.js";
-import { STOCK_TOOLS, publicReport } from "../api/_lib/mcp/stock-tools.js";
+import { publicReport } from "../api/_lib/mcp/stock-tools.js";
+import { TOOLS, ACCESS, SCOPES, CATEGORIES, PRICES } from "../api/_lib/mcp/registry.js";
+import { z } from "zod";
 
 const date = "2026-11-19";
 const older = "20261118";
@@ -39,8 +41,10 @@ describe("Market Emotion MCP tools", () => {
     const ready = await request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test-client", version: "1" } });
     expect(ready.serverInfo.name).toBe("market-emotion");
     const listed = await request("tools/list", {});
-    expect(listed.tools.map(({ name }) => name)).toEqual(["get_account", "get_market_sentiment", "get_market_sentiment_history", "get_daily_brief", ...BOARD_TOOLS, ...STOCK_TOOLS]);
-    expect(listed.tools.find(({ name }) => name === "get_daily_brief").description).toContain("扣 1 积分");
+    expect(listed.tools.map(({ name }) => name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(listed.tools.every((tool) => tool.outputSchema?.type === "object")).toBe(true);
+    expect(listed.tools.find(({ name }) => name === "get_daily_brief").description).toContain("免费");
+    expect(listed.tools.find(({ name }) => name === "analyze_stock").description).toContain("扣 10 积分");
     const writers = listed.tools.filter(({ annotations }) => !annotations.readOnlyHint).map(({ name }) => name);
     expect(writers).toEqual(["add_to_watchlist", "remove_from_watchlist"]);
   });
@@ -135,52 +139,91 @@ describe("MCP Key gate", () => {
     expect(authorize).toHaveBeenCalledWith({}, KEY, "tools/list");
     const text = await res.text;
     const payload = JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]);
-    expect(payload.result.tools).toHaveLength(4 + BOARD_TOOLS.length + STOCK_TOOLS.length);
+    expect(payload.result.tools).toHaveLength(TOOLS.length);
   });
 });
 
-describe("MCP points", () => {
-  const withKey = (handler) => (method, params) => handler.fetch(new Request("https://www.lfjmwl.com/mcp", {
+describe("MCP registry rules", () => {
+  it("prices tools by access type: published results are free, deep analysis and refreshes are paid", () => {
+    for (const tool of TOOLS) {
+      expect(ACCESS[tool.access], tool.name).toBeDefined();
+      const prices = typeof tool.price === "number" ? [tool.price] : Object.values(tool.price);
+      if (ACCESS[tool.access].paid) expect(prices.every((value) => value > 0), tool.name).toBe(true);
+      else expect(tool.price, tool.name).toBe(0);
+    }
+    expect(PRICES.get_daily_brief).toBe(0);
+    expect(PRICES.analyze_stock).toEqual({ reuse: 2, fresh: 10 });
+  });
+
+  it("never lets a tool take a user identifier as input", () => {
+    for (const tool of TOOLS) {
+      expect(SCOPES[tool.scope], tool.name).toBeDefined();
+      for (const name of Object.keys(tool.input)) expect(name, tool.name).not.toMatch(/user|uid|email|account|owner|member/i);
+    }
+  });
+
+  it("documents every tool", () => {
+    for (const tool of TOOLS) {
+      expect(CATEGORIES, tool.name).toContain(tool.category);
+      expect(tool.title && tool.description, tool.name).toBeTruthy();
+      expect(z.toJSONSchema(tool.output).type, tool.name).toBe("object");
+    }
+  });
+});
+
+describe("MCP central wrapper", () => {
+  const call = (handler, name, args = {}) => handler.fetch(new Request("https://www.lfjmwl.com/mcp", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } })
   }), { authInfo: { token: KEY, clientId: "key:1", scopes: [] } }).then(async (response) => {
     const text = await response.text();
     return JSON.parse(text.startsWith("{") ? text : text.match(/^data: (.+)$/m)[1]).result;
   });
-  const make = (points, extra = {}) => withKey(createPublicMcp({ store: () => store, points, ...extra }));
-
-  it("charges paid tools and reports the remaining balance; free tools are not charged", async () => {
-    const points = { charge: vi.fn(async () => ({ ok: true, charged: 1, balance: 49, ledgerId: 9 })), refund: vi.fn(), account: vi.fn() };
-    const call = make(points);
-    const brief = await call("tools/call", { name: "get_daily_brief", arguments: {} });
-    expect(points.charge).toHaveBeenCalledWith(KEY, "get_daily_brief", 1);
-    expect(brief.structuredContent.points).toEqual({ charged: 1, balance: 49 });
-    await call("tools/call", { name: "get_market_sentiment_history", arguments: {} });
-    expect(points.charge).toHaveBeenCalledTimes(1);
+  const fixed = (handler, output = z.looseObject({ value: z.number().optional() })) => ({
+    name: "refresh_demo", title: "演示", category: "市场", description: "演示", access: "refresh", scope: "public", price: 3, writes: false, destructive: false,
+    input: {}, output, handler: () => handler
+  });
+  const wallet = (balance = 10) => ({
+    charge: vi.fn(async (key, tool, cost) => cost > balance ? { ok: false, reason: "insufficient", cost, balance } : { ok: true, charged: cost, balance: balance - cost, ledgerId: 9 }),
+    refund: vi.fn(async () => ({ ok: true })), account: vi.fn()
   });
 
-  it("refuses when points are insufficient without running the tool", async () => {
-    const listReports = vi.fn();
-    const points = { charge: async () => ({ ok: false, reason: "insufficient", balance: 0, cost: 1 }), refund: vi.fn(), account: vi.fn() };
-    const result = await make(points)("tools/call", { name: "get_daily_brief", arguments: {} });
-    expect(result.isError).toBe(true);
+  it("does not charge published tools", async () => {
+    const points = wallet();
+    await call(createPublicMcp({ store: () => store, points }), "get_daily_brief");
+    await call(createPublicMcp({ store: () => store, points }), "get_market_sentiment_history");
+    expect(points.charge).not.toHaveBeenCalled();
+  });
+
+  it("charges a paid tool before running it and reports the balance", async () => {
+    const points = wallet();
+    const result = await call(createPublicMcp({ store: () => store, points, tools: [fixed(async () => ({ content: [], structuredContent: { value: 1 } }))] }), "refresh_demo");
+    expect(points.charge).toHaveBeenCalledWith(KEY, "refresh_demo", 3);
+    expect(result.structuredContent).toEqual({ value: 1, points: { charged: 3, balance: 7 } });
+  });
+
+  it("does not run a paid tool without enough points", async () => {
+    const run = vi.fn();
+    const result = await call(createPublicMcp({ store: () => store, points: wallet(1), tools: [fixed(run)] }), "refresh_demo");
     expect(result.structuredContent.code).toBe("insufficient_points");
-    expect(listReports).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
   });
 
-  it("refunds when a paid tool has no result", async () => {
-    const points = { charge: async () => ({ ok: true, charged: 1, balance: 49, ledgerId: 9 }), refund: vi.fn(async () => ({ ok: true })), account: vi.fn() };
-    const empty = { ...store, kvGet: async () => ({ value: [] }) };
-    const result = await make(points, { store: () => empty })("tools/call", { name: "get_daily_brief", arguments: {} });
-    expect(result.structuredContent.code).toBe("no_snapshot");
-    expect(points.refund).toHaveBeenCalledWith(KEY, 9);
+  it("refunds when the tool fails or its result does not match the declared format", async () => {
+    const failing = wallet();
+    await call(createPublicMcp({ store: () => store, points: failing, tools: [fixed(async () => { throw new Error("x"); })] }), "refresh_demo");
+    expect(failing.refund).toHaveBeenCalledWith(KEY, 9);
+    const malformed = wallet();
+    const result = await call(createPublicMcp({ store: () => store, points: malformed, tools: [fixed(async () => ({ content: [], structuredContent: { value: "oops" } }))] }), "refresh_demo");
+    expect(result.structuredContent.code).toBe("output_invalid");
+    expect(malformed.refund).toHaveBeenCalledWith(KEY, 9);
   });
 
-  it("reports the account balance and prices", async () => {
+  it("reports the account balance and price table", async () => {
     const points = { charge: vi.fn(), refund: vi.fn(), account: async () => ({ ok: true, balance: 120, unlimited: false, callsToday: 3 }) };
-    const account = (await make(points)("tools/call", { name: "get_account", arguments: {} })).structuredContent;
-    expect(account).toMatchObject({ balance: 120, mcpCallsToday: 3, prices: { get_daily_brief: 1 } });
+    const account = (await call(createPublicMcp({ store: () => store, points }), "get_account")).structuredContent;
+    expect(account).toMatchObject({ balance: 120, mcpCallsToday: 3, prices: { get_daily_brief: 0, analyze_stock: { reuse: 2, fresh: 10 } } });
     expect(points.charge).not.toHaveBeenCalled();
   });
 });
@@ -226,7 +269,7 @@ describe("MCP board tools", () => {
     for (const secret of ["sWater", "water", "launch2", "series"]) expect(text).not.toContain(secret);
   });
 
-  it("charges 1 point per board call and refunds when the board has no data", async () => {
+  it("serves board results for free and reports missing boards", async () => {
     const points = { charge: vi.fn(async () => ({ ok: true, charged: 1, balance: 9, ledgerId: 5 })), refund: vi.fn(async () => ({ ok: true })), account: vi.fn() };
     const boardReaders = Object.fromEntries(Object.values(BOARD_SPECS).map((spec) => [spec.read, async () => null]));
     boardReaders.qdii = async () => qdii;
@@ -237,11 +280,11 @@ describe("MCP board tools", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } })
     }), { authInfo: { token: KEY, clientId: "key:1", scopes: [] } }).then(async (r) => { const t = await r.text(); return JSON.parse(t.startsWith("{") ? t : t.match(/^data: (.+)$/m)[1]).result; });
     const ok = await ask("get_qdii_thermometer");
-    expect(ok.structuredContent).toMatchObject({ current: { level: "过热" }, sourceUrl: "https://www.lfjmwl.com/qdiitrend", points: { charged: 1, balance: 9 } });
-    expect(points.charge).toHaveBeenCalledWith(KEY, "get_qdii_thermometer", 1);
+    expect(ok.structuredContent).toMatchObject({ current: { level: "过热" }, sourceUrl: "https://www.lfjmwl.com/qdiitrend" });
+    expect(ok.structuredContent).not.toHaveProperty("points");
     const empty = await ask("get_gold_outlook");
     expect(empty.structuredContent.code).toBe("no_snapshot");
-    expect(points.refund).toHaveBeenCalledWith(KEY, 5);
+    expect(points.charge).not.toHaveBeenCalled();
   });
 });
 
@@ -312,7 +355,7 @@ describe("MCP stock tools", () => {
     expect(unsaved.points.refund).toHaveBeenCalledWith(KEY, 77);
   });
 
-  it("manages the watchlist for free and charges 1 point for forecasts", async () => {
+  it("manages the watchlist and reads forecasts for free", async () => {
     const { points, services, ask } = setup();
     const list = (await ask("get_watchlist")).structuredContent;
     expect(list.stocks[0]).toMatchObject({ code: "600519.SH", close: 1485, changePct: 0.22 });
@@ -324,8 +367,7 @@ describe("MCP stock tools", () => {
     expect(points.charge).not.toHaveBeenCalled();
     const forecast = (await ask("get_watchlist_forecast")).structuredContent;
     expect(forecast.code).toBe("no_snapshot");
-    expect(points.charge).toHaveBeenCalledWith(KEY, "get_watchlist_forecast", 1);
-    expect(points.refund).toHaveBeenCalled();
+    expect(points.charge).not.toHaveBeenCalled();
   });
 
   it("reports a full watchlist and unknown stocks clearly", async () => {
