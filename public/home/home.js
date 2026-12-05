@@ -463,6 +463,8 @@ async function loadGold() {
     const share = (value) => (Number.isFinite(Number(value)) ? `${Math.round(value * 100)}%` : "—");
     $("#gold-home-comex").textContent = num(payload.price?.comex?.price, 1);
     $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
+    // 周末取周五夜盘收盘价（周六 02:30）
+    if ($("#gold-home-au").previousElementSibling) $("#gold-home-au").previousElementSibling.textContent = payload.price?.au9999?.session === "night" ? "Au9999 夜盘" : "Au9999";
     // 题材页卡片显示固化的那份预测（2026-12-01）；更新时间不套用 A 股的「盘中 / 已收盘」
     const f = payload.forecast;
     const src = f || (payload.model?.ready ? payload.model : null);
