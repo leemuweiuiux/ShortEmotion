@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/shared/form.css?v=1">
   <link rel="stylesheet" href="/shared/date-range.css?v=1">
   <link rel="stylesheet" href="/account/account.css?v=14">
-  <link rel="stylesheet" href="/admin/admin.css?v=events-1">
+  <link rel="stylesheet" href="/admin/admin.css?v=dash-1">
   <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
 </head>
 <body class="sub-page admin-page wide-account wide-admin">
@@ -45,11 +45,22 @@
       <div class="admin-drawer-head"><b>管理后台</b><button id="menu-close" class="subnav-btn" type="button" aria-label="关闭菜单">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <nav class="admin-menu-list">
+        <p class="admin-menu-group">运营看板</p>
         <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>总览</a>
-        <a href="#ledger" data-tab="ledger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分列表</a>
-        <a href="#grant" data-tab="grant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分发放</a>
+        <a href="#users" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.9M15 3.1a3.5 3.5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>用户与渠道</a>
+        <a href="#modules" data-tab="modules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>模块使用</a>
+        <a href="#paths" data-tab="paths"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5c4 0 4 12 8 12h3M4 18h5c2 0 3-3 4-6M20 6h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>用户路径</a>
+        <a href="#points" data-tab="points"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 3 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>积分收支</a>
+        <p class="admin-menu-group">系统</p>
+        <a href="#health" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>看板更新</a>
+        <p class="admin-menu-group">运营功能</p>
+        <a href="#banner" data-tab="banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v10H3zM7 19h10M9 9h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>首页 Banner</a>
+        <a href="#changelog" data-tab="changelog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>更新日志</a>
+        <a href="#mail" data-tab="mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>产品更新邮件</a>
         <a href="#redemption" data-tab="redemption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5zM14 5v2m0 4v2m0 4v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>兑换码管理</a>
         <a href="#events" data-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7M17 14l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>事件登记</a>
+        <a href="#grant" data-tab="grant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分发放</a>
+        <a href="#ledger" data-tab="ledger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>积分列表</a>
       </nav>
       <a class="admin-menu-back" href="/home">返回首页</a>
     </div>
@@ -59,66 +70,34 @@
     <!-- 1. 总览：只有统计数字，按主题分卡片 -->
     <div id="tab-overview" class="admin-panel">
       <div class="admin-toolbar">
-        <span id="overview-time" class="admin-muted">读取中…</span>
+        <span class="admin-muted"><span id="overview-time">读取中…</span> · 全部不含管理员与不限额账号</span>
         <button id="overview-refresh" class="admin-icon-btn" type="button" aria-label="刷新">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新
         </button>
       </div>
-
+      <section class="sub-card dash-health" id="dash-health">
+        <div class="card-row"><div class="section-title">看板更新</div><a class="row-link" href="#health" data-tab-link="health">查看全部 ›</a></div>
+        <p id="dash-health-summary" class="dash-health-summary">检查中…</p>
+        <ul id="dash-health-issues" class="dash-list" hidden></ul>
+      </section>
       <section class="sub-card">
-        <div class="section-title">用户</div>
-        <div class="admin-stats three">
-          <div class="wide"><span>注册用户</span><strong id="users-total">—</strong></div>
-          <div><span>今日新增</span><strong id="users-new-today">—</strong></div>
-          <div><span>近 7 日新增</span><strong id="users-new-7d">—</strong></div>
-          <div><span>今日活跃</span><strong id="users-active-today">—</strong></div>
-          <div><span>近 7 日活跃</span><strong id="users-active-7d">—</strong></div>
-        </div>
-        <details class="admin-details"><summary>邀请转化</summary>
-          <div class="admin-stats trio"><div><span>已绑定</span><strong id="invites-bound">—</strong></div><div><span>已完成签到</span><strong id="invites-rewarded">—</strong></div><div><span>完成率</span><strong id="invites-rate">—</strong></div></div>
-        </details>
+        <div class="card-row"><div class="section-title">增长漏斗</div>
+          <div class="admin-seg" role="group" aria-label="范围"><button type="button" data-funnel="today">今日</button><button type="button" data-funnel="week" aria-pressed="true">近 7 日</button></div></div>
+        <div id="dash-funnel" class="dash-funnel"></div>
+        <p class="admin-muted">各步按去重人数独立计算（未登录按浏览器、登录后按账号），看量级与趋势。括号内为与前 7 日相比。</p>
       </section>
-
-      <div class="admin-section-head"><h2>积分消耗功能</h2><span class="admin-muted">按登录用户去重</span></div>
-      <div id="paid-features" class="paid-feature-grid" aria-live="polite"></div>
-      <p class="admin-note">成功含已交付的部分分析结果；失败含积分不足等未完成请求。同一人可同时计入成功和失败；免费查看及有效期内重复解锁不计入。刷新已受理单列，尚不代表任务完成。</p>
-
-      <section class="sub-card wide-admin-half">
-        <div class="card-row"><div class="section-title">积分概况</div><span class="admin-muted">流通 <b id="points-circulating">—</b> 分</span></div>
-        <div class="admin-stats">
-          <div><span>今日入账（含退款）</span><strong id="points-issued-today" class="plus">—</strong></div>
-          <div><span>今日扣分（退款另列）</span><strong id="points-spent-today" class="minus">—</strong></div>
-          <div><span>近 7 日入账（含退款）</span><strong id="points-issued-week" class="plus">—</strong></div>
-          <div><span>近 7 日扣分（退款另列）</span><strong id="points-spent-week" class="minus">—</strong></div>
-        </div>
-        <p id="spend-7d" class="admin-muted"></p>
-        <details class="admin-details"><summary>按积分类型查看明细</summary>        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>类型</th><th>今日</th><th>近 7 日</th></tr></thead>
-            <tbody id="points-kinds"><tr><td colspan="3" class="admin-empty">读取中…</td></tr></tbody>
-          </table>
-        </div>
-        </details>
-      </section>
-
-      <section class="sub-card wide-admin-half">
-        <div class="card-row"><div class="section-title">积分余额分布</div><span class="admin-muted">不含不限额账号</span></div>
-        <div id="balance-bars" class="admin-bars"></div>
-        <p class="admin-muted">各档含起点、不含终点；500 分计入最后一档。</p>
-      </section>
-
       <section class="sub-card">
-        <div class="card-row"><div class="section-title">兑换码</div><a class="row-link" href="#redemption" data-tab-link="redemption">管理兑换码 ›</a></div>
-        <div class="admin-stats three">
-          <div class="wide"><span>进行中</span><strong id="codes-active">—</strong></div>
-          <div><span>今日领取人数</span><strong id="codes-users-today">—</strong></div>
-          <div><span>今日发出积分</span><strong id="codes-points-today" class="plus">—</strong></div>
-          <div><span>近 7 日领取人数</span><strong id="codes-users-week">—</strong></div>
-          <div><span>近 7 日发出积分</span><strong id="codes-points-week" class="plus">—</strong></div>
-        </div>
-        <p id="codes-total" class="admin-muted"></p>
+        <div class="card-row"><div class="section-title">核心数字</div><span class="admin-muted">近 7 日，对比前 7 日</span></div>
+        <div id="dash-kpis" class="admin-stats three"></div>
       </section>
-
+      <section class="sub-card wide-admin-half">
+        <div class="section-title">待办</div>
+        <ul id="dash-todo" class="dash-list"><li class="admin-muted">读取中…</li></ul>
+      </section>
+      <section class="sub-card wide-admin-half">
+        <div class="card-row"><div class="section-title">最近注册</div><a class="row-link" href="#users" data-tab-link="users">全部 ›</a></div>
+        <ol id="dash-recent" class="dash-recent"><li class="admin-muted">读取中…</li></ol>
+      </section>
       <section class="sub-card">
         <div class="card-row"><div class="section-title">关注</div><span id="watch-latest" class="admin-muted">—</span></div>
         <div class="admin-stats three">
@@ -140,20 +119,7 @@
           </table></div>
         </details>
       </section>
-
-      <details class="sub-card admin-details usage-details"><summary>全站功能使用 · 用户路径</summary>
-        <div class="usage-heading"><div class="section-title">全站功能使用 · 用户路径</div><div class="usage-controls"><button id="usage-expand" type="button" class="btn-secondary">全部展开</button><button id="usage-collapse" type="button" class="btn-secondary">收起</button></div></div>
-        <p class="usage-path">About 产品介绍 <span aria-hidden="true">→</span> 登录 <span aria-hidden="true">→</span> Home 首页 <span aria-hidden="true">→</span> 看板 / 个人中心 <span aria-hidden="true">→</span> 具体操作</p>
-        <p id="usage-start" class="admin-muted">读取中…</p>
-        <p class="admin-muted">页面行展示该页面的访问次数和登录用户去重人数，展开后查看子功能与操作次数；父级不累加子级人数。匿名数为未登录浏览器标识数，不等于真实人数。此处按产品层级整理，不代表用户实际连续访问或转化漏斗。</p>
-        <div class="admin-table-wrap"><table class="admin-table usage-table">
-          <thead><tr><th>用户路径 / 功能 / 操作</th><th>今日次数 / 人数</th><th>近7日次数 / 人数 / 匿名数</th></tr></thead>
-          <tbody id="usage-rows"><tr><td colspan="3">读取中…</td></tr></tbody>
-        </table></div>
-        <p class="admin-muted">点击导出只代表操作尝试；接口成功不保证页面渲染成功。刷新任务已受理与完成分开理解。历史未采集的行为不回补。</p>
-      </details>
     </div>
-
     <!-- 2. 积分列表：时间、类型、变动、匿名用户代号 -->
     <div id="tab-ledger" class="admin-panel" hidden>
       <section class="sub-card">
@@ -222,8 +188,210 @@
         <details id="events-errors" class="admin-details" hidden></details>
       </section>
     </div>
+
+    <!-- 系统：看板更新 -->
+    <div id="tab-health" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span id="health-time" class="admin-muted">读取中…</span><button id="health-refresh" class="admin-icon-btn" type="button">重新检查</button></div>
+      <section class="sub-card">
+        <div class="admin-table-wrap"><table class="admin-table health-table"><thead><tr><th scope="col">看板</th><th scope="col">状态</th><th scope="col">最近更新</th><th scope="col">排程</th><th scope="col">今日任务</th></tr></thead><tbody id="health-rows"><tr><td colspan="5" class="admin-empty">读取中…</td></tr></tbody></table></div>
+        <p class="admin-muted">「最近更新」：短线情绪、题材异动、涨停、资金流向、新闻、看点取数据本身的时间，其他看板取数据分支最后写入时间。交易日按周一至周五，引擎判定休市时按非交易日。「今日任务」是对应 GitHub Actions 工作流今天的成功 / 失败次数，同一个工作流的看板数字相同。</p>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">最近一次短线任务的 Wind 调用</div>
+        <p id="health-wind" class="admin-muted">—</p>
+      </section>
+    </div>
+    <!-- 数据：用户与渠道 -->
+    <div id="tab-users" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span class="admin-muted">排除管理员与不限额账号；活跃与留存只看近 30 天</span><button type="button" class="admin-icon-btn" data-insights-refresh="users" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新</button></div>
+      <section class="sub-card">
+        <div class="admin-stats three">
+          <div class="wide"><span>累计注册</span><strong id="iu-total">—</strong></div>
+          <div><span>近 7 日新增</span><strong id="iu-new7">—</strong></div>
+          <div><span>近 30 日新增</span><strong id="iu-new30">—</strong></div>
+          <div><span>今日活跃</span><strong id="iu-dau">—</strong></div>
+          <div><span>近 7 日日均活跃</span><strong id="iu-dau-avg">—</strong></div>
+        </div>
+      </section>
+      <section class="sub-card"><div class="section-title">累计注册</div><div id="iu-total-chart" class="chart-box"></div></section>
+      <section class="sub-card wide-admin-half"><div class="section-title">每日新增（近 30 天）</div><div id="iu-new-chart" class="chart-box"></div></section>
+      <section class="sub-card wide-admin-half"><div class="section-title">每日活跃（近 30 天）</div><div id="iu-dau-chart" class="chart-box"></div></section>
+      <section class="sub-card">
+        <div class="card-row"><div class="section-title">新用户留存</div><span class="admin-muted">次日 <b id="iu-d1">—</b> · 第 7 日 <b id="iu-d7">—</b></span></div>
+        <details class="admin-details"><summary>按注册日查看</summary>
+          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>注册日</th><th>新用户</th><th>次日回访</th><th>第 7 日回访</th></tr></thead><tbody id="iu-retention"></tbody></table></div>
+        </details>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">注册渠道</div>
+        <p id="iu-source-since" class="admin-muted"></p>
+        <div class="admin-table-wrap"><table class="admin-table channel-table"><thead><tr><th>来源</th><th>近 30 日注册</th><th>累计</th><th>次日留存</th><th>7 日留存</th></tr></thead><tbody id="iu-channels"></tbody></table></div>
+        <p class="admin-muted">来源按首次落地记录：邀请链接、兑换码、分享图二维码（from=qr）、网址上的 from / utm_source、外站来源域名，其余为直接访问。拒绝统计 Cookie 的用户不记录。</p>
+      </section>
+      <section class="sub-card">
+        <div class="card-row"><div class="section-title">最近注册的用户</div><span class="admin-muted">最近 20 位，匿名代号</span></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">用户</th><th scope="col">注册</th><th scope="col">来源</th><th scope="col">最近活跃</th><th scope="col">近 30 日活跃天数</th><th scope="col">常用功能</th><th scope="col">关注</th></tr></thead><tbody id="iu-recent"><tr><td colspan="7" class="admin-empty">读取中…</td></tr></tbody></table></div>
+      </section>
+      <section class="sub-card">
+<div class="admin-details"><div class="section-title">邀请转化</div>
+          <div class="admin-stats trio"><div><span>已绑定</span><strong id="invites-bound">—</strong></div><div><span>已完成签到</span><strong id="invites-rewarded">—</strong></div><div><span>完成率</span><strong id="invites-rate">—</strong></div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 数据：模块使用 -->
+    <div id="tab-modules" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span id="im-since" class="admin-muted">读取中…</span><button type="button" class="admin-icon-btn" data-insights-refresh="modules" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新</button></div>
+      <section class="sub-card">
+        <div class="admin-table-wrap"><table class="admin-table module-table"><thead><tr><th>页面 / 模块</th><th>今日 PV / UV</th><th>近 7 日 PV / UV</th><th>近 30 日 PV / UV</th><th>30 日走势</th></tr></thead><tbody id="im-rows"><tr><td colspan="5" class="admin-empty">读取中…</td></tr></tbody></table></div>
+        <p class="admin-muted">PV = 页面打开次数；UV = 去重访客（登录按账号、未登录按浏览器标识）。「登录」为其中登录用户人数。各页面内的具体操作见下方「页面内的功能与操作」。</p>
+      </section>
+      
+
+      <section class="sub-card usage-details">
+        <div class="usage-heading"><div class="section-title">页面内的功能与操作</div><div class="usage-controls"><button id="usage-expand" type="button" class="btn-secondary">全部展开</button><button id="usage-collapse" type="button" class="btn-secondary">收起</button></div></div>
+        <p class="usage-path">About 产品介绍 <span aria-hidden="true">→</span> 登录 <span aria-hidden="true">→</span> Home 首页 <span aria-hidden="true">→</span> 看板 / 个人中心 <span aria-hidden="true">→</span> 具体操作</p>
+        <p id="usage-start" class="admin-muted">读取中…</p>
+        <p class="admin-muted">页面行展示该页面的访问次数和登录用户去重人数，展开后查看子功能与操作次数；父级不累加子级人数。匿名数为未登录浏览器标识数，不等于真实人数。此处按产品层级整理，不代表用户实际连续访问或转化漏斗。</p>
+        <div class="admin-table-wrap"><table class="admin-table usage-table">
+          <thead><tr><th>用户路径 / 功能 / 操作</th><th>今日次数 / 人数</th><th>近7日次数 / 人数 / 匿名数</th></tr></thead>
+          <tbody id="usage-rows"><tr><td colspan="3">读取中…</td></tr></tbody>
+        </table></div>
+        <p class="admin-muted">点击导出只代表操作尝试；接口成功不保证页面渲染成功。刷新任务已受理与完成分开理解。历史未采集的行为不回补。</p>
+      </section>
+    </div>
+
+    <!-- 数据：用户路径 -->
+    <div id="tab-paths" class="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <label class="inline-field">范围 <select id="ip-days" class="se-input"><option value="1">今天</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option></select></label>
+        <label class="inline-field">步数 <select id="ip-steps" class="se-input"><option value="3">3 步</option><option value="4" selected>4 步</option><option value="5">5 步</option></select></label>
+        <button type="button" class="admin-icon-btn" data-insights-refresh="paths" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新</button>
+      </div>
+      <section class="sub-card">
+        <div class="section-title">用户路径</div>
+        <p id="ip-summary" class="admin-muted"></p>
+        <div id="ip-chart" class="chart-box"></div>
+        <p class="admin-muted">每一步只显示访问最多的 7 个页面，其余合并为「其他」；灰色为在该步离开。把鼠标停在线上可看人次。</p>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">入口页面</div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>第一个打开的页面</th><th>访问次数</th><th>占比</th></tr></thead><tbody id="ip-entries"></tbody></table></div>
+      </section>
+    </div>
+
+    <!-- 数据：积分收支 -->
+    <div id="tab-points" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span class="admin-muted">近 30 天，排除管理员与不限额账号</span><button type="button" class="admin-icon-btn" data-insights-refresh="points" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新</button></div>
+      <section class="sub-card">
+        <div class="admin-stats three">
+          <div class="wide"><span>流通中的积分</span><strong id="ipt-circulating">—</strong></div>
+          <div><span>近 30 日入账</span><strong id="ipt-issued" class="plus">—</strong></div>
+          <div><span>近 30 日消耗</span><strong id="ipt-spent" class="minus">—</strong></div>
+        </div>
+      </section>
+      <section class="sub-card wide-admin-half"><div class="section-title">每日入账</div><div id="ipt-issued-chart" class="chart-box"></div></section>
+      <section class="sub-card wide-admin-half"><div class="section-title">每日消耗</div><div id="ipt-spent-chart" class="chart-box"></div></section>
+      <section class="sub-card">
+        <div class="section-title">按类型</div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>类型</th><th>入账</th><th>消耗</th><th>笔数</th><th>人数</th></tr></thead><tbody id="ipt-kinds"></tbody></table></div>
+      </section>
+      <section class="sub-card">
+        <div class="section-title">MCP 调用</div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>工具</th><th>近 7 日</th><th>近 30 日</th><th>人数</th></tr></thead><tbody id="ipt-mcp"></tbody></table></div>
+      </section>
+      <section class="sub-card wide-admin-half">
+        <div class="card-row"><div class="section-title">积分余额分布</div><span class="admin-muted">不含不限额账号</span></div>
+        <div id="balance-bars" class="admin-bars"></div>
+        <p class="admin-muted">各档含起点、不含终点；500 分计入最后一档。</p>
+      </section>
+    </div>
+
+    <!-- 运营：Banner -->
+    <div id="tab-banner" class="admin-panel" hidden>
+      <div class="admin-toolbar"><span class="admin-muted">同一位置同时只展示最新开始的一条；用户关闭后不再显示同一条</span><button id="banner-new" type="button" class="btn-primary">新建 Banner</button></div>
+      <section class="sub-card">
+        <div class="admin-table-wrap"><table class="admin-table ops-table"><thead><tr><th>内容</th><th>位置</th><th>时间</th><th>状态</th><th></th></tr></thead><tbody id="banner-rows"></tbody></table></div>
+      </section>
+      <section class="sub-card">
+        <div id="banner-form-title" class="section-title">新建 Banner</div>
+        <form id="banner-form" class="ops-form" novalidate>
+          <input type="hidden" name="id"><input type="hidden" name="imageUrl">
+          <label class="field"><span>标题<small>40 字以内</small></span><input name="title" class="se-input" maxlength="40" required></label>
+          <label class="field"><span>说明<small>选填，120 字以内</small></span><input name="body" class="se-input" maxlength="120"></label>
+          <div class="field"><span>图片<small>选填，自动压缩；建议横图</small></span>
+            <div class="ops-inline"><label class="btn-secondary file-btn">上传图片<input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button id="banner-image-clear" type="button" class="btn-secondary">移除</button><span id="banner-image-state" class="admin-muted"></span></div>
+          </div>
+          <div class="ops-inline">
+            <label class="field"><span>链接<small>本站地址，如 /changelog</small></span><input name="linkUrl" class="se-input" maxlength="300" placeholder="/changelog"></label>
+            <label class="field"><span>按钮文字</span><input name="linkLabel" class="se-input" maxlength="12" placeholder="查看"></label>
+          </div>
+          <div class="field"><span>位置</span><div class="ops-inline"><label class="check"><input type="checkbox" name="home" checked> 首页（登录后）</label><label class="check"><input type="checkbox" name="about"> 介绍页 /about</label></div></div>
+          <div class="ops-inline">
+            <label class="field"><span>开始时间<small>留空 = 立即</small></span><input type="datetime-local" name="startsAt" class="se-input"></label>
+            <label class="field"><span>结束时间<small>留空 = 不结束</small></span><input type="datetime-local" name="endsAt" class="se-input"></label>
+          </div>
+          <label class="check"><input type="checkbox" name="active" checked> 启用</label>
+          <div class="field"><span>预览</span><div id="banner-preview" class="banner-preview-box"></div></div>
+          <button class="btn-primary" type="submit">保存</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- 运营：ChangeLog -->
+    <div id="tab-changelog" class="admin-panel" hidden>
+      <div class="admin-toolbar"><a class="row-link" href="/changelog" target="_blank">查看公开页 /changelog ›</a><button id="changelog-new" type="button" class="btn-primary">新增更新</button></div>
+      <section class="sub-card">
+        <div class="admin-table-wrap"><table class="admin-table ops-table"><thead><tr><th>日期</th><th>标题</th><th>状态</th><th></th></tr></thead><tbody id="changelog-rows"></tbody></table></div>
+      </section>
+      <section class="sub-card">
+        <div id="changelog-form-title" class="section-title">新增更新</div>
+        <form id="changelog-form" class="ops-form" novalidate>
+          <input type="hidden" name="id">
+          <div class="ops-inline">
+            <label class="field"><span>日期</span><input type="date" name="date" class="se-input"></label>
+            <label class="field"><span>类型</span><select name="tag" class="se-input"><option value="feature">新功能</option><option value="improve">优化</option><option value="fix">修复</option></select></label>
+          </div>
+          <label class="field"><span>标题<small>60 字以内</small></span><input name="title" class="se-input" maxlength="60" required></label>
+          <label class="field"><span>内容<small>支持 - 列表、**粗体**、[文字](/链接)</small></span><textarea name="body" class="se-input" rows="6" maxlength="4000"></textarea></label>
+          <div class="field"><span>预览</span><div id="changelog-preview" class="md-preview"></div></div>
+          <div class="ops-inline"><button class="btn-secondary" type="submit" value="draft">存为草稿</button><button class="btn-primary" type="submit" value="published">发布</button></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- 运营：产品更新邮件 -->
+    <div id="tab-mail" class="admin-panel" hidden>
+      <p id="mail-config" class="admin-note warn" hidden>邮件服务尚未配置：请在 Vercel 加上 RESEND_API_KEY（Full access），发件域名 news.lfjmwl.com。</p>
+      <section class="sub-card">
+        <div class="section-title">编辑邮件</div>
+        <form id="mail-form" class="ops-form" novalidate>
+          <label class="field"><span>标题<small>80 字以内</small></span><input name="subject" class="se-input" maxlength="80" required placeholder="例如：Market Emotion 上线金价看板"></label>
+          <label class="field"><span>正文<small># 标题、- 列表、**粗体**、[文字](/链接)</small></span><textarea name="body" class="se-input" rows="10" maxlength="20000"></textarea></label>
+          <label class="field"><span>收件人<small>只发给同意接收产品更新邮件的用户</small></span><select name="audience" class="se-input"><option value="all">全部订阅者</option><option value="active30">近 30 天活跃的订阅者</option><option value="inactive30">近 30 天未活跃的订阅者（召回）</option></select></label>
+          <p id="mail-count" class="admin-muted"></p>
+          <div class="ops-inline"><button id="mail-test" class="btn-secondary" type="button">寄测试给自己</button><button class="btn-primary" type="submit">发送</button></div>
+        </form>
+      </section>
+      <section class="sub-card"><div class="section-title">预览</div><div id="mail-preview" class="md-preview mail-preview"></div></section>
+      <section class="sub-card">
+        <div class="section-title">发送记录</div>
+        <div class="admin-table-wrap"><table class="admin-table ops-table"><thead><tr><th>时间</th><th>标题</th><th>人群</th><th>人数</th><th>状态</th></tr></thead><tbody id="mail-history"></tbody></table></div>
+      </section>
+    </div>
     <div id="tab-redemption" class="admin-panel" hidden>
       <div class="admin-toolbar"><span class="admin-muted">生成兑换码后可直接分享链接、文案或卡片图片</span><button id="code-new" type="button" class="btn-primary">生成兑换码</button></div>
+      <section class="sub-card">
+        <div class="card-row"><div class="section-title">兑换码</div></div>
+        <div class="admin-stats three">
+          <div class="wide"><span>进行中</span><strong id="codes-active">—</strong></div>
+          <div><span>今日领取人数</span><strong id="codes-users-today">—</strong></div>
+          <div><span>今日发出积分</span><strong id="codes-points-today" class="plus">—</strong></div>
+          <div><span>近 7 日领取人数</span><strong id="codes-users-week">—</strong></div>
+          <div><span>近 7 日发出积分</span><strong id="codes-points-week" class="plus">—</strong></div>
+        </div>
+        <p id="codes-total" class="admin-muted"></p>
+      </section>
       <section class="sub-card">
         <form id="code-filter" class="admin-filter">
           <label class="field"><span>活动 / 兑换码</span><input id="code-search" class="se-input" maxlength="60" placeholder="搜索活动名称或兑换码"></label>
@@ -302,6 +470,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/short-emotion/vendor/qrcode-generator.js" defer></script>
   <script src="/short-emotion/vendor/html-to-image.js" defer></script>
-  <script type="module" src="/admin/admin.js?v=10"></script>
+  <script type="module" src="/admin/admin.js?v=13"></script>
 </body>
 </html>

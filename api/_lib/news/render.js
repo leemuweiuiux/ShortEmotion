@@ -19,7 +19,7 @@ export const ASSETS = {
   header: "/shared/global-header.css?v=4",
   headerJs: "/shared/global-header.js?v=5",
   wide: "/shared/wide-layout.css?v=2",
-  usage: "/shared/usage.js?v=2"
+  usage: "/shared/usage.js?v=5"
 };
 // 与看板共用外观设置：深浅色跟随系统（或 twsvp_theme）
 export const THEME_SCRIPT = `<script>(function(){var t=null;try{t=localStorage.getItem('twsvp_theme')}catch(e){}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();</script>`;

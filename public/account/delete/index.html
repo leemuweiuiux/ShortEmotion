@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>注销账号 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与介绍页、看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/about/about.css?v=13">
+  <link rel="stylesheet" href="/shared/form.css?v=1">
+  <link rel="stylesheet" href="/account/account.css?v=16">
+  <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <script defer src="/shared/usage.js?v=5"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+  <link rel="stylesheet" href="/account/mcp.css?v=2">
+</head>
+<body class="sub-page wide-account wide-form">
+  <nav class="subnav">
+    <a id="back" class="subnav-btn" href="/account/settings" aria-label="返回">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="subnav-title">注销账号</div>
+  </nav>
+
+  <main class="sub-frame">
+    <section id="step-confirm" class="sub-card" aria-labelledby="delete-title">
+      <div class="section-title" id="delete-title">注销后将无法恢复</div>
+      <ul class="danger-list">
+        <li>账号、昵称与个人资料将被删除，邮箱可以之后重新注册，但会是全新的账号；</li>
+        <li><strong>剩余积分（包括付费获得的积分）全部清零，不予退还</strong>；</li>
+        <li>关注列表、每日预测、个股分析记录、邀请关系、你发布的看点与点赞、MCP Key 一并删除；</li>
+        <li>产品更新邮件的订阅同时取消。</li>
+      </ul>
+      <p class="pref-note">为确认是你本人操作，需要先验证邮箱 <b id="delete-email"></b>。</p>
+      <form id="delete-form" class="mcp-form" novalidate>
+        <button id="delete-send" class="btn-secondary" type="button">发送验证码</button>
+        <label id="delete-code-field" class="field" hidden><span>验证码</span>
+          <input id="delete-code" class="se-input se-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="邮件里的验证码">
+        </label>
+        <label class="agree-check"><input id="delete-ack" type="checkbox"> <span>我已了解注销后无法恢复，剩余积分不予退还</span></label>
+        <p id="delete-error" class="mcp-error" role="alert" hidden></p>
+        <button id="delete-submit" class="btn-danger" type="submit" disabled>确认注销</button>
+      </form>
+    </section>
+    <section id="step-done" class="sub-card" hidden>
+      <div class="section-title">账号已注销</div>
+      <p class="pref-note">感谢你使用 Market Emotion。如有问题，请发邮件至 pai.product.manager@gmail.com。</p>
+      <a class="btn-secondary" href="/about">返回首页</a>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/account/delete.js?v=1"></script>
+</body>
+</html>

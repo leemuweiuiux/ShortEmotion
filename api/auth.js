@@ -210,6 +210,52 @@ async function handler(req, res) {
     return;
   }
 
+  // 公开：Banner（GET banner?placement=home|about）与 ChangeLog（GET changelog），短缓存。
+  if (req.method === "GET" && (action === "banner" || action === "changelog")) {
+    if (!config) return send(res, 200, action === "banner" ? { banner: null } : { entries: [] });
+    try {
+      const legal = await import("./_lib/account-legal.js");
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+      if (action === "banner") return res.status(200).json({ banner: await legal.currentBanner(config, String(req.query?.placement || "")) });
+      return res.status(200).json({ entries: await legal.publishedChangelog(config) });
+    } catch (error) {
+      return send(res, 503, { error: error.message, code: "unavailable" });
+    }
+  }
+
+  // 同意记录：GET consent 读取；POST consent { items:[{kind,granted}], channel } 记录（协议、隐私政策、境外处理、产品更新邮件）。
+  // 自助注销：POST delete-otp 向自己的邮箱发验证码；POST delete-account { token } 验证后删除账号。
+  if ((action === "consent" && (req.method === "GET" || req.method === "POST")) || (["delete-otp", "delete-account"].includes(action) && req.method === "POST")) {
+    if (!config) return send(res, 404, { error: "登录未开启", code: "auth_disabled" });
+    if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "来源不允许", code: "forbidden" });
+    try {
+      const session = await resolveSession(req.headers?.cookie, { config, secure, clearOnFailure: false });
+      if (!session.user) return send(res, req.method === "GET" ? 200 : 401, req.method === "GET" ? { loggedIn: false } : { error: "请先登录", code: "login_required" }, session.setCookies);
+      if (!session.accessToken) return send(res, 503, { error: "服务暂时不可用，请稍后再试", code: "auth_unavailable" }, session.setCookies);
+      const legal = await import("./_lib/account-legal.js");
+      if (action === "consent" && req.method === "GET") return send(res, 200, { loggedIn: true, ...(await legal.readConsents(config, session.accessToken)) }, session.setCookies);
+      if (action === "consent") {
+        const result = await legal.saveConsents(config, session.accessToken, session.user, readJson(req.body));
+        return send(res, result?.ok ? 200 : 400, result?.ok ? result : { ...result, error: result?.reason === "required" ? "需要同意用户协议、隐私政策与境外处理，才能继续使用" : "提交内容不正确" }, session.setCookies);
+      }
+      const email = cleanEmail(session.user.email);
+      if (!email) return send(res, 400, { error: "账号没有可用的邮箱", code: "email_address_invalid" }, session.setCookies);
+      if (action === "delete-otp") {
+        await sendOtp(config, email);
+        return send(res, 200, { ok: true, email }, session.setCookies);
+      }
+      const token = cleanToken(readJson(req.body).token);
+      if (!token) return send(res, 400, { error: "请输入邮件里的完整验证码", code: "validation_failed" }, session.setCookies);
+      const fresh = await verifyOtp(config, email, token);
+      const result = await legal.deleteAccount(config, fresh.accessToken, session.user);
+      if (!result?.ok) return send(res, 409, { error: result?.reason === "admin" ? "管理员账号不能在这里注销" : "注销失败，请稍后再试", code: result?.reason || "delete_failed" }, session.setCookies);
+      console.log(`short-emotion account deleted ${session.user.id}`);
+      return send(res, 200, { ok: true }, clearSessionCookies({ secure }));
+    } catch (error) {
+      return send(res, error.statusCode || 503, { error: error.message, code: error.code || "auth_unavailable", ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}) });
+    }
+  }
+
   // MCP Key：GET mcp-keys 列表；POST mcp-otp 向自己的邮箱发验证码；POST mcp-key-create { token?, name } 生成（10 分钟内要验证过邮箱）；
   // POST mcp-key-revoke { id } 撤销。规则在数据库里（20261204090000_mcp_keys.sql）。
   if ((action === "mcp-keys" && req.method === "GET") || (["mcp-otp", "mcp-key-create", "mcp-key-revoke"].includes(action) && req.method === "POST")) {

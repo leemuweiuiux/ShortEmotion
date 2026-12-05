@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { authConfig, resolveSession, isSecureNodeRequest, parseCookies } from './session.js';
 
-export const FEATURES = ['home','about','login','shortemotion','anomalies','technicalanalysis','sectorflow','etfflow','qdii','watchlist','redemption','limitup','kandian','article','account','signin','points','settings','profile','invite','legal'];
+// 与数据库 events_feature_check 一致（tests/usage-features.test.js 会核对两边与前端路由）。
+export const FEATURES = ['home','about','login','shortemotion','anomalies','technicalanalysis','sectorflow','etfflow','qdii','watchlist','redemption','limitup','kandian','article','account','signin','points','settings','profile','invite','legal','market','themes','gold','events','secondwave','marketdata','ai','mcp','buypoints','download','changelog'];
+// 用户在 Cookie 横幅选了「仅必要」：不记录任何统计（含服务器端操作事件）。
+export const analyticsDeclined = (cookieHeader) => parseCookies(cookieHeader).se_consent === 'necessary';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function browserEvent(body) {
   if (!body || !UUID.test(body.id || '') || !FEATURES.includes(body.feature)) return null;
@@ -34,6 +37,7 @@ export function operationEvent(api, req, status, data = {}) {
 export async function recordUsage(req, event) {
   const config = authConfig();
   if (!config || !event) return false;
+  if (analyticsDeclined(req.headers?.cookie)) return false;
   try {
     const session = await resolveSession(req.headers?.cookie, { config, secure: isSecureNodeRequest(req), clearOnFailure: false });
     const visitor = parseCookies(req.headers?.cookie).se_usage_visit;
@@ -45,6 +49,14 @@ export async function recordUsage(req, event) {
     if (!response.ok) console.error('usage write failed', response.status);
     return response.ok && await response.json() === true;
   } catch { console.error('usage write unavailable'); return false; }
+}
+async function recordSignup(req) {
+  const cookies = parseCookies(req.headers?.cookie);
+  if (analyticsDeclined(req.headers?.cookie) || !cookies.se_src || !cookies.se_at) return false;
+  const { cleanSource, recordSignupSource } = await import('./account-legal.js');
+  const source = cleanSource(cookies.se_src);
+  const config = authConfig();
+  return source && config ? recordSignupSource(config, cookies.se_at, source) : false;
 }
 export function withUsage(api, handler, { enabled = process.env.NODE_ENV !== 'test', record = recordUsage, schedule = waitUntil } = {}) {
   return async (req, res) => {
@@ -60,6 +72,10 @@ export function withUsage(api, handler, { enabled = process.env.NODE_ENV !== 'te
           if (Array.isArray(cookies)) eventRequest = { ...req, headers: { ...req.headers, cookie: [req.headers?.cookie || '', ...cookies.map(c => c.split(';')[0])].join('; ') } };
         }
         try { schedule(Promise.resolve().then(() => record(eventRequest, event)).catch(() => false)); } catch {}
+        // 注册渠道：新账号第一次登录成功时，把落地时记下的来源（se_src）写进账号一次。
+        if (api === 'auth' && event.action === 'login' && event.outcome === 'success' && eventRequest !== req) {
+          try { schedule(recordSignup(eventRequest).catch(() => false)); } catch {}
+        }
       }
       return original.call(this, data);
     };
