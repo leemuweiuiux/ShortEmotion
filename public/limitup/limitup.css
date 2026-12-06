@@ -197,3 +197,7 @@
 .card-head-wrap { flex-wrap: wrap; }
 .card-head-wrap .card-title { flex: none; }
 .card-head-wrap .pill { max-width: 100%; white-space: normal; }
+
+/* 加载占位：数据到达前显示，与内容卡片同框 */
+.lu-skeleton { padding: var(--card-pad); background: var(--surface); border: 1px solid var(--border); }
+.lu-skeleton[hidden] { display: none; }

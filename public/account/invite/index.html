@@ -23,6 +23,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/about/about.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
@@ -78,7 +79,7 @@
         <div><span>已完成签到</span><strong id="stat-rewarded">—</strong></div>
         <div><span>累计获得积分</span><strong id="stat-earned">—</strong></div>
       </div>
-      <ol id="friends" class="ledger-list friend-list"><li class="ledger-empty">读取中…</li></ol>
+      <ol id="friends" class="ledger-list friend-list"><li class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></li></ol>
     </section>
 
     <section class="sub-card">
@@ -96,6 +97,6 @@
   <script src="/short-emotion/vendor/qrcode-generator.js" defer></script>
   <script src="/short-emotion/vendor/html-to-image.js" defer></script>
   <script type="module" src="/account/invite.js?v=9"></script>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
 </body>
 </html>

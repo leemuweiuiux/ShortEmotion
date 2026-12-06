@@ -413,7 +413,7 @@ async function unlockAnomalies(event) {
 }
 
 async function loadAnomalies(force = false) {
-  $("#anomaly-list").innerHTML = '<div class="loading">正在读取题材异动…</div>';
+  $("#anomaly-list").innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>';
   anomalyData = await api("anomalies", force ? { fresh: true } : undefined);
   setBalance(anomalyData.balance);
   const locked = Boolean(anomalyData.locked);
@@ -693,7 +693,7 @@ async function loadEmotion(force = false) {
   const button = $("#refresh");
   button.dataset.loading = "1";
   button.disabled = true;
-  if (!refreshRun.active) button.textContent = "读取中…";
+  if (!refreshRun.active) button.textContent = "刷新";
   reportToolbarState({ refreshing: true });
   void loadGlobalLinkage();
   try {
@@ -729,7 +729,7 @@ async function loadEmotion(force = false) {
 }
 
 async function loadNews() {
-  $("#news-list").innerHTML = '<div class="loading">正在读取新闻快照…</div>';
+  $("#news-list").innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>';
   try {
     const payload = await api("news");
     const items = payload.items || [];

@@ -74,21 +74,23 @@ describe("用户协议与隐私政策页面", () => {
 });
 
 describe("登录页与个人页面的入口", () => {
-  it("登录页：协议与隐私政策、境外处理单独勾选（预设不勾），产品更新邮件选填，都在「发送验证码」之前", () => {
+  it("登录页：一键同意弹层逐条列明协议与隐私政策、境外存储（单独同意），不预先勾选，也不在登录时询问产品更新邮件", () => {
     const html = read("public/login/index.html");
-    for (const id of ["agree-docs", "agree-cross", "agree-mail"]) {
-      expect(html).toMatch(new RegExp(`<input id="${id}" type="checkbox">`));
-      expect(html.indexOf(`id="${id}"`)).toBeLessThan(html.indexOf('id="send"'));
-    }
-    expect(html).not.toMatch(/id="agree-\w+" type="checkbox" checked/);
-    expect(html).toContain("<b>单独同意</b>");
+    expect(html).toContain('id="agree-sheet" class="agree-sheet" hidden');
+    expect(html).toContain("<b>用户协议与隐私政策</b>");
+    expect(html).toContain("<b>境外存储（单独同意）</b>");
+    expect(html).toContain(">同意并发送验证码</button>");
+    expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
+    expect(html).not.toContain("agree-mail");
     expect(html).toMatch(/<footer class="legal-links"><a href="\/terms">用户协议<\/a>.*<a href="\/privacy">隐私政策<\/a><\/footer>\s*<\/main>/);
   });
 
-  it("登录页脚本：没勾必选项不发验证码；登录成功后记录同意", () => {
+  it("登录页脚本：未同意先弹出确认，不发验证码；同意后直接发送，登录成功后记录同意（不含产品更新邮件）", () => {
     const js = read("public/login/login.js");
-    expect(js).toContain('!$("#agree-docs").checked || !$("#agree-cross").checked');
+    expect(js).toMatch(/if \(!agreed\) \{\s*openAgreeSheet\(\);\s*return;/);
+    expect(js).toContain("emailForm.requestSubmit()");
     expect(js).toContain("action=consent");
+    expect(js).not.toContain('kind: "marketing"');
   });
 
   it("设置页（个人中心右上角）：外观、积分流水、用户协议、隐私政策、退出登录", () => {

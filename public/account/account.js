@@ -106,7 +106,10 @@ async function loadMyViews() {
 // Navigate to the sign-in detail page; earning points requires confirmation there.
 signinButton.addEventListener("click", () => { location.assign("/account/signin"); });
 
-readProfile().then(fillProfile).catch((error) => toast(error.message, true));
+readProfile().then(fillProfile).catch((error) => {
+  toast(error.message, true);
+  for (const id of ["#info-nickname", "#info-email", "#info-phone"]) if (!$(id).textContent) setText($(id), "—"); // 读不到时不留骨架
+});
 loadPoints();
 loadMyViews();
 initLikes(); // 我发布的观点：可以给自己的观点点赞

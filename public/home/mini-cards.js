@@ -3,7 +3,7 @@
 import { requestJSON } from "/shared/request.js?v=1";
 import { etfflowRequest } from "/shared/etfflow-access.js?v=1";
 import { etfNumber } from "/shared/etf-overview.js?v=1";
-import { flowDataset, selectFlowLines } from "/shared/fund-flow.js?v=9";
+import { flowDataset, selectFlowLines } from "/shared/fund-flow.js?v=10";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,9 @@ function fill(id, { value = "—", sub = "", tone = "", text = false, locked = f
   const box = card.querySelector(".home-mini-value");
   box.className = `home-mini-value${text ? " is-text" : ""}${tone ? ` ${tone}` : ""}`;
   box.innerHTML = locked ? `<span class="home-mini-lock">${lockIcon}解锁查看</span>` : value;
-  card.querySelector(".home-mini-sub").textContent = sub;
+  const subLine = card.querySelector(".home-mini-sub");
+  subLine.classList.remove("ds-await");
+  subLine.textContent = sub;
 }
 const fail = (id) => fill(id, { sub: "暂时无法读取" });
 

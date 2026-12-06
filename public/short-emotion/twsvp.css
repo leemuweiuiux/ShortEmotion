@@ -215,7 +215,7 @@ main {
 /* 情绪总览 */
 .pulse-main { display: flex; align-items: center; gap: 18px; margin: 16px 0; }
 .score-ring {
-  --score: 50;
+  --score: 0; /* 读到分数前只显示空环 */
   position: relative;
   flex: none;
   display: grid;

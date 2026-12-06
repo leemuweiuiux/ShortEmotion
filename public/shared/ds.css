@@ -1,0 +1,210 @@
+/* Market Emotion 设计系统（Design System）
+   分层：Tokens → Atoms → Molecules。页面样式只做组合；颜色、字级、间距、圆角、图表线宽一律取这里的变量。
+   本文件放在每页其他样式之前载入：页面样式里同名的旧变量（--bg、--ink…）取值相同，可逐步删除。 */
+
+/* ── Tokens ─────────────────────────────────────────────── */
+:root {
+  /* 颜色：基础 */
+  --bg: #efefef;
+  --surface: #ffffff;
+  --panel: #f3f3f3;
+  --ink: #121417;
+  --muted: #6b7280;
+  --subtle: #8a8f98;
+  --border: #e0e0e0;
+  /* 颜色：语义（涨跌沿用 A 股红涨绿跌） */
+  --price-up: #ff4015;
+  --price-down: #76bb40;
+  --warn: #c98a12;
+  --danger: #d92d20;
+  --accent: #121417;
+  /* 图表序列色（按顺序取用，第 1 色留给重点线） */
+  --chart-1: #ff4015;
+  --chart-2: #3e6a8f;
+  --chart-3: #c9862f;
+  --chart-4: #2f7c74;
+  --chart-5: #8a5fa8;
+  --chart-6: #6aa84f;
+  --chart-7: #b5533f;
+  --chart-8: #8a93a3;
+  --chart-grid: #ececec;
+  --chart-axis: #8a8f98;
+  --chart-line: 1.5px;
+  --chart-line-strong: 2px;
+  /* 字级（8 级） */
+  --fs-1: 11px;  /* 图表轴、角标 */
+  --fs-2: 12px;  /* 辅助信息、时间 */
+  --fs-3: 13px;  /* 次要正文、列表 */
+  --fs-4: 14px;  /* 正文 */
+  --fs-5: 16px;  /* 卡片标题 */
+  --fs-6: 20px;  /* 指标数值 */
+  --fs-7: 28px;  /* 重点数值 */
+  --fs-8: 40px;  /* 主视觉数值 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  /* 间距（4 的倍数） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --card-pad: 16px;
+  --card-pad-compact: 12px;
+  /* 圆角：卡片直角，胶囊全圆 */
+  --radius-card: 0px;
+  --radius-sm: 2px;
+  --radius-pill: 999px;
+  /* 骨架 */
+  --skeleton: #ececec;
+  --skeleton-hi: rgb(255 255 255 / 70%);
+  /* 动效 */
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #151922;
+  --panel: #1b202c;
+  --ink: #f5f7fb;
+  --muted: #9aa3b2;
+  --subtle: #7c8595;
+  --border: #2a3140;
+  --accent: #f5f7fb;
+  --chart-grid: #232a37;
+  --chart-axis: #7c8595;
+  --skeleton: #202634;
+  --skeleton-hi: rgb(255 255 255 / 6%);
+}
+
+/* ── Atom：骨架（加载占位，形状与真实内容一致） ─────────────
+   用法：<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>
+   或 JS：import { skel } from "/shared/skeleton.js"; el.innerHTML = skel("list"); */
+.ds-skel { display: grid; gap: 10px; padding: 6px 0; }
+.ds-skel i {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--skeleton);
+}
+.ds-skel i::after,
+.ds-await:empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-hi), transparent);
+  animation: ds-shimmer 1.4s var(--ease) infinite;
+}
+@keyframes ds-shimmer { to { transform: translateX(100%); } }
+
+/* 段落：三行，末行较短 */
+.ds-skel-text i:nth-child(3n + 2) { width: 86%; }
+.ds-skel-text i:nth-child(3n) { width: 58%; }
+/* 列表：每行一个标题条 + 一个说明条 */
+.ds-skel-list { gap: 0; padding: 0; }
+.ds-skel-list i {
+  height: 52px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  background:
+    linear-gradient(var(--skeleton) 0 0) 0 12px / 58% 12px no-repeat,
+    linear-gradient(var(--skeleton) 0 0) 0 32px / 34% 10px no-repeat;
+}
+.ds-skel-list i:last-child { border-bottom: 0; }
+/* 指标方块：两列 */
+.ds-skel-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ds-skel-tiles i {
+  height: 64px;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--skeleton) 0 0) 12px 14px / 40% 10px no-repeat,
+    linear-gradient(var(--skeleton) 0 0) 12px 34px / 56% 16px no-repeat,
+    var(--panel);
+}
+/* 图表区 */
+.ds-skel-chart i { height: 180px; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0 44px, var(--skeleton) 44px 45px), var(--panel); }
+.ds-skel-chart i:nth-child(n + 2) { height: 12px; width: 60%; background: var(--skeleton); }
+/* 主数值：大数字 + 两行说明 */
+.ds-skel-stat i:first-child { height: 32px; width: 36%; }
+.ds-skel-stat i:nth-child(3) { width: 64%; }
+/* 卡片里的骨架高度与内容区一致，加载完成不跳版 */
+.ds-skel + .ds-skel { margin-top: 12px; }
+
+/* 行内等待：元素为空时显示一小段骨架（昵称、邮箱、标签、时间等） */
+.ds-await:empty {
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: .75em;
+  vertical-align: middle;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--skeleton);
+}
+.pill.ds-await:empty { width: 5em; height: 20px; border-color: transparent; border-radius: var(--radius-pill); }
+
+/* 安静等待：自身已能表达加载中的区域（例如情绪环形图），只保留位置、不画灰块 */
+.ds-quiet:empty::before { content: "\00a0"; }
+.pill.ds-quiet:empty { visibility: hidden; }
+
+/* ── Molecule：空状态 / 加载失败 ───────────────────────────── */
+.ds-state { padding: 24px 8px; color: var(--muted); font-size: var(--fs-3); line-height: 1.7; text-align: center; }
+.ds-state button {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── 详情页返回（手机与平板；宽屏用顶部导航） ─────────────── */
+nav.global-header .ds-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 0 -6px !important;
+  color: var(--ink);
+  text-decoration: none;
+}
+nav.global-header .ds-back svg { display: block; width: 20px; height: 20px; }
+nav.global-header.ds-has-back :is(.nav-logo, .brand) { display: none; }
+@media (min-width: 1024px) {
+  nav.global-header .ds-back { display: none; }
+  nav.global-header.ds-has-back :is(.nav-logo, .brand) { display: flex; }
+}
+
+/* ── 页面切换：同站跳转淡入，顶栏与底部 Tab 保持不动 ────────── */
+@view-transition { navigation: auto; }
+nav.global-header { view-transition-name: site-header; }
+.se-primary-tabs { view-transition-name: primary-tabs; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--dur-2); animation-timing-function: var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skel i::after,
+  .ds-await:empty::after { animation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* hidden 属性优先于骨架的 display */
+.ds-skel[hidden],
+.ds-await[hidden] { display: none; }
+

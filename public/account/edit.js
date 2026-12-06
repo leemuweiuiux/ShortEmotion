@@ -163,4 +163,7 @@ readProfile()
     fill(profile);
     saveButton.disabled = false;
   })
-  .catch((error) => toast(error.message, true));
+  .catch((error) => {
+    toast(error.message, true);
+    for (const id of ["#nickname", "#email"]) if (!$(id).textContent) $(id).textContent = "—"; // 读不到时不留骨架
+  });

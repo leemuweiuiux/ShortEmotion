@@ -25,8 +25,9 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
   <link rel="stylesheet" href="/shared/etf-overview.css?v=1">
   <link rel="stylesheet" href="/etfflow/etfflow.css?v=4">
   <link rel="stylesheet" href="/shared/fund-flow.css?v=4">
@@ -48,8 +49,8 @@
     </nav>
 
     <main>
-      <div class="ef-heading"><div><h1>宽基ETF</h1><p id="ef-date">正在读取数据…</p></div><div class="ef-share-wrap"><button id="ef-share" class="nav-btn" type="button" aria-label="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      <section class="card ef-overview" aria-labelledby="overview-title"><div class="card-head"><h2 id="overview-title" class="card-title">资金概览</h2><span>单位：亿元</span></div><div id="ef-overview" aria-live="polite"></div></section>
+      <div class="ef-heading"><div><h1>宽基ETF</h1><p id="ef-date" class="ds-await"></p></div><div class="ef-share-wrap"><button id="ef-share" class="nav-btn" type="button" aria-label="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      <section class="card ef-overview" aria-labelledby="overview-title"><div class="card-head"><h2 id="overview-title" class="card-title">资金概览</h2><span>单位：亿元</span></div><div id="ef-overview" aria-live="polite"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div></section>
       <section id="ef-paywall" class="card" hidden><h2 class="card-title">查看宽基ETF</h2><p id="ef-paywall-copy" class="card-desc">解锁后查看各类宽基、历史流入及ETF明细，12小时内有效。</p><button id="ef-unlock" class="etf-home-action" type="button">解锁（5积分）</button></section>
       <div id="ef-protected" class="ef-protected" hidden>
       <section class="card ef-groups-card"><div class="card-head"><h2 class="card-title">各类宽基</h2><label class="ef-label">查看指标 <select id="ef-metric" disabled><option value="amount">当日净流入</option><option value="day">较昨日</option><option value="week">较近一周</option><option value="month">较近一月</option></select></label></div><div id="ef-groups" class="ef-groups" aria-live="polite"></div><a id="ef-detail-link" class="ef-detail-link" href="#ef-detail-section">查看所选宽基 ETF 明细 →</a></section>
@@ -59,7 +60,7 @@
       <footer class="legal"><p>净流入估算＝份额变动 × 当日单位净值。较近一周、近一月分别比较此前5、20个交易日的日均净流入；增减比例以基准绝对值为分母，基准为零时显示增减金额。历史不完整时，比较采用前后均有完整观测的相同ETF样本，并显示覆盖率。</p></footer>
     </main>
   </div>
-  <aside class="ef-sector-dock" aria-label="板块资金"><span>查看板块资金</span><button id="ef-sector-action" type="button" disabled>读取中…</button></aside>
+  <aside class="ef-sector-dock" aria-label="板块资金"><span>查看板块资金</span><button id="ef-sector-action" type="button" disabled>查看更多</button></aside>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 
@@ -67,7 +68,7 @@
 
 
   <script type="module" src="/shared/nav-points.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
 </body>
 </html>
 

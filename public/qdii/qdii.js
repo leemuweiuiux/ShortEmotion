@@ -85,5 +85,6 @@ try {
   button.disabled = false;
   setupQdiiShare(button, { snapshot: () => snapshot, state: () => ({ ...state, chartIndex }), toast });
 } catch {
-  $("qdii-status").textContent = "暂时无法读取限额快照，请刷新页面重试。";
+  $("qdii-status").className = "ds-state";
+  $("qdii-status").textContent = "没加载出来，请刷新页面重试";
 }

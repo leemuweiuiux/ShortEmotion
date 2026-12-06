@@ -23,6 +23,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/about/about.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
@@ -49,7 +50,7 @@
         <div class="section-title" id="keys-title">我的 Key</div>
         <a class="row-link" href="/ai/docs">MCP 文档 ›</a>
       </div>
-      <ul id="keys" class="mcp-keys" aria-live="polite"><li class="mcp-empty">读取中…</li></ul>
+      <ul id="keys" class="mcp-keys" aria-live="polite"><li class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></li></ul>
       <a id="new-key" class="btn-primary mcp-wide" href="/account/mcp/new" hidden>生成新的 Key</a>
       <p id="key-limit" class="mcp-note" hidden>已达 3 把上限，请先撤销不用的 Key。</p>
     </section>
@@ -68,6 +69,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/account/mcp.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/shared/global-header.js?v=8"></script>
 </body>
 </html>

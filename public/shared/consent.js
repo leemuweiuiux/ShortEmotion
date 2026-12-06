@@ -14,8 +14,10 @@
 
   const style = document.createElement("style");
   style.textContent = `
-.se-cookie{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9998;max-width:720px;margin:0 auto;background:var(--surface,#fff);color:var(--ink,#121417);border:1px solid var(--border,#e0e0e0);box-shadow:0 8px 28px rgba(0,0,0,.12);padding:14px 16px;font-size:13px;line-height:1.6;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.se-cookie p{margin:0;flex:1 1 280px;color:var(--muted,#6b7280)}
+.se-cookie{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9998;max-width:720px;margin:0 auto;background:var(--surface,#fff);color:var(--ink,#121417);border:1px solid var(--border,#e0e0e0);box-shadow:0 6px 20px rgba(0,0,0,.10);padding:10px 12px;font-size:12px;line-height:1.5;display:flex;gap:10px;align-items:center}
+body.has-se-primary-tabs .se-cookie{bottom:calc(76px + env(safe-area-inset-bottom))}
+.se-cookie .se-actions .se-btn{padding:5px 10px;font-size:12px;white-space:nowrap}
+.se-cookie p{margin:0;flex:1 1 auto;min-width:0;color:var(--muted,#6b7280)}
 .se-cookie a{color:inherit;text-decoration:underline}
 .se-cookie .se-actions{display:flex;gap:8px;flex:0 0 auto}
 .se-btn{appearance:none;border:1px solid var(--ink,#121417);background:transparent;color:var(--ink,#121417);font:inherit;font-weight:600;padding:7px 14px;cursor:pointer}
@@ -48,8 +50,8 @@
     bar.className = "se-cookie";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Cookie 设置");
-    bar.innerHTML = `<p>我们使用必要的 Cookie 保持登录；另用本站自有的匿名统计了解功能使用情况，不用于广告或跨站追踪。详见 <a href="/cookies">Cookie 政策</a>。</p>
-<div class="se-actions"><button type="button" class="se-btn" data-v="no">仅必要</button><button type="button" class="se-btn primary" data-v="yes">接受统计</button></div>`;
+    bar.innerHTML = `<p>我们用 Cookie 保持登录，并做匿名的使用统计，不用于广告。<a href="/cookies">了解更多</a></p>
+<div class="se-actions"><button type="button" class="se-btn" data-v="no">仅必要</button><button type="button" class="se-btn primary" data-v="yes">同意</button></div>`;
     bar.addEventListener("click", (e) => { const v = e.target.closest("[data-v]")?.dataset.v; if (v) window.seSetAnalytics(v === "yes"); });
     document.body.append(bar);
   }
