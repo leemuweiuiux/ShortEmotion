@@ -6,12 +6,18 @@
 //   1. 「已启动」须先出现过缩量：窗口内（不含最近 2 日）的量能高峰之后，5 日均量曾降到高峰的 60% 以下；
 //      否则当日放量只算一波延续，改判「观察」。
 //   2. 历史不足的指数（第一根日线晚于窗口起点）不参与计算，避免抗跌按不同起点计算而失真。
+// 2026-12-07 调整（回放近 25 个交易日后确认）：
+//   A. 「已启动」保留 3 个交易日（含启动日），收盘跌回启动前一日收盘价以下即移出；第 2、3 天注明「启动第 N 天」。
+//   B. 启动当日涨幅须比万得全A 高 2 个百分点以上；同一天最多保留得分前 10 个「已启动」，其余降为「观察」。
+//   C. 缩量也按相对大盘判断：题材量能水位、量能趋势分别不高于大盘的 60%、85% 时，同样算缩量到位。
 
 export const THRESHOLDS = {
   shrink: 0.40, observeShrink: 0.60,
   resilience: -0.05, observeResilience: -0.15,
   ignition: 0.60, ignitionReturn: 2.0,
-  launchConfirm: 0.55, priorDry: 0.60
+  launchConfirm: 0.55, priorDry: 0.60,
+  excessReturn: 2.0, launchHoldDays: 3, maxStarted: 10,
+  relShrink: 0.60, relTrend: 0.85
 };
 export const WINDOW_CALENDAR_DAYS = 35; // 约 25 个交易日，按日历锚定，缺日不会让起点漂移
 export const BANDS = ["已启动", "待确认", "观察", "退潮"];
@@ -59,8 +65,28 @@ export function priorDryUp(win, ratio = THRESHOLDS.priorDry) {
   return { dry: peak > 0 && trough <= ratio, trough: Number.isFinite(trough) ? trough : null };
 }
 
-/** 单个指数。返回 { item } 或 { skip: 原因 }。 */
-export function scoreIndex({ name, code, bars, snap = {} }, { calendar, tradeDate, winStart, retMkt }) {
+/** 第 i 根日线是否构成「启动」：先缩量、当日放量到窗口高峰 60% 以上、涨幅 ≥2% 且跑赢大盘 2 个百分点、近 2 日均量确认。 */
+export function launchAt(series, i, mktChg) {
+  const t = THRESHOLDS;
+  if (i < 6 || series[i].filled) return null;
+  const start = addDays(series[i].d, -WINDOW_CALENDAR_DAYS);
+  const win = series.slice(0, i + 1).filter((row) => row.d > start);
+  if (win.length < 5) return null;
+  const max = Math.max(...win.map((row) => row.amt));
+  if (!(max > 0)) return null;
+  const ret = series[i].chg;
+  const ignition = series[i].amt / max;
+  const launch2 = ((series[i - 1].amt + series[i].amt) / 2) / max;
+  const excess = Number.isFinite(mktChg) ? ret - mktChg : ret;
+  const priorDry = priorDryUp(win).dry;
+  return {
+    ret, excess, ignition, launch2, priorDry,
+    ok: ignition >= t.ignition && ret >= t.ignitionReturn && excess >= t.excessReturn && priorDry && launch2 >= t.launchConfirm
+  };
+}
+
+/** 单个指数。返回 { item } 或 { skip: 原因 }。mkt：大盘的 { chg: Map(日期→涨跌幅%), water, trend }。 */
+export function scoreIndex({ name, code, bars, snap = {} }, { calendar, tradeDate, winStart, retMkt, mkt = {} }) {
   const t = THRESHOLDS;
   const series = alignSeries(bars, calendar);
   if (series.length < 11) return { skip: `交易日不足 ${series.length}` };
@@ -111,14 +137,30 @@ export function scoreIndex({ name, code, bars, snap = {} }, { calendar, tradeDat
   const score = 0.40 * sShrink + 0.35 * sResil + 0.25 * sIgn;
 
   const peakRecent = win.length - 1 - peakIdx < 2;
-  const dryUp = (water <= t.shrink && trend <= 0.90) || sShrink >= 65;
+  // C：大盘整体放量时，按题材相对大盘的量能判断缩量
+  const relWater = mkt.water > 0 ? water / mkt.water : null;
+  const relTrend = mkt.trend > 0 ? trend / mkt.trend : null;
+  const dryRelative = relWater != null && relTrend != null && relWater <= t.relShrink && relTrend <= t.relTrend;
+  const dryUp = (water <= t.shrink && trend <= 0.90) || sShrink >= 65 || dryRelative;
   const prior = priorDryUp(win);
   const notes = [];
   let band;
-  if (ignition >= t.ignition && retToday >= t.ignitionReturn) {
-    if (!prior.dry) { band = "观察"; notes.push("放量前未出现明显缩量，更像一波延续"); }
-    else if (launch2 >= t.launchConfirm) band = "已启动";
-    else { band = "观察"; notes.push("当日放量但近 2 日均量未确认，按单日假突破观察"); }
+  // A：当日启动，或前 2 个交易日内启动且收盘未跌回启动前一日收盘价
+  const today = launchAt(series, n - 1, mkt.chg?.get(tradeDate));
+  let launchDay = today?.ok ? 1 : 0;
+  for (let k = 1; !launchDay && k < t.launchHoldDays; k++) {
+    const i = n - 1 - k;
+    const hit = launchAt(series, i, mkt.chg?.get(series[i].d));
+    if (hit?.ok && last.c >= series[i - 1].c) launchDay = k + 1;
+  }
+  if (launchDay) {
+    band = "已启动";
+    if (launchDay > 1) notes.push(`启动第 ${launchDay} 天`);
+  } else if (ignition >= t.ignition && retToday >= t.ignitionReturn) {
+    band = "观察";
+    if (!prior.dry) notes.push("放量前未出现明显缩量，更像一波延续");
+    else if (today && today.excess < t.excessReturn) notes.push("涨幅未明显跑赢大盘");
+    else notes.push("当日放量但近 2 日均量未确认，按单日假突破观察");
   } else if (dryUp && resil >= t.resilience && !peakRecent) band = "待确认";
   else if ((sShrink >= 50 || water <= t.observeShrink) && resil >= t.observeResilience) band = "观察";
   else if ((launch2 >= t.observeShrink && retToday < 0) || resil < t.observeResilience) band = "退潮";
@@ -132,7 +174,7 @@ export function scoreIndex({ name, code, bars, snap = {} }, { calendar, tradeDat
 
   return {
     item: {
-      name, code, band,
+      name, code, band, launchDay,
       score: round(score, 1),
       chg: round(retToday),
       amt: round(amtNow, 1), amtAvg5: round(amtAvg5, 1), amtMax: round(amtMax, 1), launchAmt: round(amtMax * t.ignition, 1),
@@ -166,6 +208,13 @@ export function buildSecondWave({ benchmark, indices, tradeDate, generatedAt = n
   const retMkt = benchSeries.at(-1).c / benchBase.c - 1;
   const benchAmt = benchmark.amt ?? benchSeries.at(-1).amt;
   const benchShrink = benchAmt / benchPeak.amt;
+  const chg = new Map();
+  benchSeries.forEach((bar, i) => { if (i && benchSeries[i - 1].c > 0) chg.set(bar.d, (bar.c / benchSeries[i - 1].c - 1) * 100); });
+  if (Number.isFinite(benchmark.chg)) chg.set(tradeDate, benchmark.chg);
+  const bn = benchSeries.length;
+  const benchAvg5 = bn >= 5 ? avg(benchSeries.slice(bn - 5)) : null;
+  const benchPrev5 = bn >= 10 ? avg(benchSeries.slice(bn - 10, bn - 5)) : null;
+  const mkt = { chg, water: benchAvg5 != null ? benchAvg5 / benchPeak.amt : null, trend: benchAvg5 != null && benchPrev5 > 0 ? benchAvg5 / benchPrev5 : null };
 
   const items = [];
   const skipped = [];
@@ -173,11 +222,16 @@ export function buildSecondWave({ benchmark, indices, tradeDate, generatedAt = n
   for (const x of indices) {
     if (seen.has(x.code)) continue;
     seen.add(x.code);
-    const result = scoreIndex(x, { calendar, tradeDate, winStart, retMkt });
+    const result = scoreIndex(x, { calendar, tradeDate, winStart, retMkt, mkt });
     if (result.item) items.push(result.item);
     else skipped.push({ name: x.name, code: x.code, reason: result.skip });
   }
   items.sort((a, b) => b.score - a.score);
+  // B：同一天「已启动」过多时只保留得分前 10 个（items 已按总分排序）
+  items.filter((item) => item.band === "已启动").slice(THRESHOLDS.maxStarted).forEach((item) => {
+    item.band = "观察";
+    item.note = [item.note, `同日启动较多，按得分保留前 ${THRESHOLDS.maxStarted} 个`].filter(Boolean).join("；");
+  });
   const count = (band) => items.filter((item) => item.band === band).length;
   return {
     meta: {

@@ -9,9 +9,6 @@
 .ev-tab:hover { border-color: var(--ink); color: var(--ink); }
 .ev-stock-name[data-stock-code] { cursor: pointer; }
 .ev-stock-name[data-stock-code]:hover { text-decoration: underline; }
-.ev-help summary { cursor: pointer; font-size: var(--fs-4); font-weight: 600; }
-.ev-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
-.ev-help b { color: var(--ink); font-weight: 600; }
 /* 导出图片（600px 宽）：面板全部展开 */
 .ev-export > .card + .card { margin-top: 8px; }
 .ev-export .card-title { margin: 0 0 10px; }

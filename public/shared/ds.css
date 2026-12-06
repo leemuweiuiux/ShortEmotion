@@ -211,3 +211,30 @@ nav.global-header { view-transition-name: site-header; }
 .ds-skel[hidden],
 .ds-await[hidden] { display: none; }
 
+
+/* ── Molecule：怎么看（每个看板最底部，默认收起；每条一句话，只讲怎么看，不讲怎么算） ──
+   用法：<section class="card ds-help-card"><details class="ds-help"><summary>怎么看</summary><ul><li><b>名词</b>：一句话</li></ul></details></section> */
+.ds-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-4);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+.ds-help summary::-webkit-details-marker { display: none; }
+.ds-help summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+.ds-help[open] summary::after { transform: rotate(-135deg); }
+.ds-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-3); line-height: 1.7; }
+.ds-help b { color: var(--ink); font-weight: var(--fw-semibold); }

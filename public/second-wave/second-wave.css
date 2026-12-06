@@ -27,9 +27,6 @@
 .sw-bars { display: block; width: 100%; height: 28px; }
 .sw-item-note { color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .sw-more { justify-self: center; margin-top: 8px; }
-.sw-help summary { cursor: pointer; font-size: var(--fs-4); font-weight: 600; }
-.sw-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
-.sw-help b { color: var(--ink); font-weight: 600; }
 @media (min-width: 768px) {
   .sw-page { max-width: 960px; margin-inline: auto; width: 100%; }
 }
@@ -120,7 +117,6 @@
 .sw-calc b { font-family: "Manrope", sans-serif; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .sw-dnote { color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 body.sw-sheet-open { overflow: hidden; }
-.sw-help + .sw-help { margin-top: 12px; }
 @media (min-width: 768px) {
   .sw-bench, .sw-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sw-sheet { align-items: center; }
