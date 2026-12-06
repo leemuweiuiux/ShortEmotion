@@ -120,7 +120,7 @@ function shrinkBar(item) {
 }
 function row(item) {
   return `<li class="sw-item" data-code="${esc(item.code)}" tabindex="0" role="button" aria-label="查看${esc(item.name)}详情">
-    <div class="sw-item-head"><b>${esc(short(item.name))}<small>${esc(item.code)}</small></b><span class="sw-band" data-band="${esc(item.band)}">${esc(item.band)}</span><strong>${fmt(item.score)}</strong></div>
+    <div class="sw-item-head"><b>${esc(short(item.name))}<small>${esc(item.code)}</small></b><span class="sw-band" data-band="${esc(item.band)}">${esc(item.band)}${item.launchDay > 1 ? ` · 第 ${esc(item.launchDay)} 天` : ""}</span><strong>${fmt(item.score)}</strong></div>
     <dl class="sw-metrics">
       <div><dt>当日涨跌</dt><dd class="${tone(item.chg)}">${signed(item.chg)}</dd></div>
       <div><dt>缩量质量</dt><dd>${fmt(shrinkOf(item), 0)}${shrinkBar(item)}</dd></div>
@@ -205,7 +205,7 @@ function detailMarkup(d) {
       ${line("总分", fmt(d.score))}
     </div>
     ${d.note ? `<h3>备注</h3><p class="sw-dnote">${esc(d.note)}</p>` : ""}
-    ${d.band === "待确认" ? `<p class="sw-cond">启动条件：成交额放大至 ${fmt(launchOf(d))} 亿以上、当日涨幅 ≥ +2%，且次一交易日量能不回落</p>` : ""}`;
+    ${d.band === "待确认" ? `<p class="sw-cond">启动条件：成交额放大至 ${fmt(launchOf(d))} 亿以上、当日涨幅 ≥ +2% 并跑赢大盘，且次一交易日量能不回落</p>` : ""}`;
 }
 function openDetail(code) {
   const d = candidates().find((item) => item.code === code);

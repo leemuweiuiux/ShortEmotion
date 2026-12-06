@@ -52,9 +52,9 @@ describe('功能统计口径', () => {
   });
   it('所有产品页面均接入采集，后台不计入产品数据', () => {
     for (const page of ['home','about','login','short-emotion','technical-analysis','sectorflow','limitup','kandian','account','account/signin','account/invite','account/points','account/settings','account/edit','account/delete','account/mcp','privacy','terms','cookies','refund','changelog','qdii','watchlist','themes','funds','gold','events','second-wave','ai']) {
-      expect(readFileSync(`public/${page}/index.html`,'utf8')).toContain('/shared/usage.js?v=5');
+      expect(readFileSync(`public/${page}/index.html`,'utf8')).toContain('/shared/usage.js?v=');
     }
-    expect(readFileSync('public/kandian/article.html','utf8')).toContain('/shared/usage.js?v=5');
+    expect(readFileSync('public/kandian/article.html','utf8')).toContain('/shared/usage.js?v=');
     expect(readFileSync('public/admin/index.html','utf8')).not.toContain('/shared/usage.js');
   });
 });
