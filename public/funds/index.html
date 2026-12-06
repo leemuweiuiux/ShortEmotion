@@ -26,20 +26,21 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
-  <link rel="stylesheet" href="/technical-analysis/ta.css?v=13">
-  <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/shared/fund-flow.css?v=4">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
+  <link rel="stylesheet" href="/technical-analysis/ta.css?v=14">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/shared/fund-flow.css?v=5">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/shared/etf-overview.css?v=1">
-<link rel="stylesheet" href="/home/home.css?v=19">
-<link rel="stylesheet" href="/qdii/board.css?v=12">  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+<link rel="stylesheet" href="/shared/etf-overview.css?v=2">
+<link rel="stylesheet" href="/home/home.css?v=20">
+<link rel="stylesheet" href="/qdii/board.css?v=13">  <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=6">
-  <link rel="stylesheet" href="/shared/primary-tabs.css?v=5">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
+  <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
 </head>
 <body class="wide-page wide-home">
   <div class="app-shell">
@@ -57,7 +58,7 @@
         <div id="sectorflow-body" class="home-card-body home-etf-body"><div id="sectorflow-chart"></div><span id="sectorflow-home-time" class="home-time"></span><div id="sectorflow-home-lock" class="anomaly-lock" role="group" aria-label="资金流向已锁定" hidden></div></div>
       </section>
 
-      <section id="etf-home-card" class="card home-card"><div class="card-head"><h2 class="card-title"><a href="/etfflow">宽基ETF</a></h2><a class="home-more" href="/etfflow" aria-label="查看更多宽基ETF">查看更多 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6"/></svg></a></div><div id="etf-home-body" class="home-card-body home-etf-body"><div id="etf-home-overview" aria-live="polite">正在读取资金概览…</div><span id="etf-home-time" class="home-time"></span><div id="etf-home-lock" class="anomaly-lock" role="group" aria-label="宽基ETF已锁定" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>查看宽基ETF概览</b><p>解锁后 12 小时内，资金页与看板都能查看</p><button id="etf-home-action" class="pill-btn" type="button" disabled>解锁 · 5 积分</button><small id="etf-home-balance"></small></div></div></section>
+      <section id="etf-home-card" class="card home-card"><div class="card-head"><h2 class="card-title"><a href="/etfflow">宽基ETF</a></h2><a class="home-more" href="/etfflow" aria-label="查看更多宽基ETF">查看更多 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.6"/></svg></a></div><div id="etf-home-body" class="home-card-body home-etf-body"><div id="etf-home-overview" aria-live="polite"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i></div></div><span id="etf-home-time" class="home-time"></span><div id="etf-home-lock" class="anomaly-lock" role="group" aria-label="宽基ETF已锁定" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>查看宽基ETF概览</b><p>解锁后 12 小时内，资金页与看板都能查看</p><button id="etf-home-action" class="pill-btn" type="button" disabled>解锁 · 5 积分</button><small id="etf-home-balance"></small></div></div></section>
 
       <section id="global-linkage-card" class="card home-card home-linkage" aria-labelledby="home-linkage-title">
         <div class="card-head">
@@ -66,7 +67,7 @@
         </div>
         <div class="home-card-body">
           <div class="home-linkage-ticker">
-            <p id="home-linkage-status" class="home-time" role="status">正在读取联动板块…</p>
+            <p id="home-linkage-status" class="home-time" role="status"><span class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></span></p>
             <div id="home-linkage-scroll" class="home-linkage-scroll" role="region" aria-label="联动板块" tabindex="0" hidden>
               <div class="home-linkage-track">
                 <ul id="home-linkage-themes" class="home-linkage-themes"></ul>
@@ -79,7 +80,7 @@
 
       <section id="qdii-card" class="card home-card home-qdii" aria-labelledby="home-qdii-title" hidden>
         <div class="card-head"><h2 id="home-qdii-title" class="card-title"><a href="/qdiitrend">美股 QDII 温度计</a></h2><a class="home-more" href="/qdiitrend" aria-label="查看更多美股 QDII 温度计">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div id="qdii-home-body" class="home-card-body" aria-live="polite"><div class="loading">正在读取限额快照…</div></div>
+        <div id="qdii-home-body" class="home-card-body" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
       <footer class="legal">
         <p>仅用于研究与情绪观察，不构成投资建议。</p>
@@ -87,10 +88,10 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=30"></script>
-  <script type="module" src="/qdii/home-card.js?v=16"></script>
-  <script type="module" src="/shared/nav-points.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=9"></script>
-  <script type="module" src="/shared/primary-tabs.js?v=4"></script>
+  <script type="module" src="/home/home.js?v=35"></script>
+  <script type="module" src="/qdii/home-card.js?v=17"></script>
+  <script type="module" src="/shared/nav-points.js?v=3"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
+  <script type="module" src="/shared/primary-tabs.js?v=5"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@
    颜色都取页面的 --ink / --panel / --surface / --border / --muted，深色模式自动跟随。 */
 
 .field { display: grid; gap: 6px; min-width: 0; }
-.field > span, .field > label { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.5; }
-.field > span small, .field > label small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.field > span, .field > label { color: var(--ink); font-size: var(--fs-3); font-weight: 600; line-height: 1.5; }
+.field > span small, .field > label small { margin-left: 4px; color: var(--muted); font-size: var(--fs-2); font-weight: 400; }
 
 /* ── 输入框 ── */
 .se-input {
@@ -25,14 +25,14 @@
   background-color: var(--panel);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-5);
   line-height: normal;
   -webkit-appearance: none;
   appearance: none;
 }
 .se-input::placeholder { color: var(--muted); opacity: 1; }
 .se-input:focus { outline: none; border-color: var(--ink); background-color: var(--surface); }
-.se-input[aria-invalid="true"] { border-color: var(--heat, #ff4015); }
+.se-input[aria-invalid="true"] { border-color: var(--heat, var(--price-up)); }
 .se-input:disabled { opacity: .5; cursor: not-allowed; }
 /* 下拉：统一的灰色箭头 */
 select.se-input {
@@ -69,7 +69,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   background: var(--panel);
 }
 .se-bar:focus-within { border-color: var(--ink); background: var(--surface); }
-.se-bar:has(input[aria-invalid="true"]) { border-color: var(--heat, #ff4015); }
+.se-bar:has(input[aria-invalid="true"]) { border-color: var(--heat, var(--price-up)); }
 .se-bar > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .se-bar input {
   flex: 1;
@@ -83,7 +83,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-5);
   outline: none;
   -webkit-appearance: none;
   appearance: none;
@@ -103,7 +103,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   background: var(--ink);
   color: var(--surface);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-4);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -121,7 +121,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   padding: 0 16px;
   border-radius: 0;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-4);
   font-weight: 600;
   line-height: 1.3;
   text-align: center;

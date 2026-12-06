@@ -23,17 +23,18 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/about/about.css?v=13">
-  <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/account/account.css?v=14">
-  <link rel="stylesheet" href="/account/buy-points.css?v=1">
+  <link rel="stylesheet" href="/about/about.css?v=14">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/account/account.css?v=15">
+  <link rel="stylesheet" href="/account/buy-points.css?v=2">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
 </head>
 <body class="sub-page wide-account wide-ledger sandbox-purchase">
   <nav class="subnav">
@@ -53,7 +54,7 @@
     </section>
     <section class="sub-card">
       <div class="section-title">测试订单</div>
-      <p id="purchase-status" class="invite-entry-copy" role="status" aria-live="polite">读取中…</p>
+      <p id="purchase-status" class="invite-entry-copy" role="status" aria-live="polite"><span class="ds-skel ds-skel-text" role="status" aria-label="加载中"><i></i><i></i></span></p>
       <button id="purchase-recheck" class="ledger-more" type="button" hidden>查询付款结果</button>
       <ol id="purchase-orders" class="ledger-list"></ol>
     </section>
@@ -62,6 +63,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/account/buy-points.js?v=1"></script>
-  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
 </body>
 </html>

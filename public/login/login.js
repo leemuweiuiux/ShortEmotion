@@ -222,6 +222,26 @@ async function sendCode() {
   showCodeForm(true);
 }
 
+// 一键同意：协议与隐私政策、境外存储（单独同意）在底部弹层里逐条列明，按一次「同意并发送验证码」完成并直接发送。
+let agreed = false;
+const agreeSheet = $("#agree-sheet");
+function openAgreeSheet() {
+  agreeSheet.hidden = false;
+  $("#agree-yes").focus();
+}
+function closeAgreeSheet() {
+  agreeSheet.hidden = true;
+  sendButton.focus();
+}
+$("#agree-yes").addEventListener("click", () => {
+  agreed = true;
+  agreeSheet.hidden = true;
+  emailForm.requestSubmit();
+});
+$("#agree-no").addEventListener("click", closeAgreeSheet);
+agreeSheet.addEventListener("click", (event) => { if (event.target === agreeSheet) closeAgreeSheet(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !agreeSheet.hidden) closeAgreeSheet(); });
+
 emailForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   showError("");
@@ -231,8 +251,8 @@ emailForm.addEventListener("submit", async (event) => {
     emailInput.focus();
     return;
   }
-  if (!$("#agree-docs").checked || !$("#agree-cross").checked) {
-    showError("请先勾选同意《用户协议》《隐私政策》以及境外处理的单独同意。");
+  if (!agreed) {
+    openAgreeSheet();
     return;
   }
   const code = cleanInvite(inviteInput.value);
@@ -295,9 +315,9 @@ codeInput.addEventListener("input", () => {
   codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 10);
 });
 
-/** 登录完成后记下这次的同意（协议、隐私政策、境外处理、产品更新邮件）。失败时其他页面会再请用户确认。 */
+/** 登录完成后记下这次的同意（协议、隐私政策、境外处理）。失败时其他页面会再请用户确认。 */
 async function recordConsent() {
-  const items = [{ kind: "terms", granted: true }, { kind: "privacy", granted: true }, { kind: "cross_border", granted: true }, { kind: "marketing", granted: $("#agree-mail").checked }];
+  const items = [{ kind: "terms", granted: true }, { kind: "privacy", granted: true }, { kind: "cross_border", granted: true }]; // 产品更新邮件改在设置里开启，登录不再询问
   try {
     await requestJson("/api/auth?action=consent", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items, channel: "login" }) }, 6000);
     try { sessionStorage.setItem("se_policy_ok", "1"); } catch {}

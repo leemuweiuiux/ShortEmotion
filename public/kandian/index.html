@@ -6,13 +6,14 @@
   <title>看点 · Market Emotion</title>
   <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
   <script>(function(){var t=localStorage.getItem('twsvp_theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();</script>
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
-  <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/kandian/kandian.css?v=5">
-<link rel="stylesheet" href="/kandian/reports.css?v=5">
-<link rel="stylesheet" href="/shared/like.css?v=1">  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/kandian/kandian.css?v=6">
+<link rel="stylesheet" href="/kandian/reports.css?v=6">
+<link rel="stylesheet" href="/shared/like.css?v=2">  <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
 </head>
 <body class="wide-page wide-kandian">
   <div class="app-shell kd-shell">
@@ -37,13 +38,13 @@
         <fieldset><legend>你的判断</legend><div class="kd-choice" id="kd-directions"><button type="button" data-direction="bearish" aria-pressed="false">看跌</button><button type="button" data-direction="bullish" aria-pressed="false">看涨</button></div></fieldset>
         <fieldset><legend>看多远</legend><div class="kd-choice" id="kd-horizons"><button type="button" data-horizon="5" aria-pressed="false">5日</button><button type="button" data-horizon="10" aria-pressed="false">10日</button><button type="button" data-horizon="20" aria-pressed="false">20日</button><button type="button" data-horizon="60" aria-pressed="false">60日</button></div></fieldset>
         <fieldset id="kd-logic" hidden><legend>你的逻辑 <small id="kd-tag-count">选择1—3项</small></legend><div id="kd-tags" class="kd-tag-options" role="group" aria-label="逻辑"></div></fieldset>
-        <div class="kd-lock-note"><p>发布时锁定参考价、发表时间和判断内容。参考价为行情快照，非成交价。</p></div>
+        <div class="kd-lock-note"><p>发布后参考价、时间和观点不可修改；参考价不是成交价。</p></div>
       </div>
       <footer class="kd-form-footer"><p id="kd-error" role="alert"></p><button type="submit" class="kd-publish">发布看点</button></footer>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/kandian/app.js?v=8"></script>
-<script>const reports=new URLSearchParams(location.search).get('tab')!=='views';document.querySelector('#reports-panel').hidden=!reports;document.querySelector('#views-panel').hidden=reports;document.querySelector('.kd-filters').hidden=reports;document.querySelector('.kd-publish-bar').hidden=reports;document.querySelector(reports?'#reports-tab':'#views-tab').setAttribute('aria-current','page');</script><script type="module" src="/kandian/reports.js?v=9"></script>  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/kandian/app.js?v=9"></script>
+<script>const reports=new URLSearchParams(location.search).get('tab')!=='views';document.querySelector('#reports-panel').hidden=!reports;document.querySelector('#views-panel').hidden=reports;document.querySelector('.kd-filters').hidden=reports;document.querySelector('.kd-publish-bar').hidden=reports;document.querySelector(reports?'#reports-tab':'#views-tab').setAttribute('aria-current','page');</script><script type="module" src="/kandian/reports.js?v=10"></script>  <script type="module" src="/shared/global-header.js?v=11"></script>
 </body>
 </html>

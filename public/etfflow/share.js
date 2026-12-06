@@ -1,15 +1,15 @@
-import {loadImageExporter} from '/shared/export-loader.js?v=1';
-import {exportHeader,exportFooter,renderImage,prepareExportAssets,shareOrDownload,showGallery,closeGallery,withTimeout,esc} from '/shared/export-image.js?v=2';
-import {etfOverviewMarkup,etfNumber,etfColor} from '/shared/etf-overview.js?v=1';
+import {loadImageExporter} from '/shared/export-loader.js?v=2';
+import {exportHeader,exportFooter,renderImage,prepareExportAssets,shareOrDownload,showGallery,closeGallery,withTimeout,esc} from '/shared/export-image.js?v=3';
+import {etfOverviewMarkup,etfNumber,etfColor} from '/shared/etf-overview.js?v=2';
 import {asofLabel} from '/shared/local-time.js?v=2';
 const labels={amount:'当日净流入（亿元）',day:'较昨日',week:'较近一周',month:'较近一月'};
 const valid=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n));
 const date=d=>`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`;
 const node=(title,html)=>{const e=document.createElement('section');e.className='card ef-export-card';e.innerHTML=`<h2 class="card-title">${esc(title)}</h2>${html}`;return e;};
-const footer=()=>exportFooter({title:'Market Emotion · 宽基ETF',line:'观察宽基ETF申购赎回与资金变化',note:'净流入为份额变动×单位净值估算；仅供研究，不构成投资建议。'});
+const footer=()=>exportFooter({title:'Market Emotion · 宽基ETF',line:'观察宽基ETF申购赎回与资金变化',note:'净流入按份额变化估算；仅供研究，不构成投资建议。'});
 function metricValue(g,data,metric){
  if(metric==='amount'){const amount=g.points.find(p=>p.date===data.date)?.amount;return {text:etfNumber(amount),color:etfColor(amount),coverage:''};}
- const c=g.comparison[metric];return {text:c?.state==='missing'?'—':c.pct!=null?`${etfNumber(c.pct,1)}%`:`${etfNumber(c.delta)} 亿`,color:etfColor(c?.delta),coverage:c?.covered<c?.expected?`有效样本 ${c.covered}/${c.expected}只`:''};
+ const c=g.comparison[metric];return {text:c?.state==='missing'?'—':c.pct!=null?`${etfNumber(c.pct,1)}%`:`${etfNumber(c.delta)} 亿`,color:etfColor(c?.delta),coverage:c?.covered<c?.expected?'部分 ETF 尚未更新':''};
 }
 function groups(data,metric,full=false){
  return node(`各类宽基 · ${labels[metric]}`,`<div class="ef-export-groups">${data.series.map(g=>{const v=metricValue(g,data,metric);return `<div class="ef-export-group"><h3>${esc(g.name)}</h3><strong class="${v.color}">${v.text}</strong><small>${v.coverage||`${g.fundCount}只 ETF`}</small>${full?`<div class="ef-export-ratios">${['day','week','month'].map(key=>{const c=metricValue(g,data,key);return `<span>${labels[key]}<b class="${c.color}">${c.text}</b>${c.coverage?`<small>${c.coverage}</small>`:''}</span>`;}).join('')}</div>`:''}</div>`;}).join('')}</div>`);
@@ -18,7 +18,7 @@ export function heatmapPanels(data){
  const columns=[data.total,...data.series],dates=data.dates.slice(-22).reverse(),result=[];
  for(let start=0;start<columns.length;start+=6){
   const part=columns.slice(start,start+6),max=part.map(g=>Math.max(0,...g.points.filter(p=>dates.includes(p.date)&&valid(p.amount)).map(p=>Math.abs(p.amount))));
-  const html=`<table class="ef-export-table"><thead><tr><th>日期</th>${part.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th>${date(d).slice(5)}</th>${part.map((g,i)=>{const amount=g.points.find(p=>p.date===d)?.amount,bg=valid(amount)&&amount!==0?`background:rgba(${amount>0?'232,79,79':'30,158,120'},${(.08+Math.abs(amount)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}">${etfNumber(amount)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+  const html=`<table class="ef-export-table"><thead><tr><th>日期</th>${part.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th>${date(d).slice(5)}</th>${part.map((g,i)=>{const amount=g.points.find(p=>p.date===d)?.amount,bg=valid(amount)&&amount!==0?`background:rgba(${amount>0?'255,64,21':'118,187,64'},${(.08+Math.abs(amount)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}">${etfNumber(amount)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
   result.push(node(`近一月每日净流入 · ${start/6+1}/${Math.ceil(columns.length/6)}`,html));
  }
  return result;
@@ -31,7 +31,7 @@ export function buildEtfExport(data,{kind='card',selected='hs300',metric='amount
   const group=data.series.find(g=>g.id===selected),funds=data.funds.filter(f=>f.group===selected).map(f=>({...f,amount:f.points.find(p=>p.date===data.date)?.amount})).sort((a,b)=>(b.amount??-Infinity)-(a.amount??-Infinity));
   parts.push(node(`${group?.name||''} ETF明细 · 亿元`,`<table class="ef-export-detail"><thead><tr><th>ETF</th><th>代码</th><th>净流入</th></tr></thead><tbody>${funds.map(f=>`<tr><th>${esc(f.name)}</th><td>${esc(f.code)}</td><td class="${etfColor(f.amount)}">${etfNumber(f.amount)}</td></tr>`).join('')}</tbody></table>`));
  }
- parts.push(node('统计口径','<p class="card-desc">近一周、近一月分别比较此前5、20个交易日的日均净流入。历史缺失时使用前后相同的完整ETF样本；空值不补零。热力图红色为净申购、绿色为净赎回。</p>'),footer());
+ parts.push(node('怎么看','<p class="card-desc">近一周、近一月为与此前 5、20 个交易日的日均净流入相比；红色为净申购、绿色为净赎回。</p>'),footer());
  return parts;
 }
 export function setupEtfShare(button,{data,selected,metric,toast}){

@@ -1,8 +1,8 @@
 // /qdiitrend 导出：小卡（当前温度、历史涨跌、近两年走势、最新公告各一张）与长图（全部拼成一张，含历次触发与口径）。
 // 做法同宽基 ETF：克隆进屏幕外 600px 容器，用 html-to-image 截成 PNG（/shared/export-image.js）。
-import { loadImageExporter } from "/shared/export-loader.js?v=1";
-import { exportHeader, exportFooter, renderImage, prepareExportAssets, shareOrDownload, showGallery, closeGallery, withTimeout, esc } from "/shared/export-image.js?v=2";
-import { chartMarkup, currentEntry, eventsMarkup, latestCards, noticesMarkup, percent, scaleMarkup, signalNote, signalOf, tableMarkup, trendClass } from "/qdii/board.js?v=15";
+import { loadImageExporter } from "/shared/export-loader.js?v=2";
+import { exportHeader, exportFooter, renderImage, prepareExportAssets, shareOrDownload, showGallery, closeGallery, withTimeout, esc } from "/shared/export-image.js?v=3";
+import { chartMarkup, currentEntry, eventsMarkup, latestCards, noticesMarkup, percent, scaleMarkup, signalNote, signalOf, tableMarkup, trendClass } from "/qdii/board.js?v=17";
 import { asofLabel } from "/shared/local-time.js?v=2";
 
 
@@ -51,7 +51,7 @@ function blocks(snapshot, { signal, index, horizon, chartIndex = snapshot.indice
     },
     kind === "long" ? { title: `历次${signal.label} · ${index.short} T+${horizon}`, html: eventsMarkup(signal, index.id, horizon) || '<p class="qdii-time">尚未出现过。</p>' } : null,
     { title: "最新公告", html: `${latestCards(snapshot, 3)}${noticesMarkup(snapshot.notices.slice(3, kind === "long" ? 10 : 7), false)}` },
-    kind === "long" ? { title: "口径", html: '<p class="qdii-time">追踪场外纳指100 / 标普500 QDII 全部基金，依暂停申购、收紧与放宽限额的集中程度分为过热、偏热、正常、布局、进场五级；进入某一级的那天算一次。T+N 为美股交易日，起点是进入前最后一个指数收盘；「平时」为 2018 年起任意时点同期限的同一指数。</p>' } : null
+    kind === "long" ? { title: "怎么看", html: '<p class="qdii-time">跟踪全部纳指、标普 QDII 基金的限购变化，判断市场冷热。T+N 指信号后第 N 个美股交易日；「平时」为同一指数任意时间的涨跌比例。</p>' } : null
   ];
   return list.filter(Boolean);
 }
@@ -115,7 +115,7 @@ export function setupQdiiShare(button, { snapshot, state, toast }) {
     menu = document.createElement("div");
     menu.className = "export-menu";
     menu.setAttribute("role", "menu");
-    menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容拼成一张，含历次触发与口径</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>当前温度、历史涨跌、近两年走势、最新公告，各一张</small></button>';
+    menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容拼成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>当前温度、历史涨跌、近两年走势、最新公告，各一张</small></button>';
     menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) run(item.dataset.kind); });
     button.parentElement.append(menu);
     button.setAttribute("aria-expanded", "true");

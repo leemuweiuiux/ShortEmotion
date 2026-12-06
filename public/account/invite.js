@@ -96,7 +96,7 @@ async function inlineImages(root) {
 }
 
 async function buildCardImage() {
-  if (!window.htmlToImage) throw new Error("图片组件尚未加载完成，请稍后再试");
+  if (!window.htmlToImage) throw new Error("图片还在准备，请稍后再试");
   const host = document.createElement("div");
   host.className = "invite-export-host";
   const card = $("#invite-card").cloneNode(true);

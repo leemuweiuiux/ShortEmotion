@@ -1,4 +1,4 @@
-import {loadImageExporter} from '/shared/export-loader.js?v=1';
+import {loadImageExporter} from '/shared/export-loader.js?v=2';
 import { updateNavPoints } from "/shared/nav-points.js?v=2";
 // 个股技术分析 /technicalanalysis
 // 输入六位代码或准确简称 → POST /api/technical-analysis（2026-11-19 起免费，每人每天 10 次；认不出股票或分析失败不占次数）。
@@ -224,8 +224,8 @@ function render() {
   // 历史同类结构
   const history = data.history || {};
   setText("#ta-history-scope", history.scope || "该股自身历史");
-  setText("#ta-history-sample", `样本 ${history.sampleSize ?? "—"}`);
-  setText("#ta-history-confidence", `置信度 ${history.confidence || "—"}`);
+  setText("#ta-history-sample", `历史 ${history.sampleSize ?? "—"} 次`);
+  setText("#ta-history-confidence", `把握度 ${history.confidence || "—"}`);
   setText("#ta-history-method", "");
   $("#ta-history-method").hidden = true;
   $("#ta-history").innerHTML = history.horizons?.length

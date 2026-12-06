@@ -25,15 +25,16 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=4">
-  <link rel="stylesheet" href="/qdii/board.css?v=12">
-  <link rel="stylesheet" href="/qdii/qdii.css?v=8">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
+  <link rel="stylesheet" href="/qdii/board.css?v=13">
+  <link rel="stylesheet" href="/qdii/qdii.css?v=9">
 </head>
 <body class="wide-page wide-qdii">
   <div class="app-shell">
@@ -45,7 +46,7 @@
       <section class="card qdii-board-card" aria-labelledby="qdii-title">
         <div class="card-head"><h1 id="qdii-title" class="card-title">美股 QDII 温度计</h1><span id="qdii-asof" class="pill"></span><div class="qdii-share-wrap"><button id="qdii-share" class="nav-btn" type="button" aria-label="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
         <p id="qdii-dates" class="qdii-time"></p>
-        <p id="qdii-status" class="loading" role="status">正在读取限额快照…</p>
+        <div id="qdii-status" class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i></div>
         <div id="qdii-thermo" class="qdii-board"></div>
       </section>
       <section id="qdii-board-card" class="card" aria-label="信号胜率" hidden>
@@ -54,35 +55,33 @@
       <section id="qdii-events-card" class="card" aria-labelledby="qdii-events-title" hidden>
         <div class="card-head"><h2 id="qdii-events-title" class="card-title">历次触发</h2><span id="qdii-events-pill" class="pill"></span></div>
         <p class="qdii-time">点上方表格的交易日行切换观察期</p>
-        <div id="qdii-events" aria-live="polite"></div>
+        <div id="qdii-events" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
       <section id="qdii-chart-card" class="card" aria-labelledby="qdii-chart-title" hidden>
         <div class="card-head">
           <h2 id="qdii-chart-title" class="card-title">温度走势</h2>
           <div id="qdii-chart-indices" class="qdii-seg" role="group" aria-label="选择走势指数"></div>
         </div>
-        <div id="qdii-chart" aria-live="polite"></div>
+        <div id="qdii-chart" aria-live="polite"><div class="ds-skel ds-skel-chart" role="status" aria-label="加载中"><i></i><i></i></div></div>
       </section>
       <section id="qdii-notices-card" class="card" aria-labelledby="qdii-notices-title" hidden>
         <div class="card-head"><h2 id="qdii-notices-title" class="card-title">全部公告</h2><span id="qdii-notices-pill" class="pill"></span></div>
-        <div id="qdii-notices"></div>
+        <div id="qdii-notices"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
       <section id="qdii-method-card" class="card" hidden>
         <details class="qdii-method">
-          <summary class="card-title">数据口径与回测规则</summary>
+          <summary class="card-title">怎么看</summary>
           <ul>
-            <li>追踪场外纳指100 / 标普500 QDII 全部基金，同一基金的各类份额合并计算，每天自动发现新基金；限额取人民币场外单账户日限额（直销、代销不同时取代销）。</li>
-            <li>依暂停申购、收紧限额、放宽限额的集中程度，每个美股交易日分为五级：过热、偏热、正常、布局、进场。</li>
-            <li>从别的等级切换进来的那天算一次，同一级短期内不重复计算。T+N 为美股交易日，起点是进入前最后一个指数收盘。红线标示当前等级的进度，灰线标示其他等级上次信号的观察进度。</li>
-            <li>过热、偏热看跌，之后下跌算命中。布局、进场看涨，之后上涨算命中。平盘不算命中，正常等级只统计之后的涨跌。</li>
-            <li>「平时」为 2018 年起任意时点同期限同一指数的下跌或上涨比例。各次区间可能重叠、样本较少，仅供参考，不构成投资建议。</li>
+            <li>跟踪全部纳指、标普 QDII 基金的限购变化，判断市场冷热，分为过热、偏热、正常、布局、进场五级。</li>
+            <li>过热、偏热之后下跌算命中；布局、进场之后上涨算命中。T+N 指信号后第 N 个美股交易日。</li>
+            <li>「平时」为同一指数任意时间的涨跌比例，用来对比。历史次数较少，仅供参考，不构成投资建议。</li>
           </ul>
         </details>
       </section>
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="/shared/global-header.js?v=7"></script>
-  <script type="module" src="/qdii/qdii.js?v=22"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
+  <script type="module" src="/qdii/qdii.js?v=23"></script>
 </body>
 </html>

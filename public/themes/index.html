@@ -26,20 +26,21 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
-  <link rel="stylesheet" href="/technical-analysis/ta.css?v=13">
-  <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/shared/fund-flow.css?v=4">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
+  <link rel="stylesheet" href="/technical-analysis/ta.css?v=14">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/shared/fund-flow.css?v=5">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/shared/etf-overview.css?v=1">
-<link rel="stylesheet" href="/home/home.css?v=19">
-  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+<link rel="stylesheet" href="/shared/etf-overview.css?v=2">
+<link rel="stylesheet" href="/home/home.css?v=20">
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=6">
-  <link rel="stylesheet" href="/shared/primary-tabs.css?v=5">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
+  <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
 </head>
 <body class="wide-page wide-home">
   <div class="app-shell">
@@ -54,54 +55,54 @@
     <main class="wide-home-grid">
       <section id="anomaly-card" class="card home-card home-anomaly">
         <div class="card-head"><h2 class="card-title"><a href="/shortemotion/cn#themes">当日题材异动</a></h2><a class="home-more" href="/shortemotion/cn#themes" aria-label="查看更多当日题材异动">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="anomaly-pill" class="pill">读取中</span></div>
-        <p class="card-desc">按涨停点火、批量拉升与消息催化筛出的高价值题材方向。</p>
-        <div id="anomaly-body" class="home-anomaly-body"><div class="loading">正在读取题材异动…</div></div></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="anomaly-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">按涨停、批量拉升和消息催化筛出的题材方向。</p>
+        <div id="anomaly-body" class="home-anomaly-body"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div></div>
       </section>
 
       <section id="limitup-card" class="card home-card home-limitup">
         <div class="card-head"><h2 class="card-title"><a href="/limitup">涨停情绪</a></h2><a class="home-more" href="/limitup" aria-label="查看更多涨停情绪">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="limitup-pill" class="pill">读取中</span></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="limitup-pill" class="pill ds-await"></span></div>
         <div class="home-market" aria-label="涨停概况">
-          <div><span>涨停</span><b id="limitup-up" class="up-text">—</b></div>
-          <div><span>跌停</span><b id="limitup-down" class="down-text">—</b></div>
-          <div><span>最高板</span><b id="limitup-max">—</b></div>
-          <div><span>晋级率</span><b id="limitup-promo">—</b></div>
+          <div><span>涨停</span><b id="limitup-up" class="up-text ds-await"></b></div>
+          <div><span>跌停</span><b id="limitup-down" class="down-text ds-await"></b></div>
+          <div><span>最高板</span><b id="limitup-max" class="ds-await"></b></div>
+          <div><span>晋级率</span><b id="limitup-promo" class="ds-await"></b></div>
         </div>
-        <div id="limitup-ladder" class="home-limitup-body"><div class="loading">正在读取涨停天梯…</div></div>
+        <div id="limitup-ladder" class="home-limitup-body"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
         <span id="limitup-time" class="home-time"></span></div>
       </section>
       <section id="secondwave-card" class="card home-card home-secondwave" aria-labelledby="home-sw-title" hidden>
         <div class="card-head"><h2 id="home-sw-title" class="card-title"><a href="/secondwave">题材二波</a></h2><a class="home-more" href="/secondwave" aria-label="查看更多题材二波">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="sw-home-pill" class="pill">读取中</span></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="sw-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数。</p>
         <div class="home-market" aria-label="题材二波分档">
-          <div><span>已启动</span><b id="sw-home-started" class="up-text">—</b></div>
-          <div><span>待确认</span><b id="sw-home-watch">—</b></div>
+          <div><span>已启动</span><b id="sw-home-started" class="up-text ds-await"></b></div>
+          <div><span>待确认</span><b id="sw-home-watch" class="ds-await"></b></div>
         </div>
-        <div id="sw-home-body" class="home-anomaly-body"><div class="loading">正在读取题材二波…</div></div></div>
+        <div id="sw-home-body" class="home-anomaly-body"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div></div>
       </section>
       <section id="events-card" class="card home-card home-events" aria-labelledby="home-ev-title" hidden>
         <div class="card-head"><h2 id="home-ev-title" class="card-title"><a href="/events">事件进程</a></h2><a class="home-more" href="/events" aria-label="查看更多事件进程">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="ev-home-pill" class="pill">读取中</span></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="ev-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">重大会议、政策与产业链事件走到哪一步。</p>
         <div class="home-market" aria-label="事件阶段">
-          <div><span>发酵扩散</span><b id="ev-home-spread" class="up-text">—</b></div>
-          <div><span>催化落地</span><b id="ev-home-land">—</b></div>
-          <div><span>预期形成</span><b id="ev-home-expect">—</b></div>
-          <div><span>兑现/证伪</span><b id="ev-home-verify">—</b></div>
+          <div><span>发酵扩散</span><b id="ev-home-spread" class="up-text ds-await"></b></div>
+          <div><span>催化落地</span><b id="ev-home-land" class="ds-await"></b></div>
+          <div><span>预期形成</span><b id="ev-home-expect" class="ds-await"></b></div>
+          <div><span>兑现/证伪</span><b id="ev-home-verify" class="ds-await"></b></div>
         </div>
-        <div id="ev-home-body" class="home-anomaly-body"><div class="loading">正在读取事件…</div></div></div>
+        <div id="ev-home-body" class="home-anomaly-body"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div></div>
       </section>
       <section id="gold-card" class="card home-card home-gold" aria-labelledby="home-gold-title" hidden>
         <div class="card-head"><h2 id="home-gold-title" class="card-title"><a href="/gold">金价</a></h2><a class="home-more" href="/gold" aria-label="查看更多金价">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="gold-home-pill" class="pill">读取中</span></div>
-        <p class="card-desc">按利率、美元、油价推算金价未来 4 周的涨跌概率，每天用实际金价检验。</p>
+        <div class="home-card-body"><div class="home-card-meta"><span id="gold-home-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">金价未来 4 周的涨跌概率，每天对照实际走势。</p>
         <div class="home-market" aria-label="金价概况">
-          <div><span>COMEX 黄金</span><b id="gold-home-comex">—</b></div>
-          <div><span>Au9999</span><b id="gold-home-au">—</b></div>
-          <div><span>4 周上涨</span><b id="gold-home-up" class="up-text">—</b></div>
-          <div><span>4 周下跌</span><b id="gold-home-down" class="down-text">—</b></div>
+          <div><span>COMEX 黄金</span><b id="gold-home-comex" class="ds-await"></b></div>
+          <div><span>Au9999</span><b id="gold-home-au" class="ds-await"></b></div>
+          <div><span>4 周上涨</span><b id="gold-home-up" class="up-text ds-await"></b></div>
+          <div><span>4 周下跌</span><b id="gold-home-down" class="down-text ds-await"></b></div>
         </div>
         <p id="gold-home-note" class="card-desc"></p></div>
       </section>
@@ -111,9 +112,9 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=33"></script>
-  <script type="module" src="/shared/nav-points.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=9"></script>
-  <script type="module" src="/shared/primary-tabs.js?v=4"></script>
+  <script type="module" src="/home/home.js?v=35"></script>
+  <script type="module" src="/shared/nav-points.js?v=3"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
+  <script type="module" src="/shared/primary-tabs.js?v=5"></script>
 </body>
 </html>

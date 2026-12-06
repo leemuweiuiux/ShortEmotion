@@ -1,7 +1,7 @@
 import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
-import {loadImageExporter} from '/shared/export-loader.js?v=1';
+import {loadImageExporter} from '/shared/export-loader.js?v=2';
 import { localTimeLabel, asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { updateNavPoints } from "/shared/nav-points.js?v=2";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
@@ -75,7 +75,7 @@ if (isEmbedded && "ResizeObserver" in window) {
 }
 
 const dimensionNames = { breadth: "市场广度", limits: "极端反馈", ladder: "连板梯队", profit: "赚钱效应", themes: "题材聚焦", liquidity: "成交环境" };
-const statusNames = { direct: "直接可取", derived: "本地派生", limited: "能力受限", error: "取数异常" };
+const statusNames = { direct: "实时", derived: "推算", limited: "部分", error: "暂缺" };
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -413,7 +413,7 @@ async function unlockAnomalies(event) {
 }
 
 async function loadAnomalies(force = false) {
-  $("#anomaly-list").innerHTML = '<div class="loading">正在读取题材异动…</div>';
+  $("#anomaly-list").innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>';
   anomalyData = await api("anomalies", force ? { fresh: true } : undefined);
   setBalance(anomalyData.balance);
   const locked = Boolean(anomalyData.locked);
@@ -440,7 +440,7 @@ function renderDailyTimeline() {
   const lines = `<polyline class="timeline-line" points="${points.map((point) => `${point.x},${point.y}`).join(" ")}"/>`;
   const area = `<polygon class="timeline-area daily" points="${points[0].x},${height - pad} ${points.map((point) => `${point.x},${point.y}`).join(" ")} ${points.at(-1).x},${height - pad}"/>`;
   const grid = [25, 50, 75].map((score) => { const y = height - pad - score / 100 * (height - pad * 2); return `<line class="timeline-grid" x1="${pad}" y1="${y}" x2="${width - pad}" y2="${y}"/><text class="timeline-label" x="0" y="${y + 3}">${score}</text>`; }).join("");
-  const dots = points.map((point, index) => `<circle class="timeline-dot" cx="${point.x}" cy="${point.y}" r="${index === points.length - 1 ? 5 : 3}"><title>${escapeHtml(point.tradingDate)} \u00b7 \u5747\u503c ${Number(point.score).toFixed(2)} \u00b7 n=${point.sampleCount} \u00b7 口径 v${versionOf(point)} \u00b7 ${escapeHtml(point.phase)}</title></circle>`).join("");
+  const dots = points.map((point, index) => `<circle class="timeline-dot" cx="${point.x}" cy="${point.y}" r="${index === points.length - 1 ? 5 : 3}"><title>${escapeHtml(point.tradingDate)} \u00b7 平均 ${Number(point.score).toFixed(1)} \u00b7 ${escapeHtml(point.phase)}</title></circle>`).join("");
   const axisIndexes = [...new Set([0, Math.round((history.length - 1) * .25), Math.round((history.length - 1) * .5), Math.round((history.length - 1) * .75), history.length - 1])];
   const axis = axisIndexes.map((index, slotIndex) => {
     const point = points[index];
@@ -484,7 +484,7 @@ function renderTimeline() {
     .filter((item) => tradingDate !== today || item.minute <= nowMinute)
     .sort((a, b) => a.minute - b.minute).slice(-60);
   const latestLabel = history.at(-1)?.timeLabel;
-  setText("#history-count", `${history.length} 个当日快照${latestLabel ? ` · 截至 ${latestLabel}` : ""}`);
+  setText("#history-count", latestLabel ? `截至 ${latestLabel}` : `${history.length} 次更新`);
   if (history.length < 2) {
     $("#timeline-chart").innerHTML = '<div class="empty">盘中记录积累到两次后，会显示走势。</div>';
     return;
@@ -638,37 +638,10 @@ function glSummary(groups, tradingDate) {
   return `<b>${pairs.length} 组配对</b><i class="gl-sep">·</i>按热度降序${missing ? `<i class="gl-sep">·</i>${missing} 组无热度置底` : ""}${snapshotDate}`;
 }
 
-function glNoteText(market) {
+function glNoteText() {
   if (!globalLinkage) return "";
-  const heat = globalLinkage.heat || {};
-  const coverage = heat.coverage || {};
-  const stats = globalLinkage.stats || {};
-  const range = heat.range?.start ? `${glDate(heat.range.start)} ~ ${glDate(heat.range.end)}` : "—";
-  const groups = (globalLinkage.groups || []).filter((group) => !market || group.market === market);
-  const allPairs = groups.flatMap((group) => group.themes.flatMap((theme) => theme.pairs || []));
-  const nameOf = new Map(allPairs.map((pair) => [pair.cn?.code, glName(pair.cn?.name)]));
-  const stockCodes = new Set(allPairs.flatMap((pair) => [pair.cn?.code, pair.peer?.code]));
-  const belongsToMarket = (code) => !market || stockCodes.has(code);
-  // 旧快照没有 coverage.missing 时，用配对中的数据兜底。
-  const missingCodes = coverage.missing?.length
-    ? coverage.missing.filter((code) => !market || nameOf.has(code))
-    : [...new Set(allPairs.filter((pair) => pair.heat?.average == null).map((pair) => pair.cn.code))];
-  const missingNames = missingCodes.map((code) => nameOf.get(code) || code);
-  const priceMissing = (stats.priceMissing || []).filter(belongsToMarket);
-  const perfGap = (stats.perfMissing || []).filter((code) => belongsToMarket(code) && !priceMissing.includes(code));
-  const sampleSpan = (values) => {
-    const unique = [...new Set(values.filter((value) => Number.isFinite(value)))].sort((a, b) => a - b);
-    return unique.length === 0 ? "" : unique.length === 1 ? `${unique[0]}` : `${unique[0]}–${unique.at(-1)}`;
-  };
-  const days = sampleSpan(allPairs.map((pair) => pair.direction?.samples));
-  const weeks = sampleSpan(allPairs.map((pair) => pair.weekly?.samples));
-  const align = [allPairs.some((pair) => pair.lag === 1) ? "美股 T-1" : "", allPairs.some((pair) => pair.lag === 0) ? "韩股优先同日" : ""].filter(Boolean).join("、");
-  return `${plain(heat.metric, "新闻热度（0–100）")} · 近 ${heat.window || 30} 个交易日（${range}）${market === "KR" ? "。" : "；美股无该指标，中美配对只统计 A股侧。"}`
-    + `${missingNames.length ? `${missingNames.slice(0, 4).join("、")}${missingNames.length > 4 ? " 等" : ""}无热度。` : ""}`
-    + `涨跌幅：日=最近交易日，周=本周至今，日期跟随快照交易日${align ? `（${align}）` : ""}。`
-    + `${perfGap.length ? `日/周涨跌幅缺失：${perfGap.slice(0, 6).join("、")}。` : ""}`
-    + `${priceMissing.length ? `收盘价缺失：${priceMissing.slice(0, 6).join("、")}。` : ""}`
-    + `相关性按 |r| 分档（<0.3 低、0.3–0.6 中、≥0.6 高），基于卡内各配对的周收益 r${weeks ? `（样本 ${weeks} 周）` : ""}，负相关不降档；方向同步率${days ? `（样本 ${days} 日）` : ""}仅参考，不构成筛选条件。`;
+  const days = globalLinkage.heat?.window || 30;
+  return `新闻热度为近 ${days} 个交易日的平均（0–100）。日涨跌为最近交易日，周涨跌为本周至今；联动强弱看两地股价同涨同跌的程度，仅供参考。`;
 }
 
 async function loadGlobalLinkage() {
@@ -693,7 +666,7 @@ async function loadEmotion(force = false) {
   const button = $("#refresh");
   button.dataset.loading = "1";
   button.disabled = true;
-  if (!refreshRun.active) button.textContent = "读取中…";
+  if (!refreshRun.active) button.textContent = "刷新";
   reportToolbarState({ refreshing: true });
   void loadGlobalLinkage();
   try {
@@ -713,13 +686,13 @@ async function loadEmotion(force = false) {
   } catch (error) {
     const notReady = error.code === "not_ready";
     $("#connection-dot").className = notReady ? "status-dot" : "status-dot bad";
-    setText("#connection", notReady ? "暂无快照" : "快照读取异常");
+    setText("#connection", notReady ? "暂无数据" : "没加载出来");
     if (notReady) {
       setText("#phase", "等待开盘");
       setText("#summary", error.message);
-      $("#anomaly-list").innerHTML = '<div class="anomaly-empty">首个交易时段快照生成后自动显示。</div>';
+      $("#anomaly-list").innerHTML = '<div class="anomaly-empty">开盘后显示。</div>';
     }
-    reportToolbarState({ connection: notReady ? "暂无快照" : "快照读取异常", error: !notReady });
+    reportToolbarState({ connection: notReady ? "暂无数据" : "没加载出来", error: !notReady });
     toast(error.message, !notReady);
   } finally {
     delete button.dataset.loading;
@@ -729,11 +702,11 @@ async function loadEmotion(force = false) {
 }
 
 async function loadNews() {
-  $("#news-list").innerHTML = '<div class="loading">正在读取新闻快照…</div>';
+  $("#news-list").innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>';
   try {
     const payload = await api("news");
     const items = payload.items || [];
-    renderAsof($("#news-asof"), { at: payload.asOf }, { fallback: "等待快照" });
+    renderAsof($("#news-asof"), { at: payload.asOf }, { fallback: "待更新" });
     $("#news-list").innerHTML = items.length ? items.slice(0, 5).map((item) => `<article class="news-item"><b>${escapeHtml(plain(item.title, "市场消息"))}</b><span>${escapeHtml(item.date || "")}${Number(item.relevance) > 0 ? ` · 相关度 ${Number(item.relevance).toFixed(2)}` : ""}</span><p>${escapeHtml(String(item.content || "").slice(0, 170))}${String(item.content || "").length > 170 ? "…" : ""}</p></article>`).join("") : '<div class="empty">暂无相关消息，更新后会在这里显示。</div>';
   } catch (error) {
     $("#news-list").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
@@ -1090,10 +1063,10 @@ function updateRefreshButton() {
 }
 
 const REFRESH_STEPS = {
-  submitted: "已提交更新请求，等待任务启动…",
-  queued: "排队中，即将开始获取数据…",
-  in_progress: "正在获取最新数据…",
-  reading: "数据已写入，正在读取新快照…"
+  submitted: "已开始更新…",
+  queued: "准备更新…",
+  in_progress: "正在更新数据…",
+  reading: "即将完成…"
 };
 
 function renderRefreshState() {
@@ -1130,7 +1103,7 @@ function beginRefresh({ requestedAt = null, runId = null, step = "submitted", st
 async function finishRefresh(success) {
   if (!success) {
     stopRefresh();
-    toast("本次更新未完成，页面仍显示上一份快照，请稍后再试", true);
+    toast("暂时没能更新，先显示上一次的数据", true);
     return;
   }
   refreshRun.step = "reading";
@@ -1147,13 +1120,13 @@ async function finishRefresh(success) {
   const after = data?.storedAt || null;
   const label = localTimeLabel(after);
   if (after && after !== before) {
-    toast(`已更新：快照 ${label}`);
+    toast(`已更新至 ${label}`);
     const stamp = $("#quote-time");
     stamp?.classList.remove("just-updated");
     void stamp?.offsetWidth;
     stamp?.classList.add("just-updated");
   } else {
-    toast(label ? `已是最新快照（${label}）` : "已读取最新快照");
+    toast(label ? `已是最新（${label}）` : "已是最新");
   }
 }
 
@@ -1168,7 +1141,7 @@ async function pollRefresh() {
   if (!refreshRun.active) return;
   if (Date.now() - refreshRun.startedAt > REFRESH_TIMEOUT_MS) {
     stopRefresh();
-    toast("更新耗时过长，页面仍显示上一份快照；交易时段也会定时自动更新", true);
+    toast("更新时间较长，先显示上一次的数据", true);
     return;
   }
   try {
@@ -1204,7 +1177,7 @@ async function handleManualRefresh() {
     if (payload.reason === "closed" || payload.reason === "fresh") {
       stopRefresh();
       const label = localTimeLabel(payload.storedAt);
-      toast(payload.reason === "closed" ? closedMessage() : `数据刚更新${label ? `（快照 ${label}）` : ""}，无需刷新`);
+      toast(payload.reason === "closed" ? closedMessage() : `数据刚更新${label ? `（${label}）` : ""}，无需刷新`);
       return;
     }
     if (payload.dispatched) {
@@ -1220,7 +1193,7 @@ async function handleManualRefresh() {
     stopRefresh();
     if (error.code === "login_required") return goLogin();
     if (error.code === "insufficient_points") return showPointsShortage({ balance: error.balance });
-    toast(error.code === "not_configured" ? "实时刷新服务尚未开通，页面显示的是最近一次定时快照" : `刷新失败：${error.message}`, true);
+    toast(error.code === "not_configured" ? "暂时无法刷新，当前为最近一次更新" : "刷新失败，请稍后再试", true);
   }
 }
 
