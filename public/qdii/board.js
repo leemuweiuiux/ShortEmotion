@@ -28,7 +28,7 @@ async function readJson(path) {
 
 async function readSnapshot(path) {
   const data = await readJson(path);
-  if (!data.signals?.length || !data.bands || !data.horizons?.length) throw new Error("快照不完整");
+  if (!data.signals?.length || !data.bands || !data.horizons?.length) throw new Error("数据暂不完整");
   return data;
 }
 export async function loadQdiiSnapshot({ withChart = false } = {}) {

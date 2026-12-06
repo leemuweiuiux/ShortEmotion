@@ -3,8 +3,8 @@
 // 大盘基准、分档数字、缩量质量 × 抗跌度气泡图、列表（筛选、搜索、排序）、跟踪清单、单一指数详情（量能柱 + 涨跌线、计算明细）。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
-import { loadImageExporter } from "/shared/export-loader.js?v=1";
-import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=2";
+import { loadImageExporter } from "/shared/export-loader.js?v=2";
+import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));

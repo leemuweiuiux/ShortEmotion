@@ -4,8 +4,8 @@
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
-import { loadImageExporter } from "/shared/export-loader.js?v=1";
-import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=2";
+import { loadImageExporter } from "/shared/export-loader.js?v=2";
+import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -51,7 +51,7 @@ function factsMarkup(card) {
   return `<div class="ev-facts">
     <div class="ev-fact"><span>题材指数</span><b class="${dirClass(q.changePct)}">${q.ok ? fmtPct(q.changePct) : "—"}</b><small>${esc(quoteNote)}</small></div>
     <div class="ev-fact"><span>PE 分位</span><b class="${valClass}">${valValue}</b><small>${esc(valNote)}</small></div>
-    <div class="ev-fact"><span>阶段置信度</span><b>${Math.round((card.phase?.confidence || 0) * 100)}%</b><small>${esc(card.indexName || "")}</small></div>
+    <div class="ev-fact"><span>阶段把握度</span><b>${Math.round((card.phase?.confidence || 0) * 100)}%</b><small>${esc(card.indexName || "")}</small></div>
   </div>`;
 }
 
@@ -80,7 +80,7 @@ function stocksPane(card, hidden) {
     const change = ok(stock.change5d) ? `<span class="${stock.change5d >= 0 ? "up" : "down"}">${fmtPct(stock.change5d)}</span>` : "—";
     return `<tr><td class="ev-stock-name"${stockAttrs(stock.code, stock.name)}>${esc(stock.name)}<span class="ev-stock-code">${esc(stock.code)}</span></td><td><span class="ev-role ev-role-${esc(stock.role?.key)}">${esc(stock.role?.label || "")}</span></td><td class="num">${esc(stock.last ?? "—")}</td><td class="num">${change}</td></tr>`;
   }).join("");
-  return `<div class="ev-pane ev-stocks" data-pane="stocks"${hidden}>${title}<div class="ev-stock-scroll"><table class="ev-stock-table"><thead><tr><th>名称</th><th>角色</th><th>现价</th><th>5日</th></tr></thead><tbody>${rows}</tbody></table></div>${block.partial ? '<div class="ev-stock-note">仅取到部分样本</div>' : ""}</div>`;
+  return `<div class="ev-pane ev-stocks" data-pane="stocks"${hidden}>${title}<div class="ev-stock-scroll"><table class="ev-stock-table"><thead><tr><th>名称</th><th>角色</th><th>现价</th><th>5日</th></tr></thead><tbody>${rows}</tbody></table></div>${block.partial ? '<div class="ev-stock-note">部分个股行情稍后更新</div>' : ""}</div>`;
 }
 // 跟踪信号 = 新闻证据 + 下一步验证信号
 function watchPane(card, hidden) {

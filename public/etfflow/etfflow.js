@@ -2,8 +2,8 @@ import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import {restoreSnapshot} from '/shared/request.js?v=1';
 import {renderAsof} from '/shared/local-time.js?v=2';
-import {etfOverviewMarkup} from '/shared/etf-overview.js?v=1';
-import {setupEtfShare} from '/etfflow/share.js?v=3';
+import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
+import {setupEtfShare} from '/etfflow/share.js?v=4';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
 import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=4';
 initAccountMenu();
@@ -15,7 +15,7 @@ const date=d=>d?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`:'—';
 const labels={day:'较昨日',week:'较近一周',month:'较近一月'};
 const state={inflow:'转为净流入',outflow:'转为净流出','outflow-narrower':'净流出收窄','outflow-wider':'净流出扩大',missing:'当前数据缺失',zero:'基准为零'};
 function ratio(c){if(!c||c.state==='missing')return '—';return valid(c.pct)?num(c.pct,1)+'%':num(c.delta)+' 亿';}
-function ratioTitle(c){return c?.state==='missing'?'当前数据缺失':`${state[c?.state]||'净流入变化'}；同一批有效样本 ${c.covered}/${c.expected} 只；当日样本净流入 ${num(c.today)} 亿元；比较基准 ${num(c.baseline)} 亿元；增减 ${num(c.delta)} 亿元`;}
+function ratioTitle(c){return c?.state==='missing'?'当前数据缺失':`${state[c?.state]||'净流入变化'}；今日 ${num(c.today)} 亿元，对比 ${num(c.baseline)} 亿元`;}
 const coverage=c=>c?.covered<c?.expected?`<small>${c.covered}/${c.expected}只</small>`:'';
 let dashboard,selected='hs300';
 let received=false;

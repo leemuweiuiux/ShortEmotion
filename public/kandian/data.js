@@ -24,7 +24,7 @@ export function cardHtml(view, compact = false) {
     <div class="kd-stock-line"><div><strong>${e(view.name)}</strong><small>${e(view.code)}</small></div><span class="kd-direction ${e(view.direction)}">${DIRECTIONS[view.direction]}</span></div>
     <div class="kd-tags">${view.tags.map((tag) => `<span>${e(tag)}</span>`).join("")}</div>
     <div class="kd-meta"><span>看 ${view.horizon} 日</span><span>参考价 ¥${Number(view.price).toFixed(2)}</span><span class="kd-status">${view.status === "closed" ? "已结束" : "进行中"}</span></div>
-    ${!compact ? `<details class="kd-detail"><summary>查看看点</summary><dl><div><dt>发表时间</dt><dd>${timeLabel(view.createdAt)}</dd></div><div><dt>观点期限</dt><dd>${view.horizon} 日</dd></div><div><dt>取价时间</dt><dd>${timeLabel(view.quoteAt)}</dd></div>${view.closedAt ? `<div><dt>结束时间</dt><dd>${timeLabel(view.closedAt)}</dd></div><div><dt>结束参考价</dt><dd>¥${Number(view.closePrice).toFixed(2)}</dd></div>` : ""}<div><dt>发布参考价</dt><dd>¥${Number(view.price).toFixed(2)}</dd></div></dl><p>参考价取自发布时行情快照，非成交价。</p></details>` : ""}
+    ${!compact ? `<details class="kd-detail"><summary>查看看点</summary><dl><div><dt>发表时间</dt><dd>${timeLabel(view.createdAt)}</dd></div><div><dt>观点期限</dt><dd>${view.horizon} 日</dd></div><div><dt>取价时间</dt><dd>${timeLabel(view.quoteAt)}</dd></div>${view.closedAt ? `<div><dt>结束时间</dt><dd>${timeLabel(view.closedAt)}</dd></div><div><dt>结束参考价</dt><dd>¥${Number(view.closePrice).toFixed(2)}</dd></div>` : ""}<div><dt>发布参考价</dt><dd>¥${Number(view.price).toFixed(2)}</dd></div></dl><p>参考价为发布时的价格，不是成交价。</p></details>` : ""}
     ${actionsHtml(view, compact)}
   </article>`;
 }

@@ -19,7 +19,7 @@ function row(signal, direction) {
   const tone = present(signal.returnPct) ? (signal.returnPct > 0 ? "up-text" : signal.returnPct < 0 ? "down-text" : "") : "";
   const result = present(signal.returnPct) ? `<strong class="${tone}">${pct(signal.returnPct)}</strong>` : "";
   return `<a class="home-forecast-row" href="/technicalanalysis?q=${encodeURIComponent(pick.code)}">${dir}
-    <span><b>${esc(pick.name)}</b><small>${esc(pick.code)} · 历史相似样本 ${esc(pick.probability)}%</small></span>
+    <span><b>${esc(pick.name)}</b><small>${esc(pick.code)} · 历史相似 ${esc(pick.probability)}%</small></span>
     <span class="home-forecast-result">${result}${esc(STATUS[signal.status] || "待结算")}</span></a>`;
 }
 

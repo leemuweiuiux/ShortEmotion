@@ -47,7 +47,7 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":
 const pendingGate = (data, key) => data?.dataQuality?.[key] === false;
 function pendingText(data) {
   const detail = data?.dataQuality?.detail;
-  return detail && pendingGate(data, "detailComplete") ? `涨停明细待补齐（已取得 ${detail.returned}/${detail.total ?? "—"} 家）` : "数据待补齐";
+  return detail && pendingGate(data, "detailComplete") ? "部分涨停数据稍后更新" : "稍后更新";
 }
 const pct = (value, digits = 1) => (value == null || !Number.isFinite(Number(value)) ? "—" : `${(Number(value) * 100).toFixed(digits)}%`);
 const signed = (value, digits = 0) => (value == null || !Number.isFinite(Number(value)) ? null : `${Number(value) > 0 ? "+" : ""}${Number(value).toFixed(digits)}`);
@@ -91,14 +91,14 @@ function renderSummary(data) {
     note.innerHTML = `较昨日 <span class="lu-delta ${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${signed(delta)}</span> 家（${previous.limitUpCount} → ${summary.limitUpCount}）`;
     note.className = "lu-delta";
   } else {
-    setText("#m-limitup-note", "较昨日 —（上个交易日数据待补齐）");
+    setText("#m-limitup-note", "较昨日 —");
   }
 
   // 最高板：加环比箭头，板高下移意味着空间收缩
   const maxStreak = summary.maxStreak || 0;
   const previousStreak = previous?.maxStreak;
   $("#m-maxstreak").innerHTML = maxStreak ? `${streakText(maxStreak)}${arrowOf(previousStreak, maxStreak)}` : "—";
-  const depthNote = pendingGate(data, "ladderComplete") ? "数据待补齐" : `梯队深度 ${summary.ladderDepth ?? 0} 档`;
+  const depthNote = pendingGate(data, "ladderComplete") ? "稍后更新" : `梯队深度 ${summary.ladderDepth ?? 0} 档`;
   setText("#m-maxstreak-note", Number.isFinite(previousStreak) && maxStreak
     ? `${depthNote} · 上日 ${streakText(previousStreak)}`
     : depthNote);
@@ -112,11 +112,11 @@ function renderSummary(data) {
   if (Number.isFinite(previousFirstSeal) && Number.isFinite(firstSeal)) {
     setText("#m-firstseal-note", `较昨日 ${signed(firstSeal - previousFirstSeal)} 家（${previousFirstSeal} → ${firstSeal}）`);
   } else {
-    setText("#m-firstseal-note", pendingGate(data, "sealComplete") ? "数据待补齐" : "环比待累积 · 历史日无封板时间");
+    setText("#m-firstseal-note", pendingGate(data, "sealComplete") ? "稍后更新" : "环比待累积 · 历史日无封板时间");
   }
 
   setText("#m-promotion", pct(summary.promotionRate));
-  setText("#m-promotion-note", pendingGate(data, "relayComplete") ? "数据待补齐"
+  setText("#m-promotion-note", pendingGate(data, "relayComplete") ? "稍后更新"
     : summary.yesterdayLimitUpCount
       ? `基准 ${previous?.tradingDate || data.promotion?.baseTradingDate || "上一交易日"} 涨停 ${summary.yesterdayLimitUpCount} 家`
       : "基准数据缺失");
@@ -126,13 +126,13 @@ function renderSummary(data) {
   const previousDown = previous?.limitDownCount ?? summary.previousLimitDownCount;
   setText("#m-limitdown", Number.isFinite(limitDown) ? limitDown : "—");
   const downNote = $("#m-limitdown-note");
-  downNote.title = "全市场 A 股（沪深京，含 ST），仅与相同口径的上日汇总比较";
+  downNote.title = "全市场 A 股（含 ST）";
   if (Number.isFinite(previousDown) && Number.isFinite(limitDown)) {
     const delta = limitDown - previousDown;
     downNote.innerHTML = `较昨日 <span class="lu-delta ${delta > 0 ? "down" : delta < 0 ? "up" : ""}">${signed(delta)}</span> 家（${previousDown} → ${limitDown}）`;
     downNote.className = "lu-delta";
   } else {
-    downNote.textContent = "较昨日 —（上个交易日数据待补齐）";
+    downNote.textContent = "较昨日 —";
     downNote.className = "lu-delta";
   }
 
@@ -197,7 +197,7 @@ function renderLadder(data) {
   const summary = data.summary || {};
   setText("#ladder-pill", ladder.length
     ? `${streakText(summary.maxStreak)} · 深度 ${summary.ladderDepth || 0}/${ladder.length}`
-    : pendingGate(data, "ladderComplete") ? "待补齐" : "无数据");
+    : pendingGate(data, "ladderComplete") ? "稍后更新" : "无数据");
 
   // 断板带：昨日最高板今日未晋级，比"今天最高几板"更早反映退潮
   const broken = data.brokenStreaks;
@@ -278,7 +278,7 @@ function renderPromotion(data) {
   setText("#promo-pill", promotion.baseTradingDate ? `基准 ${promotion.baseTradingDate}` : "无基准");
   const relayPending = pendingGate(data, "relayComplete");
   $("#promo-overall").innerHTML = `<strong>${pct(promotion.overallRate)}</strong><span>${relayPending
-    ? "今日或上一交易日涨停名单与全市场家数不一致，晋级率待补齐"
+    ? "晋级率稍后更新"
     : promotion.baseLimitUpCount
       ? `${promotion.promoted?.length ?? 0} / ${promotion.baseLimitUpCount} 家昨日涨停今日继续封板`
       : "缺少上一交易日涨停名单，无法计算"}</span>`;
@@ -293,8 +293,8 @@ function renderPromotion(data) {
   ` : "";
 
   if (!tiers.length) {
-    $("#promo-list").innerHTML = `<div class="lu-empty">${relayPending ? "晋级数据待补齐。" : "晋级样本不足，数据补齐后显示。"}</div>`;
-    setText("#promo-note", "晋级率需要上一交易日的涨停名单；首个交易日沉淀后自动生效。");
+    $("#promo-list").innerHTML = `<div class="lu-empty">${relayPending ? "晋级率稍后更新。" : "暂无晋级数据。"}</div>`;
+    setText("#promo-note", "晋级率明天开始显示。");
     return;
   }
   // 低位板在上，符合"从首板往上打"的阅读顺序
@@ -307,7 +307,7 @@ function renderPromotion(data) {
       <div class="lu-promo-rate">${pct(tier.rate)} <em>${tier.promotedCount}/${tier.baseCount}</em></div>
     </div>`;
   }).join("");
-  setText("#promo-note", "昨日各板高今日继续涨停的比例；高位板样本少，比率波动大，需结合家数看。");
+  setText("#promo-note", "昨天涨停的股票，今天继续涨停的比例。");
 }
 
 function renderConcepts(data) {
@@ -330,7 +330,7 @@ function renderConcepts(data) {
   if (!concepts.length) {
     container.innerHTML = pendingGate(data, "detailComplete")
       ? `<div class="lu-empty">${esc(pendingText(data))}，题材暂不展示。</div>`
-      : '<div class="lu-empty">暂无可归类的题材，数据补齐后显示。</div>';
+      : '<div class="lu-empty">暂无可归类的题材。</div>';
     return;
   }
   const previousCounts = new Map((data.previous?.concepts || []).map((concept) => [concept.name, concept.limitCount]));
@@ -445,8 +445,8 @@ function renderFreeMetrics(data) {
   const metrics = data.metrics || {};
   const previous = data.previous || null;
   setText("#f-limitup", metrics.limitUpCount ?? "—");
-  setText("#f-limitup-note", "较昨日 —（上个交易日数据待补齐）");
-  setText("#f-limitdown-note", "较昨日 —（上个交易日数据待补齐）");
+  setText("#f-limitup-note", "较昨日 —");
+  setText("#f-limitdown-note", "较昨日 —");
   if (previous && Number.isFinite(previous.limitUpCount) && Number.isFinite(metrics.limitUpCount)) {
     const delta = metrics.limitUpCount - previous.limitUpCount;
     const note = $("#f-limitup-note");
@@ -462,9 +462,9 @@ function renderFreeMetrics(data) {
   }
   const maxStreak = metrics.maxStreak || 0;
   $("#f-maxstreak").innerHTML = maxStreak ? `${streakText(maxStreak)}${arrowOf(previous?.maxStreak, maxStreak)}` : "—";
-  setText("#f-maxstreak-note", data.pending?.ladder ? "数据待补齐" : `梯队深度 ${metrics.ladderDepth ?? 0} 档`);
+  setText("#f-maxstreak-note", data.pending?.ladder ? "稍后更新" : `梯队深度 ${metrics.ladderDepth ?? 0} 档`);
   setText("#f-promotion", pct(metrics.promotionRate));
-  setText("#f-promotion-note", data.pending?.relay ? "数据待补齐"
+  setText("#f-promotion-note", data.pending?.relay ? "稍后更新"
     : metrics.yesterdayLimitUpCount
       ? `${metrics.promotedCount ?? 0} / ${metrics.yesterdayLimitUpCount} 家晋级`
       : "基准数据缺失");
@@ -540,10 +540,10 @@ async function load({ fresh = false } = {}) {
 const REFRESH_TIMEOUT_MS = 6 * 60_000;
 const refreshRun = { active: false, step: "", startedAt: 0, requestedAt: null, runId: null, timer: null, ticker: null };
 const REFRESH_STEPS = {
-  submitted: "已提交更新请求，等待任务启动…",
-  queued: "排队中，即将开始获取数据…",
-  in_progress: "正在获取最新数据…",
-  reading: "数据已写入，正在读取新快照…"
+  submitted: "已开始更新…",
+  queued: "准备更新…",
+  in_progress: "正在更新数据…",
+  reading: "即将完成…"
 };
 
 function shanghaiNow(date = new Date()) {
@@ -633,7 +633,7 @@ function showRefund(refund) {
 async function finishRefresh(success) {
   if (!success) {
     stopRefresh();
-    toast("本次更新未完成，页面仍显示上一份快照，请稍后再试", true);
+    toast("暂时没能更新，先显示上一次的数据", true);
     return;
   }
   refreshRun.step = "reading";
@@ -649,7 +649,7 @@ async function finishRefresh(success) {
   }
   const after = current?.storedAt || null;
   const label = shanghaiTimeLabel(after)?.split(" ").at(-1);
-  toast(after && after !== before ? `已更新：快照 ${label}` : label ? `已是最新快照（${label}）` : "已读取最新快照");
+  toast(after && after !== before ? `已更新至 ${label}` : label ? `已是最新（${label}）` : "已是最新");
 }
 
 async function pollRefresh() {
@@ -657,7 +657,7 @@ async function pollRefresh() {
   if (!refreshRun.active) return;
   if (Date.now() - refreshRun.startedAt > REFRESH_TIMEOUT_MS) {
     stopRefresh();
-    toast("更新耗时过长，页面仍显示上一份快照；交易时段也会定时自动更新", true);
+    toast("更新时间较长，先显示上一次的数据", true);
     return;
   }
   try {
@@ -691,7 +691,7 @@ async function handleManualRefresh() {
     if (payload.reason === "closed" || payload.reason === "fresh") {
       stopRefresh();
       const label = shanghaiTimeLabel(payload.storedAt)?.split(" ").at(-1);
-      toast(payload.reason === "closed" ? closedMessage() : `数据刚更新${label ? `（快照 ${label}）` : ""}，无需刷新`);
+      toast(payload.reason === "closed" ? closedMessage() : `数据刚更新${label ? `（${label}）` : ""}，无需刷新`);
       return;
     }
     if (payload.dispatched) {
@@ -707,7 +707,7 @@ async function handleManualRefresh() {
     stopRefresh();
     if (error.code === "login_required") return goLogin();
     if (error.code === "insufficient_points") return showPointsShortage({ balance: error.balance });
-    toast(error.code === "not_configured" ? "实时刷新服务尚未开通，页面显示的是最近一次定时快照" : `刷新失败：${error.message}`, true);
+    toast(error.code === "not_configured" ? "暂时无法刷新，当前为最近一次更新" : "刷新失败，请稍后再试", true);
   }
 }
 
@@ -768,8 +768,8 @@ setInterval(updateRefreshButton, 30_000);
     const notReady = error.code === "not_ready";
     toast(error.message || "读取失败", true);
     $("#connection-dot").className = "status-dot";
-    setText("#connection", notReady ? "暂无快照" : "读取失败");
-    setText("#quote-time", notReady ? "首份数据将在下一个交易时段生成" : (error.message || ""));
+    setText("#connection", notReady ? "暂无数据" : "没加载出来");
+    setText("#quote-time", notReady ? "开盘后更新" : (error.message || ""));
     const skeleton = $("#lu-skeleton");
     if (skeleton && !current) { skeleton.className = "ds-state"; skeleton.textContent = notReady ? "今天还没有新数据，开盘后更新" : "没加载出来，请刷新页面重试"; }
   }
