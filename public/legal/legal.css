@@ -31,7 +31,7 @@ body.legal-page { background: var(--bg); }
   text-decoration: none;
 }
 .legal-page .subnav-btn svg { width: 18px; height: 18px; }
-.legal-page .subnav-title { margin-right: auto; font-size: 20px; font-weight: 500; }
+.legal-page .subnav-title { margin-right: auto; font-size: var(--fs-7); font-weight: 500; }
 .legal-page .sub-frame {
   max-width: 600px;
   min-height: 100vh;
@@ -41,40 +41,40 @@ body.legal-page { background: var(--bg); }
 .legal-page .sub-card { display: grid; background: var(--surface); border: 1px solid var(--border); }
 
 .legal-doc { gap: 0; padding: 22px 18px 26px; }
-.legal-doc h1 { font-size: 22px; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
-.legal-meta { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.legal-doc h1 { font-size: var(--fs-8); font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+.legal-meta { margin-top: 8px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 .legal-meta span { white-space: nowrap; }
-.legal-doc h2 { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 17px; font-weight: 600; line-height: 1.45; }
-.legal-doc h3 { margin-top: 16px; font-size: 15px; font-weight: 600; line-height: 1.5; }
-.legal-doc p, .legal-doc li { color: var(--ink); font-size: 15px; line-height: 1.8; }
+.legal-doc h2 { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); font-size: var(--fs-5); font-weight: 600; line-height: 1.45; }
+.legal-doc h3 { margin-top: 16px; font-size: var(--fs-4); font-weight: 600; line-height: 1.5; }
+.legal-doc p, .legal-doc li { color: var(--ink); font-size: var(--fs-4); line-height: 1.8; }
 .legal-doc p { margin-top: 10px; }
 .legal-doc ul, .legal-doc ol { margin: 8px 0 0; padding-left: 1.3em; } /* 去掉浏览器默认的下边距：列表后与段落后到下一节的间距一致 */
 .legal-doc li + li { margin-top: 6px; }
 .legal-doc strong { font-weight: 700; }
 .legal-doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .legal-lead { margin-top: 16px !important; }
-.legal-note { color: var(--muted) !important; font-size: 13px !important; }
+.legal-note { color: var(--muted) !important; font-size: var(--fs-3) !important; }
 
 /* 页面底部：用户协议 · 隐私政策（登录页、个人页面、两份文件共用） */
-.legal-links { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 20px auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.legal-links { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 20px auto 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .legal-links a { color: var(--muted); text-decoration: none; }
 .legal-links a:hover, .legal-links a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; outline: none; }
 .legal-links a[aria-current="page"] { color: var(--ink); }
 
 /* 2026-12：表格（境外接收方、Cookie 清单）、Cookie 选择按钮、更新日志 */
-.legal-doc h3 { font-size: 15px; margin: 16px 0 6px; }
+.legal-doc h3 { font-size: var(--fs-4); margin: 16px 0 6px; }
 .legal-table-wrap { overflow-x: auto; margin: 10px 0 14px; }
-.legal-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
+.legal-table { width: 100%; border-collapse: collapse; font-size: var(--fs-3); line-height: 1.6; }
 .legal-table th, .legal-table td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
 .legal-table th { background: var(--panel); font-weight: 600; white-space: nowrap; }
-.legal-table code, .legal-doc code { font-size: 12px; background: var(--panel); padding: 1px 4px; }
-.legal-inline-btn { appearance: none; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 13px; padding: 3px 10px; cursor: pointer; margin: 2px 4px 2px 0; }
+.legal-table code, .legal-doc code { font-size: var(--fs-2); background: var(--panel); padding: 1px 4px; }
+.legal-inline-btn { appearance: none; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-3); padding: 3px 10px; cursor: pointer; margin: 2px 4px 2px 0; }
 .legal-inline-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .legal-links { flex-wrap: wrap; }
 .changelog-entry { border-top: 1px solid var(--border); padding: 16px 0 6px; }
 .changelog-entry:first-child { border-top: 0; padding-top: 4px; }
 .changelog-entry header { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.changelog-entry time { color: var(--muted); font-size: 13px; font-family: "Manrope", sans-serif; }
-.changelog-entry .tag { font-size: 12px; border: 1px solid var(--border); padding: 0 6px; color: var(--muted); }
+.changelog-entry time { color: var(--muted); font-size: var(--fs-3); font-family: "Manrope", sans-serif; }
+.changelog-entry .tag { font-size: var(--fs-2); border: 1px solid var(--border); padding: 0 6px; color: var(--muted); }
 .changelog-entry .tag.feature { border-color: var(--heat); color: var(--heat); }
-.changelog-entry h2 { font-size: 17px; margin: 6px 0 8px; }
+.changelog-entry h2 { font-size: var(--fs-5); margin: 6px 0 8px; }

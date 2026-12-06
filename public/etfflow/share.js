@@ -18,7 +18,7 @@ export function heatmapPanels(data){
  const columns=[data.total,...data.series],dates=data.dates.slice(-22).reverse(),result=[];
  for(let start=0;start<columns.length;start+=6){
   const part=columns.slice(start,start+6),max=part.map(g=>Math.max(0,...g.points.filter(p=>dates.includes(p.date)&&valid(p.amount)).map(p=>Math.abs(p.amount))));
-  const html=`<table class="ef-export-table"><thead><tr><th>日期</th>${part.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th>${date(d).slice(5)}</th>${part.map((g,i)=>{const amount=g.points.find(p=>p.date===d)?.amount,bg=valid(amount)&&amount!==0?`background:rgba(${amount>0?'232,79,79':'30,158,120'},${(.08+Math.abs(amount)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}">${etfNumber(amount)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+  const html=`<table class="ef-export-table"><thead><tr><th>日期</th>${part.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th>${date(d).slice(5)}</th>${part.map((g,i)=>{const amount=g.points.find(p=>p.date===d)?.amount,bg=valid(amount)&&amount!==0?`background:rgba(${amount>0?'255,64,21':'118,187,64'},${(.08+Math.abs(amount)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}">${etfNumber(amount)}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
   result.push(node(`近一月每日净流入 · ${start/6+1}/${Math.ceil(columns.length/6)}`,html));
  }
  return result;

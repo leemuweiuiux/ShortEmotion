@@ -2,28 +2,28 @@
 .login-page { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .login-card { display: grid; gap: 20px; }
 .login-head { display: grid; gap: 8px; }
-.login-head h1 { font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
-.login-head p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.login-head h1 { font-size: var(--fs-8); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.login-head p { color: var(--muted); font-size: var(--fs-4); line-height: 1.7; }
 
 .login-form { display: grid; gap: 12px; }
 .login-form[hidden] { display: none; }
 /* 输入框、按钮：/shared/form.css（全站统一） */
 .login-form .btn-primary, .login-form .btn-secondary { width: 100%; }
 
-.sent-to { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.sent-to { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--muted); font-size: var(--fs-4); line-height: 1.6; }
 .sent-to b { color: var(--ink); font-weight: 600; word-break: break-all; }
-.link-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-.login-error { padding: 10px 12px; border: 1px solid var(--heat); color: var(--heat); font-size: 13px; line-height: 1.6; }
+.login-error { padding: 10px 12px; border: 1px solid var(--heat); color: var(--heat); font-size: var(--fs-3); line-height: 1.6; }
 .login-error[hidden] { display: none; }
-.login-note { padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; line-height: 1.7; }
+.login-note { padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
 .login-note strong { color: #ef4444; font-weight: 700; }
-.back-link { justify-self: center; color: var(--muted); font-size: 13px; text-underline-offset: 3px; }
+.back-link { justify-self: center; color: var(--muted); font-size: var(--fs-3); text-underline-offset: 3px; }
 
 /* 「发送验证码」下方：点击即表示同意用户协议与隐私政策（2026-10-24：不用勾选框） */
-.agree { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.agree { color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
 .agree-list { display: grid; gap: 8px; margin: 2px 0 4px; }
-.agree-check { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12px; line-height: 1.65; cursor: pointer; }
+.agree-check { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: var(--fs-2); line-height: 1.65; cursor: pointer; }
 .agree-check input { flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--ink); }
 .agree-check a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .agree-check b { color: var(--ink); font-weight: 600; }
@@ -31,18 +31,18 @@
 .login-page .legal-links { justify-self: center; margin-top: 4px; }
 
 /* 邀请码（选填）：从邀请链接进来时自动填好，并显示邀请人 */
-.invite-note { margin-top: -4px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.invite-note { margin-top: -4px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 .invite-note b { color: var(--ink); }
 .invite-note em { color: var(--heat); font-style: normal; font-weight: 700; }
 .invite-note.bad { color: var(--heat); }
 .invite-note[hidden] { display: none; }
-.login-done { padding: 10px 12px; border: 1px solid var(--ink); font-size: 13px; line-height: 1.6; }
+.login-done { padding: 10px 12px; border: 1px solid var(--ink); font-size: var(--fs-3); line-height: 1.6; }
 .login-done[hidden] { display: none; }
 
 /* 从领取积分页来：登录后领取的积分礼包 */
-.gift-note { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--panel); font-size: 14px; line-height: 1.6; }
-.gift-note em { color: var(--heat); font-family: "Manrope", sans-serif; font-size: 20px; font-style: normal; font-weight: 800; }
-.gift-note small { color: var(--muted); font-size: 13px; }
+.gift-note { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 12px 14px; border: 1px solid var(--border); background: var(--panel); font-size: var(--fs-4); line-height: 1.6; }
+.gift-note em { color: var(--heat); font-family: "Manrope", sans-serif; font-size: var(--fs-7); font-style: normal; font-weight: 700; }
+.gift-note small { color: var(--muted); font-size: var(--fs-3); }
 .gift-note[hidden] { display: none; }
 
 /* 一键同意底部弹层 */

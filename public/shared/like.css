@@ -10,7 +10,7 @@
   background: var(--surface);
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-3);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
@@ -24,7 +24,7 @@
 .like-btn[aria-busy="true"] { cursor: progress; }
 
 /* 文章详情文末：大一点、居中 */
-.like-btn.like-lg { min-height: 44px; padding: 0 22px 0 18px; font-size: 15px; }
+.like-btn.like-lg { min-height: 44px; padding: 0 22px 0 18px; font-size: var(--fs-4); }
 .like-btn.like-lg svg { width: 20px; height: 20px; }
 
 /* 观点卡片底部一行 */

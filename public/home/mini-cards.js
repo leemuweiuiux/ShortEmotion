@@ -97,7 +97,7 @@ async function loadQdii() {
   if (!card || !["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(location.hostname)) return;
   card.hidden = false;
   try {
-    const { loadQdiiSnapshot, signalOf } = await import("/qdii/board.js?v=16");
+    const { loadQdiiSnapshot, signalOf } = await import("/qdii/board.js?v=17");
     const snapshot = await loadQdiiSnapshot();
     const current = signalOf(snapshot, snapshot.now.state);
     const tone = ["overheat", "warm"].includes(snapshot.now.state) ? "home-mini-neg" : ["layout", "enter"].includes(snapshot.now.state) ? "home-mini-pos" : "";

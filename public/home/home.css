@@ -2,11 +2,11 @@
 /* 首页模块统一：标题 / 更多 / 内容，卡片空白处不承担导航。 */
 .home-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
 .home-card > .card-head { min-height: 32px; gap: 12px; }
-.home-card .card-title { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.home-card .card-title { min-width: 0; font-size: var(--fs-4); font-weight: 600; line-height: 1.5; }
 .home-card .card-title a { color: var(--ink); text-decoration: none; }
 .home-card-body { display: grid; gap: 10px; min-width: 0; }
 .home-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.home-card .home-more { display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; gap: 3px; min-height: 32px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.home-card .home-more { display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; gap: 3px; min-height: 32px; font-size: var(--fs-2); font-weight: 500; white-space: nowrap; }
 .home-more svg { width: 14px; height: 14px; flex-shrink: 0; }
 .home-preview-link { display: block; min-width: 0; color: var(--ink); text-decoration: none; border-radius: 6px; }
 .home-card :is(a,button):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -14,23 +14,23 @@
 .home-preview-link:hover { background: var(--panel); }
 .home-preview-link:active { background: var(--panel); opacity: .8; }
 .home-emotion-preview { display: grid; gap: 12px; }
-.home-card .loading,.home-card .empty { padding: 20px 8px; font-size: 13px; line-height: 1.7; color: var(--muted); }
-.home-card .pill { font-size: 11px; max-width: 100%; white-space: normal; }
+.home-card .loading,.home-card .empty { padding: 20px 8px; font-size: var(--fs-3); line-height: 1.7; color: var(--muted); }
+.home-card .pill { font-size: var(--fs-1); max-width: 100%; white-space: normal; }
 .home-card .card-desc { margin-top: 0; }
-.home-more { color: var(--muted); font-size: 13px; text-decoration: none; }
+.home-more { color: var(--muted); font-size: var(--fs-3); text-decoration: none; }
 .home-more:hover { color: var(--ink); }
 .home-emotion .pulse-main { margin: 4px 0; }
 /* 情绪内容底部保留行情时间，避免把旧数据看成当下。 */
 .home-emotion-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.home-time { min-width: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.home-time { min-width: 0; color: var(--muted); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 
 /* 积分与签到 */
 
 /* 市场概况（情绪卡内） */
 .home-market { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .home-market div { min-width: 0; padding: 10px; background: var(--panel); }
-.home-market span { display: block; color: var(--muted); font-size: 12px; }
-.home-market b { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; font-family: "Manrope", sans-serif; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.home-market span { display: block; color: var(--muted); font-size: var(--fs-2); }
+.home-market b { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; font-family: "Manrope", sans-serif; font-size: var(--fs-5); font-weight: 700; font-variant-numeric: tabular-nums; }
 .home-market em { font-style: normal; }
 .home-market i { color: var(--muted); font-style: normal; font-weight: 500; }
 
@@ -40,9 +40,9 @@
 .home-anomaly-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .home-anomaly-list li { min-width: 0; }
 .home-anomaly-list .home-preview-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px; background: var(--panel); }
-.home-anomaly-list b { font-size: 14px; font-weight: 600; }
-.home-anomaly-list strong { grid-row: span 2; align-self: center; font-family: "Manrope", sans-serif; font-size: 20px; font-weight: 700; }
-.home-anomaly-list small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.home-anomaly-list b { font-size: var(--fs-4); font-weight: 600; }
+.home-anomaly-list strong { grid-row: span 2; align-self: center; font-family: "Manrope", sans-serif; font-size: var(--fs-7); font-weight: 700; }
+.home-anomaly-list small { color: var(--muted); font-size: var(--fs-2); line-height: 1.5; }
 /* 首页「板块速览」小卡（2026-11-19）：一排两张，每张一个重点数字 */
 .home-minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
 .home-mini { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 14px; color: inherit; text-decoration: none; }
@@ -50,18 +50,18 @@
 .home-mini:hover { border-color: var(--ink); }
 .home-mini:active { opacity: .8; }
 .home-mini:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.home-mini-title { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.home-mini-title { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--muted); font-size: var(--fs-3); font-weight: 600; }
 .home-mini-title svg { width: 14px; height: 14px; flex: none; }
-.home-mini-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Manrope", sans-serif; font-size: 24px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.home-mini-value small { margin-left: 3px; color: var(--muted); font-family: "Noto Sans SC", sans-serif; font-size: 12px; font-weight: 500; }
+.home-mini-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Manrope", sans-serif; font-size: var(--fs-8); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.home-mini-value small { margin-left: 3px; color: var(--muted); font-family: "Noto Sans SC", sans-serif; font-size: var(--fs-2); font-weight: 500; }
 .home-mini-value i { margin: 0 4px; color: var(--muted); font-style: normal; font-weight: 400; }
 .home-mini-value em { font-style: normal; }
-.home-mini-value.is-text { font-family: "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 650; }
+.home-mini-value.is-text { font-family: "Noto Sans SC", sans-serif; font-size: var(--fs-6); font-weight: 600; }
 .home-mini-value.home-mini-neg { color: var(--negative, var(--price-down)); }
 .home-mini-value.home-mini-pos { color: var(--positive, var(--price-up)); }
-.home-mini-lock { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-family: "Noto Sans SC", sans-serif; font-size: 15px; font-weight: 600; }
+.home-mini-lock { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-family: "Noto Sans SC", sans-serif; font-size: var(--fs-4); font-weight: 600; }
 .home-mini-lock svg { width: 16px; height: 16px; }
-.home-mini-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.home-mini-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-2); }
 
 /* 涨停情绪：4 个数字免费；天梯未解锁时模糊占位 + 锁（10 积分 / 12 小时，与 /limitup 共用），解锁后按板高列出 */
 .home-limitup-body { position: relative; }
@@ -69,35 +69,35 @@
 .home-limitup-ladder { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .home-limitup-ladder li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); }
 .home-limitup-ladder li:first-child { border-top: 0; }
-.home-limitup-ladder b { font-size: 13px; font-weight: 600; text-align: right; }
-.home-limitup-ladder b small { display: block; color: var(--muted); font-family: "Manrope", sans-serif; font-size: 11px; font-weight: 500; }
-.home-limitup-ladder p { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 13px; line-height: 1.6; }
-.home-limitup-ladder p em { color: var(--muted); font-size: 12px; font-style: normal; }
+.home-limitup-ladder b { font-size: var(--fs-3); font-weight: 600; text-align: right; }
+.home-limitup-ladder b small { display: block; color: var(--muted); font-family: "Manrope", sans-serif; font-size: var(--fs-1); font-weight: 500; }
+.home-limitup-ladder p { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: var(--fs-3); line-height: 1.6; }
+.home-limitup-ladder p em { color: var(--muted); font-size: var(--fs-2); font-style: normal; }
 
 /* 积分卡里的「填写邀请码」（/shared/invite-entry.js）：盖住签到按钮，整行显示 */
 .invite-entry { display: grid; gap: 8px; }
 .invite-entry[hidden] { display: none; }
-.invite-entry-title { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.invite-entry-title em { color: #ff4015; font-style: normal; font-weight: 700; }
+.invite-entry-title { margin: 0; color: var(--muted); font-size: var(--fs-3); line-height: 1.5; }
+.invite-entry-title em { color: var(--price-up); font-style: normal; font-weight: 700; }
 .invite-entry-form { margin: 0; } /* 输入框：/shared/form.css 的 .se-bar */
-.invite-entry-error { margin: 0; color: #ff4015; font-size: 12px; line-height: 1.5; }
+.invite-entry-error { margin: 0; color: var(--price-up); font-size: var(--fs-2); line-height: 1.5; }
 .invite-entry-error[hidden] { display: none; }
-.invite-entry-skip { justify-self: start; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.invite-entry-skip { justify-self: start; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-2); cursor: pointer; }
 .invite-entry-skip:hover { color: var(--ink); }
 
 /* 资金曲线样式由 shared/fund-flow.css 统一提供。 */
 
 /* 首页热门分析保持单行，窄屏或长名称可横向滑动。 */
-.home-card .ta-latest { flex-wrap: nowrap; gap: 6px; min-width: 0; max-width: 100%; overflow-x: auto; white-space: nowrap; font-size: 12px; padding: 3px 2px; }
+.home-card .ta-latest { flex-wrap: nowrap; gap: 6px; min-width: 0; max-width: 100%; overflow-x: auto; white-space: nowrap; font-size: var(--fs-2); padding: 3px 2px; }
 .home-card .ta-latest .ta-stock-pill { flex: 0 0 auto; padding: 3px 6px; }
 
 /* 文章预览使用相同内容层，去掉列表页专用的分隔线和底部二次入口。 */
 .home-card.mr-home .mr-card { display: grid; gap: 10px; padding: 10px; border: 0; border-radius: 6px; color: var(--ink); text-decoration: none; }
 .home-card.mr-home .mr-card:hover { background: var(--panel); }
 .home-card.mr-home .mr-card:active { background: var(--panel); opacity: .8; }
-.home-card.mr-home .mr-card h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.6; }
-.home-card.mr-home .mr-card p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--muted); }
-.home-card.mr-home .mr-meta { font-size: 11px; line-height: 1.6; opacity: 1; color: var(--muted); }
+.home-card.mr-home .mr-card h3 { margin: 0; font-size: var(--fs-5); font-weight: 600; line-height: 1.6; }
+.home-card.mr-home .mr-card p { margin: 0; font-size: var(--fs-3); line-height: 1.8; color: var(--muted); }
+.home-card.mr-home .mr-meta { font-size: var(--fs-1); line-height: 1.6; opacity: 1; color: var(--muted); }
 .home-card.mr-home .mr-read { display: none; }
 @media (max-width:360px) { .home-card { padding: 16px 12px; gap: 12px; } }
 
@@ -139,26 +139,26 @@
   white-space: nowrap;
 }
 .home-linkage-theme-head { display: flex; align-items: baseline; gap: 8px; }
-.home-linkage-themes b { color: var(--ink); font-size: 13px; font-weight: 600; }
-.home-linkage-themes small, .home-linkage-stock-count { font-size: 11px; font-weight: 500; }
+.home-linkage-themes b { color: var(--ink); font-size: var(--fs-3); font-weight: 600; }
+.home-linkage-themes small, .home-linkage-stock-count { font-size: var(--fs-1); font-weight: 500; }
 .home-linkage-correlation, .home-linkage-stock-count { color: var(--muted); }
 .home-linkage-correlation strong { color: var(--ink); font-weight: 600; }
 .home-linkage-ticker [hidden] { display: none; }
 
 /* 每日预测（2026-11-27）：首页只放关注股的看涨／看跌预测；没有关注时引导添加 */
-.home-forecast-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.home-forecast-guide { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.6; }
+.home-forecast-note { margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
+.home-forecast-guide { margin: 0; color: var(--ink); font-size: var(--fs-4); line-height: 1.6; }
 .home-forecast-rows { display: grid; gap: 6px; }
 .home-forecast-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; background: var(--panel); border-radius: 6px; color: var(--ink); text-decoration: none; }
 a.home-forecast-row:hover { opacity: .85; }
-.home-forecast-dir { font-size: 13px; font-weight: 700; }
+.home-forecast-dir { font-size: var(--fs-3); font-weight: 700; }
 .home-forecast-dir.is-up { color: var(--price-up); }
 .home-forecast-dir.is-down { color: var(--price-down); }
-.home-forecast-row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
-.home-forecast-row small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.home-forecast-result { text-align: right; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.home-forecast-result strong { display: block; font-family: "Manrope", sans-serif; font-size: 16px; }
-.home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+.home-forecast-row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-4); font-weight: 600; }
+.home-forecast-row small { color: var(--muted); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
+.home-forecast-result { text-align: right; font-size: var(--fs-2); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.home-forecast-result strong { display: block; font-family: "Manrope", sans-serif; font-size: var(--fs-5); }
+.home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: var(--fs-3); font-weight: 600; text-decoration: none; }
 .home-forecast-action:hover { background: var(--panel); }
 @media (min-width: 768px) {
   .wide-home-grid > #home-forecast { grid-column: 1 / -1; order: 1; }

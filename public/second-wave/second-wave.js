@@ -95,7 +95,7 @@ export function bubbleSvg(list) {
     g += `<circle cx="${sx(shrinkOf(d))}" cy="${sy(d.resilience)}" r="${r}" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1.4" data-code="${esc(d.code)}"/>`;
   });
   list.slice(0, 8).forEach((d) => {
-    g += `<text x="${sx(shrinkOf(d)) + 9}" y="${sy(d.resilience) - 6}" fill="${colors.ink}" font-size="10">${esc(short(d.name))}</text>`;
+    g += `<text x="${sx(shrinkOf(d)) + 9}" y="${sy(d.resilience) - 6}" fill="${colors.ink}" font-size="11">${esc(short(d.name))}</text>`;
   });
   if (list.some((d) => d.resilience > yMax || d.resilience < yMin || shrinkOf(d) > xMax || shrinkOf(d) < xMin)) {
     g += text(W - pad.r, pad.t + 9, "坐标轴已裁剪，贴边点为超范围值", "end", 9);
@@ -181,8 +181,8 @@ function detailChart(d) {
   const py = (v) => H - pad.b - 18 - ((v - minC) / (maxC - minC || 1)) * (H - pad.t - pad.b - 30);
   g += `<polyline points="${s.map((x, i) => `${px(i)},${py(x.chg)}`).join(" ")}" fill="none" stroke="${colors.ink}" stroke-width="1.2" opacity=".75"/>`;
   g += `<line x1="${pad.l}" y1="${py(0)}" x2="${W - pad.r}" y2="${py(0)}" stroke="${colors.border}" stroke-dasharray="2 3"/>`;
-  g += `<text x="${pad.l}" y="${H - 5}" fill="${colors.muted}" font-size="9">${esc(s[0].d)}</text><text x="${W - pad.r}" y="${H - 5}" fill="${colors.muted}" font-size="9" text-anchor="end">${esc(s.at(-1).d)}</text>`;
-  g += `<text x="${W - pad.r}" y="${pad.t + 4}" fill="${colors.muted}" font-size="9" text-anchor="end">柱 = 成交额，线 = 涨跌幅，金色 = 峰值日</text>`;
+  g += `<text x="${pad.l}" y="${H - 5}" fill="${colors.muted}" font-size="11">${esc(s[0].d)}</text><text x="${W - pad.r}" y="${H - 5}" fill="${colors.muted}" font-size="11" text-anchor="end">${esc(s.at(-1).d)}</text>`;
+  g += `<text x="${W - pad.r}" y="${pad.t + 4}" fill="${colors.muted}" font-size="11" text-anchor="end">柱 = 成交额，线 = 涨跌幅，金色 = 峰值日</text>`;
   return `${g}</svg>`;
 }
 function detailMarkup(d) {
