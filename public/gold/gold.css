@@ -69,9 +69,6 @@
 .gd-scen td { font-family: "Manrope", sans-serif; font-weight: 600; }
 .gd-scen td small { display: block; font-size: var(--fs-1); font-weight: 500; }
 
-.gd-help summary { cursor: pointer; font-size: var(--fs-4); font-weight: 600; }
-.gd-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
-.gd-help b { color: var(--ink); font-weight: 600; }
 
 /* 导出图片（600px 宽） */
 .gd-export > .card + .card { margin-top: 8px; }

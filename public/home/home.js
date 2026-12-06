@@ -446,8 +446,8 @@ async function loadSecondWave() {
     show("#sw-home-started", stats.started); show("#sw-home-watch", stats.watch);
     renderAsof($("#sw-home-pill"), { at: payload.meta?.generatedAt, day: payload.meta?.tradeDate, closed: true }, { fallback: "—" });
     const top = (payload.top || []).slice(0, 3);
-    if (!top.length) { box.innerHTML = '<div class="empty">暂无符合条件的题材，后续有变化时显示。</div>'; return; }
-    box.innerHTML = `<ol class="home-anomaly-list">${top.map((item) => `<li><a class="home-preview-link" href="/secondwave" aria-label="查看${esc(item.name)}"><b>${esc(item.name)}</b><strong>${esc(Math.round(item.score))}</strong><small>${esc(item.band)} · 今日 ${pct(item.chg)} · 量能为高峰的 ${Math.round(item.water * 100)}%</small></a></li>`).join("")}</ol>`;
+    if (!top.length) { box.innerHTML = '<div class="empty">今天没有符合条件的题材。</div>'; return; }
+    box.innerHTML = `<ol class="home-anomaly-list">${top.map((item) => `<li><a class="home-preview-link" href="/secondwave" aria-label="查看${esc(item.name)}"><b>${esc(item.name)}</b><strong>${esc(Math.round(item.score))}</strong><small>${esc(item.band)}${item.launchDay > 1 ? ` 第 ${esc(item.launchDay)} 天` : ""} · 今日 ${pct(item.chg)} · 量能为高峰的 ${Math.round(item.water * 100)}%</small></a></li>`).join("")}</ol>`;
   } catch (error) {
     $("#sw-home-pill").textContent = "—";
     box.innerHTML = `<div class="empty">${esc(error.message || "暂时无法读取题材二波")}</div>`;

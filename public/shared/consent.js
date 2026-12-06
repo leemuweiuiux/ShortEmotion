@@ -43,6 +43,7 @@ body.has-se-primary-tabs .se-cookie{bottom:calc(76px + env(safe-area-inset-botto
     setCookie("se_consent", allowed ? "all" : "necessary", 31536000);
     if (!allowed) { setCookie("se_usage_visit", "", 0); setCookie("se_src", "", 0); }
     document.querySelector(".se-cookie")?.remove();
+    document.querySelector(".se-cookie-space")?.remove();
   };
   function cookieBanner() {
     if (getCookie("se_consent") || document.querySelector(".se-cookie")) return;
@@ -53,7 +54,12 @@ body.has-se-primary-tabs .se-cookie{bottom:calc(76px + env(safe-area-inset-botto
     bar.innerHTML = `<p>我们用 Cookie 保持登录，并做匿名的使用统计，不用于广告。<a href="/cookies">了解更多</a></p>
 <div class="se-actions"><button type="button" class="se-btn" data-v="no">仅必要</button><button type="button" class="se-btn primary" data-v="yes">同意</button></div>`;
     bar.addEventListener("click", (e) => { const v = e.target.closest("[data-v]")?.dataset.v; if (v) window.seSetAnalytics(v === "yes"); });
-    document.body.append(bar);
+    // 横幅固定在底部：页尾留出同样高度，最后一张卡片（例如「怎么看」）不会被挡住
+    const spacer = document.createElement("div");
+    spacer.className = "se-cookie-space";
+    spacer.setAttribute("aria-hidden", "true");
+    document.body.append(bar, spacer);
+    spacer.style.height = `${bar.offsetHeight + 16}px`;
   }
 
   // ── 2. 协议更新确认 ──

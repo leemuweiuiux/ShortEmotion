@@ -83,3 +83,52 @@ describe("题材二波形态", () => {
     expect(summarizeSecondWave({ meta: {}, stats: {}, indices: data.indices.map((x) => ({ ...x, series: [] })) }).top.map((x) => x.name)).toEqual(["c", "d", "a"]);
   });
 });
+
+describe("题材二波 2026-12-07 调整", () => {
+  const launched = () => {
+    const { amts, closes } = firstWaveThenDry();
+    amts[amts.length - 2] = 90; amts[amts.length - 1] = 95;
+    closes[closes.length - 2] = 120; closes[closes.length - 1] = 124;
+    return { amts, closes };
+  };
+
+  it("A：启动后第 2、3 天仍为已启动并注明天数；跌回启动前收盘价就移出", () => {
+    const { amts, closes } = launched();
+    // 启动日之后再加两个平淡的交易日
+    const days = weekdays("2026-11-23", 47);
+    const a = [...amts, 60, 50], c = [...closes, 123, 122];
+    const day3 = buildSecondWave({ benchmark: { ...benchmark, chg: 0, bars: bars(flat(10000, 47), days.map(() => 100), days) }, tradeDate: days.at(-1), indices: [{ name: "延续", code: "5.WI", bars: bars(a, c, days), snap: { chg: -0.8 } }] });
+    expect(day3.indices[0]).toMatchObject({ band: "已启动", launchDay: 3 });
+    expect(day3.indices[0].note).toContain("启动第 3 天");
+    const broken = [...closes, 123, 117]; // 跌破启动前一日收盘 118
+    const out = buildSecondWave({ benchmark: { ...benchmark, chg: 0, bars: bars(flat(10000, 47), days.map(() => 100), days) }, tradeDate: days.at(-1), indices: [{ name: "跌回", code: "6.WI", bars: bars(a, broken, days), snap: { chg: -4.1 } }] });
+    expect(out.indices[0].band).not.toBe("已启动");
+  });
+
+  it("B：启动当日涨幅须比大盘高 2 个百分点以上", () => {
+    const { amts, closes } = launched();
+    const strong = { ...benchmark, chg: 2.5 };
+    const data = buildSecondWave({ benchmark: strong, tradeDate: TRADE, indices: [{ name: "随大盘", code: "7.WI", bars: bars(amts, closes), snap: { chg: 3.3 } }] });
+    expect(data.indices[0].band).toBe("观察");
+    expect(data.indices[0].note).toContain("涨幅未明显跑赢大盘");
+  });
+
+  it("B：同一天已启动最多保留得分前 10 个", () => {
+    const { amts, closes } = launched();
+    const indices = Array.from({ length: 12 }, (_, k) => ({ name: `题材${k}`, code: `${10 + k}.WI`, bars: bars(amts, closes.map((v, i) => (i === closes.length - 1 ? v + k * 0.1 : v))), snap: { chg: 3.3 + k * 0.1 } }));
+    const data = buildSecondWave({ benchmark, tradeDate: TRADE, indices });
+    expect(data.stats.started).toBe(10);
+    expect(data.indices.filter((item) => item.note.includes("同日启动较多"))).toHaveLength(2);
+  });
+
+  it("C：大盘整体放量时，题材相对大盘明显缩量也算缩量到位", () => {
+    // 题材量能只降到高峰的 55%（不够绝对缩量），但大盘近 5 日比前 5 日放量 60%
+    const amts = CAL.map((_, i) => (i < 20 ? 20 : i < 26 ? 100 : 55));
+    const closes = CAL.map((_, i) => (i < 20 ? 100 : i < 26 ? 100 + (i - 19) * 3 : 118));
+    const surge = { ...benchmark, bars: bars(CAL.map((_, i) => (i < CAL.length - 5 ? 10000 : 16000)), CAL.map((_, i) => 100 - i * 0.2)) };
+    const calm = buildSecondWave({ benchmark, tradeDate: TRADE, indices: [{ name: "相对缩量", code: "30.WI", bars: bars(amts, closes), snap: { chg: 0.1, mainNet: 1 } }] });
+    const hot = buildSecondWave({ benchmark: surge, tradeDate: TRADE, indices: [{ name: "相对缩量", code: "30.WI", bars: bars(amts, closes), snap: { chg: 0.1, mainNet: 1 } }] });
+    expect(calm.indices[0].band).not.toBe("待确认");
+    expect(hot.indices[0].band).toBe("待确认");
+  });
+});
