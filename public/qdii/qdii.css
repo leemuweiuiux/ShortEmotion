@@ -6,21 +6,21 @@
 .qdii-page .loading { text-align: left; padding: 8px 0; }
 .qdii-event { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .qdii-event-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
-.qdii-event-date { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.qdii-event b { font-family: "Manrope", sans-serif; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qdii-event-date { color: var(--muted); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
+.qdii-event b { font-family: "Manrope", sans-serif; font-size: var(--fs-4); font-weight: 700; font-variant-numeric: tabular-nums; }
 .qdii-event-result { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .qdii-event-result b { min-width: 52px; text-align: right; }
 .qdii-event-result .pill { min-width: 48px; text-align: center; }
-.qdii-more { justify-self: start; min-height: 32px; margin-top: 4px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.qdii-more { justify-self: start; min-height: 32px; margin-top: 4px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
 .qdii-method summary { cursor: pointer; }
-.qdii-method ul { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.qdii-method ul { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: var(--fs-3); line-height: 1.7; }
 .qdii-share-wrap { position: relative; flex: none; }
 .qdii-share-wrap .export-menu { top: calc(100% + 8px); right: 0; }
 /* 导出：卡片之间留白，长图里的历次调整不显示链接 */
 .qdii-export .qdii-export-card { display: grid; gap: 10px; margin-top: 10px; }
 .qdii-export .qdii-export-single { grid-template-columns: minmax(0, 1fr); }
 
-.qdii-notice-name { font-size: 13px; font-weight: 600; }
+.qdii-notice-name { font-size: var(--fs-3); font-weight: 600; }
 .qdii-event-result .qdii-link { min-width: 28px; }
 #qdii-notices .qdii-event-result .pill { min-width: 0; }
 /* 导出小卡：当前温度大字 */
@@ -28,9 +28,9 @@
 .qdii-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .qdii-hero-main, .qdii-hero-age { display: grid; gap: 2px; }
 .qdii-hero-age { text-align: right; }
-.qdii-hero small, .qdii-hero span { color: var(--muted); font-size: 13px; }
-.qdii-hero-main b { color: var(--level); font-size: 40px; font-weight: 800; line-height: 1.15; }
-.qdii-hero-age b { font-family: "Manrope", sans-serif; font-size: 34px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.qdii-hero-since { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; font-size: 14px; }
-.qdii-hero-since small { color: var(--muted); font-size: 13px; }
-.qdii-hero-since b { font-family: "Manrope", sans-serif; font-size: 18px; font-variant-numeric: tabular-nums; }
+.qdii-hero small, .qdii-hero span { color: var(--muted); font-size: var(--fs-3); }
+.qdii-hero-main b { color: var(--level); font-size: var(--fs-display); font-weight: 700; line-height: 1.15; }
+.qdii-hero-age b { font-family: "Manrope", sans-serif; font-size: var(--fs-9); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.qdii-hero-since { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; font-size: var(--fs-4); }
+.qdii-hero-since small { color: var(--muted); font-size: var(--fs-3); }
+.qdii-hero-since b { font-family: "Manrope", sans-serif; font-size: var(--fs-6); font-variant-numeric: tabular-nums; }

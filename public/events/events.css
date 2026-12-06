@@ -9,8 +9,8 @@
 .ev-tab:hover { border-color: var(--ink); color: var(--ink); }
 .ev-stock-name[data-stock-code] { cursor: pointer; }
 .ev-stock-name[data-stock-code]:hover { text-decoration: underline; }
-.ev-help summary { cursor: pointer; font-size: 14px; font-weight: 600; }
-.ev-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ev-help summary { cursor: pointer; font-size: var(--fs-4); font-weight: 600; }
+.ev-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
 .ev-help b { color: var(--ink); font-weight: 600; }
 /* 导出图片（600px 宽）：面板全部展开 */
 .ev-export > .card + .card { margin-top: 8px; }
@@ -21,23 +21,23 @@
 /* ── 事件看板专属 ── */
     .ev-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .ev-metric { min-width: 0; padding: 12px; background: var(--surface); border: 1px solid var(--border); }
-    .ev-metric > span { display: block; color: var(--muted); font-size: 12px; }
+    .ev-metric > span { display: block; color: var(--muted); font-size: var(--fs-2); }
     .ev-metric > strong {
       display: block; margin: 6px 0 4px;
-      font-family: "Manrope", sans-serif; font-size: 20px; font-weight: 700; line-height: 1.2;
+      font-family: "Manrope", sans-serif; font-size: var(--fs-7); font-weight: 700; line-height: 1.2;
     }
-    .ev-metric > small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .ev-metric > small { display: block; color: var(--muted); font-size: var(--fs-2); line-height: 1.4; }
 
     /* 事件卡：进程轴为主视觉 */
     .ev-list { display: grid; gap: 22px; }
     .ev-group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
-    .ev-group-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+    .ev-group-head h2 { margin: 0; font-size: var(--fs-6); font-weight: 700; letter-spacing: .2px; }
     .ev-group-count {
       display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid var(--ink);
-      color: var(--ink); font-family: "Manrope", sans-serif; font-size: 12px; font-weight: 700;
+      color: var(--ink); font-family: "Manrope", sans-serif; font-size: var(--fs-2); font-weight: 700;
       vertical-align: 2px;
     }
-    .ev-group-head p { margin: 0; color: var(--muted); font-size: 12px; }
+    .ev-group-head p { margin: 0; color: var(--muted); font-size: var(--fs-2); }
     .ev-group-list { display: grid; gap: 12px; }
     .ev-card {
       padding: 14px; background: var(--surface); border: 1px solid var(--border);
@@ -45,21 +45,21 @@
     }
     .ev-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .ev-card-title { min-width: 0; }
-    .ev-card-title h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
-    .ev-card-title .ev-sub { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .ev-card-title h3 { margin: 0; font-size: var(--fs-4); font-weight: 600; line-height: 1.4; }
+    .ev-card-title .ev-sub { margin-top: 3px; color: var(--muted); font-size: var(--fs-2); line-height: 1.5; }
     .ev-type {
       display: inline-block; margin-right: 6px; padding: 1px 6px;
       border: 1px solid var(--ev-color, var(--border)); color: var(--ev-color, var(--muted));
-      font-size: 11px; font-weight: 600; vertical-align: 1px;
+      font-size: var(--fs-1); font-weight: 600; vertical-align: 1px;
     }
     .ev-badges { flex: none; display: flex; align-items: center; gap: 6px; }
     .ev-distance {
       padding: 2px 7px; border: 1px solid var(--border); color: var(--muted);
-      font-family: "Manrope", sans-serif; font-size: 11px; font-weight: 600; white-space: nowrap;
+      font-family: "Manrope", sans-serif; font-size: var(--fs-1); font-weight: 600; white-space: nowrap;
     }
     .ev-phase-badge {
       flex: none; padding: 3px 9px; border: 1px solid var(--ink);
-      font-size: 12px; font-weight: 600; white-space: nowrap;
+      font-size: var(--fs-2); font-weight: 600; white-space: nowrap;
     }
 
     /* 进程轴：四段横向，当前段实心 */
@@ -79,16 +79,16 @@
     .ev-node.done::after { background: var(--ink); border-color: var(--ink); }
     .ev-node.current::before { background: var(--ink); }
     .ev-node.current::after { background: var(--price-up); border-color: var(--price-up); box-shadow: 0 0 0 3px color-mix(in srgb, var(--price-up) 22%, transparent); }
-    .ev-node-label { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .ev-node-label { font-size: var(--fs-1); color: var(--muted); line-height: 1.3; }
     .ev-node.current .ev-node-label { color: var(--ink); font-weight: 600; }
     .ev-node.done .ev-node-label { color: var(--ink); }
 
     /* 指标行：行情 / 估值 / 阶段理由 */
     .ev-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .ev-fact { padding: 8px 10px; background: var(--panel); }
-    .ev-fact > span { display: block; color: var(--muted); font-size: 11px; }
-    .ev-fact > b { display: block; margin-top: 3px; font-family: "Manrope", sans-serif; font-size: 15px; font-weight: 700; }
-    .ev-fact > small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .ev-fact > span { display: block; color: var(--muted); font-size: var(--fs-1); }
+    .ev-fact > b { display: block; margin-top: 3px; font-family: "Manrope", sans-serif; font-size: var(--fs-4); font-weight: 700; }
+    .ev-fact > small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-1); line-height: 1.4; }
     .ev-fact .up { color: var(--price-up); }
     .ev-fact .down { color: var(--price-down); }
 
@@ -99,17 +99,17 @@
     .ev-val-bubble { color: var(--price-down); }
     .ev-val-unknown { color: var(--muted); }
 
-    .ev-reason { margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--border); background: var(--panel); color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .ev-reason { margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--border); background: var(--panel); color: var(--muted); font-size: var(--fs-2); line-height: 1.55; }
     .ev-reason b { color: var(--ink); font-weight: 600; }
 
     /* 详情区（三个入口直接展示在卡面上，默认常驻） */
     .ev-detail { margin-top: 0; }
-    .ev-detail-title { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .ev-detail-title { color: var(--muted); font-size: var(--fs-2); margin-bottom: 8px; }
     /* 三个入口与卡片同级，直接展示在卡面上 */
     .ev-tabs { display: flex; gap: 8px; margin: 12px 0 0; }
     .ev-tab {
       padding: 5px 12px; border: 1px solid var(--border); background: var(--panel);
-      color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.5;
+      color: var(--muted); font-family: inherit; font-size: var(--fs-2); line-height: 1.5;
       cursor: pointer;
     }
     .ev-tab.is-active { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
@@ -119,8 +119,8 @@
     .ev-chain { display: grid; gap: 10px; }
     .ev-link { padding: 10px 11px; background: var(--panel); }
     .ev-link-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .ev-link-name { font-size: 13px; font-weight: 600; }
-    .ev-link-pct { flex: none; font-family: "Manrope", sans-serif; font-size: 12px; font-weight: 700; }
+    .ev-link-name { font-size: var(--fs-3); font-weight: 600; }
+    .ev-link-pct { flex: none; font-family: "Manrope", sans-serif; font-size: var(--fs-2); font-weight: 700; }
     .ev-link-pct-empty { color: var(--muted); font-weight: 500; }
 
     /* 温度计：0-100 进度条，衡量环节/变量走到哪一步 */
@@ -135,57 +135,57 @@
     .ev-chain-vars { display: grid; gap: 7px; margin-top: 8px; }
     .ev-var { padding: 7px 9px; background: var(--surface); border: 1px solid var(--border); }
     .ev-var-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 5px; }
-    .ev-var-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }
-    .ev-var-status { flex: none; padding: 0 5px; border: 1px solid var(--border); color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .ev-var-name { flex: 1; min-width: 0; font-size: var(--fs-2); font-weight: 600; }
+    .ev-var-status { flex: none; padding: 0 5px; border: 1px solid var(--border); color: var(--muted); font-size: var(--fs-1); line-height: 1.6; }
     .ev-status-hot { border-color: var(--price-up); color: var(--price-up); }
     .ev-status-warm { border-color: var(--warn); color: var(--warn); }
     .ev-status-cold { color: var(--muted); }
     .ev-status-pending { color: var(--muted); }
-    .ev-var-pct { flex: none; font-family: "Manrope", sans-serif; font-size: 11px; font-weight: 700; }
+    .ev-var-pct { flex: none; font-family: "Manrope", sans-serif; font-size: var(--fs-1); font-weight: 700; }
     .ev-var-pct-empty { color: var(--muted); font-weight: 500; }
-    .ev-var-what { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.55; }
-    .ev-var-dir { margin-top: 2px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .ev-var-what { margin-top: 5px; color: var(--muted); font-size: var(--fs-1); line-height: 1.55; }
+    .ev-var-dir { margin-top: 2px; color: var(--muted); font-size: var(--fs-1); line-height: 1.5; }
 
     /* 高相关个股 */
     .ev-stocks { margin-bottom: 14px; }
-    .ev-stock-method { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .ev-stock-method { display: block; margin-top: 3px; color: var(--muted); font-size: var(--fs-1); line-height: 1.5; }
     .ev-stock-scroll { overflow-x: auto; }
-    .ev-stock-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ev-stock-table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
     .ev-stock-table th {
       padding: 5px 6px; border-bottom: 1px solid var(--border); color: var(--muted);
-      font-size: 11px; font-weight: 500; text-align: left; white-space: nowrap;
+      font-size: var(--fs-1); font-weight: 500; text-align: left; white-space: nowrap;
     }
     .ev-stock-table td { padding: 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     .ev-stock-table td.num { font-family: "Manrope", sans-serif; text-align: right; }
     .ev-stock-table .up { color: var(--price-up); }
     .ev-stock-table .down { color: var(--price-down); }
     .ev-stock-name { font-weight: 600; }
-    .ev-stock-code { display: block; margin-top: 1px; color: var(--muted); font-family: "Manrope", sans-serif; font-size: 10px; font-weight: 500; }
-    .ev-role { padding: 1px 5px; border: 1px solid var(--border); color: var(--muted); font-size: 10px; }
+    .ev-stock-code { display: block; margin-top: 1px; color: var(--muted); font-family: "Manrope", sans-serif; font-size: var(--fs-1); font-weight: 500; }
+    .ev-role { padding: 1px 5px; border: 1px solid var(--border); color: var(--muted); font-size: var(--fs-1); }
     .ev-role-leader { border-color: var(--price-up); color: var(--price-up); }
     .ev-role-core { border-color: var(--ink); color: var(--ink); }
     .ev-role-elastic { border-color: var(--warn); color: var(--warn); }
-    .ev-stock-empty { padding: 10px; background: var(--panel); color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .ev-stock-note { margin-top: 5px; color: var(--warn); font-size: 11px; }
+    .ev-stock-empty { padding: 10px; background: var(--panel); color: var(--muted); font-size: var(--fs-2); line-height: 1.55; }
+    .ev-stock-note { margin-top: 5px; color: var(--warn); font-size: var(--fs-1); }
     .ev-watch { margin-top: 12px; }
     .ev-watch-list { display: grid; gap: 8px; margin-top: 6px; }
-    .ev-watch-item { display: flex; gap: 7px; font-size: 12px; line-height: 1.5; }
+    .ev-watch-item { display: flex; gap: 7px; font-size: var(--fs-2); line-height: 1.5; }
     .ev-watch-item i { flex: none; color: var(--muted); font-style: normal; font-family: "Manrope", sans-serif; }
     .ev-watch-body { flex: 1; min-width: 0; }
     .ev-watch-name { font-weight: 600; }
-    .ev-watch-metric { margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.55; }
-    .ev-watch-current { margin-top: 2px; color: var(--warn); font-size: 11px; }
+    .ev-watch-metric { margin-top: 2px; color: var(--muted); font-size: var(--fs-1); line-height: 1.55; }
+    .ev-watch-current { margin-top: 2px; color: var(--warn); font-size: var(--fs-1); }
 
     /* 新闻证据 */
     .ev-news { margin-bottom: 12px; }
     .ev-news-item {
       padding: 7px 10px; margin-bottom: 6px; background: var(--panel);
       border-left: 2px solid var(--ev-color, var(--border));
-      font-size: 12px; line-height: 1.6;
+      font-size: var(--fs-2); line-height: 1.6;
     }
 
-    .ev-empty { padding: 22px 0; color: var(--muted); font-size: 13px; text-align: center; }
-    .ev-warn { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--warn); color: var(--warn); font-size: 12px; line-height: 1.55; }
+    .ev-empty { padding: 22px 0; color: var(--muted); font-size: var(--fs-3); text-align: center; }
+    .ev-warn { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--warn); color: var(--warn); font-size: var(--fs-2); line-height: 1.55; }
     @media (max-width: 520px) {
       .ev-summary { grid-template-columns: repeat(2, 1fr); }
       .ev-facts { grid-template-columns: 1fr; }

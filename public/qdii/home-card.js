@@ -1,7 +1,7 @@
 // 首页「美股 QDII 温度计」模块（在全球联动下方）：温度状态 + 最新三则公告（最新在最左），不可交互；点「查看更多」进 /qdiitrend。
 // 主站与 Exp 显示（Demo 子网域 /qdii* 由 middleware 返回 404）。
 import { whenNearViewport } from "/shared/viewport-load.js?v=1";
-import { latestCards, loadQdiiSnapshot, thermoMarkup } from "/qdii/board.js?v=16";
+import { latestCards, loadQdiiSnapshot, thermoMarkup } from "/qdii/board.js?v=17";
 import { renderAsof } from "/shared/local-time.js?v=2";
 
 const block = document.getElementById("qdii-card");
