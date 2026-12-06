@@ -123,7 +123,7 @@
       <section id="themes" class="section">
         <article class="card anomaly-panel">
           <div class="card-head"><h2 id="anomaly-title" class="card-title">当日题材异动</h2><span id="anomaly-unlock" class="pill" hidden></span></div>
-          <p id="anomaly-desc" class="card-desc">相似分支先归并为父题材，再按涨停、批量拉升与消息催化筛选高价值方向。</p>
+          <p id="anomaly-desc" class="card-desc">按涨停、批量拉升和消息催化筛出的题材方向。</p>
           <div id="anomaly-summary" class="anomaly-summary"><span class="ds-await"></span></div>
           <div class="anomaly-toolbar" role="group" aria-label="异动类型筛选">
             <button class="anomaly-filter active" data-anomaly-filter="all" type="button">全部</button>
@@ -148,23 +148,23 @@
 
       <section id="timeline" class="section">
         <article class="card timeline-panel">
-          <div class="card-head"><h2 id="timeline-title" class="card-title">盘中情绪路径</h2><span id="history-count" class="pill">0 个快照</span></div>
+          <div class="card-head"><h2 id="timeline-title" class="card-title">盘中情绪路径</h2><span id="history-count" class="pill ds-await"></span></div>
           <div class="segmented" role="group" aria-label="情绪路径模式">
             <button class="timeline-toggle active" data-timeline-mode="intraday" aria-pressed="true" type="button">盘中</button>
             <button class="timeline-toggle" data-timeline-mode="daily" aria-pressed="false" type="button">每日</button>
           </div>
-          <div id="timeline-chart" class="timeline-chart"><div class="empty">交易时段定时沉淀情绪快照。</div></div>
+          <div id="timeline-chart" class="timeline-chart"><div class="empty">开盘后显示今日情绪走势。</div></div>
         </article>
       </section>
 
       <footer class="legal">
-        <p>仅用于研究与情绪观察，不构成投资建议；请以“行情时间”判断数据新鲜度。</p>
+        <p>仅用于研究与情绪观察，不构成投资建议。</p>
       </footer>
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/short-emotion/app.js?v=63"></script>
+  <script type="module" src="/short-emotion/app.js?v=64"></script>
 
 
   <script type="module" src="/shared/nav-points.js?v=2"></script>

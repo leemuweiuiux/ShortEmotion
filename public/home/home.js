@@ -3,7 +3,7 @@ import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
 import {whenNearViewport} from '/shared/viewport-load.js?v=1';
 import { requestJSON, readPoints, rememberSnapshot } from '/shared/request.js?v=1';
-import {etfOverviewMarkup} from '/shared/etf-overview.js?v=1';
+import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
 import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import { renderAsof } from "/shared/local-time.js?v=2";
@@ -19,7 +19,7 @@ import { updateNavPoints } from "/shared/nav-points.js?v=2";
 //   6. 涨停情绪：涨停、跌停、最高板、晋级率 4 个数字免费；涨停天梯须解锁（−10 积分，12 小时，与 /limitup 整页共用），
 //      解锁后按板高列出个股。与题材异动的解锁分开计算。
 import { $, toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=4";
-import { mountFundFlow } from "/shared/fund-flow.js?v=10";
+import { mountFundFlow } from "/shared/fund-flow.js?v=11";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
 
 initAccountMenu();
@@ -237,8 +237,8 @@ function renderLimitUpMetrics() {
   $("#limitup-up").textContent = count(metrics.limitUpCount);
   $("#limitup-down").textContent = count(metrics.limitDownCount);
   const pending = limitupData?.pending || {};
-  $("#limitup-max").textContent = pending.ladder ? "待补齐" : Number(metrics.maxStreak) > 0 ? streakText(metrics.maxStreak) : "—";
-  $("#limitup-promo").textContent = pending.relay ? "待补齐"
+  $("#limitup-max").textContent = pending.ladder ? "稍后更新" : Number(metrics.maxStreak) > 0 ? streakText(metrics.maxStreak) : "—";
+  $("#limitup-promo").textContent = pending.relay ? "稍后更新"
     : Number.isFinite(Number(metrics.promotionRate)) && metrics.promotionRate !== null
       ? `${Math.round(metrics.promotionRate * 100)}%`
       : "—";
@@ -272,7 +272,7 @@ function renderLimitUpUnlocked() {
   if (!ladder.length) {
     const detail = limitupData.pending?.detail;
     limitupBody.innerHTML = limitupData.pending?.ladder
-      ? `<div class="empty">涨停明细待补齐${detail ? `（已取得 ${esc(detail.returned)}/${esc(detail.total)} 家）` : ""}，天梯暂不展示。</div>`
+      ? `<div class="empty">涨停天梯稍后更新。</div>`
       : '<div class="empty">暂无涨停天梯，交易时段更新后显示。</div>';
     return;
   }
@@ -477,7 +477,7 @@ async function loadGold() {
     const md = (day) => String(day || "").slice(5);
     $("#gold-home-note").textContent = f
       ? `${f.direction || ""} · 目标 ${num(f.mean, 0)}（${md(f.targetDate)} 到期）· 当前${f.inRange ? "在" : "不在"}预期范围内`
-      : src ? `${src.direction || ""} · 下一期预测尚未生成` : "预测模型尚未就绪";
+      : src ? `${src.direction || ""} · 下一期预测稍后发布` : "本期预测稍后发布";
   } catch (error) {
     $("#gold-home-pill").textContent = "—";
     $("#gold-home-note").textContent = error.message || "暂时无法读取金价";

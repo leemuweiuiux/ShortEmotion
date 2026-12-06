@@ -156,7 +156,7 @@ export function mountFundFlow(root, { compact = false, initialCode = '', onSelec
   let selected = initialCode ? [initialCode] : [];
   let focusCode = '';
   let mode = 'cum'; // 多日默认看累计（2026-10-24 与产品确认），可切换每日
-  root.innerHTML = `${compact ? '' : `<div class="ff-controls"><div class="ff-segment" role="group" aria-label="资金周期">${[['today', '今天'], ['5', '5日'], ['20', '20日']].map(([v, label]) => `<button type="button" data-period="${v}" aria-pressed="${v === period}">${label}</button>`).join('')}</div><div class="ff-segment" role="group" aria-label="资金指标"><button type="button" data-metric="amount" aria-pressed="true">金额</button><button type="button" data-metric="pct" aria-pressed="false">占比</button></div><div class="ff-segment ff-mode" role="group" aria-label="多日口径" hidden><button type="button" data-mode="cum" aria-pressed="true">累计</button><button type="button" data-mode="daily" aria-pressed="false">每日</button></div></div>`}
+  root.innerHTML = `${compact ? '' : `<div class="ff-controls"><div class="ff-segment" role="group" aria-label="资金周期">${[['today', '今天'], ['5', '5日'], ['20', '20日']].map(([v, label]) => `<button type="button" data-period="${v}" aria-pressed="${v === period}">${label}</button>`).join('')}</div><div class="ff-segment" role="group" aria-label="资金指标"><button type="button" data-metric="amount" aria-pressed="true">金额</button><button type="button" data-metric="pct" aria-pressed="false">占比</button></div><div class="ff-segment ff-mode" role="group" aria-label="多日显示方式" hidden><button type="button" data-mode="cum" aria-pressed="true">累计</button><button type="button" data-mode="daily" aria-pressed="false">每日</button></div></div>`}
     <p class="ff-caption"></p><div class="ff-chart" aria-live="polite"><p class="empty">读取资金数据中…</p></div><div class="ff-tip" role="status"></div><div class="ff-legend"></div>${compact ? '' : '<details class="ff-picker"><summary>选择板块</summary><div class="ff-options"></div><button class="ff-reset" type="button">恢复默认</button></details>'}<p class="ff-note"></p>`;
   const host = root.querySelector('.ff-chart');
   // 当前视图（页面与导出共用同一份计算，导出看到的就是页面上的选线、周期、指标与聚焦）。
@@ -171,7 +171,7 @@ export function mountFundFlow(root, { compact = false, initialCode = '', onSelec
     const what = period === 'today' ? '盘中累计主力净流入' : `近${period}个交易日 · ${cumulative ? '累计' : '每日'}主力净流入`;
     const caption = `${what}${metric === 'pct' ? (cumulative ? ' / 累计成交额' : ' / 对应成交额') : ''} · 单位：${metric === 'amount' ? '亿元' : '%'}${end ? ` · ${date}${period === 'today' ? ` ${end}` : ''}` : ''}`;
     const incomplete = ranked.filter((line) => keys.some((key) => !line.points.some((p) => p.date === key && valid(p[metric === 'pct' && cumulative ? 'amount' : metric]))));
-    const note = period === 'today' ? '' : `按区间净流入强弱选线；${cumulative ? '从区间第一天起累计，右端标签为区间合计。' : '右端标签为最后一日数值。'}${data?.history?.status === 'pending' ? (data.history.asOf ? '新一期历史数据补齐中，暂展示上一完整版本。' : '历史日数据补齐中。') : data?.history?.status === 'partial' && data.history.pendingBoards ? `${data.history.pendingBoards}个板块历史数据补齐中，暂不显示。` : ''}${keys.length < Number(period) ? `当前仅有${keys.length}个交易日记录。` : ''}${incomplete.length ? `${incomplete.length}个板块历史数据未完整，缺失日期保留断点，等待补齐。` : ''}`;
+    const note = period === 'today' ? '' : `按区间净流入强弱选线；${cumulative ? '从区间第一天起累计，右端标签为区间合计。' : '右端标签为最后一日数值。'}${data?.history?.status === 'pending' ? (data.history.asOf ? '最新历史数据更新中，先显示上一版。' : '历史数据更新中。') : data?.history?.status === 'partial' && data.history.pendingBoards ? `${data.history.pendingBoards}个板块历史数据更新中，暂不显示。` : ''}${keys.length < Number(period) ? `当前仅有${keys.length}个交易日记录。` : ''}${incomplete.length ? `${incomplete.length}个板块部分日期暂缺。` : ''}`;
     const hasValues = chosen.some((line) => line.points.some((p) => valid(p[metric])));
     return { source, lines, keys, chosen, caption, note, hasValues, date, end, cumulative };
   }
@@ -190,7 +190,7 @@ export function mountFundFlow(root, { compact = false, initialCode = '', onSelec
     if (options) options.innerHTML = lines.map((line) => `<label><input type="checkbox" value="${esc(line.code)}" ${selected.includes(line.code) ? 'checked' : ''}>${esc(line.name)}</label>`).join('');
     if (!hasValues) {
       if (!data) { host.innerHTML = '<div class="ds-skel ds-skel-chart" role="status" aria-label="加载中"><i></i><i></i></div>'; return; }
-      host.innerHTML = `<p class="empty">${!lines.length ? (period !== 'today' && data?.history ? '历史数据补齐中，完成后显示。' : '暂无该周期资金数据，交易时段更新后显示。') : metric === 'pct' ? '所选板块暂无占比数据，可切换金额或恢复默认。' : '所选板块暂无有效数据，可恢复默认。'}</p>`;
+      host.innerHTML = `<p class="empty">${!lines.length ? (period !== 'today' && data?.history ? '历史数据更新中，稍后显示。' : '暂无资金数据，开盘后更新。') : metric === 'pct' ? '所选板块暂无占比数据，可切换金额或恢复默认。' : '所选板块暂无有效数据，可恢复默认。'}</p>`;
       return;
     }
     const width = Math.max(280, host.clientWidth || 560);

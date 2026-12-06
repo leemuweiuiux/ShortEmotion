@@ -4,6 +4,6 @@ export function etfOverviewMarkup(data){
  const t=data.total,last=t.points.find(p=>p.date===data.date)?.amount;
  const labels={day:'较昨日',week:'较近一周',month:'较近一月'};
  return `<div class="ef-overview-grid"><div class="ef-stat"><span>当日净流入</span><strong class="${etfColor(last)}">${etfNumber(last)}</strong><small>${t.fundCount} 只 ETF · 亿元</small></div>${Object.entries(labels).map(([key,label])=>{const c=t.comparison[key],value=c?.state==='missing'?'—':c.pct!=null?`${etfNumber(c.pct,1)}%`:`${etfNumber(c.delta)} 亿`;
- const note=c?.state==='missing'?'当前数据缺失':c.covered<c.expected?`有效样本 ${c.covered}/${c.expected} 只`:`基准 ${etfNumber(c.baseline)} 亿`;
+ const note=c?.state==='missing'?'当前数据缺失':c.covered<c.expected?'部分 ETF 尚未更新':`基准 ${etfNumber(c.baseline)} 亿`;
  return `<div class="ef-stat"><span>${label}</span><strong class="${etfColor(c?.delta)}">${value}</strong><small>${note}</small></div>`;}).join('')}</div>`;
 }

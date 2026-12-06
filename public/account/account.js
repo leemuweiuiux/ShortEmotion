@@ -3,7 +3,7 @@
 // 外观、积分流水、用户协议、隐私政策、退出登录在右上角的设置 /account/settings。
 import { $, setText, toast, readProfile, readPoints } from "/account/common.js?v=11";
 import { mountInviteEntry } from "/shared/invite-entry.js?v=4";
-import { cardHtml } from "/kandian/data.js?v=4";
+import { cardHtml } from "/kandian/data.js?v=5";
 import { initLikes } from "/shared/like.js";
 
 const signinButton = $("#signin");

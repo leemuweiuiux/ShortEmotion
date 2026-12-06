@@ -14,7 +14,7 @@ it('downloads nothing until export, then shares one script load across clicks',a
  expect(await a).toBe(dom.htmlToImage);expect(await loadImageExporter()).toBe(dom.htmlToImage);
 });
 it('removes a failed script so a later export can retry',async()=>{
- const first=loadImageExporter();const rejected=expect(first).rejects.toThrow('加载失败');
+ const first=loadImageExporter();const rejected=expect(first).rejects.toThrow('图片生成失败');
  dom.document.querySelector('script').onerror();await rejected;
  const second=loadImageExporter();dom.htmlToImage={toCanvas:vi.fn()};dom.document.querySelector('script').onload();
  expect(await second).toBe(dom.htmlToImage);

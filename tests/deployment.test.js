@@ -1,5 +1,5 @@
 // 独立部署的配置检查：网址路由（vercel.json）、数据任务（GitHub Actions）、仓库名。
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(__dirname, "..");
@@ -362,5 +362,32 @@ describe("设计 Demo 子网域 demo.lfjmwl.com", () => {
       expect(study1).toContain(rule);
       expect(html).toContain(rule);
     }
+  });
+});
+
+describe("面向用户的文案", () => {
+  // 页面、提示与导出图片里不出现工程用语；加载中用骨架，不写「读取中」。法律文件与 MCP 文档除外。
+  const skip = /\/(demo|admin|terms|privacy|cookies|refund|ai)\/|hant-map\.js|vendor\//;
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = resolve(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/\.(html|js)$/.test(name) && !skip.test(full.replaceAll("\\", "/"))) files.push(full);
+    }
+  };
+  walk(resolve(root, "public"));
+  const userText = (source) => source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/(^|\s)\/\/.*$/gm, "$1");
+  it("不出现快照、口径、样本、补齐、组件、读取中等用语", () => {
+    const banned = /快照|口径|样本|补齐|沉淀|取数|置信度|导出组件|读取中|正在读取|正在加载/;
+    const hits = files.flatMap((file) => {
+      const text = userText(readFileSync(file, "utf8"));
+      return [...text.matchAll(/(["'`>])([^"'`<\n]*[一-鿿][^"'`<\n]*)/g)]
+        .map((m) => m[2]).filter((s) => banned.test(s)).map((s) => `${file.split("/public/")[1]}: ${s.slice(0, 60)}`);
+    });
+    expect(hits).toEqual([]);
   });
 });

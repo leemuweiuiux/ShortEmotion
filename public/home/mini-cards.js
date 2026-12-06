@@ -2,8 +2,8 @@
 // 只读现有数据（与题材页、资金页同一批接口），不调用 Wind；小卡不放解锁按钮，需积分的内容只显示「解锁查看」。
 import { requestJSON } from "/shared/request.js?v=1";
 import { etfflowRequest } from "/shared/etfflow-access.js?v=1";
-import { etfNumber } from "/shared/etf-overview.js?v=1";
-import { flowDataset, selectFlowLines } from "/shared/fund-flow.js?v=10";
+import { etfNumber } from "/shared/etf-overview.js?v=2";
+import { flowDataset, selectFlowLines } from "/shared/fund-flow.js?v=11";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
 
 const $ = (id) => document.getElementById(id);
@@ -97,7 +97,7 @@ async function loadQdii() {
   if (!card || !["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(location.hostname)) return;
   card.hidden = false;
   try {
-    const { loadQdiiSnapshot, signalOf } = await import("/qdii/board.js?v=15");
+    const { loadQdiiSnapshot, signalOf } = await import("/qdii/board.js?v=16");
     const snapshot = await loadQdiiSnapshot();
     const current = signalOf(snapshot, snapshot.now.state);
     const tone = ["overheat", "warm"].includes(snapshot.now.state) ? "home-mini-neg" : ["layout", "enter"].includes(snapshot.now.state) ? "home-mini-pos" : "";

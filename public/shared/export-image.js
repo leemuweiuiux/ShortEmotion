@@ -61,7 +61,7 @@ function exportBackground() {
 
 /** 把一组节点排进屏幕外的导出容器，截成 PNG。 */
 export async function renderImage(nodes, { extraClass = "", tooLong = "内容过长，请改用「分享小卡」" } = {}) {
-  if (!window.htmlToImage) throw new Error("导出组件尚未加载完成，请稍后重试");
+  if (!window.htmlToImage) throw new Error("图片还在准备，请稍后再试");
   const host = document.createElement("div");
   host.className = "export-host";
   const shell = document.createElement("div");
