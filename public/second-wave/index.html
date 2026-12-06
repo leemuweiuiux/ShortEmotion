@@ -25,15 +25,15 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=3">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=6">
-  <script defer src="/shared/usage.js?v=5"></script>
+  <script defer src="/shared/usage.js?v=6"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
-  <link rel="stylesheet" href="/second-wave/second-wave.css?v=5">
+  <link rel="stylesheet" href="/second-wave/second-wave.css?v=6">
 </head>
 <body class="wide-page wide-second-wave">
   <div class="app-shell">
@@ -75,13 +75,13 @@
         <p class="card-desc">每个待确认指数要放量到多少、涨多少，才算二波启动。</p>
         <div id="sw-track" class="sw-track"></div>
       </section>
-      <section class="card">
-        <details class="sw-help">
+      <section class="card ds-help-card">
+        <details class="ds-help">
           <summary>怎么看</summary>
           <ul>
-            <li><b>已启动</b>：第一波之后先缩量，再度放量上涨，且量能已经确认。</li>
-            <li><b>待确认</b>：缩量已经到位、走势比大盘抗跌，等待再度放量。</li>
-            <li>点任一指数可以看近 25 个交易日的成交额与涨跌幅，以及各项明细。</li>
+            <li><b>已启动</b>：第一波之后先缩量，再度放量上涨并跑赢大盘；启动后保留 3 个交易日，跌回启动前的位置就移出。</li>
+            <li><b>待确认</b>：量能已明显冷却（大盘整体放量时按相对大盘判断）、走势比大盘抗跌，等待再度放量。</li>
+            <li><b>明细</b>：点任一指数，查看近 25 个交易日的成交额与涨跌幅。</li>
           </ul>
         </details>
       </section>
@@ -96,6 +96,6 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=11"></script>
-  <script type="module" src="/second-wave/second-wave.js?v=6"></script>
+  <script type="module" src="/second-wave/second-wave.js?v=7"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 (() => {
   const routes = {'/':'about','/home':'home','/about':'about','/login':'login','/shortemotion/cn':'shortemotion','/short-emotion':'shortemotion','/technicalanalysis':'technicalanalysis','/technical-analysis':'technicalanalysis','/sectorflow':'sectorflow','/etfflow':'etfflow','/account/redeem':'redemption','/redeem':'redemption','/limitup':'limitup','/qdiitrend':'qdii','/watchlist':'watchlist','/kandian':'kandian','/kandian/article':'article','/account':'account','/account/signin':'signin','/account/points':'points','/account/settings':'settings','/account/edit':'profile','/account/invite':'invite','/terms':'legal','/privacy':'legal','/cookies':'legal','/refund':'legal','/funds':'market','/themes':'themes','/gold':'gold','/events':'events','/secondwave':'secondwave','/ai':'ai','/account/mcp':'mcp','/account/mcp/new':'mcp','/account/delete':'settings','/account/buy-points':'buypoints','/download':'download','/changelog':'changelog'};
   // Cookie 横幅、协议更新确认：所有页面共用（见 /shared/consent.js）。
-  if (!document.querySelector('script[data-se-consent]')) { const c = document.createElement('script'); c.src = '/shared/consent.js?v=2'; c.defer = true; c.dataset.seConsent = ''; document.head.append(c); }
+  if (!document.querySelector('script[data-se-consent]')) { const c = document.createElement('script'); c.src = '/shared/consent.js?v=3'; c.defer = true; c.dataset.seConsent = ''; document.head.append(c); }
   const cookie = (name) => document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='))?.slice(name.length + 1);
   // 选了「仅必要」：不记录任何统计、不记来源。
   if (cookie('se_consent') === 'necessary') return;

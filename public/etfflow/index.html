@@ -25,7 +25,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=3">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
   <link rel="stylesheet" href="/shared/etf-overview.css?v=2">
@@ -35,7 +35,7 @@
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
-  <script defer src="/shared/usage.js?v=5"></script>
+  <script defer src="/shared/usage.js?v=6"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
 </head>
 <body class="wide-page wide-etfflow">
@@ -57,7 +57,17 @@
       <section class="card ef-history-card"><div class="card-head"><h2 class="card-title">近一月每日净流入</h2><span class="ef-legend">红：净申购　绿：净赎回</span></div><div class="ef-scroll-tools"><span>左右滑动查看各类宽基</span><div class="ef-scroll-buttons"><button id="ef-scroll-prev" type="button" aria-label="查看左侧宽基" aria-controls="ef-heatmap-scroll" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="ef-scroll-next" type="button" aria-label="查看右侧宽基" aria-controls="ef-heatmap-scroll" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="ef-heatmap-scroll" class="ef-scroll" tabindex="0" role="region" aria-label="ETF每日净流入热力表，可横向滚动"><table id="ef-table"><caption>最近22个交易日，颜色深浅按各列相对大小</caption></table></div><p id="ef-missing" class="ef-note" hidden>当前数据缺失</p></section>
       <section id="ef-detail-section" class="card"><div class="card-head"><h2 id="ef-detail-title" class="card-title">ETF 明细</h2><select id="ef-filter" disabled aria-label="选择宽基类别"></select></div><div class="ef-detail-table"><table id="ef-detail"></table></div><p id="ef-detail-missing" class="ef-note" hidden>当前数据缺失</p></section>
       </div>
-      <footer class="legal"><p>净流入按份额变化估算，红色为流入、绿色为流出。仅供研究，不构成投资建议。</p></footer>
+      <section class="card ds-help-card">
+        <details class="ds-help">
+          <summary>怎么看</summary>
+          <ul>
+            <li><b>红色 / 绿色</b>：红色是资金流入，绿色是流出。</li>
+            <li><b>近一周 / 近一月</b>：和此前一段时间相比，看资金是否持续进出。</li>
+            <li><b>热力图</b>：每天各类宽基的资金进出，颜色越深金额越大。</li>
+          </ul>
+        </details>
+      </section>
+      <footer class="legal"><p>净流入按份额变化估算，仅供研究，不构成投资建议。</p></footer>
     </main>
   </div>
   <aside class="ef-sector-dock" aria-label="板块资金"><span>查看板块资金</span><button id="ef-sector-action" type="button" disabled>查看更多</button></aside>
