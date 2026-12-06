@@ -44,3 +44,17 @@
 .gift-note em { color: var(--heat); font-family: "Manrope", sans-serif; font-size: 20px; font-style: normal; font-weight: 800; }
 .gift-note small { color: var(--muted); font-size: 13px; }
 .gift-note[hidden] { display: none; }
+
+/* 一键同意底部弹层 */
+.agree-sheet { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 45%); }
+.agree-sheet[hidden] { display: none; }
+@media (min-width: 640px) { .agree-sheet { align-items: center; } }
+.agree-panel { width: 100%; max-width: 480px; padding: var(--sp-6, 24px) var(--sp-5, 20px) calc(var(--sp-5, 20px) + env(safe-area-inset-bottom)); background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.agree-panel h2 { margin: 0 0 var(--sp-3, 12px); font-size: var(--fs-5, 16px); }
+.agree-items { display: grid; gap: var(--sp-3, 12px); margin: 0 0 var(--sp-5, 20px); padding: 0; list-style: none; }
+.agree-items li { display: grid; gap: 2px; padding: var(--sp-3, 12px); background: var(--panel); }
+.agree-items b { font-size: var(--fs-4, 14px); }
+.agree-items span { color: var(--muted); font-size: var(--fs-3, 13px); line-height: 1.6; }
+.agree-items a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.agree-panel .btn-primary { width: 100%; }
+.agree-no { display: block; width: 100%; margin-top: var(--sp-2, 8px); padding: 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-3, 13px); cursor: pointer; }

@@ -473,6 +473,7 @@ function renderFreeMetrics(data) {
 function renderLocked(data) {
   $("#lu-content").hidden = true;
   $("#lu-locked").hidden = false;
+  $("#lu-skeleton").hidden = true;
   $("#refresh").hidden = true;
   renderFreeMetrics(data);
   const cost = data.unlockCost || 10;
@@ -521,6 +522,7 @@ function show(data) {
   } else {
     $("#lu-locked").hidden = true;
     $("#lu-content").hidden = false;
+    $("#lu-skeleton").hidden = true;
     $("#refresh").hidden = false;
     render(data);
   }
@@ -768,5 +770,7 @@ setInterval(updateRefreshButton, 30_000);
     $("#connection-dot").className = "status-dot";
     setText("#connection", notReady ? "暂无快照" : "读取失败");
     setText("#quote-time", notReady ? "首份数据将在下一个交易时段生成" : (error.message || ""));
+    const skeleton = $("#lu-skeleton");
+    if (skeleton && !current) { skeleton.className = "ds-state"; skeleton.textContent = notReady ? "今天还没有新数据，开盘后更新" : "没加载出来，请刷新页面重试"; }
   }
 })();

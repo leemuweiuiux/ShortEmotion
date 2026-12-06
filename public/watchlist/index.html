@@ -26,8 +26,9 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
   <link rel="stylesheet" href="/shared/primary-tabs.css?v=5">
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=5"></script>
@@ -52,7 +53,7 @@
           <button id="ta-run" class="ta-run" type="submit">开始分析</button>
         </div>
         <p class="card-desc">生成趋势结构、胜率与赔率、历史同类量价结构和事件驱动分析。</p>
-        <p id="ta-latest" class="ta-recent ta-latest" aria-live="polite">大家都在看：正在加载…</p>
+        <p id="ta-latest" class="ta-recent ta-latest" aria-live="polite">大家都在看：<span class="ds-await"></span></p>
         <p id="ta-hint" class="ta-hint">*免费分析，每天 10 次</p></div>
       </form>
     <section class="card watch-card" aria-labelledby="watch-forecast">
@@ -64,7 +65,7 @@
       <div id="watch-days" class="watch-days" role="group" aria-label="预测日期"></div>
       <div id="watch-focus" class="watch-focus" hidden></div>
       <p id="watch-source" class="watch-meta" hidden></p>
-      <div id="watch-signals" class="watch-signals" aria-live="polite"><p class="watch-empty">正在读取预测…</p></div>
+      <div id="watch-signals" class="watch-signals" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div>
     </section>
     <section class="card watch-card" aria-labelledby="watch-pool">
       <div class="card-head watch-heading">
@@ -73,7 +74,7 @@
           <button id="watch-manage" class="btn-secondary watch-action" type="button" aria-expanded="false" aria-controls="watch-form">管理</button>
         </div>
       </div>
-      <p id="watch-date" class="watch-meta">正在读取行情…</p>
+      <p id="watch-date" class="watch-meta ds-await"></p>
       <form id="watch-form" class="field" hidden>
         <label for="watch-query">股票代码或完整名称</label>
         <div class="se-bar">
@@ -91,7 +92,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
   <script type="module" src="/shared/primary-tabs.js?v=5"></script>
   <script type="module" src="/home/ta-card.js?v=2"></script>
   <script type="module" src="/watchlist/watchlist.js?v=15"></script>

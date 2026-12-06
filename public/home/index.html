@@ -26,8 +26,9 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=17">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
   <link rel="stylesheet" href="/technical-analysis/ta.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
   <link rel="stylesheet" href="/shared/fund-flow.css?v=4">
@@ -58,16 +59,16 @@
       <section id="emotion-card" class="card home-card home-emotion">
         <div class="card-head"><h2 class="card-title"><a href="/shortemotion/cn">今日短线情绪</a></h2><a class="home-more" href="/shortemotion/cn" aria-label="查看更多今日短线情绪">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body">
-        <div class="home-card-meta"><span id="emotion-posture" class="pill pill-solid">—</span></div>
+        <div class="home-card-meta"><span id="emotion-posture" class="pill pill-solid ds-quiet"></span></div>
         <a class="home-preview-link home-emotion-preview" href="/shortemotion/cn" aria-label="查看今日短线情绪详情">
         <div class="pulse-main">
-          <div id="emotion-ring" class="score-ring"><div><strong id="emotion-score">—</strong><small>/ 100</small></div></div>
-          <div class="phase-copy"><span>情绪阶段</span><h3 id="emotion-phase">读取中</h3><p id="emotion-copy"></p></div>
+          <div id="emotion-ring" class="score-ring"><div><strong id="emotion-score" class="ds-quiet"></strong><small>/ 100</small></div></div>
+          <div class="phase-copy"><span>情绪阶段</span><h3 id="emotion-phase" class="ds-quiet"></h3><p id="emotion-copy"></p></div>
         </div>
         <div id="emotion-dims" class="dimension-bars" aria-label="六个维度"></div>
         <div class="home-market" aria-label="市场概况">
-          <div><span>全A涨跌幅</span><b id="market-change">—</b></div>
-          <div><span>两市成交额</span><b id="market-amount">—</b></div>
+          <div><span>全A涨跌幅</span><b id="market-change" class="ds-await"></b></div>
+          <div><span>两市成交额</span><b id="market-amount" class="ds-await"></b></div>
           <div><span>上涨 / 下跌</span><b id="market-breadth"><em class="up-text">—</em><i>/</i><em class="down-text">—</em></b></div>
           <div><span>涨停 / 跌停</span><b id="market-limits"><em class="up-text">—</em><i>/</i><em class="down-text">—</em></b></div>
         </div>
@@ -79,21 +80,21 @@
 
       <section id="home-forecast" class="card home-card home-forecast" aria-label="每日预测">
         <div class="card-head"><h2 class="card-title"><a href="/watchlist">每日预测</a></h2><a class="home-more" href="/watchlist" aria-label="查看更多每日预测">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div id="home-forecast-body" class="home-card-body" aria-live="polite"><p class="home-forecast-note">正在读取每日预测…</p></div>
+        <div id="home-forecast-body" class="home-card-body" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div>
       </section>
 
       <section id="home-minis" class="home-minis" aria-label="板块速览">
-        <a id="mini-anomaly" class="card home-mini" href="/themes#anomaly-card"><span class="home-mini-title">题材异动<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
-        <a id="mini-secondwave" class="card home-mini" href="/secondwave" hidden><span class="home-mini-title">题材二波<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
-        <a id="mini-sectorflow" class="card home-mini" href="/themes#sectorflow-card"><span class="home-mini-title">资金流向<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
-        <a id="mini-etf" class="card home-mini" href="/funds#etf-home-card"><span class="home-mini-title">宽基ETF<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
-        <a id="mini-linkage" class="card home-mini" href="/funds#global-linkage-card"><span class="home-mini-title">全球联动<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
-        <a id="mini-qdii" class="card home-mini" href="/funds#qdii-card" hidden><span class="home-mini-title">QDII 温度计<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value">—</strong><small class="home-mini-sub">读取中</small></a>
+        <a id="mini-anomaly" class="card home-mini" href="/themes#anomaly-card"><span class="home-mini-title">题材异动<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
+        <a id="mini-secondwave" class="card home-mini" href="/secondwave" hidden><span class="home-mini-title">题材二波<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
+        <a id="mini-sectorflow" class="card home-mini" href="/themes#sectorflow-card"><span class="home-mini-title">资金流向<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
+        <a id="mini-etf" class="card home-mini" href="/funds#etf-home-card"><span class="home-mini-title">宽基ETF<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
+        <a id="mini-linkage" class="card home-mini" href="/funds#global-linkage-card"><span class="home-mini-title">全球联动<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
+        <a id="mini-qdii" class="card home-mini" href="/funds#qdii-card" hidden><span class="home-mini-title">QDII 温度计<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong class="home-mini-value ds-await"></strong><small class="home-mini-sub ds-await"></small></a>
       </section>
 
       <section class="card home-card mr-home" aria-label="每日看点">
         <div class="card-head"><h2 class="card-title"><a href="/kandian?tab=reports">每日看点</a></h2><a class="home-more" href="/kandian?tab=reports" aria-label="查看更多每日看点">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div id="morning-report-body" class="home-card-body" aria-live="polite">正在读取要闻…</div>
+        <div id="morning-report-body" class="home-card-body" aria-live="polite"><div class="ds-skel ds-skel-text" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div>
       </section>
       <footer class="legal">
         <p>仅用于研究与情绪观察，不构成投资建议。</p>
@@ -103,11 +104,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/home/home.js?v=33"></script>
   <script defer src="/shared/site-banner.js?v=1"></script>
-  <script type="module" src="/home/mini-cards.js?v=5"></script>
+  <script type="module" src="/home/mini-cards.js?v=6"></script>
   <script type="module" src="/home/forecast-card.js?v=1"></script>
   <script type="module" src="/kandian/reports.js?v=9"></script>
   <script type="module" src="/shared/nav-points.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
   <script type="module" src="/shared/primary-tabs.js?v=5"></script>
 </body>
 </html>

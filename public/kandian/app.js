@@ -43,7 +43,7 @@ async function loadFeed(more = false) {
   loading = true;
   $("#kd-filter").disabled = true;
   $('#kd-more').disabled = true;
-  if (!more) $('#kd-feed').textContent = '正在读取看点…';
+  if (!more) $('#kd-feed').innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div>';
   try {
     const payload = await api(null, more ? next : null);
     views = more ? [...new Map([...views, ...payload.views].map(v => [v.id, v])).values()] : payload.views;

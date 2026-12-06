@@ -46,10 +46,10 @@ function summary() {
 
 function renderHero(info) {
   setText($("#streak-label"), info.streak || info.signedToday || !info.lastStreak ? "已连续签到" : "连续签到已中断");
-  setText($("#streak"), state.loaded ? String(info.streak) : "—");
+  setText($("#streak"), state.loaded ? String(info.streak) : state.failed ? "—" : "");
   $("#streak").classList.toggle("is-zero", state.loaded && !info.streak);
   setText($("#signin-balance b"), state.unlimited ? "不限额" : state.balance == null ? "—" : Number(state.balance).toLocaleString("zh-CN"));
-  setText($("#signin-hint"), state.failed ? "暂时读不到签到记录，请稍后再试" : !state.loaded ? "正在读取签到记录…" : state.unlimited ? "不限额账户无需签到" : hintText(info));
+  setText($("#signin-hint"), state.failed ? "暂时读不到签到记录，请稍后再试" : !state.loaded ? "" : state.unlimited ? "不限额账户无需签到" : hintText(info));
 
   const week = $("#week");
   week.textContent = "";
@@ -68,7 +68,7 @@ function renderHero(info) {
   button.disabled = !state.loaded || state.busy || done || state.unlimited;
   button.classList.toggle("is-done", Boolean(state.loaded && (done || state.unlimited)));
   if (state.busy) setText(button, "签到中…");
-  else if (!state.loaded) setText(button, state.failed ? "暂时无法签到" : "正在读取…");
+  else if (!state.loaded) setText(button, state.failed ? "暂时无法签到" : "签到");
   else if (state.unlimited) setText(button, "无需签到");
   else if (done) setText(button, "今日已签到");
   else setText(button, `签到 +${state.reward} 积分`);
@@ -100,9 +100,9 @@ function renderCalendar(info) {
 }
 
 function renderStats(info) {
-  setText($("#stat-total"), state.loaded ? String(info.total) : "—");
-  setText($("#stat-longest"), state.loaded ? String(info.longest) : "—");
-  setText($("#stat-earned"), state.loaded ? Number(state.points).toLocaleString("zh-CN") : "—");
+  setText($("#stat-total"), state.loaded ? String(info.total) : state.failed ? "—" : "");
+  setText($("#stat-longest"), state.loaded ? String(info.longest) : state.failed ? "—" : "");
+  setText($("#stat-earned"), state.loaded ? Number(state.points).toLocaleString("zh-CN") : state.failed ? "—" : "");
 }
 
 function renderBadges(info) {

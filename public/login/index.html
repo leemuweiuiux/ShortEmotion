@@ -23,11 +23,12 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/about/about.css?v=13">
   <link rel="stylesheet" href="/shared/form.css?v=1">
   <link rel="stylesheet" href="/legal/legal.css?v=2">
-  <link rel="stylesheet" href="/login/login.css?v=8">
+  <link rel="stylesheet" href="/login/login.css?v=9">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -65,11 +66,6 @@
           <input id="invite" class="se-input" name="invite" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="例如 SEK7MX2Q">
         </label>
         <p id="invite-note" class="invite-note" hidden></p>
-        <div class="agree-list">
-          <label class="agree-check"><input id="agree-docs" type="checkbox"> <span>我已阅读并同意《<a href="/terms" target="_blank" rel="noopener">用户协议</a>》和《<a href="/privacy" target="_blank" rel="noopener">隐私政策</a>》</span></label>
-          <label class="agree-check"><input id="agree-cross" type="checkbox"> <span><b>单独同意</b>：为提供本服务，我的邮箱、账号与使用数据将存储在中国境外（韩国、美国等）的服务商处（见《隐私政策》第五部分）</span></label>
-          <label class="agree-check"><input id="agree-mail" type="checkbox"> <span>接收产品更新邮件（选填，可随时退订）</span></label>
-        </div>
         <button id="send" class="btn-primary" type="submit">发送验证码</button>
       </form>
 
@@ -88,11 +84,23 @@
       <p class="login-note">没收到？查看<strong>垃圾邮件</strong>，60 秒后可重发；验证码 1 小时内有效。</p>
     </section>
 
+    <!-- 一键同意：第一次点「发送验证码」时从底部弹出，逐条列明协议与境外存储（单独同意），一次确认后直接发送 -->
+    <div id="agree-sheet" class="agree-sheet" hidden>
+      <div class="agree-panel" role="dialog" aria-modal="true" aria-labelledby="agree-title">
+        <h2 id="agree-title">请阅读并同意</h2>
+        <ol class="agree-items">
+          <li><b>用户协议与隐私政策</b><span>新邮箱会自动注册账号，请阅读《<a href="/terms" target="_blank" rel="noopener">用户协议</a>》和《<a href="/privacy" target="_blank" rel="noopener">隐私政策</a>》。</span></li>
+          <li><b>境外存储（单独同意）</b><span>为提供服务，你的邮箱、账号与使用数据会存储在中国境外（韩国、美国等）的服务商处，详见《隐私政策》第五部分。</span></li>
+        </ol>
+        <button id="agree-yes" class="btn-primary" type="button">同意并发送验证码</button>
+        <button id="agree-no" class="agree-no" type="button">暂不同意</button>
+      </div>
+    </div>
     <a class="back-link" href="/about">了解 Market Emotion</a>
     <footer class="legal-links"><a href="/terms">用户协议</a><span aria-hidden="true">·</span><a href="/privacy">隐私政策</a></footer>
   </main>
 
-  <script type="module" src="/login/login.js?v=25"></script>
-  <script type="module" src="/shared/global-header.js?v=10"></script>
+  <script type="module" src="/login/login.js?v=26"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
 </body>
 </html>
