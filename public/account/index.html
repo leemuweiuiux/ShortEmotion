@@ -28,19 +28,20 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/about/about.css?v=13">
-  <link rel="stylesheet" href="/shared/form.css?v=1">
-  <link rel="stylesheet" href="/kandian/kandian.css?v=5">
-  <link rel="stylesheet" href="/shared/like.css?v=1">
-  <link rel="stylesheet" href="/account/account.css?v=14">
+  <link rel="stylesheet" href="/about/about.css?v=14">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/kandian/kandian.css?v=6">
+  <link rel="stylesheet" href="/shared/like.css?v=2">
+  <link rel="stylesheet" href="/account/account.css?v=15">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=4">
+  <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
-  <link rel="stylesheet" href="/shared/primary-tabs.css?v=5">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
+  <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
 </head>
 <body class="sub-page wide-account wide-profile">
   <nav class="subnav">
@@ -63,13 +64,13 @@
       <div class="profile-head">
         <span id="profile-avatar" class="profile-avatar" aria-hidden="true"></span>
         <div class="profile-name">
-          <strong id="info-nickname">读取中…</strong>
+          <strong id="info-nickname" class="ds-await"></strong>
           <small>昵称由系统随机分配，每 30 天可更换一次</small>
         </div>
       </div>
       <dl class="info-list">
-        <div><dt>邮箱</dt><dd id="info-email">读取中…</dd></div>
-        <div><dt>电话</dt><dd id="info-phone">读取中…</dd></div>
+        <div><dt>邮箱</dt><dd id="info-email" class="ds-await"></dd></div>
+        <div><dt>电话</dt><dd id="info-phone" class="ds-await"></dd></div>
       </dl>
     </section>
 
@@ -114,14 +115,14 @@
         <div class="section-title">我发布的观点</div>
         <a id="views-all" class="row-link" href="/kandian?tab=views&amp;filter=mine" hidden>查看全部<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-      <div id="my-views" class="my-views" aria-live="polite"><p class="my-views-note">读取中…</p></div>
+      <div id="my-views" class="my-views" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/account/account.js?v=26"></script>
-  <script type="module" src="/shared/global-header.js?v=7"></script>
-  <script type="module" src="/shared/primary-tabs.js?v=2"></script>
+  <script type="module" src="/account/account.js?v=28"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
+  <script type="module" src="/shared/primary-tabs.js?v=5"></script>
 </body>
 </html>

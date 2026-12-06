@@ -28,7 +28,7 @@ async function readJson(path) {
 
 async function readSnapshot(path) {
   const data = await readJson(path);
-  if (!data.signals?.length || !data.bands || !data.horizons?.length) throw new Error("快照不完整");
+  if (!data.signals?.length || !data.bands || !data.horizons?.length) throw new Error("数据暂不完整");
   return data;
 }
 export async function loadQdiiSnapshot({ withChart = false } = {}) {
@@ -124,7 +124,7 @@ export function chartMarkup(snapshot, { indexId = snapshot.indices[0]?.id, from 
   const dateNote = lastDate < index.indexThrough ? `<p class="qdii-time">周线截至 ${esc(lastDate)}</p>` : "";
   return `<svg class="qdii-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(index.short)}走势与温度等级">
     ${rects}
-    ${years.map((date) => `<text class="qdii-axis"${colors ? ` fill="${colors.muted}" font-size="10"` : ""} x="${x(date)}" y="${height - 6}" text-anchor="middle">${date.slice(0, 4)}</text>`).join("")}
+    ${years.map((date) => `<text class="qdii-axis"${colors ? ` fill="${colors.muted}" font-size="11"` : ""} x="${x(date)}" y="${height - 6}" text-anchor="middle">${date.slice(0, 4)}</text>`).join("")}
     <polyline class="qdii-line"${colors ? ` fill="none" stroke="${colors.ink}" stroke-width="1.6"` : ""} points="${prices.map(([date, close]) => `${x(date).toFixed(1)},${y(close).toFixed(1)}`).join(" ")}"/>
   </svg>
   <p class="qdii-legend">${snapshot.signals.map((signal) => `<span data-level="${esc(signal.id)}">${esc(signal.label)}</span>`).join("")}<span class="is-line">${esc(index.short)}（周线）</span></p>

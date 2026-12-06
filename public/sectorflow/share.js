@@ -1,10 +1,10 @@
-import {loadImageExporter} from '/shared/export-loader.js?v=1';
+import {loadImageExporter} from '/shared/export-loader.js?v=2';
 // 资金流向：卡片右上角的「分享小卡」。这页只有一张图，不做长图。
 // 分享的就是页面上当前看到的视图（今天 / 5日 / 20日、金额 / 占比、选中的板块与聚焦），只用已读到的数据，不再请求接口。
 // 曲线按导出宽度重新画（chart.snapshot），不克隆页面上的 SVG：
 //   - 页面上的图按手机宽度画，克隆进 600px 的导出框会被放大，字和线一起变粗变糊；
 //   - 导出版颜色直接写在属性上，没有 id / url(#…) 引用（短线情绪导出曾因此画成黑块）。
-import { exportHeader, exportFooter, renderImage, prepareExportAssets, showGallery, withTimeout } from "/shared/export-image.js?v=2";
+import { exportHeader, exportFooter, renderImage, prepareExportAssets, showGallery, withTimeout } from "/shared/export-image.js?v=3";
 import { CHART_WIDTH, SHARE_FOOTER, shareTitle, shareFileName } from "/sectorflow/share-plan.js?v=2";
 
 function themeColors() {

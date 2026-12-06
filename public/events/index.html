@@ -25,14 +25,15 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=18">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=4">
-  <link rel="stylesheet" href="/events/events.css?v=1">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
+  <link rel="stylesheet" href="/events/events.css?v=2">
 </head>
 <body class="wide-page wide-events">
   <div class="app-shell">
@@ -42,13 +43,13 @@
     </nav>
     <main class="ev-page">
       <section class="card" aria-labelledby="ev-title">
-        <div class="card-head"><h1 id="ev-title" class="card-title">事件看板</h1><div class="ev-head-actions"><span id="ev-date" class="pill">读取中</span><div class="ev-share-wrap"><button id="ev-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
+        <div class="card-head"><h1 id="ev-title" class="card-title">事件看板</h1><div class="ev-head-actions"><span id="ev-date" class="pill ds-await"></span><div class="ev-share-wrap"><button id="ev-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">跟踪重大会议、政策与产业链事件走到哪一步：预期形成、催化落地、发酵扩散、兑现或证伪。</p>
         <div id="ev-summary" class="ev-summary" aria-label="各阶段事件数"></div>
       </section>
       <section class="card" aria-labelledby="ev-list-title">
         <div class="card-head"><h2 id="ev-list-title" class="card-title">事件进程</h2></div>
-        <div id="ev-list" class="ev-list"><div class="loading">正在读取事件…</div></div>
+        <div id="ev-list" class="ev-list"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
       <section class="card">
         <details class="ev-help">
@@ -66,7 +67,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="/shared/global-header.js?v=9"></script>
-  <script type="module" src="/events/events.js?v=1"></script>
+  <script type="module" src="/shared/global-header.js?v=11"></script>
+  <script type="module" src="/events/events.js?v=2"></script>
 </body>
 </html>

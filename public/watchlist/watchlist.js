@@ -1,5 +1,5 @@
-import { loadImageExporter } from "/shared/export-loader.js?v=1";
-import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=2";
+import { loadImageExporter } from "/shared/export-loader.js?v=2";
+import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
 import { toast } from "/shared/nav-account.js?v=4";
 import { mountForecastEmpty } from "/watchlist/forecast-empty.js?v=1";
 import { renderAsof } from "/shared/local-time.js?v=2";
@@ -45,7 +45,7 @@ function signalRow(signal, direction) {
   return `<div class="watch-signal">
     <strong class="${color}">${label}</strong>
     <strong>${escape(pick.name)}<small>${escape(pick.code)}</small></strong>
-    <span class="watch-number" title="历史相似样本">${escape(pick.probability)}%<small>${escape(pick.sampleSize)} 个样本</small></span>
+    <span class="watch-number" title="历史相似走势">${escape(pick.probability)}%<small>历史 ${escape(pick.sampleSize)} 次</small></span>
     <span class="watch-result">${status}<small class="${tone(signal.returnPct)} watch-number">${pct(signal.returnPct)}</small></span>
   </div>`;
 }

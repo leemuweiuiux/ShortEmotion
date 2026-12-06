@@ -2,8 +2,8 @@ import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import {restoreSnapshot} from '/shared/request.js?v=1';
 import {renderAsof} from '/shared/local-time.js?v=2';
-import {etfOverviewMarkup} from '/shared/etf-overview.js?v=1';
-import {setupEtfShare} from '/etfflow/share.js?v=3';
+import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
+import {setupEtfShare} from '/etfflow/share.js?v=5';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
 import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=4';
 initAccountMenu();
@@ -15,7 +15,7 @@ const date=d=>d?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`:'—';
 const labels={day:'较昨日',week:'较近一周',month:'较近一月'};
 const state={inflow:'转为净流入',outflow:'转为净流出','outflow-narrower':'净流出收窄','outflow-wider':'净流出扩大',missing:'当前数据缺失',zero:'基准为零'};
 function ratio(c){if(!c||c.state==='missing')return '—';return valid(c.pct)?num(c.pct,1)+'%':num(c.delta)+' 亿';}
-function ratioTitle(c){return c?.state==='missing'?'当前数据缺失':`${state[c?.state]||'净流入变化'}；同一批有效样本 ${c.covered}/${c.expected} 只；当日样本净流入 ${num(c.today)} 亿元；比较基准 ${num(c.baseline)} 亿元；增减 ${num(c.delta)} 亿元`;}
+function ratioTitle(c){return c?.state==='missing'?'当前数据缺失':`${state[c?.state]||'净流入变化'}；今日 ${num(c.today)} 亿元，对比 ${num(c.baseline)} 亿元`;}
 const coverage=c=>c?.covered<c?.expected?`<small>${c.covered}/${c.expected}只</small>`:'';
 let dashboard,selected='hs300';
 let received=false;
@@ -35,7 +35,7 @@ function groups(){
 function heatmap(){
  const cols=[dashboard.total,...dashboard.series],dates=dashboard.dates.slice().reverse();
  const max=cols.map(g=>Math.max(0,...g.points.filter(p=>dates.includes(p.date)&&valid(p.amount)).map(p=>Math.abs(p.amount))));
- $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'232,79,79':'30,158,120'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
+ $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'255,64,21':'118,187,64'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
  updateScrollButtons();
  $('#ef-missing').hidden=!cols.some(g=>dashboard.dates.some(d=>!valid(g.points.find(p=>p.date===d)?.amount)));
 }

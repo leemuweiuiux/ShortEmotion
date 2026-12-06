@@ -1,6 +1,6 @@
 // 看板个股点击弹窗（2026-11-27）：在涨停天梯、题材异动等处点股票名，选择「加入自选」或「个股分析」。
 // 用法：渲染时给股票元素加上 stockAttrs(code, name)，再 import 本模块（自动挂载一次）。
-const CSS_HREF = "/shared/stock-actions.css?v=1";
+const CSS_HREF = "/shared/stock-actions.css?v=2";
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const CODE = /^\d{6}\.(SH|SZ|BJ)$/i;
 

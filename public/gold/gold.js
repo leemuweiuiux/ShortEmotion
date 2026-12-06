@@ -2,8 +2,8 @@
 // 概览（COMEX / Au9999 / 沪金、4 周涨跌概率与大概率区间、信号）、走势与预测、近期趋势对照、内外价差、驱动因子与因子敏感度；导出长图 / 小卡。
 // 字号与站内一致：卡片标题 15px、指标数字 17px、正文 12–13px；图表按容器实际宽度绘制，坐标文字 11px 不被缩小。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
-import { loadImageExporter } from "/shared/export-loader.js?v=1";
-import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=2";
+import { loadImageExporter } from "/shared/export-loader.js?v=2";
+import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -133,7 +133,7 @@ function scatterChart(factor, width) {
   const H = Math.round(Math.min(260, W * 0.62));
   const pad = { l: 40, r: 10, t: 12, b: 36 };
   const pts = factor.points || [];
-  if (pts.length < 8) return '<div class="empty">样本不足</div>';
+  if (pts.length < 8) return '<div class="empty">数据不足，暂不显示</div>';
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const range = (values) => { const lo = Math.min(...values, 0); const hi = Math.max(...values, 0); const s = (hi - lo) || 1; return [lo - s * 0.08, hi + s * 0.08]; };
@@ -212,8 +212,8 @@ function overviewMarkup() {
     if (f.note) html += `<p class="gd-line gd-muted">${esc(f.note)}</p>`;
     return html;
   }
-  if (!m.ready) return `${html}<p class="gd-line">${esc(m.reason || "预测模型尚未就绪")}</p>`;
-  return `${html}<p class="gd-line">下一期预测尚未生成；合理价 ${fmt(m.fair, 0)}，当前${m.deviationPct >= 0 ? "高于" : "低于"}合理价 ${fmt(Math.abs(m.deviationPct), 1)}%。</p>`;
+  if (!m.ready) return `${html}<p class="gd-line">${esc(m.reason || "本期预测稍后发布")}</p>`;
+  return `${html}<p class="gd-line">下一期预测稍后发布；合理价 ${fmt(m.fair, 0)}，当前${m.deviationPct >= 0 ? "高于" : "低于"}合理价 ${fmt(Math.abs(m.deviationPct), 1)}%。</p>`;
 }
 function renderOverview() {
   $("gd-date").textContent = updatedLabel();
@@ -403,7 +403,7 @@ function renderPremium() {
 function factorsMarkup() {
   const factors = data.factors || [];
   if (!factors.length) return '<li class="empty">暂无数据</li>';
-  return `<li><b></b><span>当前</span><span>近 4 周</span><span>对合理价拉动</span></li>` + factors.map((item) => `<li>
+  return `<li><b></b><span>当前</span><span>近 4 周</span><span>对金价影响</span></li>` + factors.map((item) => `<li>
       <b>${esc(item.name)}<small>${item.direction === "参考" ? "仅作参考" : `与金价${esc(item.direction)}`}</small></b>
       <span>${fmt(item.value, 2)}${item.unit === "%" ? "%" : ""}</span>
       <span>${signed(item.change4w, 2, item.changeUnit === "pp" ? "pp" : "%")}</span>
@@ -415,7 +415,7 @@ const pbocChart = (width) => barChart((data.pboc || []).map((item) => ({ label: 
 const STEP = { bp: 10, "%": 1 };
 function sensConclusion(factor) {
   const fit = factor.recent;
-  if (!fit) return "近半年样本不足。";
+  if (!fit) return "近半年数据不足。";
   const step = factor.key === "brent" ? 10 : STEP[factor.unit] || 1;
   const strength = Math.abs(fit.r) >= 0.6 ? "关系强" : Math.abs(fit.r) >= 0.3 ? "关系中等" : "关系弱，近期金价不太跟它走，参考价值低";
   const move = fit.slope * step;
@@ -434,7 +434,7 @@ function sensMarkup(factor, width) {
   const scenarios = factor.scenarios || [];
   const table = scenarios.length ? `<table class="gd-scen"><thead><tr><th>${esc(factor.name)}变化</th>${scenarios.map((s) => `<th>${esc(s.shock)}</th>`).join("")}</tr></thead>
       <tbody><tr><td>合理价</td>${scenarios.map((s) => `<td>${fmt(s.fair, 0)}<small class="${tone(s.pct)}">${signed(s.pct, 1)}</small></td>`).join("")}</tr></tbody></table>
-      <p class="gd-line gd-muted">情景以当前合理价 ${fmt(data.sensitivity?.fair, 0)} 为基准、其他因子不变，已扣除美元、油价等其他因子的影响，所以可能和上面的单因子关系不同。</p>` : "";
+      <p class="gd-line gd-muted">其他因素不变时的估算。</p>` : "";
   return `<div class="gd-chart">${scatterChart(factor, width)}</div>
     <div class="gd-legend"><span><i class="gd-dot gd-dot-recent"></i>近半年</span><span><i class="gd-dot"></i>更早</span><span><i class="gd-l-fit"></i>近半年拟合</span><span><i class="gd-dot gd-dot-now"></i>本周</span></div>
     <p class="gd-line">${sensConclusion(factor)}${position}</p>${table}`;
@@ -508,7 +508,7 @@ const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart
 const exportTrack = () => exportSection("近期趋势对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
 const exportSens = () => {
   const factor = data.sensitivity?.factors?.find((f) => f.key === (sensKey || data.sensitivity.defaultKey));
-  return factor ? exportSection(`因子敏感度 · ${factor.name}`, sensMarkup(factor, EXPORT_WIDTH)) : null;
+  return factor ? exportSection(`影响因素 · ${factor.name}`, sensMarkup(factor, EXPORT_WIDTH)) : null;
 };
 function exportPremium() {
   const parts = premiumParts();
@@ -516,7 +516,7 @@ function exportPremium() {
   const charts = premiumCharts(parts, EXPORT_WIDTH);
   return exportSection("内外价差", `<div class="gd-kpis">${premiumKpis(parts)}</div><div class="gd-chart">${charts.price}</div><div class="gd-legend"><span><i class="gd-l-au"></i>Au9999</span><span><i class="gd-l-price"></i>COMEX 折人民币</span></div><div class="gd-chart">${charts.spread}</div><div class="gd-legend"><span><i class="gd-l-supply"></i>黄金供需溢价</span><span><i class="gd-l-fx"></i>汇率分歧</span><span>近 5 日均</span></div>`);
 }
-const exportFactors = () => exportSection("驱动因子", `<ol class="gd-factors">${factorsMarkup()}</ol><h3 class="gd-sub">中国央行黄金储备变动（月）</h3><div class="gd-chart">${pbocChart(EXPORT_WIDTH)}</div>`);
+const exportFactors = () => exportSection("影响因素", `<ol class="gd-factors">${factorsMarkup()}</ol><h3 class="gd-sub">中国央行黄金储备变动（月）</h3><div class="gd-chart">${pbocChart(EXPORT_WIDTH)}</div>`);
 async function runExport(kind) {
   closeMenu();
   if (exporting || !data) return;
@@ -537,7 +537,7 @@ async function runExport(kind) {
       const cards = [{ title: "今日概览", section: exportOverview() }, { title: "走势与预测", section: exportTrend() }];
       if (data.forecast) cards.push({ title: "近期趋势对照", section: exportTrack() });
       const sens = exportSens();
-      if (sens) cards.push({ title: "因子敏感度", section: sens });
+      if (sens) cards.push({ title: "影响因素", section: sens });
       const files = [];
       for (const [i, { title, section }] of cards.entries()) {
         toast(`正在生成小卡 ${i + 1}/${cards.length}…`);
@@ -568,7 +568,7 @@ $("gd-export").addEventListener("click", (event) => {
   const menu = document.createElement("div");
   menu.className = "export-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、走势与预测、趋势对照、内外价差、驱动因子与敏感度，合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、趋势对照、因子敏感度各一张</small></button>';
+  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、走势与预测、趋势对照、内外价差、影响因素，合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、趋势对照、因子敏感度各一张</small></button>';
   menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) void runExport(item.dataset.kind); });
   $("gd-export").parentElement.append(menu);
   $("gd-export").setAttribute("aria-expanded", "true");

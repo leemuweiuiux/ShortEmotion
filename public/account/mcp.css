@@ -1,39 +1,39 @@
 /* 个人中心 › MCP 接入（/account/mcp） */
-.mcp-note { margin: 8px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.mcp-warn { margin: 8px 0 12px; color: var(--heat, #ff4015); font-size: 13px; font-weight: 600; line-height: 1.6; }
-.mcp-error { margin: 0; color: var(--heat, #ff4015); font-size: 13px; }
+.mcp-note { margin: 8px 0 12px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
+.mcp-warn { margin: 8px 0 12px; color: var(--heat, var(--price-up)); font-size: var(--fs-3); font-weight: 600; line-height: 1.6; }
+.mcp-error { margin: 0; color: var(--heat, var(--price-up)); font-size: var(--fs-3); }
 .mcp-keys { display: grid; gap: 0; margin: 0 0 12px; padding: 0; list-style: none; }
 .mcp-keys li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .mcp-keys li:first-child { border-top: 0; }
 .mcp-key-meta { display: grid; gap: 2px; min-width: 0; }
-.mcp-key-meta b { font-size: 14px; font-weight: 600; }
-.mcp-key-meta small { color: var(--muted); font-size: 12px; }
-.mcp-key-meta code { font-family: Manrope, ui-monospace, monospace; font-size: 12px; color: var(--muted); }
-.mcp-revoke { flex: none; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
-.mcp-revoke:hover { color: var(--heat, #ff4015); }
-.mcp-empty { color: var(--muted); font-size: 13px; }
+.mcp-key-meta b { font-size: var(--fs-4); font-weight: 600; }
+.mcp-key-meta small { color: var(--muted); font-size: var(--fs-2); }
+.mcp-key-meta code { font-family: Manrope, ui-monospace, monospace; font-size: var(--fs-2); color: var(--muted); }
+.mcp-revoke { flex: none; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-3); cursor: pointer; }
+.mcp-revoke:hover { color: var(--heat, var(--price-up)); }
+.mcp-empty { color: var(--muted); font-size: var(--fs-3); }
 .mcp-form { display: grid; gap: 12px; margin-top: 10px; }
 .mcp-form .mcp-note { margin: 0; }
 .mcp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mcp-copy { display: flex; gap: 8px; align-items: stretch; margin-bottom: 14px; }
-.mcp-code { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); background: var(--panel); font-family: Manrope, ui-monospace, monospace; font-size: 12px; word-break: break-all; }
+.mcp-code { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); background: var(--panel); font-family: Manrope, ui-monospace, monospace; font-size: var(--fs-2); word-break: break-all; }
 .mcp-clients { display: grid; gap: 12px; margin: 10px 0 16px; }
 .mcp-client { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
-.mcp-client strong { font-size: 13px; }
-.mcp-client small { color: var(--muted); font-size: 12px; }
-.mcp-client .btn-secondary { flex: none; height: 32px; padding: 0 12px; font-size: 12px; }
+.mcp-client strong { font-size: var(--fs-3); }
+.mcp-client small { color: var(--muted); font-size: var(--fs-2); }
+.mcp-client .btn-secondary { flex: none; height: 32px; padding: 0 12px; font-size: var(--fs-2); }
 .mcp-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mcp-links .btn-secondary { display: flex; align-items: center; justify-content: center; height: 36px; font-size: 12px; text-decoration: none; }
-.mcp-pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); background: var(--panel); font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+.mcp-links .btn-secondary { display: flex; align-items: center; justify-content: center; height: 36px; font-size: var(--fs-2); text-decoration: none; }
+.mcp-pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); background: var(--panel); font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-1); line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
 
 [hidden] { display: none !important; }
 .mcp-wide { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 4px; text-decoration: none; }
 .mcp-wide + .mcp-note, .mcp-wide + .mcp-wide { margin-top: 10px; }
 .mcp-prices { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
-.mcp-prices li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.mcp-prices li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: var(--fs-3); }
 .mcp-prices li:first-child { border-top: 0; }
 .mcp-prices b { flex: none; font-weight: 600; }
 .mcp-manual { margin: 4px 0 14px; }
-.mcp-manual summary { padding: 10px 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.mcp-manual summary { padding: 10px 0; color: var(--muted); font-size: var(--fs-3); cursor: pointer; }
 .mcp-manual[open] summary { margin-bottom: 8px; }
 .mcp-manual .mcp-client { margin-bottom: 12px; }

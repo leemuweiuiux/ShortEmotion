@@ -24,14 +24,15 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/about/about.css?v=13">
-  <link rel="stylesheet" href="/legal/legal.css?v=3">
+  <link rel="stylesheet" href="/about/about.css?v=14">
+  <link rel="stylesheet" href="/legal/legal.css?v=4">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/shared/usage.js?v=5"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=2">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
 </head>
 <body class="legal-page wide-account wide-reading">
   <nav class="subnav">
@@ -44,7 +45,7 @@
     <article class="sub-card legal-doc changelog-doc">
       <h1>更新日志</h1>
       <p class="legal-lead">Market Emotion 的新功能、优化与修复记录。</p>
-      <div id="changelog-list" aria-live="polite"><p class="legal-meta">读取中…</p></div>
+      <div id="changelog-list" aria-live="polite"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
     </article>
     <footer class="legal-links"><a href="/terms">用户协议</a><span aria-hidden="true">·</span><a href="/privacy">隐私政策</a><span aria-hidden="true">·</span><a href="/cookies">Cookie 政策</a><span aria-hidden="true">·</span><a href="/refund">退款政策</a></footer>
   </main>

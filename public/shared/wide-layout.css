@@ -7,7 +7,7 @@
   .wide-page > .app-shell > nav.global-header { max-width: none; padding-inline: 24px; }
   .wide-page > .app-shell > main { padding: 24px 24px calc(100px + env(safe-area-inset-bottom, 0px)); gap: 20px; }
   .wide-page > .app-shell > main .card { padding: 22px; }
-  .wide-page > .app-shell > main .card-title { font-size: 17px; }
+  .wide-page > .app-shell > main .card-title { font-size: var(--fs-5); }
   .wide-page > .app-shell > main .legal { max-width: 960px; }
 
   /* Stable rows pair related information; the DOM keeps its mobile reading order. */
@@ -18,20 +18,20 @@
   .wide-home-grid > .home-minis { gap: 16px; }
   .wide-home-grid > #ta-form .home-card-body { max-width: 880px; width: 100%; }
   .wide-home-grid .ef-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wide-home-grid .ef-stat strong { font-size: 24px; }
+  .wide-home-grid .ef-stat strong { font-size: var(--fs-8); }
 
   /* ETF dates and categories use the entire available width. */
   .wide-etfflow .ef-protected { gap: 20px; }
   .wide-etfflow .ef-overview-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .wide-etfflow .ef-groups { gap: 16px; }
   .wide-etfflow .ef-group { padding: 20px; }
-  .wide-etfflow .ef-group h3 { font-size: 16px; }
-  .wide-etfflow .ef-group strong { font-size: 28px; }
+  .wide-etfflow .ef-group h3 { font-size: var(--fs-5); }
+  .wide-etfflow .ef-group strong { font-size: var(--fs-9); }
   .wide-etfflow .ef-ratios { gap: 10px; }
-  .wide-etfflow .ef-ratios span { font-size: 12px; }
-  .wide-etfflow .ef-ratios b { font-size: 14px; }
-  .wide-etfflow #ef-table { font-size: 13px; }
-  .wide-etfflow #ef-detail { font-size: 14px; }
+  .wide-etfflow .ef-ratios span { font-size: var(--fs-2); }
+  .wide-etfflow .ef-ratios b { font-size: var(--fs-4); }
+  .wide-etfflow #ef-table { font-size: var(--fs-3); }
+  .wide-etfflow #ef-detail { font-size: var(--fs-4); }
   .wide-etfflow #ef-detail th:first-child { width: 60%; }
   .wide-etfflow #ef-detail th, .wide-etfflow #ef-detail td { padding: 14px 12px; }
   .wide-etfflow #ef-detail-section { scroll-margin-top: 88px; }
@@ -40,7 +40,7 @@
 
 @media (min-width: 1024px) {
   .wide-nav-links { display: flex; align-items: center; gap: 14px; margin-right: 12px; }
-  .wide-nav-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 13px; text-decoration: none; white-space: nowrap; }
+  .wide-nav-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--fs-3); text-decoration: none; white-space: nowrap; }
   .wide-nav-links a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 8px; }
   .wide-nav-links a:hover { color: var(--ink); }
   .wide-nav-links a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -50,8 +50,8 @@
   .wide-sectorflow #fund-flow > :is(.ff-controls, .ff-caption, .ff-tip, .ff-picker, .ff-note) { grid-column: 1 / -1; }
   .wide-sectorflow #fund-flow > .ff-chart { grid-area: 3 / 1; }
   .wide-sectorflow #fund-flow > .ff-legend { grid-area: 3 / 2; grid-template-columns: minmax(0, 1fr); border-left: 1px solid var(--border); padding-left: 20px; margin-top: 16px; gap: 12px; }
-  .wide-sectorflow #fund-flow .ff-legend button { font-size: 13px; }
-  .wide-sectorflow #fund-flow .ff-legend b { font-size: 13px; }
+  .wide-sectorflow #fund-flow .ff-legend button { font-size: var(--fs-3); }
+  .wide-sectorflow #fund-flow .ff-legend b { font-size: var(--fs-3); }
   .wide-sectorflow #fund-flow .ff-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wide-sectorflow #sf-access { padding: 72px 24px; }
 }
@@ -76,7 +76,7 @@
   .wide-limitup .lu-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .wide-limitup .lu-free { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wide-limitup .lu-metric { padding: 20px; }
-  .wide-limitup .lu-metric > strong { font-size: 28px; }
+  .wide-limitup .lu-metric > strong { font-size: var(--fs-9); }
   .wide-limitup .lu-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .wide-limitup .lu-concept-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   .wide-limitup .lu-concept { min-width: 0; }
