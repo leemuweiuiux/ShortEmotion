@@ -8,7 +8,8 @@ import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
 import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import { renderAsof } from "/shared/local-time.js?v=2";
 import { updateNavPoints } from "/shared/nav-points.js?v=2";
-// 首页 /home（情绪大卡）与「题材」/themes、「资金」/funds 三个一级页面共用本脚本（2026-11-19 底部 Tab 重整），
+// 首页 /home（情绪大卡）与「市场」/funds、「题材」/themes 三个一级页面共用本脚本（2026-11-19 底部 Tab 重整；
+// 2026-12-02「资金」改为「市场」：涨停情绪、金价移到市场页，资金流向移到题材页），
 // 首页的板块速览小卡由 mini-cards.js 负责。
 // 页面上有哪张卡才加载哪张，都只读现有数据，不调用 Wind。个股分析输入卡已移到 /watchlist（ta-card.js）。
 //   3. 今日短线情绪：与看板「A股短线情绪」卡同款（姿态、分数、阶段与说明、六个维度），
@@ -454,7 +455,7 @@ async function loadSecondWave() {
   }
 }
 
-// ── 金价（题材页，2026-11-30 上 Exp，2026-12-01 上主站）：当前金价 + 4 周上涨/下跌概率 ──
+// ── 金价（市场页，2026-11-30 先只在 Exp 显示）：当前金价 + 4 周上涨/下跌概率 ──
 async function loadGold() {
   try {
     const { response, payload } = await request("/api/gold?resource=summary");
@@ -483,7 +484,7 @@ async function loadGold() {
   }
 }
 
-// ── 事件进程（题材页，2026-12-01 上 Exp 与主站）：各阶段数量 + 落地 / 发酵中的事件 ──
+// ── 事件进程（题材页，2026-12-01 先只在 Exp 显示）：各阶段数量 + 落地 / 发酵中的事件 ──
 async function loadEvents() {
   const box = $("#ev-home-body");
   try {
@@ -550,11 +551,11 @@ if (etfHomeButton) {
   whenNearViewport($("#etf-home-card"),loadEtfHome);
   addEventListener('pageshow',event=>{if(event.persisted)loadEtfHome();});
 }
-if ($("#gold-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+if ($("#gold-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
   $("#gold-card").hidden = false;
   whenNearViewport($("#gold-card"), loadGold);
 }
-if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+if ($("#events-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
   $("#events-card").hidden = false;
   whenNearViewport($("#events-card"), loadEvents);
 }
