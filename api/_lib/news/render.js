@@ -17,7 +17,7 @@ export const ASSETS = {
   reports: "/kandian/reports.css?v=5",
   news: "/kandian/news.css?v=1",
   header: "/shared/global-header.css?v=4",
-  headerJs: "/shared/global-header.js?v=10",
+  headerJs: "/shared/global-header.js?v=13",
   wide: "/shared/wide-layout.css?v=2",
   usage: "/shared/usage.js?v=5"
 };

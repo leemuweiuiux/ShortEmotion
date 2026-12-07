@@ -1,9 +1,9 @@
 name: Events board
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.op != '' && format('events {0} {1}{2}', inputs.op, inputs.keyword, inputs.id) || 'Events board data' }}
 
-# 事件看板（2026-12-01 先上 Exp）：每日盘后取数建卡，结果写入 events-data 分支，/api/events 读取。
+# 事件看板（2026-12-01 上 Exp 与主站）：每日盘后取数建卡，结果写入 events-data 分支，/api/events 读取。
 # 管理后台登记 / 取消登记候选事件：/api/admin 手动运行本工作流（op=register|unregister）。
-# 准点触发（接入主站后）：Supabase Cron 北京时间工作日 16:20 主取、18:20 备援（经主站 /api/cron 手动运行本工作流）；
+# 准点触发：Supabase Cron 北京时间工作日 16:20 主取、18:20 备援（经主站 /api/cron 手动运行本工作流）；
 # GitHub 自带定时只作最后后备。定时用 main 的脚本；推送与手动运行用触发的分支。
 on:
   schedule:
