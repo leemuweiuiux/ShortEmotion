@@ -455,7 +455,7 @@ async function loadSecondWave() {
   }
 }
 
-// ── 金价（市场页，2026-11-30 先只在 Exp 显示）：当前金价 + 4 周上涨/下跌概率 ──
+// ── 金价（市场页，2026-12-07 起主站也显示）：当前金价 + 4 周上涨/下跌概率 ──
 async function loadGold() {
   try {
     const { response, payload } = await request("/api/gold?resource=summary");
@@ -484,7 +484,7 @@ async function loadGold() {
   }
 }
 
-// ── 事件进程（题材页，2026-12-01 先只在 Exp 显示）：各阶段数量 + 落地 / 发酵中的事件 ──
+// ── 事件进程（题材页，2026-12-07 起主站也显示）：各阶段数量 + 落地 / 发酵中的事件 ──
 async function loadEvents() {
   const box = $("#ev-home-body");
   try {
@@ -551,11 +551,11 @@ if (etfHomeButton) {
   whenNearViewport($("#etf-home-card"),loadEtfHome);
   addEventListener('pageshow',event=>{if(event.persisted)loadEtfHome();});
 }
-if ($("#gold-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+if ($("#gold-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
   $("#gold-card").hidden = false;
   whenNearViewport($("#gold-card"), loadGold);
 }
-if ($("#events-card") && ["exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
+if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemotion.vercel.app", "exp.lfjmwl.com", "localhost", "127.0.0.1"].includes(globalThis.location?.hostname)) {
   $("#events-card").hidden = false;
   whenNearViewport($("#events-card"), loadEvents);
 }

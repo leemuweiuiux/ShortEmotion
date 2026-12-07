@@ -1,6 +1,7 @@
 /* 首页 /home：个股技术分析（输入后跳到 /technicalanalysis 发起分析）+ 今日短线情绪（点进看板）。 */
 /* 首页模块统一：标题 / 更多 / 内容，卡片空白处不承担导航。 */
 .home-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
+.home-card[hidden] { display: none; }
 .home-card > .card-head { min-height: 32px; gap: 12px; }
 .home-card .card-title { min-width: 0; font-size: var(--fs-4); font-weight: 600; line-height: 1.5; }
 .home-card .card-title a { color: var(--ink); text-decoration: none; }
