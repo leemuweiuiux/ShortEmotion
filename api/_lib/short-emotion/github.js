@@ -107,7 +107,7 @@ export const SCHEDULED_JOBS = {
   // 金价看板（2026-11-30，先上 Exp）：COMEX 收盘后，北京时间周二至周六 07:50 主取、09:10 备援
   "gold-primary": { workflow: "gold.yml", inputs: { slot: "primary" } },
   "gold-backup": { workflow: "gold.yml", inputs: { slot: "backup" } },
-  // 事件看板（2026-12-01 先上 Exp）：北京时间工作日 16:20 主取、18:20 备援
+  // 事件看板（2026-12-01 上主站）：北京时间工作日 16:20 主取、18:20 备援
   "events-primary": { workflow: "events.yml", inputs: { slot: "primary" } },
   "events-backup": { workflow: "events.yml", inputs: { slot: "backup" } }
 };
