@@ -33,7 +33,8 @@ describe("网址：介绍页、登录页与看板", () => {
     const market = readFileSync(resolve(root, "public/funds/index.html"), "utf8");
     for (const id of ["anomaly-card", "sectorflow-card", "secondwave-card", "events-card"]) expect(themes).toContain(`id="${id}"`);
     for (const id of ["limitup-card", "gold-card"]) expect(themes).not.toContain(`id="${id}"`);
-    for (const id of ["limitup-card", "etf-home-card", "global-linkage-card", "qdii-card", "gold-card"]) expect(market).toContain(`id="${id}"`);
+    // 市场页卡片顺序（2026-12-10）：涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII
+    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["limitup-card", "etf-home-card", "global-linkage-card", "macro-card", "gold-card", "qdii-card"]);
     expect(market).not.toContain('id="sectorflow-card"');
     expect(market).toContain('<div class="nav-title">市场</div>');
   });
