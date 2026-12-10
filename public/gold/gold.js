@@ -1,5 +1,5 @@
 // 金价看板详情页 /gold（2026-11-30 先上 Exp）：读 /api/gold（每日早上生成的快照，不调用 Wind）。
-// 概览（现货金价、1 周与 4 周预测范围）、走势与预测、本周预测、内外价差、影响因素与情景；导出长图 / 小卡。
+// 概览（现货金价、1 周与 4 周预测范围及偏移）、走势与预测、近期趋势对照、内外价差、影响因素与情景；导出长图 / 小卡。
 // 预测只给范围，不猜方向与目标价（2026-12-11，见 api/_lib/gold/outlook.js）。
 // 字号与站内一致：卡片标题 15px、指标数字 17px、正文 12–13px；图表按容器实际宽度绘制，坐标文字 11px 不被缩小。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
@@ -71,7 +71,7 @@ function lineChart({ width, height = 190, lines, band, bands = [], notes = [], l
   for (const line of lines) {
     svg += `<path d="${path(line.values, line.connect)}" fill="none" stroke="${colorOf(line.color, c)}" stroke-width="${line.width || 1.6}" ${line.dash ? 'stroke-dasharray="4 3"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
   }
-  // ranges：在某一点画竖线区间（如按今天重算的到期范围）与目标点
+  // ranges：在某一点画竖线区间（如到期日的预测范围）与目标点
   for (const r of ranges) {
     if (!ok(r.low) || !ok(r.high)) continue;
     const rx = x(r.i).toFixed(1);
@@ -186,8 +186,8 @@ function weekStatus(item) {
 function forecastTable(o) {
   const { week, month } = o;
   const rows = [];
-  if (week) rows.push([`本周（到 ${md(week.targetDate)}）`, `现在<b>${weekStatus(week)}</b>${week.now ? `；剩 ${week.now.daysLeft} 个交易日，到期可能在 <b>${span(week.now)}</b>` : ""}`]);
-  rows.push([`4 周（到 ${md(month.targetDate)}）`, month.today ? `走到今天应在 <b>${span(month.today)}</b>，现价 <b>${fmt(o.price, 0).replace(",", "")}</b>，<b>${STATUS[month.status]}</b>` : `剩 ${month.daysLeft} 天`]);
+  if (week) rows.push([`本周（到 ${md(week.targetDate)}）`, `偏移 <b>${signed(week.offsetPct, 1)}</b>，<b>${weekStatus(week)}</b>（核心区 ±${fmt(week.core.pct, 1)}%，可能区 ±${fmt(week.band.pct, 1)}%）`]);
+  rows.push([`4 周（到 ${md(month.targetDate)}）`, month.today ? `偏移 <b>${signed(month.movePct, 1)}</b>，<b>${STATUS[month.status]}</b>（走到今天的可能区 ±${fmt(month.today.pct, 1)}%）` : `剩 ${month.daysLeft} 天`]);
   return `<dl class="gd-fc">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 }
 // 本期至今的涨跌：利率与美元能解释多少
@@ -242,23 +242,31 @@ function trendChart(width) {
   });
 }
 
-// ── 本周预测：两层范围 + 实际价；红色竖线是按今天的价格重算的到期范围，越接近到期越窄 ──
-function weekChart(width) {
-  const { week } = data.outlook;
-  const actual = new Map(week.path.map((item) => [item.d, item.c]));
-  const days = [...new Set([...week.fan.map((f) => f.d), ...week.path.map((item) => item.d)])].sort();
-  const fan = new Map(week.fan.map((f) => [f.d, f]));
-  const pick = (key) => days.map((d) => fan.get(d)?.[key] ?? null);
-  const lastIndex = days.indexOf(week.path.at(-1).d);
+// ── 近期趋势对照：4 周预测（金色）里装着每周一份的 1 周预测（红色），对照实际价；一周只算一次 ──
+function trackChart(width) {
+  const { month, weeks } = data.outlook;
+  const actual = new Map(month.path.map((item) => [item.d, item.c]));
+  const days = [...new Set([...month.fan.map((f) => f.d), ...month.path.map((item) => item.d), ...weeks.flatMap((w) => w.fan.map((f) => f.d))])].sort();
+  const fan = new Map(month.fan.map((f) => [f.d, f]));
+  const red = palette().up;
+  const lines = [{ values: days.map((d) => (fan.has(d) ? month.startPrice : null)), color: GOLD, dash: true, width: 1.2, connect: true }];
+  const bands = [{ low: days.map((d) => fan.get(d)?.low ?? null), high: days.map((d) => fan.get(d)?.high ?? null), opacity: 0.18 }];
+  for (const w of weeks) {
+    const own = new Map(w.fan.map((f) => [f.d, f]));
+    const pick = (key) => days.map((d) => own.get(d)?.[key] ?? null);
+    bands.push({ low: pick("low"), high: pick("high"), color: red, opacity: 0.1 }, { low: pick("coreLow"), high: pick("coreHigh"), color: red, opacity: 0.18 });
+    lines.push({ values: days.map((d) => (own.has(d) ? w.startPrice : null)), color: red, width: 1.2, connect: true });
+  }
+  lines.push({ values: days.map((d) => actual.get(d) ?? null), color: "ink", connect: true, width: 1.8 });
+  const last = month.path.at(-1);
   return lineChart({
     width,
-    height: 200,
+    height: 220,
     xs: days.map(dayTime),
-    lines: [{ values: days.map(() => week.startPrice), color: GOLD, dash: true, width: 1.2 }, { values: days.map((d) => actual.get(d) ?? null), color: "ink", connect: true, width: 1.8 }],
-    bands: [{ low: pick("low"), high: pick("high"), opacity: 0.14 }, { low: pick("coreLow"), high: pick("coreHigh"), opacity: 0.28 }],
-    ranges: week.now ? [{ i: days.length - 1, low: week.now.low, high: week.now.high, color: palette().up }] : [],
-    notes: [{ i: lastIndex, v: week.path.at(-1).c, text: `现 ${fmt(week.path.at(-1).c, 0)}`, color: "ink" }],
-    labels: [`${md(week.startDate)} 收盘`, `${md(week.targetDate)} 到期`]
+    lines,
+    bands,
+    notes: [{ i: days.indexOf(last.d), v: last.c, text: `现 ${fmt(last.c, 0)}`, color: "ink" }],
+    labels: [`${md(month.startDate)} 收盘`, `${md(month.targetDate)} 到期`]
   });
 }
 function weeksTable() {
@@ -267,18 +275,23 @@ function weeksTable() {
   const rows = weeks.slice().reverse().map((w) => `<tr>
       <td>${md(w.startDate)}→${md(w.targetDate)}</td>
       <td>${span(w.core)}</td>
-      <td>${span(w.band)}</td>
       <td>${Math.round(w.actual)}${w.matured ? "" : "<small>最新</small>"}</td>
+      <td>${signed(w.offsetPct, 1)}</td>
       <td>${w.inCore ? "核心区" : w.inBand ? "可能区" : "区外"}</td></tr>`).join("");
-  return `<table class="gd-weeks"><thead><tr><th>周期</th><th>核心区</th><th>可能区</th><th>实际</th><th>结果</th></tr></thead><tbody>${rows}</tbody></table>
-    ${record.weeks ? `<p class="gd-line gd-muted">已到期 ${record.weeks} 周：${record.inBand} 周落在可能区，其中 ${record.inCore} 周落在核心区。</p>` : ""}`;
+  return `<table class="gd-weeks"><thead><tr><th>1 周预测</th><th>核心区</th><th>实际</th><th>偏移</th><th>结果</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="gd-line gd-muted">偏移：实际价比预测中线高或低多少。${record.weeks ? `已到期 ${record.weeks} 周，${record.inBand} 周落在可能区，其中 ${record.inCore} 周落在核心区。` : ""}</p>`;
 }
 function trackMarkup(width) {
   const o = data.outlook;
   if (!o) return '<div class="empty">本期预测尚未生成</div>';
-  const chart = o.week ? `<div class="gd-chart">${weekChart(width)}</div>
-    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-core"></i>核心区</span><span><i class="gd-l-band"></i>可能区</span>${o.week.now ? '<span><i class="gd-l-week"></i>按今天重算</span>' : ""}</div>` : "";
-  return `${chart}${weeksTable()}`;
+  return `<div class="gd-chart">${trackChart(width)}</div>
+    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-band"></i>4 周可能区</span><span><i class="gd-l-wcore"></i>1 周核心区</span><span><i class="gd-l-wband"></i>1 周可能区</span></div>
+    <div class="gd-kpis">
+      <div><span>4 周中线</span><b>${Math.round(o.month.startPrice)}</b></div>
+      <div><span>4 周偏移</span><b>${signed(o.month.movePct, 1)}</b></div>
+      <div><span>1 周偏移</span><b>${signed(o.week?.offsetPct, 1)}</b></div>
+    </div>
+    ${weeksTable()}`;
 }
 function historyMarkup() {
   return (data.outlook?.history || []).map((item) => `<li>
@@ -287,8 +300,8 @@ function historyMarkup() {
       <em>${item.inBand ? "在范围内" : "在范围外"}</em></li>`).join("");
 }
 function renderTrack() {
-  const week = data.outlook?.week;
-  $("gd-hit").textContent = week ? `${md(week.startDate)} → ${md(week.targetDate)}` : "—";
+  const month = data.outlook?.month;
+  $("gd-hit").textContent = month ? `${md(month.startDate)} → ${md(month.targetDate)}` : "—";
   $("gd-track").innerHTML = trackMarkup(widthOf("gd-track"));
   $("gd-history").innerHTML = historyMarkup();
 }
@@ -405,7 +418,7 @@ window.addEventListener("resize", () => {
 });
 
 // ── 导出（长图直接分享/下载，小卡先预览）──
-// 长图：概览、走势与预测、本周预测、内外价差、影响因素；小卡：概览、走势与预测、本周预测、影响因素各一张
+// 长图：概览、走势与预测、本周预测、内外价差、影响因素；小卡：概览、走势与预测、趋势对照、影响因素各一张
 let exporting = false;
 const goldAsof = () => updatedLabel();
 const footer = () => exportFooter({ title: "Market Emotion · 金价", line: "预测金价未来 1 周与 4 周会落在哪个范围，每天对照实际走势", note: "仅供研究，不构成投资建议。" });
@@ -417,7 +430,7 @@ function exportSection(title, markup) {
 }
 const exportOverview = () => exportSection("今日概览", overviewMarkup());
 const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart">${trendChart(EXPORT_WIDTH)}</div><div class="gd-legend"><span><i class="gd-l-price"></i>${esc(goldName())}</span><span><i class="gd-l-band"></i>4 周可能区</span></div>`);
-const exportTrack = () => exportSection("本周预测", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
+const exportTrack = () => exportSection("近期趋势对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
 const exportSens = () => {
   const factor = data.sensitivity?.factors?.find((f) => f.key === (sensKey || data.sensitivity.defaultKey));
   return factor ? exportSection(`影响因素 · ${factor.name}`, sensMarkup(factor, EXPORT_WIDTH)) : null;
@@ -447,7 +460,7 @@ async function runExport(kind) {
       toast("长图已生成");
     } else {
       const cards = [{ title: "今日概览", section: exportOverview() }, { title: "走势与预测", section: exportTrend() }];
-      if (data.outlook) cards.push({ title: "本周预测", section: exportTrack() });
+      if (data.outlook) cards.push({ title: "近期趋势对照", section: exportTrack() });
       const sens = exportSens();
       if (sens) cards.push({ title: "影响因素", section: sens });
       const files = [];
@@ -480,7 +493,7 @@ $("gd-export").addEventListener("click", (event) => {
   const menu = document.createElement("div");
   menu.className = "export-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、本周预测、影响因素各一张</small></button>';
+  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、走势与预测、趋势对照、影响因素各一张</small></button>';
   menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) void runExport(item.dataset.kind); });
   $("gd-export").parentElement.append(menu);
   $("gd-export").setAttribute("aria-expanded", "true");

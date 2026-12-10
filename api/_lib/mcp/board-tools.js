@@ -169,7 +169,7 @@ export const BOARD_SPECS = {
   get_gold_outlook: {
     title: "金价看板",
     path: "/gold",
-    description: "读取金价看板：现货黄金与沪金最新价、4 周预测范围（约 8 成落在里面）、1 周预测范围（核心区约一半、可能区约 8 成）、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
+    description: "读取金价看板：现货黄金与沪金最新价、4 周预测范围（约 8 成落在里面）、1 周预测范围（核心区约一半、可能区约 8 成）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
     read: "gold",
     build(snapshot) {
       if (!snapshot?.meta) return null;
@@ -276,7 +276,7 @@ export const BOARD_OUTPUTS = {
   get_gold_outlook: obj({
     tradeDate: str("交易日"), asOf: common.asOf, horizonWeeks: int("预测周期（周）"),
     price: any("现货黄金与沪金最新价"), forecast4w: any("当期 4 周预测范围（约 8 成落在里面）、现在是否在范围内、本期涨跌与利率美元的解释"),
-    forecast1w: any("本周预测范围：核心区（约一半）、可能区（约 8 成），以及按最新价重算的到期前范围"),
+    forecast1w: any("本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移"),
     record1w: obj({ weeks: int("已到期周数"), inCore: int("落在核心区的周数"), inBand: int("落在可能区的周数") }, "1 周预测的实际记录"),
     scenarios: any("美元或实际利率变化时金价大约怎么变"),
     factors: list({ name: str("因子"), unit: str("单位"), value: num("当前值"), change4w: num("4 周变化"), changeUnit: str("变化单位"), impact4wPct: num("对金价的 4 周影响（%）"), direction: str("与金价同向 / 反向 / 参考") }, "主要因子"),
