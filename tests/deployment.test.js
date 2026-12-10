@@ -39,6 +39,13 @@ describe("网址：介绍页、登录页与看板", () => {
     expect(market).toContain('<div class="nav-title">市场</div>');
   });
 
+  it("左上角一律是 Logo：看板详情页的 Logo 回到所属一级页面，不用返回箭头（2026-12-11）", () => {
+    const header = readFileSync(resolve(root, "public/shared/global-header.js"), "utf8");
+    expect(header).toContain("logo.href=parent?.[0] || '/about'");
+    expect(header).not.toContain("ds-back");
+    expect(readFileSync(resolve(root, "public/shared/ds.css"), "utf8")).not.toContain("ds-back");
+  });
+
   it("介绍页底部是「登录」按钮，指向 /login", () => {
     const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     expect(html).toMatch(/<a class="drawer-cta" href="\/login">登录<\/a>/);

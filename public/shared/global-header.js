@@ -30,30 +30,18 @@ if (nav && !$('.global-header-space',nav)) {
       logo=document.createElement('a');logo.className='nav-logo';logo.innerHTML='<img src="/short-emotion/logo.svg?v=2" alt="Market Emotion">';
       nav.insertBefore(logo,nav.firstChild);
     }
-    logo.href='/about';
-    logo.setAttribute('aria-label','返回首页或介绍页');
-    logo.addEventListener('click',async event=>{
+    // 看板详情页：Logo 回到所属的一级页面（例如金价 → 市场）；一级页面的 Logo 回首页，未登录回介绍页。
+    const here=location.pathname.replace(/\/$/,'')||'/';
+    const parent=sections.find(([,,children])=>children.includes(here));
+    logo.href=parent?.[0] || '/about';
+    logo.setAttribute('aria-label',parent ? `返回${parent[1]}` : '返回首页或介绍页');
+    if(!parent) logo.addEventListener('click',async event=>{
       event.preventDefault();
       try {
         const {response:res,payload:data}=await readAccount();
         location.assign(res.ok && (data.user || data.enabled===false) ? '/home' : '/about');
       }catch{ location.assign('/about'); }
     });
-  }
-  // 看板详情页（手机与平板）：左上角返回所属分区；从站内进来时回到上一页。宽屏改用顶部导航（见 /shared/ds.css）。
-  const here=location.pathname.replace(/\/$/,'')||'/';
-  const parent=sections.find(([,,children])=>children.includes(here))?.[0];
-  if (!secondary && parent && !$('.ds-back',nav)) {
-    const backLink=document.createElement('a');
-    backLink.className='ds-back';backLink.href=parent;backLink.setAttribute('aria-label','返回');
-    backLink.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
-    backLink.addEventListener('click',event=>{
-      let sameSite=false;
-      try{ sameSite=Boolean(document.referrer) && new URL(document.referrer).origin===location.origin; }catch{}
-      if (sameSite && history.length>1) { event.preventDefault(); history.back(); }
-    });
-    nav.insertBefore(backLink,nav.firstChild);
-    nav.classList.add('ds-has-back');
   }
   let title=$('.nav-title, .subnav-title',nav);
   if(!title){title=document.createElement('div');title.className='nav-title';(back||logo).after(title);}
