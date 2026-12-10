@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { buildOutlook, applyOutlook, summarizeGold, goldSeries, dailyVol, multiple, weekdays, drivers } from "../api/_lib/gold/outlook.js";
 import { addDays } from "../api/_lib/gold/compute.js";
+import { withRetry, RETRY_WAITS } from "../scripts/gold/retry.mjs";
 
 // 工作日日线：每天按固定幅度上下波动；scale 放大波动，drift 为每日漂移
 function daily(from, to, { start = 3600, amp = 0.015, drift = 0, jump = {} } = {}) {
@@ -155,5 +156,33 @@ describe("金价预测：页面", () => {
     const script = read("scripts/gold/refresh.mjs");
     expect(script).toContain("SPTAUUSDOZ.IDC");
     for (const code of ["G0005428", "G0000887", "M0067855"]) expect(script).toContain(code);
+  });
+});
+
+describe("金价取数：失败自动重试", () => {
+  const run = (results, options = {}) => {
+    const waited = [];
+    let calls = 0;
+    const task = async () => { const r = results[Math.min(calls, results.length - 1)]; calls += 1; if (r instanceof Error) throw r; return r; };
+    return withRetry(task, { sleep: async (ms) => { waited.push(ms); }, ...options }).then((value) => ({ value, calls, waited }), (error) => ({ error, calls, waited }));
+  };
+  it("第一次就成功不重试；偶发失败隔几秒再取到", async () => {
+    expect(await run(["ok"])).toEqual({ value: "ok", calls: 1, waited: [] });
+    expect(await run([new Error("未获取到有效行情数据"), "ok"])).toEqual({ value: "ok", calls: 2, waited: [RETRY_WAITS[0]] });
+  });
+  it("最多多试两次，仍失败就放弃并带出原因", async () => {
+    const result = await run([new Error("未获取到有效行情数据")]);
+    expect(result).toMatchObject({ calls: 3, waited: RETRY_WAITS });
+    expect(result.error.message).toBe("未获取到有效行情数据");
+  });
+  it("额度用完、密钥或参数不对时不重试", async () => {
+    for (const code of ["QUOTA_ERROR", "AUTH_ERROR", "PARAM_VALIDATION_ERROR"]) {
+      expect((await run([Object.assign(new Error("x"), { code })])).calls, code).toBe(1);
+    }
+  });
+  it("所有 Wind 调用都走重试，日线为空也算失败", () => {
+    const script = readFileSync(new URL("../scripts/gold/refresh.mjs", import.meta.url), "utf8");
+    expect(script.match(/callWindTool\(/g)).toHaveLength(1);
+    expect(script).toContain("日线为空");
   });
 });
