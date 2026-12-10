@@ -1,0 +1,29 @@
+name: Macro probe (temporary)
+on:
+  push:
+    branches: [claude/macro-wind-probe]
+    paths: ['probe/**']
+permissions:
+  contents: write
+concurrency:
+  group: macro-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Probe
+        run: node probe/probe.mjs
+        continue-on-error: true
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Publish result
+        run: |
+          git add -A out || true
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'probe result'
+          git push origin HEAD:claude/macro-wind-probe
