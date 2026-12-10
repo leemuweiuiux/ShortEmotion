@@ -173,25 +173,6 @@
   cursor: pointer;
 }
 
-/* ── 详情页返回（手机与平板；宽屏用顶部导航） ─────────────── */
-nav.global-header .ds-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  margin: 0 0 0 -6px !important;
-  color: var(--ink);
-  text-decoration: none;
-}
-nav.global-header .ds-back svg { display: block; width: 20px; height: 20px; }
-nav.global-header.ds-has-back :is(.nav-logo, .brand) { display: none; }
-@media (min-width: 1024px) {
-  nav.global-header .ds-back { display: none; }
-  nav.global-header.ds-has-back :is(.nav-logo, .brand) { display: flex; }
-}
-
 /* ── 页面切换：同站跳转淡入，顶栏与底部 Tab 保持不动 ────────── */
 @view-transition { navigation: auto; }
 nav.global-header { view-transition-name: site-header; }
