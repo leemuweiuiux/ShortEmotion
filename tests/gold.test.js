@@ -1,6 +1,6 @@
 // 金价看板（api/_lib/gold/compute.js）：用合成日线验证回归、预测冻结与对照、内外价差拆分。
 import { describe, it, expect } from "vitest";
-import { buildGold, freezeForecast, freezeWeekly, ols, normalCdf, weekKey, premiumSeries, nightQuote, trackForecasts, summarizeGold, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
+import { buildGold, freezeForecast, freezeWeekly, ols, normalCdf, weekKey, premiumSeries, nightQuote, trackForecasts, realizedSigma, directionOf, OZ_GRAMS } from "../api/_lib/gold/compute.js";
 
 // 生成工作日日线：金价由实际利率、美元、布油决定，叠加可复现的噪声
 function synthetic(days = 560, { end = "2026-11-27" } = {}) {
@@ -93,7 +93,6 @@ describe("金价看板计算", () => {
     const short = buildGold({ series: synthetic(120) });
     expect(short.snapshot.model.ready).toBe(false);
     expect(short.snapshot.price.comex.price).toBeGreaterThan(0);
-    expect(summarizeGold(short.snapshot).model.ready).toBe(false);
   });
 
   it("一期一份、不重叠：上一份未到期时下周不再固化，到期后才固化下一份；带出今日预期范围与天数", () => {
@@ -107,7 +106,6 @@ describe("金价看板计算", () => {
     expect(f.rangeLow).toBeLessThan(f.rangeHigh);
     expect(f.inRange).toBe(f.status === "inline");
     expect(f.daysElapsed + f.daysLeft).toBe(28);
-    expect(summarizeGold(first.snapshot).forecast).toMatchObject({ targetDate: active.targetDate, pUp: active.pUp });
   });
 
   it("到期预测按方向判定命中；未到期的按路径与区间判定偏离", () => {
@@ -152,8 +150,6 @@ describe("金价看板计算", () => {
     expect(typeof first.hit).toBe("boolean");
     expect(Number.isFinite(first.deviationPct)).toBe(true);
     expect(second.matured).toBe(false);
-    // 首页卡片只带 4 周预测
-    expect(summarizeGold(tue.snapshot)).not.toHaveProperty("weekly");
     expect(freezeWeekly([], { ready: false }, "x")).toEqual([]);
   });
 

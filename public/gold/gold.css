@@ -4,8 +4,6 @@
 .gd-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .gd-share-wrap { position: relative; flex: none; }
 .gd-share-wrap .export-menu { top: calc(100% + 8px); right: 0; }
-.gd-signal[data-signal="机会"] { color: var(--price-down); border-color: color-mix(in srgb, var(--price-down) 40%, transparent); }
-.gd-signal[data-signal="风险"] { color: var(--price-up); border-color: color-mix(in srgb, var(--price-up) 40%, transparent); }
 
 /* 报价：COMEX 为主，Au9999 / 沪金为次 */
 .gd-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
@@ -19,7 +17,7 @@
 .gd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .gd-kpis > div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
 .gd-kpis span { color: var(--muted); font-size: var(--fs-1); }
-.gd-kpis b { font-family: "Manrope", "Noto Sans SC", sans-serif; font-size: var(--fs-5); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-kpis b { white-space: nowrap; font-family: "Manrope", "Noto Sans SC", sans-serif; font-size: var(--fs-5); font-weight: 700; font-variant-numeric: tabular-nums; }
 .gd-line { margin: 10px 0 0; font-size: var(--fs-2); line-height: 1.7; }
 .gd-line b { margin: 0 2px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .gd-muted { color: var(--muted); }
@@ -34,6 +32,8 @@
 .gd-legend .gd-l-fit { height: 0; background: none; border-top: 2px dashed var(--ink); }
 .gd-legend .gd-l-week { height: 2px; background: var(--price-up, #e5483f); }
 .gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.gd-legend .gd-l-wcore { height: 8px; background: color-mix(in srgb, var(--price-up) 34%, transparent); }
+.gd-legend .gd-l-wband { height: 8px; background: color-mix(in srgb, var(--price-up) 14%, transparent); }
 .gd-legend .gd-l-au { background: var(--gold); }
 .gd-legend .gd-l-supply { background: var(--gold); }
 .gd-legend .gd-l-fx { background: var(--muted); }
@@ -81,19 +81,18 @@
   .gd-quotes { grid-template-columns: 1.4fr 1fr 1fr; }
   .gd-quotes > div:first-child { grid-column: auto; }
 }
-/* 固化预测与每日验证（2026-12-01） */
+/* 预测说明表 */
 .gd-fc { display: grid; gap: 0; margin: 10px 0 0; }
-.gd-fc > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.gd-fc > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .gd-fc > div:first-child { border-top: 0; }
 .gd-fc dt { color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .gd-fc dd { margin: 0; font-size: var(--fs-3); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .gd-fc b { font-family: "Manrope", "Noto Sans SC", sans-serif; font-weight: 700; }
-.gd-in { color: var(--ink); }
 
 /* 近期趋势对照：每周预测表（红色专指 1 周预测，本卡不用红绿表示涨跌） */
 .gd-weeks { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
-.gd-weeks th { padding: 6px 4px; color: var(--muted); font-weight: 500; font-size: var(--fs-1); text-align: right; border-bottom: 1px solid var(--border); }
-.gd-weeks td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.gd-weeks th { padding: 6px 2px; color: var(--muted); font-weight: 500; font-size: var(--fs-1); text-align: right; border-bottom: 1px solid var(--border); }
+.gd-weeks td { padding: 8px 2px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .gd-weeks th:first-child, .gd-weeks td:first-child { text-align: left; }
 .gd-weeks small { margin-left: 3px; color: var(--muted); font-size: var(--fs-1); }
-.gd-weeks .gd-week { color: var(--price-up, #e5483f); font-weight: 600; }
+.gd-scen-title { margin-top: 14px; }

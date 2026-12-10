@@ -7,7 +7,7 @@ import { readResource } from "../short-emotion/service.js";
 import { readLimitUp, summarizeLimitUp, compactLadder } from "../limitup/service.js";
 import { readSectorFlow } from "../sectorflow/service.js";
 import { readGold } from "../gold/handler.js";
-import { summarizeGold } from "../gold/compute.js";
+import { summarizeGold } from "../gold/outlook.js";
 import { readSnapshot as readQdii } from "../qdii/handler.js";
 import { readSnapshot as readEtf } from "../etf-flow/handler.js";
 import { buildDashboard as buildEtf } from "../etf-flow/metrics.js";
@@ -169,18 +169,16 @@ export const BOARD_SPECS = {
   get_gold_outlook: {
     title: "金价看板",
     path: "/gold",
-    description: "读取金价看板：COMEX 与沪金最新价、当期 4 周预测（目标区间、上涨概率、是否在预测区间内）、每周 1 周预测、模型合理价与偏离、主要因子影响、风险/机会信号与内外盘价差。",
+    description: "读取金价看板：现货黄金与沪金最新价、4 周预测范围（约 8 成落在里面）、1 周预测范围（核心区约一半、可能区约 8 成）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
     read: "gold",
     build(snapshot) {
       if (!snapshot?.meta) return null;
-      const summary = summarizeGold(snapshot);
-      const model = snapshot.model?.ready ? { fairPrice: snapshot.model.fair ?? null, deviationPct: round(snapshot.model.deviationPct), pUp: summary.model.pUp, direction: summary.model.direction, backtestHitRate: snapshot.model.backtestHitRate ?? null } : null;
+      const s = summarizeGold(snapshot);
       return {
-        tradeDate: snapshot.meta.tradeDate || null, asOf: snapshot.meta.generatedAt || null, horizonWeeks: snapshot.meta.horizonWeeks ?? 4,
-        price: summary.price, signal: summary.signal, forecast4w: summary.forecast, model,
-        forecast1w: (snapshot.weekly?.items || []).slice(-1).map(({ startDate, targetDate, frozenAt, startPrice, mean, low, high, pUp, direction, actual, deviationPct, hit }) => ({ startDate, targetDate, frozenAt, startPrice, mean, low, high, pUp, direction, actual, deviationPct, hit }))[0] || null,
+        tradeDate: s.price.gold?.day || snapshot.meta.tradeDate || null, asOf: snapshot.meta.generatedAt || null, horizonWeeks: snapshot.meta.horizonWeeks ?? 4,
+        price: s.price, forecast4w: s.month, forecast1w: s.week, record1w: s.record, scenarios: s.scenarios,
         factors: (snapshot.factors || []).map(({ name, unit, value, change4w, changeUnit, impact4w, direction }) => ({ name, unit, value, change4w, changeUnit, impact4wPct: impact4w, direction })),
-        premium: summary.premium ? { date: summary.premium.d, au9999: summary.premium.au, comexInCny: round(summary.premium.comexCny), premiumPct: round(summary.premium.total, 3) } : null
+        premium: s.premium ? { date: s.premium.d, au9999: s.premium.au, spotInCny: round(s.premium.comexCny), premiumPct: round(s.premium.total, 3) } : null
       };
     }
   },
@@ -277,11 +275,12 @@ export const BOARD_OUTPUTS = {
   }),
   get_gold_outlook: obj({
     tradeDate: str("交易日"), asOf: common.asOf, horizonWeeks: int("预测周期（周）"),
-    price: any("COMEX 与沪金最新价"), signal: any("风险 / 机会信号"), forecast4w: any("当期 4 周预测：目标区间、上涨概率、是否在预测区间内"),
-    model: obj({ fairPrice: num("模型合理价"), deviationPct: num("现价相对合理价偏离（%）"), pUp: num("上涨概率"), direction: str("方向"), backtestHitRate: num("回测命中率") }),
-    forecast1w: any("最新一期 1 周预测与核对结果"),
-    factors: list({ name: str("因子"), unit: str("单位"), value: num("当前值"), change4w: num("4 周变化"), changeUnit: str("变化单位"), impact4wPct: num("对金价的 4 周影响（%）"), direction: str("利多 / 利空") }, "主要因子"),
-    premium: obj({ date: str("日期"), au9999: num("沪金 AU9999"), comexInCny: num("COMEX 折人民币"), premiumPct: num("内外盘价差（%）") }, "内外盘价差"),
+    price: any("现货黄金与沪金最新价"), forecast4w: any("当期 4 周预测范围（约 8 成落在里面）、现在是否在范围内、本期涨跌与利率美元的解释"),
+    forecast1w: any("本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移"),
+    record1w: obj({ weeks: int("已到期周数"), inCore: int("落在核心区的周数"), inBand: int("落在可能区的周数") }, "1 周预测的实际记录"),
+    scenarios: any("美元或实际利率变化时金价大约怎么变"),
+    factors: list({ name: str("因子"), unit: str("单位"), value: num("当前值"), change4w: num("4 周变化"), changeUnit: str("变化单位"), impact4wPct: num("对金价的 4 周影响（%）"), direction: str("与金价同向 / 反向 / 参考") }, "主要因子"),
+    premium: obj({ date: str("日期"), au9999: num("沪金 AU9999"), spotInCny: num("现货黄金折人民币"), premiumPct: num("内外盘价差（%）") }, "内外盘价差"),
     ...common
   }),
   get_second_wave: obj({

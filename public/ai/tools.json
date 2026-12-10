@@ -2938,7 +2938,7 @@
       "writes": false,
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
-      "description": "读取金价看板：COMEX 与沪金最新价、当期 4 周预测（目标区间、上涨概率、是否在预测区间内）、每周 1 周预测、模型合理价与偏离、主要因子影响、风险/机会信号与内外盘价差。",
+      "description": "读取金价看板：现货黄金与沪金最新价、4 周预测范围（约 8 成落在里面）、1 周预测范围（核心区约一半、可能区约 8 成）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2985,17 +2985,7 @@
           "price": {
             "anyOf": [
               {
-                "description": "COMEX 与沪金最新价"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "signal": {
-            "anyOf": [
-              {
-                "description": "风险 / 机会信号"
+                "description": "现货黄金与沪金最新价"
               },
               {
                 "type": "null"
@@ -3005,75 +2995,7 @@
           "forecast4w": {
             "anyOf": [
               {
-                "description": "当期 4 周预测：目标区间、上涨概率、是否在预测区间内"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "fairPrice": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "模型合理价"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "deviationPct": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "现价相对合理价偏离（%）"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "pUp": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "上涨概率"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "direction": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "description": "方向"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "backtestHitRate": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "回测命中率"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {}
+                "description": "当期 4 周预测范围（约 8 成落在里面）、现在是否在范围内、本期涨跌与利率美元的解释"
               },
               {
                 "type": "null"
@@ -3083,7 +3005,64 @@
           "forecast1w": {
             "anyOf": [
               {
-                "description": "最新一期 1 周预测与核对结果"
+                "description": "本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record1w": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "weeks": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "已到期周数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "inCore": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "落在核心区的周数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "inBand": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "落在可能区的周数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "1 周预测的实际记录"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenarios": {
+            "anyOf": [
+              {
+                "description": "美元或实际利率变化时金价大约怎么变"
               },
               {
                 "type": "null"
@@ -3167,7 +3146,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "description": "利多 / 利空"
+                          "description": "与金价同向 / 反向 / 参考"
                         },
                         {
                           "type": "null"
@@ -3211,11 +3190,11 @@
                       }
                     ]
                   },
-                  "comexInCny": {
+                  "spotInCny": {
                     "anyOf": [
                       {
                         "type": "number",
-                        "description": "COMEX 折人民币"
+                        "description": "现货黄金折人民币"
                       },
                       {
                         "type": "null"

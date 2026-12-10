@@ -1,29 +1,34 @@
-// /api/gold：金价看板（2026-11-30 先上 Exp）。只读 gold-data 分支的 snapshot.json，不调用 Wind。
-//   ?resource=summary 题材页卡片：当前金价与 4 周上涨/下跌概率；默认返回完整快照。
+// /api/gold：金价看板。只读 gold-data 分支的 snapshot.json 与 bars.json（日线），不调用 Wind；预测范围在这里按日线算出（outlook.js）。
+//   ?resource=summary 题材页卡片：当前金价与 1 周、4 周预测范围；默认返回完整快照。
 // 看资料类内容全部免费（2026-11-19），只需登录。
 import { DATA_RAW_BASE, githubToken } from "../short-emotion/github.js";
 import { requireSession } from "../session.js";
-import { summarizeGold } from "./compute.js";
+import { applyOutlook, summarizeGold } from "./outlook.js";
 
 const dataBranch = "gold-data";
-const snapshotUrl = `${DATA_RAW_BASE}/${dataBranch}/snapshot.json`;
-const apiUrl = `https://api.github.com/repos${new URL(DATA_RAW_BASE).pathname}/contents/snapshot.json?ref=${dataBranch}`;
 let cached;
 let cachedUntil = 0;
 
-export async function readGold({ fetchImpl = fetch } = {}) {
-  if (Date.now() < cachedUntil) return cached;
-  let response = await fetchImpl(snapshotUrl, { signal: AbortSignal.timeout(2500) }).catch(() => null);
+async function readFile(name, fetchImpl) {
+  let response = await fetchImpl(`${DATA_RAW_BASE}/${dataBranch}/${name}`, { signal: AbortSignal.timeout(2500) }).catch(() => null);
   if (!response?.ok) {
     const token = githubToken();
-    response = await fetchImpl(apiUrl, {
+    response = await fetchImpl(`https://api.github.com/repos${new URL(DATA_RAW_BASE).pathname}/contents/${name}?ref=${dataBranch}`, {
       signal: AbortSignal.timeout(4000),
       headers: { Accept: "application/vnd.github.raw+json", "User-Agent": "shortemotion", ...(token ? { Authorization: `Bearer ${token}` } : {}) }
     });
   }
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("金价数据暂时不可用");
-  cached = await response.json();
+  return response.json();
+}
+
+export async function readGold({ fetchImpl = fetch } = {}) {
+  if (Date.now() < cachedUntil) return cached;
+  // 日线读不到时照常给价格，只是没有预测
+  const [snapshot, bars] = await Promise.all([readFile("snapshot.json", fetchImpl), readFile("bars.json", fetchImpl).catch(() => null)]);
+  if (!snapshot) return null;
+  cached = applyOutlook(snapshot, bars || { series: {} });
   cachedUntil = Date.now() + 120_000;
   return cached;
 }
