@@ -1,4 +1,5 @@
 // 金价看板（2026-11-30，先上 Exp）：纯计算，不调用 Wind。
+// 2026-12-11 起页面与 MCP 的预测改用 outlook.js（只给范围）；这里的回归模型与旧预测字段只为兼容尚未更新的主站，主站更新后可删。
 // 输入：refresh.mjs 缓存的日线序列 + 已冻结的历史预测；输出：看板快照 + 更新后的预测记录。
 //
 // 模型（因子回归，不用 LLM）：
@@ -490,16 +491,4 @@ export function buildGold({ series, pboc = [], forecasts = [], weekly = [], nigh
     pboc: pboc.slice(-12)
   };
   return { snapshot, forecasts: nextForecasts, weekly: nextWeekly };
-}
-
-export function summarizeGold(snapshot) {
-  return {
-    meta: snapshot.meta,
-    price: { comex: snapshot.price?.comex || null, au9999: snapshot.price?.au9999 || null },
-    model: snapshot.model?.ready ? { ready: true, pUp: snapshot.model.pUp, pDown: snapshot.model.pDown, direction: snapshot.model.direction, mean: snapshot.model.mean, low: snapshot.model.low, high: snapshot.model.high } : { ready: false },
-    signal: snapshot.forecast ? { signal: snapshot.forecast.signal, status: snapshot.forecast.status } : null,
-    // 固化的那份预测（题材页卡片显示它，不显示每天重算的模型）
-    forecast: snapshot.forecast ? (({ frozenAt, startDate, startPrice, targetDate, mean, low, high, pUp, direction, inRange, actual }) => ({ frozenAt, startDate, startPrice, targetDate, mean, low, high, pUp, direction, inRange, actual }))(snapshot.forecast) : null,
-    premium: snapshot.premium?.at(-1) || null
-  };
 }

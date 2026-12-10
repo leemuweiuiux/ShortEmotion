@@ -455,29 +455,26 @@ async function loadSecondWave() {
   }
 }
 
-// ── 金价（市场页，2026-12-07 起主站也显示）：当前金价 + 4 周上涨/下跌概率 ──
+// ── 金价（市场页）：当前金价 + 1 周、4 周预测范围（2026-12-11 起只给范围，不猜方向） ──
 async function loadGold() {
   try {
     const { response, payload } = await request("/api/gold?resource=summary");
     if (!response.ok) throw new Error(payload.error || "暂时无法读取金价");
     const num = (value, digits) => (Number.isFinite(Number(value)) ? Number(value).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : "—");
-    const share = (value) => (Number.isFinite(Number(value)) ? `${Math.round(value * 100)}%` : "—");
-    $("#gold-home-comex").textContent = num(payload.price?.comex?.price, 1);
+    const span = (range) => (range ? `${num(range.low, 0).replace(",", "")}–${num(range.high, 0).replace(",", "")}` : "—");
+    if (payload.price?.gold?.name) $("#gold-home-name").textContent = payload.price.gold.name;
+    $("#gold-home-gold").textContent = num(payload.price?.gold?.price, 1);
     $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
     // 周末取周五夜盘收盘价（周六 02:30）
     if ($("#gold-home-au").previousElementSibling) $("#gold-home-au").previousElementSibling.textContent = payload.price?.au9999?.session === "night" ? "Au9999 夜盘" : "Au9999";
-    // 题材页卡片显示固化的那份预测（2026-12-01）；更新时间不套用 A 股的「盘中 / 已收盘」
-    const f = payload.forecast;
-    const src = f || (payload.model?.ready ? payload.model : null);
-    $("#gold-home-up").textContent = src ? share(src.pUp) : "—";
-    $("#gold-home-down").textContent = src ? share(1 - src.pUp) : "—";
+    $("#gold-home-week").textContent = span(payload.week?.band);
+    $("#gold-home-month").textContent = span(payload.month);
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#gold-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
     const md = (day) => String(day || "").slice(5);
-    $("#gold-home-note").textContent = f
-      ? `${f.direction || ""} · 目标 ${num(f.mean, 0)}（${md(f.targetDate)} 到期）· 当前${f.inRange ? "在" : "不在"}预期范围内`
-      : src ? `${src.direction || ""} · 下一期预测稍后发布` : "本期预测稍后发布";
+    const status = { inside: "在", above: "高于", below: "低于" }[payload.month?.status];
+    $("#gold-home-note").textContent = payload.month ? `4 周预测 ${md(payload.month.targetDate)} 到期 · 当前${status}${status === "在" ? "预期范围内" : "预期范围"}` : "预测稍后发布";
   } catch (error) {
     $("#gold-home-pill").textContent = "—";
     $("#gold-home-note").textContent = error.message || "暂时无法读取金价";

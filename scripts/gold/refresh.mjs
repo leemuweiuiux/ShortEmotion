@@ -2,8 +2,8 @@
 // 用法：node scripts/gold/refresh.mjs <数据目录> [--skip-if-fresh]
 //   数据目录（gold-data 分支）：bars.json 日线缓存 + 已冻结的预测；snapshot.json 看板数据。
 // 取数（日常约 10 次 Wind 调用；首次回填近 2 年约 28 次，单次返回最多约 60KB，低于 100KB 上限）：
-//   固定参数 get_index_kline：COMEX 黄金 GC.CMX、上金所 AU9999.SGE、沪金主力 AU.SHF、离岸人民币 USDCNH.FX、美元指数 USDX.FX、布油 B.IPE
-//   经济数据（analytics_data 按完整指标名提问）：10 年期实际利率、2 年期美债、CFETS 美元兑人民币即期、中国央行黄金储备变动
+//   固定参数 get_index_kline：伦敦金现 SPTAUUSDOZ.IDC、COMEX 黄金 GC.CMX、上金所 AU9999.SGE、沪金主力 AU.SHF、离岸人民币 USDCNH.FX、美元指数 USDX.FX、布油 B.IPE
+//   经济数据：10 年期实际利率、2 年期美债、CFETS 美元兑人民币即期（按指标代码，一次取齐）；中国央行黄金储备变动（按名称提问）
 //   （USDCNY.EX 返回的不是即期价，探针 2026-11-30 确认，在岸汇率改用 CFETS 即期）
 // --skip-if-fresh：备援用；当天（北京时间）已生成且模型可用时不再调用 Wind。
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -20,6 +20,7 @@ const snapshotPath = join(dataDir, "snapshot.json");
 //   us：COMEX、外汇、布油近乎 24 小时交易，按美东日期标注，美东 17:00 换日 → 当天的 K 线要到美东 17:00 后才算收盘
 //   cn：上金所 / 上期所按北京日期标注，夜盘计入下一交易日 → 当天的 K 线要到北京时间 15:30 后才算收盘
 const KLINES = [
+  { key: "spot", code: "SPTAUUSDOZ.IDC", zone: "us" }, // 伦敦金现：预测、走势与内外价差的基准（COMEX 连续合约的历史价经换月调整，不能当真实价格）
   { key: "comex", code: "GC.CMX", volume: true, zone: "us" },
   { key: "au9999", code: "AU9999.SGE", volume: true, zone: "cn" },
   { key: "shfe", code: "AU.SHF", volume: true, zone: "cn" },
@@ -27,10 +28,11 @@ const KLINES = [
   { key: "dxy", code: "USDX.FX", zone: "us" },
   { key: "brent", code: "B.IPE", volume: true, zone: "us" }
 ];
+// 经济数据按指标代码取（2026-12-11）：按名称提问会取到口径不同的序列，且在岸汇率曾连日取不到
 const EDB = [
-  { key: "realYield", name: "美国:国债实际收益率:10年(美国财政部)" },
-  { key: "ust2y", name: "美国:国债收益率:2年(美国财政部)" },
-  { key: "cny", name: "CFETS:即期汇率:美元兑人民币" }
+  { key: "realYield", code: "G0005428", name: "美国:国债实际收益率:10年" },
+  { key: "ust2y", code: "G0000887", name: "美国:国债收益率:2年" },
+  { key: "cny", code: "M0067855", name: "CFETS:即期汇率:美元兑人民币" }
 ];
 const PBOC = "中国:官方储备资产:黄金储备变动量:当月值(中国人民银行)";
 const BACKFILL_DAYS = 730;
@@ -148,23 +150,24 @@ for (const spec of KLINES) {
     failures.push(`${spec.code}: ${String(error?.message || error).slice(0, 160)}`);
   }
 }
-for (const spec of EDB) {
-  const old = cache.series[spec.key] || [];
-  try {
-    let rows = [];
-    if (old.length > 300) {
-      rows = await edb(spec.name, "最近20个交易日数据");
-    } else {
-      // 经济数据单次最多返回 100 条（取区间内最近的），首次回填按 120 个日历日分段（约 85 个交易日）
-      for (let offset = BACKFILL_DAYS; offset > 0; offset -= 120) {
-        rows.push(...await edb(spec.name, `${beijingDay(-offset)}至${beijingDay(Math.min(0, -offset + 120))}每日数据`));
-      }
-    }
-    if (!rows.length) throw new Error("无数据");
-    cache.series[spec.key] = merge(old, rows);
-  } catch (error) {
-    failures.push(`${spec.name}: ${String(error?.message || error).slice(0, 160)}`);
+try {
+  // 第一次改用代码时整段重取一次，避免新旧两种口径接在一起
+  const full = cache.edbSource !== "code" || EDB.some(({ key }) => (cache.series[key] || []).length < 300);
+  const payload = await wind("economic_data", "get_economic_data", {
+    metricIdsStr: EDB.map(({ code }) => code).join(","), freq: "2", beginDate: compact(full ? beijingDay(-BACKFILL_DAYS) : beijingDay(-30)), endDate: compact(today)
+  });
+  const dates = payload?.data?.date || [];
+  let got = 0;
+  for (const { key, code, name } of EDB) {
+    const info = (payload?.data?.indicatorInfo || []).find((item) => item.code === code && String(item.name).startsWith(name));
+    const rows = info ? dates.map((date, i) => ({ d: `${String(date).slice(0, 4)}-${String(date).slice(4, 6)}-${String(date).slice(6, 8)}`, c: num(info.data?.[i]) })).filter((row) => row.c != null) : [];
+    if (!rows.length) { failures.push(`${name}: 无数据`); continue; }
+    cache.series[key] = merge(full ? [] : cache.series[key], rows);
+    got += 1;
   }
+  if (full && got === EDB.length) cache.edbSource = "code";
+} catch (error) {
+  failures.push(`经济数据: ${String(error?.message || error).slice(0, 160)}`);
 }
 try {
   const rows = await edb(PBOC, "最近24个月数据");
@@ -186,7 +189,7 @@ await writeFile(cachePath, JSON.stringify(cache));
 await writeFile(snapshotPath, JSON.stringify(snapshot));
 const m = snapshot.model;
 console.log(`金价看板 ${snapshot.meta.tradeDate}：COMEX ${snapshot.price.comex?.price}，Au9999 ${snapshot.price.au9999?.price}${snapshot.price.au9999?.session === "night" ? "（周五夜盘）" : ""}，`
-  + (m.ready ? `4 周上涨概率 ${(m.pUp * 100).toFixed(1)}%，合理价 ${m.fair}，回测方向命中 ${(m.backtestHitRate * 100).toFixed(1)}%（${m.backtestSamples} 次）` : `模型未就绪：${m.reason}`)
+  + (m.ready ? `（旧模型）4 周上涨概率 ${(m.pUp * 100).toFixed(1)}%，合理价 ${m.fair}，回测方向命中 ${(m.backtestHitRate * 100).toFixed(1)}%（${m.backtestSamples} 次）` : `模型未就绪：${m.reason}`)
   + `，Wind 调用 ${calls} 次，失败 ${failures.length} 个`);
 console.log(`数据点：${JSON.stringify(snapshot.meta.points)}`);
 if (failures.length) console.log(failures.join("\n"));
