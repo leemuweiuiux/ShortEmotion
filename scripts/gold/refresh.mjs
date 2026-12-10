@@ -10,6 +10,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { callWindTool } from "../../api/_lib/short-emotion/wind-client.js";
 import { buildGold } from "../../api/_lib/gold/compute.js";
+import { withRetry } from "./retry.mjs";
 
 const [dataDir, ...flags] = process.argv.slice(2);
 if (!dataDir) throw new Error("用法：node scripts/gold/refresh.mjs <数据目录> [--skip-if-fresh]");
@@ -64,7 +65,9 @@ function lastClosedDay(zone, now = new Date()) {
 }
 
 function payloadOf(result) {
-  const payload = JSON.parse(result?.content?.[0]?.text ?? "null");
+  const text = result?.content?.[0]?.text ?? "null";
+  let payload;
+  try { payload = JSON.parse(text); } catch { throw new Error(String(text).slice(0, 80)); } // 取不到时 Wind 回的是一句话，不是 JSON
   if (!payload) throw new Error("Wind 返回为空");
   if (payload.error) throw new Error(payload.error.message || String(payload.error));
   return payload;
@@ -76,14 +79,21 @@ function tables(payload) {
 }
 
 let calls = 0;
-async function wind(server, tool, params) {
-  calls++;
-  return payloadOf(await callWindTool(server, tool, params, { timeoutMs: 60_000, fresh: true }));
+let retries = 0;
+// check：返回内容不合格时也算失败、一并重试
+async function wind(server, tool, params, check = () => {}) {
+  return withRetry(async () => {
+    calls++;
+    const payload = payloadOf(await callWindTool(server, tool, params, { timeoutMs: 60_000, fresh: true }));
+    check(payload);
+    return payload;
+  }, { onRetry: () => { retries++; } });
 }
 
 async function kline({ code, volume }, begin, end) {
-  const [table] = tables(await wind("index_data", "get_index_kline", { windcode: code, begin_date: begin, end_date: end }));
-  if (!table) throw new Error(`${code} 日线为空`);
+  const [table] = tables(await wind("index_data", "get_index_kline", { windcode: code, begin_date: begin, end_date: end }, (payload) => {
+    if (!tables(payload)[0]?.rows.length) throw new Error(`${code} 日线为空`);
+  }));
   const cols = Object.fromEntries(table.columns.map(({ name }, i) => [name, i]));
   if (cols.TIME == null || cols.MATCH == null) throw new Error(`${code} 日线字段发生变化：${table.columns.map(({ name }) => name).join(",")}`);
   return table.rows
@@ -190,6 +200,6 @@ await writeFile(snapshotPath, JSON.stringify(snapshot));
 const m = snapshot.model;
 console.log(`金价看板 ${snapshot.meta.tradeDate}：COMEX ${snapshot.price.comex?.price}，Au9999 ${snapshot.price.au9999?.price}${snapshot.price.au9999?.session === "night" ? "（周五夜盘）" : ""}，`
   + (m.ready ? `（旧模型）4 周上涨概率 ${(m.pUp * 100).toFixed(1)}%，合理价 ${m.fair}，回测方向命中 ${(m.backtestHitRate * 100).toFixed(1)}%（${m.backtestSamples} 次）` : `模型未就绪：${m.reason}`)
-  + `，Wind 调用 ${calls} 次，失败 ${failures.length} 个`);
+  + `，Wind 调用 ${calls} 次（重试 ${retries} 次），失败 ${failures.length} 个`);
 console.log(`数据点：${JSON.stringify(snapshot.meta.points)}`);
 if (failures.length) console.log(failures.join("\n"));
