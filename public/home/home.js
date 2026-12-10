@@ -484,6 +484,27 @@ async function loadGold() {
   }
 }
 
+// ── 宏观流动性（市场页，2026-12-10）：整体环境 + 国内、外部、经济三块状态 ──
+async function loadMacro() {
+  const cells = ["overall", "domestic", "external", "cycle"];
+  try {
+    const { response, payload } = await request("/api/macro?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取宏观数据");
+    const blocks = Object.fromEntries((payload.blocks || []).map((item) => [item.key, item]));
+    $("#macro-home-overall").textContent = payload.overall?.label || "—";
+    for (const key of cells.slice(1)) $(`#macro-home-${key}`).textContent = blocks[key]?.label || "—";
+    const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
+    const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
+    $("#macro-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
+    const { support = [], pressure = [] } = payload.overall || {};
+    $("#macro-home-note").textContent = [support.length ? `支撑：${support.join("、")}` : "", pressure.length ? `压力：${pressure.join("、")}` : ""].filter(Boolean).join("；");
+  } catch (error) {
+    $("#macro-home-pill").textContent = "—";
+    for (const key of cells) $(`#macro-home-${key}`).textContent = "—";
+    $("#macro-home-note").textContent = error.message || "暂时无法读取宏观数据";
+  }
+}
+
 // ── 事件进程（题材页，2026-12-07 起主站也显示）：各阶段数量 + 落地 / 发酵中的事件 ──
 async function loadEvents() {
   const box = $("#ev-home-body");
@@ -559,3 +580,4 @@ if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemoti
   $("#events-card").hidden = false;
   whenNearViewport($("#events-card"), loadEvents);
 }
+if ($("#macro-card")) whenNearViewport($("#macro-card"), loadMacro);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>宏观流动性 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色主题与红涨/绿涨配色（twsvp_*）。
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      if (get("twsvp_price_scheme") === "green_up") {
+        root.style.setProperty("--price-up", "#76BB40");
+        root.style.setProperty("--price-down", "#FF4015");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <script defer src="/shared/usage.js?v=6"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
+  <link rel="stylesheet" href="/macro/macro.css?v=1">
+</head>
+<body class="wide-page wide-macro">
+  <div class="app-shell">
+    <nav class="nav" aria-label="页面导航">
+      <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
+      <div class="nav-title">宏观流动性</div>
+    </nav>
+    <main class="mc-page">
+      <section class="card" aria-labelledby="mc-title">
+        <div class="card-head"><h1 id="mc-title" class="card-title">宏观流动性</h1><div class="mc-head-actions"><span id="mc-date" class="pill ds-await"></span><div class="mc-share-wrap"><button id="mc-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
+        <p class="card-desc">看资金松紧和经济冷暖，了解 A 股所处的大环境。</p>
+        <div id="mc-overview"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="mc-history-title">
+        <div class="card-head"><h2 id="mc-history-title" class="card-title">近两年变化</h2></div>
+        <div id="mc-history"><div class="ds-skel ds-skel-text" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="mc-domestic-title">
+        <div class="card-head"><h2 id="mc-domestic-title" class="card-title">国内流动性</h2><span id="mc-domestic-pill" class="pill mc-pill ds-await"></span></div>
+        <p class="card-desc">国内的钱多不多、活不活。</p>
+        <div id="mc-domestic"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="mc-external-title">
+        <div class="card-head"><h2 id="mc-external-title" class="card-title">外部流动性</h2><span id="mc-external-pill" class="pill mc-pill ds-await"></span></div>
+        <p class="card-desc">海外资金环境对 A 股是顺风还是逆风。</p>
+        <div id="mc-external"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="mc-cycle-title">
+        <div class="card-head"><h2 id="mc-cycle-title" class="card-title">经济周期</h2><span id="mc-cycle-pill" class="pill mc-pill ds-await"></span></div>
+        <p class="card-desc">企业的需求与库存走到哪一步。</p>
+        <div id="mc-cycle"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="mc-compare-title">
+        <div class="card-head"><h2 id="mc-compare-title" class="card-title">中美对比</h2></div>
+        <div id="mc-compare"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card ds-help-card">
+        <details class="ds-help">
+          <summary>怎么看</summary>
+          <ul>
+            <li><b>整体环境</b>：国内资金、海外资金和经济冷暖合起来的判断。反映大环境，不预测短期涨跌。</li>
+            <li><b>M1−M2 剪刀差</b>：M1 是随时能花的钱，差距收窄说明钱在变活。</li>
+            <li><b>社融增速</b>：企业和居民拿到的钱增长得快不快。</li>
+            <li><b>资金利率 DR007</b>：银行之间借钱的利率，越低说明钱越松。</li>
+            <li><b>外部流动性</b>：美联储降息、中美利差收窄、人民币升值，对 A 股更友好。</li>
+            <li><b>制造业 PMI</b>：高于 50 表示制造业在扩张。</li>
+            <li><b>库存阶段</b>：需求先回暖是「被动去库」，企业跟着备货是「主动补库」；需求转弱、货卖不动是「被动补库」，开始减产清货是「主动去库」。</li>
+          </ul>
+        </details>
+      </section>
+      <footer class="legal"><p>仅用于研究与情绪观察，不构成投资建议。</p></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
+  <script type="module" src="/macro/macro.js?v=1"></script>
+</body>
+</html>

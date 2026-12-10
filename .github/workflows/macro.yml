@@ -1,0 +1,66 @@
+name: Macro board
+
+# 宏观流动性看板（2026-12-10 先上 Exp）：取月度宏观数据计算，结果写入 macro-data 分支，/api/macro 读取。
+# 目前只有推送到 exp / main 或手动运行才更新；每日准点触发要等本工作流进 main 后，再用 Supabase Cron 接上（同金价）。
+# 定时与手动运行用 main 的脚本；推送触发用推送的分支。
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "primary / backup（当天已生成则跳过）"
+        type: choice
+        options: [primary, backup]
+        default: primary
+  push:
+    branches: [main, exp]
+    paths:
+      - .github/workflows/macro.yml
+      - scripts/macro/**
+      - api/_lib/macro/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macro-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_BRANCH: macro-data
+      DATA_DIR: ${{ github.workspace }}/../macro-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Load last published data
+        run: |
+          branch=$(git ls-remote --heads origin "refs/heads/$DATA_BRANCH")
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add --detach "$DATA_DIR" FETCH_HEAD
+          else
+            mkdir -p "$DATA_DIR"
+            git -C "$DATA_DIR" init -q
+          fi
+      - name: Fetch and model
+        run: node scripts/macro/refresh.mjs "$DATA_DIR" ${{ inputs.slot == 'backup' && '--skip-if-fresh' || '' }}
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Publish data
+        run: |
+          cd "$DATA_DIR"
+          [ -f snapshot.json ] || exit 0
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add snapshot.json series.json vercel.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update macro board data"
+          data_commit=$(git rev-parse HEAD)
+          git -C "$GITHUB_WORKSPACE" fetch "$DATA_DIR" "$data_commit"
+          git -C "$GITHUB_WORKSPACE" push origin "FETCH_HEAD:refs/heads/$DATA_BRANCH"
