@@ -1,0 +1,1036 @@
+{
+ "at": "2026-12-10T13:36:33.654Z",
+ "tools": {
+  "economic_data": [
+   {
+    "name": "search_economic_indicator",
+    "description": "根据自然语言需求，从经济数据库中检索并匹配相关经济指标，返回指标的元信息（指标名称、指标代码、频率、单位、来源等），不提取指标数据。适用于查找可用指标、筛选指标及提数前确认指标的场景。",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "question": {
+       "type": "string",
+       "description": "查询内容。用户的自然语言搜索问句，如 中国近三年 GDP 相关指标、上海 CPI 有哪些、有哪些出口相关指标。"
+      }
+     },
+     "required": [
+      "question"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "query_economic_indicator_data",
+    "description": "用于自然语言获取 Wind EDB 宏观经济指标信息和时间序列数据（不回答概念、定义等无需访问 EDB 数据的问题）。当用户明确要求换算，或语境隐含需要将多个指标放同一口径下比较（如跨国/跨地区对比、统一看板、计算差值、排名等）时，需填写 targetMagnitude、targetFrequency、targetCurrency 参数，工具会在输出时间序列数据时自动转换并对齐数据。",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "question": {
+       "type": "string",
+       "description": "查询内容。用户的自然语言搜索问句，如 提取中国GDP数据、查找上海 CPI 数据、帮我找到中国最新一期出口同比数据。"
+      },
+      "beginDate": {
+       "type": "string",
+       "description": "数据提取开始时间，格式为YYYY-MM-DD，如2023-01-01。与observation参数互斥，不应同时填写。如近三年数据，则按照当前时间填写。"
+      },
+      "endDate": {
+       "type": "string",
+       "description": "数据提取结束时间，格式为YYYY-MM-DD，如2024-12-31。与observation参数互斥，不应同时填写。如近三年数据，则按照当前时间填写。"
+      },
+      "observation": {
+       "type": "integer",
+       "description": "观测期数。用户要求提取近 N 期数据时填入整数，如“近10期”填10；与beginDate和endDate参数互斥，不应同时填写。返回结果时间返回会对齐最低频次指标时间，如近10期数据，年频指标返回10条数据，季频指标返回40条数据。"
+      },
+      "targetMagnitude": {
+       "type": "string",
+       "enum": [
+        "十万分之一",
+        "万分之一",
+        "千分之一",
+        "百分之一",
+        "十分之一",
+        "个",
+        "十",
+        "百",
+        "千",
+        "万",
+        "十万",
+        "百万",
+        "千万",
+        "亿",
+        "十亿",
+        "百亿",
+        "千亿",
+        "万亿",
+        "十万亿",
+        "百万亿",
+        "千万亿",
+        "亿亿",
+        "十亿亿",
+        "百亿亿"
+       ],
+       "description": "目标数量级或展示单位,如 元、亿元、万亿元、十亿、百万吨。两种情况需填写:1.用户明确提出单位转换/展示要求,如'用万亿/亿/十亿/百万吨展示';2.用户语境存在潜在数量级对齐意图(即使未明说),如跨指标拼表、同屏看板、差值计算、排名、多经济体 GDP 体量对比、单指标按指定量级换算(如'日本GDP折算成亿美元')等需统一展示量级的场景。用户未提数量级且无对齐意图时不填。"
+      },
+      "targetCurrency": {
+       "type": "string",
+       "description": "目标币种,填 ISO 4217 三字母代码,如 CNY(人民币)、USD(美元)、EUR(欧元)、JPY(日元)、KRW(韩元)、INR(印度卢比)。两种情况需填写:1.用户明确要求折算、统一币种或指定汇率,如'折美元''用人民币算';2.用户语境存在潜在币种对齐意图(即使未明说),如中美 GDP 对比、中美日 GDP 排名、G7 政府债务从高到低排序、跨国家经济体量比较、单指标跨国换算(如'日本GDP折美元')等。若用户未指定币种但任务要求可比,按业务默认可比币种(通常 USD)填写并在回答中说明口径。同一经济体单一指标查询且无跨国可比需求时不填。"
+      },
+      "targetFrequency": {
+       "type": "string",
+       "enum": [
+        "日",
+        "工作日",
+        "周",
+        "月",
+        "季",
+        "半年",
+        "年",
+        "年度"
+       ],
+       "description": "目标频率。两种情况需填写:1.用户明确要求按日、周、月、季、年展示或重采样,如'按季度展示''汇总成年度';2.用户语境存在潜在频率对齐意图(即使未明说),如把月度指标汇总成季度、年度数据拆分为季度或月度、不同频率指标整合成一张季度表、比较同一时间粒度下的 GDP/PMI/CPI 等。用户未提频率且无对齐意图时不填。"
+      }
+     },
+     "required": [
+      "question"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "index_data": [
+   {
+    "name": "get_index_kline",
+    "description": "返回指定指数在给定时间范围内的聚合点位序列（K 线），聚合周期由 period 指定（分钟级至年，默认日 K）。每条记录代表一个周期，包含开盘价、收盘价、最高价、最低价等。当日盘中分钟走势建议用分钟级行情工具（缺省即最新交易日）；相对窗口统计与技术指标不在本工具范围。",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "windcode": {
+       "title": "Wind代码",
+       "description": "指数名称或者指数代码，如沪深300或000300.SH",
+       "type": "string"
+      },
+      "begin_date": {
+       "title": "开始日期",
+       "description": "开始日期：格式YYYY-MM-DD，如2026-03-25. ",
+       "type": "string"
+      },
+      "end_date": {
+       "title": "结束日期",
+       "description": "结束日期，格式为YYYY-MM-DD,如2026-03-26. ",
+       "type": "string"
+      },
+      "period": {
+       "title": "K线周期",
+       "description": "K线周期：默认10(日K)。可选值：1=1分钟，3=5分钟，4=10分钟，5=15分钟，6=30分钟，7=60分钟，8=120分钟，9=240分钟，10=日K，11=周K，12=月K，13=年K，14=季K，15=半年K。常用：日K=10，周K=11，月K=12",
+       "default": "10",
+       "type": "string"
+      },
+      "count": {
+       "title": "数据数量",
+       "description": "在开始/结束日期区间内取数的条数(整数):正数从头往后取N条，负数从结束日期往前取N条，0取全部；不会超出日期区间，默认0",
+       "default": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "windcode",
+      "begin_date",
+      "end_date"
+     ]
+    }
+   }
+  ]
+ },
+ "calls": [
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "美国CPI当月同比",
+    "freq": "4",
+    "beginDate": "20260101",
+    "endDate": "20261210"
+   },
+   "bytes": 876,
+   "d": {
+    "data": {
+     "date": [
+      "20260131",
+      "20260228",
+      "20260331",
+      "20260430",
+      "20260531",
+      "20260630",
+      "20260731",
+      "20260831",
+      "20260930"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "W7556165",
+       "data": [
+        2.6865,
+        2.6865,
+        2.6865,
+        3.8633,
+        3.8633,
+        3.8633,
+        3.5,
+        3.5,
+        3.5
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: CPI: YoY:MONTH:COPY",
+       "enSource": "IMF",
+       "enUnit": "%",
+       "name": "美国:CPI:同比:月:向前复制",
+       "source": "国际货币基金组织",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "G0000027",
+       "data": [
+        2.4,
+        2.4,
+        3.3,
+        3.8,
+        4.2,
+        3.5,
+        3.4,
+        3.4,
+        3.7
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: CPI: All Items: NSA: YoY",
+       "enSource": "Bureau of Labor Statistics",
+       "enUnit": "%",
+       "name": "美国:CPI:非季调:同比",
+       "source": "美国劳工部",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "美国:CPI:同比",
+    "freq": "4",
+    "beginDate": "20260101",
+    "endDate": "20261210"
+   },
+   "bytes": 876,
+   "d": {
+    "data": {
+     "date": [
+      "20260131",
+      "20260228",
+      "20260331",
+      "20260430",
+      "20260531",
+      "20260630",
+      "20260731",
+      "20260831",
+      "20260930"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "W7556165",
+       "data": [
+        2.6865,
+        2.6865,
+        2.6865,
+        3.8633,
+        3.8633,
+        3.8633,
+        3.5,
+        3.5,
+        3.5
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: CPI: YoY:MONTH:COPY",
+       "enSource": "IMF",
+       "enUnit": "%",
+       "name": "美国:CPI:同比:月:向前复制",
+       "source": "国际货币基金组织",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "G0000027",
+       "data": [
+        2.4,
+        2.4,
+        3.3,
+        3.8,
+        4.2,
+        3.5,
+        3.4,
+        3.4,
+        3.7
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: CPI: All Items: NSA: YoY",
+       "enSource": "Bureau of Labor Statistics",
+       "enUnit": "%",
+       "name": "美国:CPI:非季调:同比",
+       "source": "美国劳工部",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "美国国债收益率2年",
+    "freq": "4",
+    "beginDate": "20260801",
+    "endDate": "20261210"
+   },
+   "bytes": 1371,
+   "d": {
+    "data": {
+     "date": [
+      "20260831",
+      "20260930",
+      "20261031",
+      "20261130"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "G0000887",
+       "data": [
+        4.216190476190476,
+        4.651428571428571,
+        4.743333333333333,
+        4.678947368421053
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Par Yield Curve Rates: 2Y:MONTH:AVG",
+       "enSource": "U.S. Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债收益率:2年:月:平均值",
+       "source": "美国财政部",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M1001787",
+       "data": [
+        4.216190476190476,
+        4.651428571428571,
+        4.743333333333333,
+        4.678947368421053
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Par Yield Curve Rates: 2Y:MONTH:AVG",
+       "enSource": "U.S. Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债收益率:2年:月:平均值",
+       "source": "美国财政部",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "V7433291",
+       "data": [
+        4.23,
+        4.66,
+        4.76,
+        4.69
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Nominal Coupon Issue (TNC) Yield: Average Spot Rates: 2.0 Years to Maturity",
+       "enSource": "United States Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债名义票面发行(TNC)收益率:平均即期收益率:2.0年",
+       "source": "美国财政部",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "美国国债收益率10年",
+    "freq": "4",
+    "beginDate": "20260801",
+    "endDate": "20261210"
+   },
+   "bytes": 1811,
+   "d": {
+    "data": {
+     "date": [
+      "20260831",
+      "20260930",
+      "20261031",
+      "20261130"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "W5153856",
+       "data": [
+        4.77,
+        5.29,
+        4.92,
+        4.91
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Nominal Coupon Issue (TNC) Yield: End of Month Par Yields: 10 Years to Maturity",
+       "enSource": "United States Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债名义票面发行(TNC)收益率:月末票面收益率:10年",
+       "source": "美国财政部",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "G0000891",
+       "data": [
+        4.684285714285714,
+        4.989047619047619,
+        5.130952380952381,
+        4.966842105263158
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Par Yield Curve Rates: 10Y:MONTH:AVG",
+       "enSource": "U.S. Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债收益率:10年:月:平均值",
+       "source": "美国财政部",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "B5243432",
+       "data": [
+        4.75,
+        5.02,
+        5.16,
+        4.98
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Nominal Coupon Issue (TNC) Yield: Average Spot Rates: 10.0 Years to Maturity",
+       "enSource": "United States Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债名义票面发行(TNC)收益率:平均即期收益率:10.0年",
+       "source": "美国财政部",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M1001791",
+       "data": [
+        4.684285714285714,
+        4.989047619047619,
+        5.130952380952381,
+        4.966842105263158
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Treasury Par Yield Curve Rates: 10Y:MONTH:AVG",
+       "enSource": "U.S. Department of the Treasury",
+       "enUnit": "%",
+       "name": "美国:国债收益率:10年:月:平均值",
+       "source": "美国财政部",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "中国DR007",
+    "freq": "1",
+    "beginDate": "20261120",
+    "endDate": "20261210"
+   },
+   "bytes": 1749,
+   "d": {
+    "data": {
+     "date": [
+      "20261120",
+      "20261121",
+      "20261122",
+      "20261123",
+      "20261124",
+      "20261125",
+      "20261126",
+      "20261127",
+      "20261128",
+      "20261129",
+      "20261130",
+      "20261201",
+      "20261202",
+      "20261203",
+      "20261204",
+      "20261205",
+      "20261206",
+      "20261207",
+      "20261208",
+      "20261209",
+      "20261210"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "日",
+       "calcMagnitude": "",
+       "code": "B8338549",
+       "data": [
+        1.3653,
+        null,
+        null,
+        1.3671,
+        1.3723,
+        1.3763,
+        1.3778,
+        1.3794,
+        null,
+        null,
+        1.3849,
+        1.384,
+        1.3768,
+        1.3705,
+        1.3619,
+        null,
+        null,
+        1.3527,
+        1.3448,
+        1.3384,
+        1.3323
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "daily",
+       "enCalcMagnitude": "",
+       "enName": "DR007: 14-Day Moving Average",
+       "enSource": "According to the Press Finishing",
+       "enUnit": "%",
+       "name": "DR007:14日移动平均",
+       "source": "根据新闻整理",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "人民币",
+       "calcFreq": "日",
+       "calcMagnitude": "亿",
+       "code": "X2879873",
+       "data": [
+        588.8870000000001,
+        null,
+        null,
+        496.7912,
+        1033.1606,
+        1356.8016,
+        1689.2015999999999,
+        1791.1561,
+        null,
+        null,
+        349.6538,
+        529.5684699999999,
+        1132.7068,
+        1034.567,
+        791.6220000000001,
+        null,
+        null,
+        555.21685,
+        287.3465,
+        321.1908,
+        333.03000000000003
+       ],
+       "enCalcCurrency": "CNY",
+       "enCalcFreq": "daily",
+       "enCalcMagnitude": "100mn ",
+       "enName": "Trading Volume: DR007",
+       "enSource": "Chinamoney",
+       "enUnit": "CNY 100mn",
+       "name": "成交量:DR007",
+       "source": "中国货币网",
+       "unit": "亿元"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "日",
+       "calcMagnitude": "",
+       "code": "M1006337",
+       "data": [
+        1.3639,
+        null,
+        null,
+        1.372,
+        1.3977,
+        1.374,
+        1.3655,
+        1.3799,
+        null,
+        null,
+        1.4262,
+        1.3801,
+        1.2954,
+        1.2828,
+        1.2756,
+        null,
+        null,
+        1.281,
+        1.2745,
+        1.2685,
+        1.2788
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "daily",
+       "enCalcMagnitude": "",
+       "enName": "DR007",
+       "enSource": "Chinamoney",
+       "enUnit": "%",
+       "name": "DR007",
+       "source": "中国货币网",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "美国联邦基金目标利率",
+    "freq": "4",
+    "beginDate": "20260101",
+    "endDate": "20261210"
+   },
+   "bytes": 424,
+   "d": {
+    "data": {
+     "date": [
+      "20260930"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M0000162",
+       "data": [
+        4
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "US: Federal Funds Target Rate: Upper Bound:MONTH:AVG",
+       "enSource": "Federal Reserve Board, United States",
+       "enUnit": "%",
+       "name": "美国:联邦基金目标利率:上限:月:平均值",
+       "source": "美联储",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "中国:M1:同比,中国:M2:同比",
+    "freq": "4",
+    "beginDate": "20260801",
+    "endDate": "20261210"
+   },
+   "bytes": 1408,
+   "d": {
+    "data": {
+     "date": [
+      "20260831",
+      "20260930",
+      "20261031",
+      "20261130"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "P3022600",
+       "data": [
+        4,
+        2,
+        4,
+        4
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "Number of Forecast Institutions: China: M1: YoY",
+       "enSource": "Wind",
+       "enUnit": "unit",
+       "name": "预测机构家数:中国:M1:同比",
+       "source": "Wind",
+       "unit": "家"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M0001383",
+       "data": [
+        4.1,
+        3.2,
+        4.4,
+        null
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "China: M1: YoY",
+       "enSource": "The People's Bank of China",
+       "enUnit": "%",
+       "name": "中国:M1:同比",
+       "source": "中国人民银行",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M0001385",
+       "data": [
+        7.5,
+        7.2,
+        7.1,
+        null
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "China: M2: YoY",
+       "enSource": "The People's Bank of China",
+       "enUnit": "%",
+       "name": "中国:M2:同比",
+       "source": "中国人民银行",
+       "unit": "%"
+      },
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "calcMagnitude": "",
+       "code": "M0329181",
+       "data": [
+        7.17,
+        7.17,
+        7.17,
+        7.17
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enCalcMagnitude": "",
+       "enName": "Wind Consensus: China: M2: YoY:MONTH:COPY",
+       "enSource": "Wind",
+       "enUnit": "%",
+       "name": "万得一致预测:中国:M2:同比:月:向前复制",
+       "source": "Wind",
+       "unit": "%"
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_economic_data",
+   "p": {
+    "metricIdsStr": "CFETS:即期汇率:美元兑人民币",
+    "freq": "4",
+    "beginDate": "20260801",
+    "endDate": "20261210"
+   },
+   "bytes": 504,
+   "d": {
+    "data": {
+     "date": [
+      "20260831",
+      "20260930",
+      "20261031",
+      "20261130"
+     ],
+     "indicatorInfo": [
+      {
+       "calcCurrency": "",
+       "calcFreq": "月",
+       "code": "M0067855",
+       "data": [
+        6.736785714285714,
+        6.709009523809526,
+        6.679705882352941,
+        6.66667619047619
+       ],
+       "enCalcCurrency": "",
+       "enCalcFreq": "month",
+       "enName": "CFETS: Spot Exchange Rate: USD/CNY:MONTH:AVG",
+       "enSource": "China Foreign Exchange Trade System (after 2009)",
+       "enUnit": "",
+       "name": "CFETS:即期汇率:美元兑人民币:月:平均值",
+       "source": "中国外汇交易中心(2009年后)",
+       "unit": ""
+      }
+     ]
+    },
+    "error": null
+   }
+  },
+  {
+   "t": "get_index_kline",
+   "p": {
+    "windcode": "000300.SH",
+    "begin_date": "20261201",
+    "end_date": "20261210"
+   },
+   "bytes": 1470,
+   "d": {
+    "data": {
+     "columns": [
+      {
+       "name": "TIME",
+       "type": "string"
+      },
+      {
+       "name": "OPEN",
+       "type": "string"
+      },
+      {
+       "name": "MATCH",
+       "type": "string"
+      },
+      {
+       "name": "HIGH",
+       "type": "string"
+      },
+      {
+       "name": "LOW",
+       "type": "string"
+      },
+      {
+       "name": "TURNOVER",
+       "type": "string"
+      },
+      {
+       "name": "VOLUME",
+       "type": "string"
+      },
+      {
+       "name": "CHANGEHANDRATE",
+       "type": "string"
+      },
+      {
+       "name": "AVPRICE",
+       "type": "string"
+      }
+     ],
+     "rows": [
+      [
+       "2026-12-01T00:00:00.000+08:00",
+       "4075.40",
+       "4082.27",
+       "4096.17",
+       "4066.61",
+       "507622034900",
+       "21047734500",
+       "0.6262",
+       "4080.11"
+      ],
+      [
+       "2026-12-02T00:00:00.000+08:00",
+       "4080.88",
+       "4076.09",
+       "4093.55",
+       "4053.87",
+       "482426181900",
+       "18320342600",
+       "0.5449",
+       "4076.10"
+      ],
+      [
+       "2026-12-03T00:00:00.000+08:00",
+       "4058.42",
+       "4059.93",
+       "4075.64",
+       "4045.48",
+       "375097697000",
+       "14888035700",
+       "0.4431",
+       "4059.87"
+      ],
+      [
+       "2026-12-04T00:00:00.000+08:00",
+       "4085.97",
+       "4005.79",
+       "4085.97",
+       "3992.69",
+       "530201972300",
+       "20337275900",
+       "0.6048",
+       "4042.60"
+      ],
+      [
+       "2026-12-07T00:00:00.000+08:00",
+       "3994.77",
+       "3994.11",
+       "4007.48",
+       "3968.62",
+       "426995043400",
+       "17621215800",
+       "0.5243",
+       "3991.25"
+      ],
+      [
+       "2026-12-08T00:00:00.000+08:00",
+       "3994.35",
+       "4013.84",
+       "4025.92",
+       "3969.47",
+       "397348678000",
+       "17447262600",
+       "0.5186",
+       "4000.89"
+      ],
+      [
+       "2026-12-09T00:00:00.000+08:00",
+       "3999.21",
+       "3995.85",
+       "4004.77",
+       "3981.29",
+       "362830241200",
+       "16135178600",
+       "0.4798",
+       "3995.28"
+      ],
+      [
+       "2026-12-10T00:00:00.000+08:00",
+       "4009.06",
+       "4016.95",
+       "4053.65",
+       "3993.71",
+       "435742169100",
+       "17905375300",
+       "0.5326",
+       "4018.34"
+      ]
+     ],
+     "unit": {
+      "TURNOVER 单位：": "元"
+     }
+    },
+    "error": null
+   }
+  }
+ ],
+ "stats": {
+  "total": 9,
+  "failed": 0,
+  "byTool": {
+   "economic_data/get_economic_data": 8,
+   "index_data/get_index_kline": 1
+  },
+  "byKey": {
+   "LFJ": 9
+  },
+  "bytes": 14319,
+  "bytesByTool": {
+   "economic_data/get_economic_data": 12427,
+   "index_data/get_index_kline": 1892
+  },
+  "maxBytes": {
+   "tool": "economic_data/get_economic_data",
+   "bytes": 2407,
+   "params": "{\"metricIdsStr\":\"美国国债收益率10年\",\"freq\":\"4\",\"beginDate\":\"2026080"
+  },
+  "topCalls": [
+   {
+    "tool": "economic_data/get_economic_data",
+    "bytes": 2407,
+    "params": "{\"metricIdsStr\":\"美国国债收益率10年\",\"freq\":\"4\",\"beginDate\":\"2026080"
+   },
+   {
+    "tool": "economic_data/get_economic_data",
+    "bytes": 2213,
+    "params": "{\"metricIdsStr\":\"中国DR007\",\"freq\":\"1\",\"beginDate\":\"20261120\","
+   },
+   {
+    "tool": "economic_data/get_economic_data",
+    "bytes": 1924,
+    "params": "{\"metricIdsStr\":\"中国:M1:同比,中国:M2:同比\",\"freq\":\"4\",\"beginDate\":\""
+   },
+   {
+    "tool": "index_data/get_index_kline",
+    "bytes": 1892,
+    "params": "000300.SH"
+   },
+   {
+    "tool": "economic_data/get_economic_data",
+    "bytes": 1859,
+    "params": "{\"metricIdsStr\":\"美国国债收益率2年\",\"freq\":\"4\",\"beginDate\":\"20260801"
+   }
+  ],
+  "nearLimit": [],
+  "reused": 0,
+  "reusedBytes": 0
+ }
+}
