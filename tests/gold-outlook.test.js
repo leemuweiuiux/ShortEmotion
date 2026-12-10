@@ -1,4 +1,4 @@
-// 金价预测范围（api/_lib/gold/outlook.js）：起点、范围随时间与波动变化、定了不改、每天收窄、现货接续、情景。
+// 金价预测范围（api/_lib/gold/outlook.js）：起点、范围随时间与波动变化、定了不改、一周一次、现货接续、情景。
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { buildOutlook, applyOutlook, summarizeGold, goldSeries, dailyVol, multiple, weekdays, drivers } from "../api/_lib/gold/outlook.js";
@@ -55,13 +55,20 @@ describe("金价预测：范围", () => {
     expect(buildOutlook(series(END, { amp: 0.03 })).week.band.pct).toBeGreaterThan(week.band.pct * 1.5);
   });
 
-  it("每天收窄：离到期越近，按最新价重算的范围越窄；到期日不再给", () => {
-    const pct = ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"].map((d) => buildOutlook(series(d)).week.now.pct);
-    for (let i = 1; i < pct.length; i += 1) expect(pct[i]).toBeLessThan(pct[i - 1]);
+  it("一周只算一次：周中任何一天看到的都是周一那份，只有偏移在变；到期后换下一份", () => {
+    const mid = ["2026-12-08", "2026-12-09", "2026-12-11"].map((d) => buildOutlook(series(d)).week);
+    for (const week of mid) {
+      expect(week).toMatchObject({ startDate: "2026-12-07", core: mid[0].core, band: mid[0].band, startPrice: mid[0].startPrice });
+      expect(week).not.toHaveProperty("now");
+      expect(week.offsetPct).toBeCloseTo((week.actual / week.startPrice - 1) * 100, 1);
+    }
     const matured = buildOutlook(series("2026-12-14"));
-    expect(matured.weeks[1]).toMatchObject({ id: "2026-12-07", matured: true });
+    expect(matured.weeks[1]).toMatchObject({ id: "2026-12-07", matured: true, actualDate: "2026-12-14" });
+    expect(matured.weeks[1].offsetPct).toBeCloseTo((matured.weeks[1].actual / matured.weeks[1].startPrice - 1) * 100, 1);
     expect(matured.week.startDate).toBe("2026-12-14");
     expect(matured.record.weeks).toBe(2);
+    // 对照图要用到每一周的范围
+    expect(matured.weeks.every((w) => w.fan.length > 1)).toBe(true);
   });
 
   it("周一休市时用周二收盘当起点", () => {

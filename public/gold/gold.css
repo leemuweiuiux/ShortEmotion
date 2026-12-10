@@ -32,7 +32,8 @@
 .gd-legend .gd-l-fit { height: 0; background: none; border-top: 2px dashed var(--ink); }
 .gd-legend .gd-l-week { height: 2px; background: var(--price-up, #e5483f); }
 .gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 22%, transparent); }
-.gd-legend .gd-l-core { height: 8px; background: color-mix(in srgb, var(--gold) 45%, transparent); }
+.gd-legend .gd-l-wcore { height: 8px; background: color-mix(in srgb, var(--price-up) 34%, transparent); }
+.gd-legend .gd-l-wband { height: 8px; background: color-mix(in srgb, var(--price-up) 14%, transparent); }
 .gd-legend .gd-l-au { background: var(--gold); }
 .gd-legend .gd-l-supply { background: var(--gold); }
 .gd-legend .gd-l-fx { background: var(--muted); }
@@ -88,7 +89,7 @@
 .gd-fc dd { margin: 0; font-size: var(--fs-3); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .gd-fc b { font-family: "Manrope", "Noto Sans SC", sans-serif; font-weight: 700; }
 
-/* 本周预测：每周结果表（本卡不用红绿表示涨跌） */
+/* 近期趋势对照：每周预测表（红色专指 1 周预测，本卡不用红绿表示涨跌） */
 .gd-weeks { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 .gd-weeks th { padding: 6px 2px; color: var(--muted); font-weight: 500; font-size: var(--fs-1); text-align: right; border-bottom: 1px solid var(--border); }
 .gd-weeks td { padding: 8px 2px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
