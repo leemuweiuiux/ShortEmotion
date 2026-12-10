@@ -5,6 +5,7 @@ import qdii from "./_lib/qdii/handler.js";
 import secondWave from "./_lib/second-wave/handler.js";
 import gold from "./_lib/gold/handler.js";
 import events from "./_lib/events/handler.js";
+import macro from "./_lib/macro/handler.js";
 
 const handlers = {
   sectorflow,
@@ -13,7 +14,8 @@ const handlers = {
   qdii,
   "second-wave": secondWave,
   gold,
-  events
+  events,
+  macro
 };
 
 // vercel.json maps each existing board URL to this function.

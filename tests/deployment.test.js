@@ -33,7 +33,8 @@ describe("网址：介绍页、登录页与看板", () => {
     const market = readFileSync(resolve(root, "public/funds/index.html"), "utf8");
     for (const id of ["anomaly-card", "sectorflow-card", "secondwave-card", "events-card"]) expect(themes).toContain(`id="${id}"`);
     for (const id of ["limitup-card", "gold-card"]) expect(themes).not.toContain(`id="${id}"`);
-    for (const id of ["limitup-card", "etf-home-card", "global-linkage-card", "qdii-card", "gold-card"]) expect(market).toContain(`id="${id}"`);
+    // 市场页卡片顺序（2026-12-10）：涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII
+    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["limitup-card", "etf-home-card", "global-linkage-card", "macro-card", "gold-card", "qdii-card"]);
     expect(market).not.toContain('id="sectorflow-card"');
     expect(market).toContain('<div class="nav-title">市场</div>');
   });
@@ -178,7 +179,7 @@ describe("页面脚本", () => {
 
   it("中间件只拦介绍页以外的入口：/、/login、首页、看点、个股分析、板块资金、涨停情绪、个人页面、看板、管理后台", async () => {
     const { config } = await import("../middleware.js");
-    expect(config.matcher).toEqual(["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/shortemotion/:path*", "/admin", "/admin/:path*"]);
+    expect(config.matcher).toEqual(["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/macro", "/macro/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/shortemotion/:path*", "/admin", "/admin/:path*"]);
   });
 });
 
