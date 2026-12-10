@@ -5,7 +5,7 @@
 //   日波动：近 250 个交易日收益的指数加权（λ=0.97）标准差，越近权重越大。
 //   倍数：伦敦金近 5 年同天数涨跌 ÷ 当时波动的 50% / 80% 分位（2021-12 至 2026-12），建议一年重算一次。
 // 4 周：每 28 天一期，从 ANCHOR 起算，一期一份；只给 80% 可能区。
-// 1 周：周一收盘到下周一，给 50% 核心区与 80% 可能区；另按最新价每天重算「到期前还可能落在哪」。
+// 1 周：周一收盘到下周一，给 50% 核心区与 80% 可能区；一周只算一次，期间只对照偏移、不重算。
 // 每一份都只用起点当天及之前的数据算，日线不变结果就不变，所以不必另存。
 import { OZ_GRAMS, addDays, ols, premiumSeries, weekKey } from "./compute.js";
 
@@ -140,17 +140,13 @@ function buildWeek(rows, monday, last) {
   const item = {
     id: monday, startDate: on.d, targetDate, startPrice: round(on.c, 1), core, band, matured,
     actual: round(actual.c, 1), actualDate: actual.d,
+    // 偏移：实际价（到期的取目标日收盘）相对预测中线，中线即起点价
+    offsetPct: round((actual.c / on.c - 1) * 100, 1),
     inCore: where(actual.c, core) === "inside", inBand: where(actual.c, band) === "inside"
   };
-  if (!matured) {
-    item.fan = [{ d: on.d, low: item.startPrice, high: item.startPrice, coreLow: item.startPrice, coreHigh: item.startPrice },
-      ...days.map((d, i) => { const b = zone(on.c, vol, i + 1, "band"); const c = zone(on.c, vol, i + 1, "core"); return { d, low: b.low, high: b.high, coreLow: c.low, coreHigh: c.high }; })];
-    item.path = rows.filter((row) => row.d >= on.d).map((row) => ({ d: row.d, c: round(row.c, 1) }));
-    const left = weekdays(last.d, targetDate);
-    const now = dailyVol(rows, last.d);
-    item.now = left > 0 && last.d > on.d && now ? { day: last.d, price: round(last.c, 1), daysLeft: left, ...zone(last.c, now, left, "band") } : null;
-    item.daysLeft = left;
-  }
+  item.fan = [{ d: on.d, low: item.startPrice, high: item.startPrice, coreLow: item.startPrice, coreHigh: item.startPrice },
+    ...days.map((d, i) => { const b = zone(on.c, vol, i + 1, "band"); const c = zone(on.c, vol, i + 1, "core"); return { d, low: b.low, high: b.high, coreLow: c.low, coreHigh: c.high }; })];
+  if (!matured) item.daysLeft = weekdays(last.d, targetDate);
   return item;
 }
 
@@ -186,7 +182,8 @@ export function buildOutlook(series = {}) {
   const changed = drive?.change(month.startDate, last.d);
   const move = Math.log(last.c / month.startPrice) * 100;
   const explained = changed && drive.perRate !== null && drive.perUsd !== null ? drive.perRate * changed.rate + drive.perUsd * changed.usd : null;
-  month.movePct = round((last.c / month.startPrice - 1) * 100, 1);
+  month.movePct = round((last.c / month.startPrice - 1) * 100, 1); // 也就是 4 周预测的偏移
+  month.path = rows.filter((row) => row.d >= month.startDate).map((row) => ({ d: row.d, c: round(row.c, 1) }));
   month.explainedPct = round(explained, 1);
   month.otherPct = explained === null ? null : round(move - explained, 1);
 
@@ -206,7 +203,7 @@ export function buildOutlook(series = {}) {
   }
   return {
     priceName: name, day: last.d, price: round(last.c, 1), month,
-    week: weeks.find((item) => !item.matured) || null, weeks: weeks.map(({ fan, path, now, ...item }) => item), record,
+    week: weeks.find((item) => !item.matured) || null, weeks, record,
     history: history.reverse().slice(0, 12), scenarios: scenarios(drive, last.c),
     daily: rows.slice(-70).map((item) => ({ d: item.d, c: round(item.c, 1) }))
   };
@@ -241,7 +238,7 @@ export function applyOutlook(snapshot, bars) {
 /** 市场页卡片与 MCP 用的摘要。 */
 export function summarizeGold(snapshot) {
   const o = snapshot?.outlook;
-  const pick = (item) => (item ? { startDate: item.startDate, startPrice: item.startPrice, targetDate: item.targetDate, core: item.core, band: item.band, daysLeft: item.daysLeft, now: item.now, inCore: item.inCore, inBand: item.inBand } : null);
+  const pick = (item) => (item ? { startDate: item.startDate, startPrice: item.startPrice, targetDate: item.targetDate, core: item.core, band: item.band, daysLeft: item.daysLeft, offsetPct: item.offsetPct, inCore: item.inCore, inBand: item.inBand } : null);
   return {
     meta: snapshot?.meta,
     price: { gold: snapshot?.price?.gold || null, comex: snapshot?.price?.comex || null, au9999: snapshot?.price?.au9999 || null },
