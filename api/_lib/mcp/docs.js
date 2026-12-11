@@ -82,7 +82,7 @@ export function docsPage({ head, nav }) {
   const groups = CATEGORIES.map((category) => ({ category, tools: TOOLS.filter((tool) => tool.category === category) })).filter((group) => group.tools.length);
   const desc = "Market Emotion MCP 服务文档：接入地址、Key 认证、计费规则、数据范围、全部工具的参数与回传格式、错误码与更新日志。";
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
