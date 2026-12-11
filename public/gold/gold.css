@@ -31,7 +31,8 @@
 .gd-legend .gd-l-mean { height: 0; background: none; border-top: 2px dashed var(--gold); }
 .gd-legend .gd-l-fit { height: 0; background: none; border-top: 2px dashed var(--ink); }
 .gd-legend .gd-l-week { height: 2px; background: var(--price-up, #e5483f); }
-.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.gd-legend .gd-l-core { height: 8px; background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 10%, transparent); }
 .gd-legend .gd-l-wcore { height: 8px; background: color-mix(in srgb, var(--price-up) 34%, transparent); }
 .gd-legend .gd-l-wband { height: 8px; background: color-mix(in srgb, var(--price-up) 14%, transparent); }
 .gd-legend .gd-l-au { background: var(--gold); }

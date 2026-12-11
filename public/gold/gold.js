@@ -177,6 +177,8 @@ function timeLabel(value) {
 const updatedLabel = () => (timeLabel(data?.meta?.generatedAt) ? `更新 ${timeLabel(data.meta.generatedAt)}` : "—");
 const span = (range) => (range ? `${Math.round(range.low)}–${Math.round(range.high)}` : "—");
 const STATUS = { inside: "在范围内", above: "高于范围", below: "低于范围" };
+// 4 周以核心区为主（2026-12-11）：先看核心区，出了核心区再看可能区
+const monthStatus = (month) => (month.inCore ? "在核心区" : month.status === "inside" ? "在可能区" : month.status === "above" ? "高于可能区" : "低于可能区");
 const goldName = () => data.outlook?.priceName || data.price?.gold?.name || "现货黄金";
 function weekStatus(item) {
   if (item.inCore) return "在核心区";
@@ -187,7 +189,7 @@ function forecastTable(o) {
   const { week, month } = o;
   const rows = [];
   if (week) rows.push([`本周（到 ${md(week.targetDate)}）`, `偏移 <b>${signed(week.offsetPct, 1)}</b>，<b>${weekStatus(week)}</b>（核心区 ±${fmt(week.core.pct, 1)}%，可能区 ±${fmt(week.band.pct, 1)}%）`]);
-  rows.push([`4 周（到 ${md(month.targetDate)}）`, month.today ? `偏移 <b>${signed(month.movePct, 1)}</b>，<b>${STATUS[month.status]}</b>（走到今天的可能区 ±${fmt(month.today.pct, 1)}%）` : `剩 ${month.daysLeft} 天`]);
+  rows.push([`4 周（到 ${md(month.targetDate)}）`, month.today ? `偏移 <b>${signed(month.movePct, 1)}</b>，<b>${monthStatus(month)}</b>（走到今天的核心区 ±${fmt(month.todayCore?.pct, 1)}%，可能区 ±${fmt(month.today.pct, 1)}%）` : `剩 ${month.daysLeft} 天`]);
   return `<dl class="gd-fc">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 }
 // 本期至今的涨跌：利率与美元能解释多少
@@ -206,7 +208,7 @@ function overviewMarkup() {
   if (!o) return `${html}<p class="gd-line">预测稍后发布。</p>`;
   return `${html}<div class="gd-kpis">
       <div><span>本周核心区</span><b>${span(o.week?.core)}</b></div>
-      <div><span>本周可能区</span><b>${span(o.week?.band)}</b></div>
+      <div><span>4 周核心区</span><b>${span(o.month.core)}</b></div>
       <div><span>4 周可能区</span><b>${span(o.month)}</b></div>
     </div>${forecastTable(o)}${moveLine(o.month)}`;
 }
@@ -215,7 +217,7 @@ function renderOverview() {
   $("gd-overview").innerHTML = overviewMarkup();
   const o = data.outlook;
   $("gd-signal").hidden = !o;
-  if (o) $("gd-signal").textContent = `4 周${STATUS[o.month.status]}`;
+  if (o) $("gd-signal").textContent = `4 周${monthStatus(o.month)}`;
 }
 
 // ── 走势与预测：近 60 个交易日 + 本期 4 周范围（从起点价张开的扇形，定了就不改）──
@@ -227,7 +229,7 @@ function trendChart(width) {
   if (rows.length < 2) return '<div class="empty">历史数据不足，暂不显示</div>';
   const { month } = o;
   const points = new Map(rows.map((r) => [dayTime(r.d), { price: r.c }]));
-  for (const f of month.fan) points.set(dayTime(f.d), { ...points.get(dayTime(f.d)), low: f.low, high: f.high, base: month.startPrice });
+  for (const f of month.fan) points.set(dayTime(f.d), { ...points.get(dayTime(f.d)), low: f.low, high: f.high, coreLow: f.coreLow, coreHigh: f.coreHigh, base: month.startPrice });
   const xs = [...points.keys()].sort((a, b) => a - b);
   const at = xs.map((t) => points.get(t));
   const lastIndex = xs.indexOf(dayTime(rows.at(-1).d));
@@ -236,7 +238,7 @@ function trendChart(width) {
     height: 220,
     xs,
     lines: [{ values: at.map((v) => v.base ?? null), color: GOLD, dash: true, width: 1.2, connect: true }, { values: at.map((v) => v.price ?? null), color: "ink", connect: true }],
-    band: { low: at.map((v) => v.low ?? null), high: at.map((v) => v.high ?? null) },
+    bands: [{ low: at.map((v) => v.low ?? null), high: at.map((v) => v.high ?? null), opacity: 0.08 }, { low: at.map((v) => v.coreLow ?? null), high: at.map((v) => v.coreHigh ?? null), opacity: 0.24 }],
     notes: [{ i: lastIndex, v: rows.at(-1).c, text: `现 ${fmt(rows.at(-1).c, 0)}`, color: "ink" }],
     labels: [md(rows[0].d), `${md(month.targetDate)} 到期`]
   });
@@ -250,7 +252,7 @@ function trackChart(width) {
   const fan = new Map(month.fan.map((f) => [f.d, f]));
   const red = palette().up;
   const lines = [{ values: days.map((d) => (fan.has(d) ? month.startPrice : null)), color: GOLD, dash: true, width: 1.2, connect: true }];
-  const bands = [{ low: days.map((d) => fan.get(d)?.low ?? null), high: days.map((d) => fan.get(d)?.high ?? null), opacity: 0.18 }];
+  const bands = [{ low: days.map((d) => fan.get(d)?.low ?? null), high: days.map((d) => fan.get(d)?.high ?? null), opacity: 0.08 }, { low: days.map((d) => fan.get(d)?.coreLow ?? null), high: days.map((d) => fan.get(d)?.coreHigh ?? null), opacity: 0.2 }];
   for (const w of weeks) {
     const own = new Map(w.fan.map((f) => [f.d, f]));
     const pick = (key) => days.map((d) => own.get(d)?.[key] ?? null);
@@ -285,7 +287,7 @@ function trackMarkup(width) {
   const o = data.outlook;
   if (!o) return '<div class="empty">本期预测尚未生成</div>';
   return `<div class="gd-chart">${trackChart(width)}</div>
-    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-band"></i>4 周可能区</span><span><i class="gd-l-wcore"></i>1 周核心区</span><span><i class="gd-l-wband"></i>1 周可能区</span></div>
+    <div class="gd-legend"><span><i class="gd-l-price"></i>实际金价</span><span><i class="gd-l-core"></i>4 周核心区</span><span><i class="gd-l-band"></i>4 周可能区</span><span><i class="gd-l-wcore"></i>1 周核心区</span><span><i class="gd-l-wband"></i>1 周可能区</span></div>
     <div class="gd-kpis">
       <div><span>4 周中线</span><b>${Math.round(o.month.startPrice)}</b></div>
       <div><span>4 周偏移</span><b>${signed(o.month.movePct, 1)}</b></div>
@@ -295,9 +297,9 @@ function trackMarkup(width) {
 }
 function historyMarkup() {
   return (data.outlook?.history || []).map((item) => `<li>
-      <span>${md(item.startDate)} → ${md(item.targetDate)}<small>4 周可能区 ${span(item)}</small></span>
+      <span>${md(item.startDate)} → ${md(item.targetDate)}<small>4 周核心区 ${span(item.core)} · 可能区 ${span(item)}</small></span>
       <strong>${fmt(item.actual, 0)}</strong>
-      <em>${item.inBand ? "在范围内" : "在范围外"}</em></li>`).join("");
+      <em>${item.inCore ? "在核心区" : item.inBand ? "在可能区" : "在范围外"}</em></li>`).join("");
 }
 function renderTrack() {
   const month = data.outlook?.month;
@@ -429,7 +431,7 @@ function exportSection(title, markup) {
   return section;
 }
 const exportOverview = () => exportSection("今日概览", overviewMarkup());
-const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart">${trendChart(EXPORT_WIDTH)}</div><div class="gd-legend"><span><i class="gd-l-price"></i>${esc(goldName())}</span><span><i class="gd-l-band"></i>4 周可能区</span></div>`);
+const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart">${trendChart(EXPORT_WIDTH)}</div><div class="gd-legend"><span><i class="gd-l-price"></i>${esc(goldName())}</span><span><i class="gd-l-core"></i>4 周核心区</span><span><i class="gd-l-band"></i>4 周可能区</span></div>`);
 const exportTrack = () => exportSection("近期趋势对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
 const exportSens = () => {
   const factor = data.sensitivity?.factors?.find((f) => f.key === (sensKey || data.sensitivity.defaultKey));
