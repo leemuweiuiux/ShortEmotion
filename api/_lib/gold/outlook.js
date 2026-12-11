@@ -4,7 +4,7 @@
 // 做法：起点 = 预测当天收盘价；范围 = 起点 × exp(±倍数 × 日波动 × √交易日数)。
 //   日波动：近 250 个交易日收益的指数加权（λ=0.97）标准差，越近权重越大。
 //   倍数：伦敦金近 5 年同天数涨跌 ÷ 当时波动的 50% / 80% 分位（2021-12 至 2026-12），建议一年重算一次。
-// 4 周：每 28 天一期，从 ANCHOR 起算，一期一份；只给 80% 可能区。
+// 4 周：每 28 天一期，从 ANCHOR 起算，一期一份；以 50% 核心区为主，80% 可能区作淡色外框（2026-12-11 改，原本只给可能区，约 ±10% 太宽）。
 // 1 周：周一收盘到下周一，给 50% 核心区与 80% 可能区；一周只算一次，期间只对照偏移、不重算。
 // 每一份都只用起点当天及之前的数据算，日线不变结果就不变，所以不必另存。
 import { OZ_GRAMS, addDays, ols, premiumSeries, weekKey } from "./compute.js";
@@ -158,7 +158,9 @@ function buildPeriod(rows, startKey, last) {
   const targetDate = addDays(startKey, PERIOD);
   const days = weekdayList(startKey, targetDate);
   const band = zone(on.c, vol, days.length, "band");
-  return { startDate: on.d, targetDate, startPrice: round(on.c, 1), ...band, vol, days };
+  const core = zone(on.c, vol, days.length, "core");
+  // low / high / pct 仍是可能区（旧字段，卡片与 MCP 沿用）；core 是核心区
+  return { startDate: on.d, targetDate, startPrice: round(on.c, 1), ...band, band, core, vol, days };
 }
 
 export function buildOutlook(series = {}) {
@@ -170,11 +172,15 @@ export function buildOutlook(series = {}) {
   const period = buildPeriod(rows, startKey, last);
   if (!period) return null;
   const { vol, days, ...month } = period;
-  month.fan = [{ d: month.startDate, low: month.startPrice, high: month.startPrice }, ...days.map((d, i) => { const z = zone(period.startPrice, vol, i + 1, "band"); return { d, low: z.low, high: z.high }; })];
+  month.fan = [{ d: month.startDate, low: month.startPrice, high: month.startPrice, coreLow: month.startPrice, coreHigh: month.startPrice },
+    ...days.map((d, i) => { const b = zone(period.startPrice, vol, i + 1, "band"); const c = zone(period.startPrice, vol, i + 1, "core"); return { d, low: b.low, high: b.high, coreLow: c.low, coreHigh: c.high }; })];
   const elapsed = weekdays(startKey, last.d);
   const today = elapsed > 0 ? zone(month.startPrice, vol, elapsed, "band") : null;
+  const todayCore = elapsed > 0 ? zone(month.startPrice, vol, elapsed, "core") : null;
   month.today = today;
-  month.status = today ? where(last.c, today) : "inside";
+  month.todayCore = todayCore;
+  month.status = today ? where(last.c, today) : "inside"; // 相对走到今天的可能区
+  month.inCore = todayCore ? where(last.c, todayCore) === "inside" : true; // 相对走到今天的核心区
   month.daysElapsed = Math.max(0, Math.round((time(last.d) - time(startKey)) / DAY));
   month.daysLeft = Math.max(0, PERIOD - month.daysElapsed);
 
@@ -199,7 +205,7 @@ export function buildOutlook(series = {}) {
   for (let i = 0; i < index; i += 1) {
     const past = buildPeriod(rows, addDays(ANCHOR, i * PERIOD), last);
     const actual = past && asOf(rows, past.targetDate);
-    if (actual) history.push({ startDate: past.startDate, targetDate: past.targetDate, startPrice: past.startPrice, low: past.low, high: past.high, actual: round(actual.c, 1), inBand: where(actual.c, past) === "inside" });
+    if (actual) history.push({ startDate: past.startDate, targetDate: past.targetDate, startPrice: past.startPrice, low: past.low, high: past.high, core: past.core, actual: round(actual.c, 1), inBand: where(actual.c, past) === "inside", inCore: where(actual.c, past.core) === "inside" });
   }
   return {
     priceName: name, day: last.d, price: round(last.c, 1), month,
@@ -242,7 +248,7 @@ export function summarizeGold(snapshot) {
   return {
     meta: snapshot?.meta,
     price: { gold: snapshot?.price?.gold || null, comex: snapshot?.price?.comex || null, au9999: snapshot?.price?.au9999 || null },
-    month: o ? (({ startDate, startPrice, targetDate, low, high, status, daysLeft, movePct, explainedPct, otherPct }) => ({ startDate, startPrice, targetDate, low, high, status, daysLeft, movePct, explainedPct, otherPct }))(o.month) : null,
+    month: o ? (({ startDate, startPrice, targetDate, low, high, core, status, inCore, daysLeft, movePct, explainedPct, otherPct }) => ({ startDate, startPrice, targetDate, low, high, core, status, inCore, daysLeft, movePct, explainedPct, otherPct }))(o.month) : null,
     week: pick(o?.week),
     record: o?.record || null,
     scenarios: o?.scenarios || [],
