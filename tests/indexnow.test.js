@@ -8,12 +8,10 @@ describe("IndexNow", () => {
     expect(readFileSync(new URL(`../public/${INDEXNOW_KEY}.txt`, import.meta.url), "utf8")).toBe(INDEXNOW_KEY);
   });
 
-  it("一篇看点通知简体、繁体文章页与列表页", () => {
+  it("一篇看点通知文章页与列表页（只有简体）", () => {
     expect(articleUrls("2026-11-20-morning")).toEqual([
       "https://www.lfjmwl.com/news/2026-11-20-morning",
-      "https://www.lfjmwl.com/zh-hant/news/2026-11-20-morning",
-      "https://www.lfjmwl.com/news",
-      "https://www.lfjmwl.com/zh-hant/news"
+      "https://www.lfjmwl.com/news"
     ]);
     expect(indexNowPayload(["https://www.lfjmwl.com/news", "https://www.lfjmwl.com/news"])).toEqual({
       host: "www.lfjmwl.com",

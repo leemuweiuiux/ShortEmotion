@@ -140,6 +140,12 @@ describe("金价预测：情景与并入快照", () => {
     expect(sum.price.gold.name).toBe("现货黄金");
     expect(sum.month).not.toHaveProperty("fan");
     expect(sum.week.band.low).toBeLessThan(sum.week.core.low);
+    // 4 周以核心区为主（2026-12-11）：核心区比可能区窄，并给出是否在核心区
+    expect(sum.month.core.low).toBeGreaterThan(sum.month.low);
+    expect(sum.month.core.high).toBeLessThan(sum.month.high);
+    expect(sum.month.core.pct).toBeLessThan(sum.month.band?.pct ?? next.outlook.month.pct);
+    expect(typeof sum.month.inCore).toBe("boolean");
+    expect(next.outlook.month.fan.at(-1)).toHaveProperty("coreLow");
     const bare = summarizeGold(applyOutlook(old, { series: {} }));
     expect(bare).toMatchObject({ month: null, week: null, price: { gold: { price: 1 } } });
   });

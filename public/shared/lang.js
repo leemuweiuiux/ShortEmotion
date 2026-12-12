@@ -43,7 +43,7 @@ export function applyLanguage() {
     else for (const [attribute, text] of Object.entries(value)) node.setAttribute(attribute, convert(text));
   }
   document.title = convert(pageTitle);
-  root.lang = root.dataset.lang === "hant" ? "zh-Hant-TW" : "zh-CN";
+  root.lang = root.dataset.lang === "hant" ? "zh-Hant-TW" : "zh-Hans";
   document.querySelectorAll(".lang-btn").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === root.dataset.lang)));
 }
 

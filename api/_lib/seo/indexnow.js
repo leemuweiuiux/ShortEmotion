@@ -5,9 +5,9 @@ import { SITE, newsPath } from "../news/render.js";
 export const INDEXNOW_KEY = "12411c0035a31f621c0ffbc9a26451b9";
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 
-/** 一篇看点要通知的网址：简体、繁体文章页与两个列表页。 */
+/** 一篇看点要通知的网址：文章页与列表页（2026-12-11 起只有简体）。 */
 export function articleUrls(id) {
-  return [newsPath("hans", id), newsPath("hant", id), newsPath("hans"), newsPath("hant")].map((path) => SITE + path);
+  return [newsPath("hans", id), newsPath("hans")].map((path) => SITE + path);
 }
 
 export function indexNowPayload(urls) {

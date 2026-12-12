@@ -1,7 +1,9 @@
 // 公开的「每日看点」：/news（简体）、/zh-hant/news（繁体）、/sitemap.xml、/news/feed.xml。
 // 服务端直接输出完整 HTML，不需要执行 JS 也能读到正文（ChatGPT / Claude / Perplexity 的爬虫不执行 JS）。
 // 内容全部复用已有资料：文章来自看点（api/_lib/morning-report），当日情绪数据来自短线情绪的盘中快照（数据分支 history/），
-// 正文版式与登录后的 /kandian/article 共用 public/kandian/article-view.js；繁体用 opencc（cn→tw，与站内繁体切换同一规则）。
+// 正文版式与登录后的 /kandian/article 共用 public/kandian/article-view.js。
+// 2026-12-11：全站只保留简体。/zh-hant/… 由 vercel.json 301 到简体网址；renderNews 不再接受 lang=hant，页面与站点地图不输出 hreflang。
+// 繁体转换函数 toHant 与各页面的 lang 参数保留，日后恢复繁体时可直接使用。
 import * as OpenCC from "opencc-js/cn2t";
 import { HANT_FIXES } from "../../../public/short-emotion/hant-map.js";
 import { esc, articleHtml, cardHtml, editionName, isNoon, AUTHOR } from "../../../public/kandian/article-view.js";
@@ -42,7 +44,7 @@ const prefix = (lang) => (lang === "hant" ? "/zh-hant" : "");
 export const newsPath = (lang, id = "") => `${prefix(lang)}/news${id ? `/${id}` : ""}`;
 const pagePath = (lang, page) => `${newsPath(lang)}${page > 1 ? `?page=${page}` : ""}`;
 const abs = (path) => `${SITE}${path}`;
-const htmlLang = (lang) => (lang === "hant" ? "zh-Hant" : "zh-CN");
+const htmlLang = (lang) => (lang === "hant" ? "zh-Hant" : "zh-Hans");
 const schemaLang = (lang) => (lang === "hant" ? "zh-Hant" : "zh-Hans");
 
 // ── 日期 ──
@@ -93,16 +95,13 @@ function snapshotBlock(snap) {
 }
 
 // ── 页面外壳 ──
-function head({ lang, title, description, path, alternates, og = {}, data = [] }) {
-  const links = alternates
-    ? `<link rel="alternate" hreflang="zh-Hans" href="${abs(alternates.hans)}"><link rel="alternate" hreflang="zh-Hant" href="${abs(alternates.hant)}"><link rel="alternate" hreflang="x-default" href="${abs(alternates.hans)}">`
-    : "";
+function head({ lang, title, description, path, og = {}, data = [] }) {
   const ogExtra = Object.entries(og).map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join("");
   return `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">`
     + `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">`
-    + `<link rel="canonical" href="${abs(path)}">${links}`
+    + `<link rel="canonical" href="${abs(path)}">`
     + `<link rel="alternate" type="application/rss+xml" title="${esc(`${SITE_NAME} 每日看点`)}" href="${abs(`${newsPath(lang)}/feed.xml`)}">`
-    + `<meta property="og:site_name" content="${SITE_NAME}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(path)}"><meta property="og:image" content="${OG_IMAGE}"><meta property="og:locale" content="${lang === "hant" ? "zh_TW" : "zh_CN"}"><meta property="og:locale:alternate" content="${lang === "hant" ? "zh_CN" : "zh_TW"}">${ogExtra}`
+    + `<meta property="og:site_name" content="${SITE_NAME}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(path)}"><meta property="og:image" content="${OG_IMAGE}"><meta property="og:locale" content="${lang === "hant" ? "zh_TW" : "zh_CN"}">${ogExtra}`
     + `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${OG_IMAGE}">`
     + `<link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32"><link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">`
     + THEME_SCRIPT
@@ -112,7 +111,7 @@ function head({ lang, title, description, path, alternates, og = {}, data = [] }
     + `</head>`;
 }
 
-function nav(lang, alternates) {
+function nav(lang) {
   return `<nav class="nav news-nav" aria-label="网站导航"><a class="nav-logo" href="/about" aria-label="${SITE_NAME}"><img src="/short-emotion/logo.svg?v=2" alt="${SITE_NAME}" width="28" height="28"></a><div class="nav-title">每日看点</div></nav>`;
 }
 
@@ -145,7 +144,6 @@ export async function articlePage(store, { id, lang = "hans", now = new Date() }
   const newer = index > 0 ? all[index - 1] : null;
   const older = index >= 0 ? all[index + 1] || null : null;
   const path = newsPath(lang, id);
-  const alternates = { hans: newsPath("hans", id), hant: newsPath("hant", id) };
   const title = `${monthDay(article.publishedAt)}${article.title} · ${SITE_NAME}`;
   const description = String(article.summary || "").slice(0, 150);
   const modified = latest(article.publishedAt, article.generatedAt) || article.publishedAt;
@@ -172,7 +170,7 @@ export async function articlePage(store, { id, lang = "hans", now = new Date() }
     : "";
   const main = `<nav class="news-crumbs" aria-label="位置"><a href="/about">${SITE_NAME}</a><span aria-hidden="true">›</span><a href="${newsPath(lang)}">每日看点</a></nav>`
     + `<article class="mr-article">${articleHtml(article, { afterLead: snapshotBlock(snap) })}</article>${pager}${cta}${legal}`;
-  const body = document_({ lang, headHtml: head({ lang, title, description, path, alternates, og, data }), navHtml: nav(lang, alternates), main, reading: true });
+  const body = document_({ lang, headHtml: head({ lang, title, description, path, og, data }), navHtml: nav(lang), main, reading: true });
   return { status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=600, stale-while-revalidate=86400", body };
 }
 
@@ -183,7 +181,6 @@ export async function listPage(store, { lang = "hans", page = 1, now = new Date(
   const current = Math.min(Math.max(1, Number.parseInt(page, 10) || 1), pages);
   const items = all.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const path = pagePath(lang, current);
-  const alternates = { hans: pagePath("hans", current), hant: pagePath("hant", current) };
   const title = `${LIST_TITLE}${current > 1 ? `（第 ${current} 页）` : ""} · ${SITE_NAME}`;
   const data = [{
     "@context": "https://schema.org",
@@ -201,31 +198,32 @@ export async function listPage(store, { lang = "hans", page = 1, now = new Date(
     : "";
   const list = items.length ? items.map((a) => cardHtml(a, newsPath(lang, a.id))).join("") : '<p class="mr-muted">看点准备中，发布后将在这里显示。</p>';
   const main = `<header class="news-head"><h1>每日看点</h1><p>${esc(LIST_INTRO)}</p></header><div class="news-list">${list}</div>${pager}${cta}${legal}`;
-  const body = document_({ lang, headHtml: head({ lang, title, description: LIST_INTRO.slice(0, 150), path, alternates, og: { "og:type": "website" }, data }), navHtml: nav(lang, alternates), main });
+  const body = document_({ lang, headHtml: head({ lang, title, description: LIST_INTRO.slice(0, 150), path, og: { "og:type": "website" }, data }), navHtml: nav(lang), main });
   return { status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=300, stale-while-revalidate=86400", body };
 }
 
 export function notFoundPage(lang = "hans") {
   const main = `<header class="news-head"><h1>文章不存在或尚未发布</h1><p><a href="${newsPath(lang)}">查看全部每日看点</a></p></header>${legal}`;
   const headHtml = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>文章不存在 · ${SITE_NAME}</title>${THEME_SCRIPT}<link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"></head>`;
-  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: document_({ lang, headHtml, navHtml: nav(lang, null), main }) };
+  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: document_({ lang, headHtml, navHtml: nav(lang), main }) };
 }
 
-// ── 站点地图（含简繁互链） ──
+// ── 站点地图（只有简体；2026-12-11） ──
+// 只列可收录的公开页：介绍页、MCP 说明、下载、更新日志、市场数据（列表 + 每日）、每日看点列表与每篇文章。
+// 看点列表的翻页（/news?page=2…）不列入：页面本身仍可抓取、自我 canonical，文章都已单独列出。
+// 登录后才能看的看板、个人页面与 noindex 的法律页不列入（robots.txt 与 noindex 照旧）。
+export const STATIC_PAGES = ["/about", "/ai", "/ai/docs", "/download", "/changelog"];
+
 export async function sitemap(store, { now = new Date() } = {}) {
   const all = await listReports(store, now);
-  const url = (hans, hant, lastmod) => ["hans", "hant"].map((lang) => {
-    const loc = lang === "hans" ? hans : hant;
-    return `<url><loc>${abs(loc)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString()}</lastmod>` : ""}<xhtml:link rel="alternate" hreflang="zh-Hans" href="${abs(hans)}"/><xhtml:link rel="alternate" hreflang="zh-Hant" href="${abs(hant)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${abs(hans)}"/></url>`;
-  }).join("");
+  const url = (path, lastmod) => `<url><loc>${abs(path)}</loc>${Number.isFinite(Date.parse(lastmod)) ? `<lastmod>${new Date(lastmod).toISOString()}</lastmod>` : ""}</url>`;
   const newest = all[0] ? latest(all[0].publishedAt, all[0].generatedAt) : null;
-  const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`
-    + `<url><loc>${SITE}/about</loc></url>`
-    + (await import("../market/pages.js").then((m) => m.sitemapUrls(store)).catch(() => [])).map((path) => `<url><loc>${SITE}${path}</loc></url>`).join("")
-    + url(newsPath("hans"), newsPath("hant"), newest)
-    + Array.from({ length: pages - 1 }, (_, i) => url(pagePath("hans", i + 2), pagePath("hant", i + 2), null)).join("")
-    + all.map((a) => url(newsPath("hans", a.id), newsPath("hant", a.id), latest(a.publishedAt, a.generatedAt))).join("")
+  const market = await import("../market/pages.js").then((m) => m.sitemapEntries(store)).catch(() => []);
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`
+    + STATIC_PAGES.map((path) => url(path, null)).join("")
+    + market.map((entry) => url(entry.path, entry.lastmod)).join("")
+    + url(newsPath("hans"), newest)
+    + all.map((a) => url(newsPath("hans", a.id), latest(a.publishedAt, a.generatedAt))).join("")
     + `</urlset>\n`;
   return { status: 200, type: "application/xml; charset=utf-8", cache: "public, max-age=0, s-maxage=1800, stale-while-revalidate=86400", body };
 }
@@ -252,7 +250,7 @@ export async function latestJson(store, { limit = 3, now = new Date() } = {}) {
 
 /** 依查询参数分派：view=sitemap|rss|latest，id=文章，否则列表。 */
 export async function renderNews(store, query = {}, now = new Date()) {
-  const lang = query.lang === "hant" ? "hant" : "hans";
+  const lang = "hans"; // 只保留简体（2026-12-11）：忽略 lang=hant
   const view = String(query.view || "");
   if (view === "sitemap") return sitemap(store, { now });
   if (view === "rss") return rss(store, { lang, now });
