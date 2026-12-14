@@ -2,7 +2,7 @@ name: Probe active ETF PCF (temporary)
 on:
   push:
     branches: [probe/active-etf-pcf]
-    paths: [scripts/probe/active-etf-pcf.mjs, .github/workflows/probe-active-etf.yml]
+    paths: [scripts/probe/active-etf-pcf.mjs, scripts/active-etf/**, api/_lib/active-etf/**, .github/workflows/probe-active-etf.yml]
 permissions:
   contents: write
 jobs:
