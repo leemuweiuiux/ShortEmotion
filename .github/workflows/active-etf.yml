@@ -1,11 +1,12 @@
 name: Active ETF holdings
 
 # 主动ETF持仓看板（2026-12-14）：抓深交所每日申购赎回清单，结果写入 active-etf-data 分支，/api/activeetf 只读。
-# Wind 只取候选股与待结算信号的日 K 线、中证800，以及新出现股票的申万行业（缓存）。GitHub 自带定时只在本文件进 main 后生效，且只作后备；准点触发等进 main 后再用 Supabase Cron 接上（同宏观、金价）。
+# Wind 只取候选股与待结算信号的日 K 线、中证800，以及新出现股票的申万行业（缓存）。
+# 准点由 Supabase Cron（20261214160000_active_etf_cron.sql）经 /api/cron 触发；GitHub 自带定时只作后备。
 # 定时与手动运行用 main 的脚本；推送触发用推送的分支。
 on:
   schedule:
-    - cron: '55 0 * * 1-5'   # 北京时间交易日 08:55（开盘前）
+    - cron: '25 1 * * 1-5'   # 北京时间交易日 09:25，只作后备（准点由 Supabase Cron 08:40 主取、09:10 备援）
   workflow_dispatch:
     inputs:
       slot:

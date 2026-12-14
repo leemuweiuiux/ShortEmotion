@@ -8,7 +8,7 @@ import { duePlan } from "../api/_lib/short-emotion/schedule.js";
 
 const root = resolve(import.meta.dirname, "..");
 // 准点定时分散在几个迁移文件里（短线情绪与早报、午间看点），合起来看
-const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql", "20261201030000_events_cron.sql"]
+const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql", "20261201030000_events_cron.sql", "20261214160000_active_etf_cron.sql"]
   .map((name) => readFileSync(resolve(root, "supabase/migrations", name), "utf8")).join("\n");
 const SECRET = "test-cron-secret";
 
@@ -232,6 +232,12 @@ describe("Supabase 准点定时表", () => {
     expect(SCHEDULED_JOBS["second-wave-backup"]).toEqual({ workflow: "second-wave-exp.yml", inputs: { slot: "backup" } });
     const workflow = readFileSync(resolve(root, ".github/workflows/second-wave-exp.yml"), "utf8");
     expect(workflow).toContain("ref: ${{ github.event_name == 'push' && github.ref_name || 'main' }}");
+  });
+
+  it("主动ETF持仓：北京时间工作日 08:40 主取、09:10 备援", () => {
+    expect(triggersFor("active-etf-primary")).toEqual(WEEKDAYS.map((day) => `${day} 08:40`).sort());
+    expect(triggersFor("active-etf-backup")).toEqual(WEEKDAYS.map((day) => `${day} 09:10`).sort());
+    expect(SCHEDULED_JOBS["active-etf-backup"]).toEqual({ workflow: "active-etf.yml", inputs: { slot: "backup" } });
   });
 
   it("金价看板：北京时间周二至周六 07:50 主取、09:10 备援", () => {
