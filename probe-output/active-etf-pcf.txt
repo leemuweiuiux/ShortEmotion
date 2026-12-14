@@ -702,11 +702,55 @@
 ===== SSE JS 中的接口线索 =====
 {}
 
-===== SSE 候选 https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do?etfType=087&fundid1=581010 → 403 text/html 769B =====
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>403</title><style>body{background:#f3f3f4;color:#676a6c;height:100%;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif}.btn{border-radius:3px;display:inline-block;background:#1ab394;color:#fff;cursor:pointer;padding:4px 20px 6px;margin:30px 0 20px}.btn:hover{background:#1c8570}</style></head><body><div style="max-width:600px;margin:0 auto;padding-top:60px;text-align:center"><div style="font-size:170px">403</div><h3>Forbidden</h3><div><p>因权限问题或行为非法，您的访问被拒绝。</p></div><a class="btn" onclick="history.back()">返回</a><div>Request ID:7719172312587757848</div></div></body></html>
+===== SSE 候选 https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do?etfType=087&fundid1=581010 → 0  0B =====
+TypeError: fetch failed
 
-===== SSE 候选 https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do?fundid1=581010 → 403 text/html 769B =====
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>403</title><style>body{background:#f3f3f4;color:#676a6c;height:100%;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif}.btn{border-radius:3px;display:inline-block;background:#1ab394;color:#fff;cursor:pointer;padding:4px 20px 6px;margin:30px 0 20px}.btn:hover{background:#1c8570}</style></head><body><div style="max-width:600px;margin:0 auto;padding-top:60px;text-align:center"><div style="font-size:170px">403</div><h3>Forbidden</h3><div><p>因权限问题或行为非法，您的访问被拒绝。</p></div><a class="btn" onclick="history.back()">返回</a><div>Request ID:7719172316854414794</div></div></body></html>
+===== SSE 候选 https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do?fundid1=581010 → 0  0B =====
+TypeError: fetch failed
 
-===== SSE 候选 https://www.sse.com.cn/disclosure/fund/etflist/detail.shtml?fundid=581010 → 403 text/html 769B =====
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>403</title><style>body{background:#f3f3f4;color:#676a6c;height:100%;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif}.btn{border-radius:3px;display:inline-block;background:#1ab394;color:#fff;cursor:pointer;padding:4px 20px 6px;margin:30px 0 20px}.btn:hover{background:#1c8570}</style></head><body><div style="max-width:600px;margin:0 auto;padding-top:60px;text-align:center"><div style="font-size:170px">403</div><h3>Forbidden</h3><div><p>因权限问题或行为非法，您的访问被拒绝。</p></div><a class="btn" onclick="history.back()">返回</a><div>Request ID:7719172325429671704</div></div></body></html>
+===== SSE 候选 https://www.sse.com.cn/disclosure/fund/etflist/detail.shtml?fundid=581010 → 200 text/html 28438B =====
+<!DOCTYPE html>
+<html>
+<head>
+    <!--获取栏目id页-->
+    <!-- 站点属性 -->
+<meta charset="utf-8">
+<meta name="description" content="">
+<meta name="author" content="上海证券交易所">
+<meta name="renderer" content="webkit">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="apple-mobile-web-app-title" content="上海证券交易所">
+<link rel="shortcut icon" href="/xhtml/images/favicon.ico">
+
+<meta name="SiteName" content="中文版上交所官网"/>
+<meta name="SiteDomain" content="http://www.sse.com.cn"/>
+<meta name="SiteIDCode" content="9106"/>
+<meta name="ColumnName" content="ETF公告申购赎回清单" />
+<meta name="ColumnDescription" content="ETF公告申购赎回清单"/>
+<meta name="ColumnKeywords" content="ETF公告申购赎回清单"/>
+<meta name="ColumnType" content="ETF公告申购赎回清单"/>
+
+<meta name="others" content="页面生成时间 2023-11-03 13:56:16" />
+<title>ETF公告申购赎回清单  | 上海证券交易所</title>
+<script>
+
+    var channelCode = "etflist";
+   var websiteid = "28";
+
+    var col_id = "8363";
+    var pageTitle ="ETF公告申购赎回清单";
+
+
+
+</script>
+
+
+<!-- CSS -->
+<link href="/xhtml/css/lib/2021/bootstrap-v4.5.0.css" rel="stylesheet" type="text/css" charset="utf-8">
+<link href="/xhtml/css/sse_inside_2021.css?v=ssesite_20261123" rel="stylesheet" type="text/css" charset="utf-8">
+
+<!-- Favicons -->
+<!-- <link rel="sho
