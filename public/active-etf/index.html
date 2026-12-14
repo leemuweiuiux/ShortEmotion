@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>主动ETF持仓 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色主题与红涨/绿涨配色（twsvp_*）。
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      if (get("twsvp_price_scheme") === "green_up") {
+        root.style.setProperty("--price-up", "#76BB40");
+        root.style.setProperty("--price-down", "#FF4015");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <script defer src="/shared/usage.js?v=6"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
+  <link rel="stylesheet" href="/active-etf/active-etf.css?v=1">
+</head>
+<body class="wide-page wide-active-etf">
+  <div class="app-shell">
+    <nav class="nav" aria-label="页面导航">
+      <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
+      <div class="nav-title">主动ETF持仓</div>
+    </nav>
+    <main class="ae-page">
+      <section class="card" aria-labelledby="ae-title">
+        <div class="card-head"><h1 id="ae-title" class="card-title">主动ETF持仓</h1><div class="ae-head-actions"><span id="ae-date" class="pill ds-await"></span><div class="ae-share-wrap"><button id="ae-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
+        <p class="card-desc">主动 ETF 每天开盘前公布全部持仓，看基金经理们最近在买什么、卖什么。</p>
+        <div id="ae-overview"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="ae-flow-title">
+        <div class="card-head"><h2 id="ae-flow-title" class="card-title">基金经理在买卖什么</h2><span id="ae-range" class="pill ds-await"></span></div>
+        <div class="segmented ae-periods" role="group" aria-label="区间">
+          <button class="timeline-toggle" data-period="d1" aria-pressed="false" type="button">今日</button>
+          <button class="timeline-toggle active" data-period="d5" aria-pressed="true" type="button">近5日</button>
+          <button class="timeline-toggle" data-period="all" aria-pressed="false" type="button">上市以来</button>
+        </div>
+        <div id="ae-flow"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="ae-funds-title">
+        <div class="card-head"><h2 id="ae-funds-title" class="card-title">各基金调仓</h2><span id="ae-funds-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">点开看每只基金具体动了哪些股票。</p>
+        <div id="ae-funds"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card" aria-labelledby="ae-hold-title">
+        <div class="card-head"><h2 id="ae-hold-title" class="card-title">共同持有</h2></div>
+        <p class="card-desc">被最多主动 ETF 同时持有的股票。</p>
+        <label class="ae-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="ae-query" type="search" inputmode="search" autocomplete="off" placeholder="输入股票名称或代码，看哪些基金持有" aria-label="查股票被哪些主动ETF持有"></label>
+        <div id="ae-holdings"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="card ds-help-card">
+        <details class="ds-help">
+          <summary>怎么看</summary>
+          <ul>
+            <li><b>主动ETF</b>：由基金经理自己选股的 ETF，每个交易日开盘前公布全部持仓，所以能每天看到他们的调仓。</li>
+            <li><b>加仓 / 减仓</b>：同一只基金持有这只股票的数量比之前多了或少了；<b>新进</b>是之前没有、现在有，<b>清仓</b>是之前有、现在没有。</li>
+            <li><b>几只基金同时加仓</b>：多位基金经理不约而同买入，比单只基金的动作更值得留意。</li>
+            <li><b>今日</b>和上一个交易日比，<b>近5日</b>和 5 个交易日前比，<b>上市以来</b>和 11 月 23 日上市当天比。</li>
+            <li>持仓是前一个交易日收盘后的组合，看到的是已经完成的调仓。</li>
+            <li>目前收录深市上市的主动 ETF，沪市的稍后加入。</li>
+          </ul>
+        </details>
+      </section>
+      <footer class="legal"><p>仅用于研究与情绪观察，不构成投资建议。</p></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
+  <script type="module" src="/active-etf/active-etf.js?v=1"></script>
+</body>
+</html>

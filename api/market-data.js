@@ -6,6 +6,7 @@ import secondWave from "./_lib/second-wave/handler.js";
 import gold from "./_lib/gold/handler.js";
 import events from "./_lib/events/handler.js";
 import macro from "./_lib/macro/handler.js";
+import activeEtf from "./_lib/active-etf/handler.js";
 
 const handlers = {
   sectorflow,
@@ -15,7 +16,8 @@ const handlers = {
   "second-wave": secondWave,
   gold,
   events,
-  macro
+  macro,
+  activeetf: activeEtf
 };
 
 // vercel.json maps each existing board URL to this function.
