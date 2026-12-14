@@ -502,7 +502,7 @@ async function loadMacro() {
   }
 }
 
-// ── 主动ETF持仓（市场页，2026-12-14 先上 Exp）：收录基金数、今日调仓、近5日几只基金同时加 / 减仓 ──
+// ── 主动ETF持仓（市场页，2026-12-14）：收录基金数、今日调仓、持续加仓 / 减仓的股票 ──
 async function loadActiveEtf() {
   try {
     const { response, payload } = await request("/api/activeetf?resource=summary");
@@ -512,9 +512,9 @@ async function loadActiveEtf() {
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#active-etf-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
-    const list = (items) => items.map((item) => `${item.name}（${item.funds} 只）`).join("、");
-    const lines = [payload.buying?.length ? `近5日同时加仓：${list(payload.buying)}` : "", payload.selling?.length ? `同时减仓：${list(payload.selling)}` : ""].filter(Boolean);
-    $("#active-etf-home-note").textContent = lines.join("；") || "近5日没有多只基金同时调仓的股票";
+    const names = (items) => (items || []).map((item) => item.name).join("、");
+    const lines = [payload.accumulating?.length ? `持续加仓：${names(payload.accumulating)}` : "", payload.trimming?.length ? `持续减仓：${names(payload.trimming)}` : ""].filter(Boolean);
+    $("#active-etf-home-note").textContent = lines.join("；") || "最近没有基金在持续加仓或减仓";
   } catch (error) {
     $("#active-etf-home-pill").textContent = "—";
     for (const id of ["#active-etf-home-funds", "#active-etf-home-today"]) $(id).textContent = "—";

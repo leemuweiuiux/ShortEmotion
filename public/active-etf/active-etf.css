@@ -60,10 +60,41 @@
 .ae-bar i { height: 12px; background: color-mix(in srgb, var(--muted) 22%, var(--surface)); }
 .ae-bar i.on { background: var(--ink); }
 
+/* 值得留意的调仓 */
+.ae-group + .ae-group { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.ae-group h3 { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 2px; font-size: var(--fs-4); font-weight: 600; }
+.ae-group h3 span { color: var(--muted); font-size: var(--fs-2); font-weight: 500; }
+.ae-group-desc { margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
+.ae-empty { padding: 10px 0 2px; color: var(--muted); font-size: var(--fs-2); }
+.ae-sigs { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.ae-sigs li { display: grid; gap: 5px; padding: 10px 0; border-top: 1px solid var(--border); }
+.ae-sigs li:first-child { border-top: 0; }
+.ae-sig-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.ae-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ae-chip { padding: 1px 7px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--muted); font-size: var(--fs-1); line-height: 1.6; }
+.ae-type { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.ae-type-量化, .ae-type-分歧 { border-color: var(--border); color: var(--muted); font-weight: 500; }
+.ae-meta { margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
+.ae-meta b { color: var(--ink); font-weight: 600; }
+.ae-flag { color: var(--ink); font-weight: 600; }
+.ae-more summary { padding: 8px 0 0; color: var(--muted); font-size: var(--fs-2); cursor: pointer; }
+.ae-hint { margin: 0; color: var(--muted); font-size: var(--fs-1); line-height: 1.6; }
+
+/* 风格动向、事后表现 */
+.ae-consensus { display: grid; gap: 4px; margin: 10px 0 0; padding: 10px; list-style: none; background: var(--panel); font-size: var(--fs-3); line-height: 1.7; }
+.ae-consensus b { margin-right: 8px; color: var(--muted); font-size: var(--fs-2); font-weight: 500; }
+.ae-flow-table, .ae-track-table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: var(--fs-3); }
+.ae-flow-table th, .ae-track-table th { padding: 6px 8px 6px 0; color: var(--muted); font-size: var(--fs-1); font-weight: 400; text-align: left; }
+.ae-flow-table td, .ae-track-table td { padding: 9px 8px 9px 0; border-top: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+.ae-flow-table td:first-child { width: 5.5em; font-weight: 600; color: var(--ink); }
+.ae-flow-table td small, .ae-track-table td small { display: block; color: var(--muted); font-size: var(--fs-1); font-weight: 400; }
+.ae-track-table td b { font-size: var(--fs-4); }
+.ae-wait { color: var(--muted); font-size: var(--fs-2); }
+
 /* 导出图片 */
 .ae-export > .card + .card { margin-top: 8px; }
 .ae-export .card-title { margin: 0 0 10px; }
-.ae-export .ae-tiles, .ae-export .ae-flow { margin-top: 0; }
+.ae-export .ae-tiles, .ae-export .ae-group:first-child h3 { margin-top: 0; }
 
 @media (min-width: 768px) {
   .ae-page { max-width: 960px; margin-inline: auto; width: 100%; }

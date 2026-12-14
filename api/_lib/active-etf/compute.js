@@ -3,6 +3,8 @@
 // 来源：深交所静态文件 reportdocs.static.szse.cn/files/text/etf/ETF{代码}{yyyymmdd}.txt（GBK 纯文本）。
 // 跨市场 ETF 的深交所清单列出全部成份（含沪市股票）。沪市上市的主动 ETF 暂无稳定来源，未纳入。
 
+import { fundProfile, buildSignals, styleFlows, updateTracking, trackingStats } from "./signals.js";
+
 export const CASH_CODE = "159900"; // 申赎现金占位，不是股票
 const PER = 1_000_000; // 统一换算成「每 100 万份基金」持有的股数，避开最小申赎单位调整
 const MIN_PCT = 0.02; // 变动小于 2% 视为没动（清单按 100 股取整）
@@ -24,6 +26,8 @@ export function parsePcf(text) {
   const name = field("基金名称");
   if (!/^\d{6}$/.test(code) || !name) return null;
   const unit = num(field("最小申购、赎回单位").replace(/份$/, ""));
+  // 上一交易日「最小申购、赎回单位资产净值」：持仓按上一交易日收盘编制，算权重用它当分母
+  const nav = num(field("最小申购、赎回单位资产净值").replace(/元$/, ""));
   const total = num((field("全部申购赎回组合证券只数").match(/^\d+/) || [])[0]);
   const date = ((String(text).match(/\(\s*(\d{4})-(\d{2})-(\d{2})\s*\)/) || []).slice(1).join(""));
   const body = String(text).split(/组合信息内容/)[1] || "";
@@ -42,7 +46,7 @@ export function parsePcf(text) {
   }
   const count = Object.keys(rows).length;
   return {
-    code, name, date, unit,
+    code, name, date, unit, nav: nav > 0 ? nav : null,
     company: field("基金管理公司名称"),
     activeName: /主动/.test(name),
     rows, names, mustCash,
@@ -97,20 +101,29 @@ const PERIODS = [
   { key: "all", label: "上市以来", back: Infinity }
 ];
 
+/** 有最新清单的基金，带风格与主观 / 量化 */
+export function fundList(history) {
+  const dates = Object.keys(history.days || {}).sort();
+  const latest = dates.at(-1);
+  return Object.entries(history.funds || {})
+    .filter(([code]) => latest && history.days[latest]?.[code])
+    .map(([code, info]) => ({ code, name: info.name, company: info.company, ...fundProfile(code, info.name), listedFrom: dates.find((d) => history.days[d]?.[code]) }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+}
+
 /**
- * history: { funds: {code: {name, company}}, days: {yyyymmdd: {fund: {unit, rows}}}, names: {stock: name} }
- * 返回页面用的快照：基金概况、三个区间的各基金调仓与合计、最新持仓（个股反查）。
+ * history: { funds, days: {yyyymmdd: {fund: {unit, nav, rows}}}, names }
+ * prices: {代码: {yyyymmdd: 收盘价}}（含中证800）；industries: {代码: 申万一级}；tracking: 信号记录
+ * 返回 { snapshot, tracking }：snapshot 给页面，tracking 是更新后的信号记录。
  */
-export function buildActiveEtf({ history, generatedAt, failures = [] }) {
+export function buildActiveEtf({ history, generatedAt, failures = [], prices = {}, industries = {}, tracking = [] }) {
   const dates = Object.keys(history.days || {}).sort();
   const latest = dates.at(-1);
   if (!latest) return null;
-  const funds = Object.entries(history.funds || {})
-    .filter(([code]) => history.days[latest]?.[code])
-    .map(([code, info]) => ({ code, name: info.name, company: info.company, listedFrom: dates.find((d) => history.days[d]?.[code]) }))
-    .sort((a, b) => a.code.localeCompare(b.code));
+  const funds = fundList(history);
   const names = history.names || {};
 
+  // 各基金调仓明细（今日 / 近5日 / 上市以来）
   const periods = PERIODS.map((period) => {
     const perFund = {};
     let fromDate = null;
@@ -123,27 +136,12 @@ export function buildActiveEtf({ history, generatedAt, failures = [] }) {
       perFund[fund.code] = diffHoldings(history.days[start][fund.code], history.days[latest][fund.code]);
     }
     const clean = dropCorporateActions(perFund);
-    // 合计：每只股票有几只基金加、减
-    const agg = new Map();
-    for (const [fund, changes] of Object.entries(clean)) {
-      for (const c of changes) {
-        if (!agg.has(c.code)) agg.set(c.code, { code: c.code, name: names[c.code] || c.code, up: [], down: [] });
-        const row = agg.get(c.code);
-        (c.kind === "new" || c.kind === "add" ? row.up : row.down).push({ fund, kind: c.kind, pct: c.pct ?? null });
-      }
-    }
-    const rows = [...agg.values()];
-    const avg = (list) => list.reduce((s, item) => s + (item.pct ?? (item.kind === "new" ? 1 : -1)), 0) / (list.length || 1);
-    const buying = rows.filter((r) => r.up.length > r.down.length)
-      .sort((a, b) => (b.up.length - b.down.length) - (a.up.length - a.down.length) || avg(b.up) - avg(a.up)).slice(0, 10);
-    const selling = rows.filter((r) => r.down.length > r.up.length)
-      .sort((a, b) => (b.down.length - b.up.length) - (a.down.length - a.up.length) || avg(a.down) - avg(b.down)).slice(0, 10);
     const byFund = funds.map((fund) => {
       const list = (clean[fund.code] || []).map((c) => ({ ...c, name: names[c.code] || c.code }));
       const count = (kind) => list.filter((c) => c.kind === kind).length;
       return { code: fund.code, counts: { new: count("new"), exit: count("exit"), add: count("add"), cut: count("cut") }, changes: list };
     });
-    return { key: period.key, label: period.label, from: fromDate, to: latest, buying, selling, funds: byFund, active: byFund.filter((f) => f.changes.length).length };
+    return { key: period.key, label: period.label, from: fromDate, to: latest, funds: byFund, active: byFund.filter((f) => f.changes.length).length };
   });
 
   // 最新持仓：每只股票被几只基金持有
@@ -157,24 +155,35 @@ export function buildActiveEtf({ history, generatedAt, failures = [] }) {
   const holdings = [...holders.values()].sort((a, b) => b.funds.length - a.funds.length || a.code.localeCompare(b.code));
   for (const fund of funds) fund.count = Object.keys(history.days[latest][fund.code].rows).length;
 
+  const { groups, recent, priceDay } = buildSignals({ history, funds, prices, names, latest });
+  const flows = styleFlows(recent, funds, industries);
+  const log = updateTracking(tracking, groups, { prices, latest, priceDay });
+  for (const list of Object.values(groups)) for (const item of list) item.industry = industries[item.code] || null;
+
   return {
-    meta: { generatedAt, latest, dates: dates.length, first: dates[0], failures, coverage: `深市 ${funds.length} 只` },
-    funds,
-    periods,
-    holdings
+    snapshot: {
+      meta: { generatedAt, latest, priceDay, dates: dates.length, first: dates[0], failures, coverage: `深市 ${funds.length} 只` },
+      funds,
+      signals: groups,
+      flows,
+      tracking: trackingStats(log),
+      periods,
+      holdings
+    },
+    tracking: log
   };
 }
 
 /** 市场页卡片 */
 export function summarizeActiveEtf(data) {
   const d1 = data.periods.find((p) => p.key === "d1");
-  const d5 = data.periods.find((p) => p.key === "d5");
+  const pick = (key) => (data.signals?.[key] || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.funds.length }));
   return {
     meta: data.meta,
     fundCount: data.funds.length,
     todayActive: d1?.active ?? 0,
-    common: data.holdings.filter((h) => h.funds.length >= Math.max(2, Math.ceil(data.funds.length / 2))).length,
-    buying: (d5?.buying || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.up.length })),
-    selling: (d5?.selling || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.down.length }))
+    accumulating: pick("accumulating"),
+    trimming: pick("trimming"),
+    counts: Object.fromEntries(Object.entries(data.signals || {}).map(([k, v]) => [k, v.length]))
   };
 }

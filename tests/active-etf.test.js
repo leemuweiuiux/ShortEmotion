@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePcf, diffHoldings, buildActiveEtf, summarizeActiveEtf, marketOf } from "../api/_lib/active-etf/compute.js";
+import { BENCH } from "../api/_lib/active-etf/signals.js";
 
 const pcf = ({ date = "2026-12-14", unit = "3000000", rows = [] } = {}) => `
                                                   价值优选主动ETF富国申购赎回清单
@@ -43,20 +44,50 @@ describe("主动ETF调仓计算", () => {
     ]);
     expect(diffHoldings(day(3_000_000, { "A.SZ": 3000 }), day(1_000_000, { "A.SZ": 1000 }))).toEqual([]);
   });
-  it("合计几只基金同时加仓；两只基金同比例变化视为送转剔除", () => {
+  it("快照：风格标签、各基金调仓、共同持有与卡片摘要", () => {
     const history = {
-      funds: { F1: { name: "甲主动ETF" }, F2: { name: "乙主动ETF" }, F3: { name: "丙主动ETF" } },
-      names: { "X.SZ": "某股", "S.SH": "送转股" },
+      funds: { "158902": { name: "红利智选主动ETF大成" }, "158903": { name: "价值主动ETF鹏华" }, "158908": { name: "均衡量化主动ETF天弘" } },
+      names: { "X.SZ": "某股" },
       days: {
-        "20261211": { F1: day(1e6, { "X.SZ": 1000, "S.SH": 1000 }), F2: day(1e6, { "S.SH": 500 }), F3: day(1e6, { "X.SZ": 1000 }) },
-        "20261214": { F1: day(1e6, { "X.SZ": 1500, "S.SH": 1300 }), F2: day(1e6, { "X.SZ": 300, "S.SH": 650 }), F3: day(1e6, { "X.SZ": 800 }) }
+        "20261211": { "158902": day(1e6, { "X.SZ": 1000 }), "158903": day(1e6, { "X.SZ": 1000 }), "158908": day(1e6, { "X.SZ": 1000 }) },
+        "20261214": { "158902": day(1e6, { "X.SZ": 1500 }), "158903": day(1e6, { "X.SZ": 1000 }), "158908": day(1e6, { "X.SZ": 800 }) }
       }
     };
-    const snap = buildActiveEtf({ history, generatedAt: "2026-12-14T01:00:00Z" });
-    const d1 = snap.periods.find((p) => p.key === "d1");
-    expect(d1.buying.map((r) => [r.name, r.up.length, r.down.length])).toEqual([["某股", 2, 1]]);
-    expect(d1.funds.find((f) => f.code === "F1").changes.map((c) => c.code)).toEqual(["X.SZ"]);
-    expect(snap.holdings[0]).toMatchObject({ code: "X.SZ", funds: ["F1", "F2", "F3"] });
-    expect(summarizeActiveEtf(snap)).toMatchObject({ fundCount: 3, todayActive: 3, buying: [{ name: "某股", funds: 2 }] });
+    const { snapshot } = buildActiveEtf({ history, generatedAt: "2026-12-14T01:00:00Z" });
+    expect(snapshot.funds.map((f) => [f.code, f.style, f.method])).toEqual([["158902", "红利", "主观"], ["158903", "价值", "主观"], ["158908", "均衡", "量化"]]);
+    expect(snapshot.periods.find((p) => p.key === "d1").active).toBe(2);
+    expect(snapshot.holdings[0]).toMatchObject({ code: "X.SZ", funds: ["158902", "158903", "158908"] });
+    expect(summarizeActiveEtf(snapshot)).toMatchObject({ fundCount: 3, todayActive: 2 });
+  });
+});
+
+describe("主动ETF调仓信号", () => {
+  const D = ["20261207", "20261208", "20261209", "20261210", "20261211", "20261214"];
+  const bench = Object.fromEntries(D.map((d) => [d, 100]));
+  const mk = (rowsByDay, unit = 1e6, nav = 1e6) => Object.fromEntries(D.map((d, i) => [d, rowsByDay[i] === undefined ? undefined : { unit, nav, rows: rowsByDay[i] }]));
+  const build = (fundRows, prices) => {
+    const days = {};
+    for (const [fund, rows] of Object.entries(fundRows)) for (const [d, v] of Object.entries(mk(rows))) if (v) (days[d] ||= {})[fund] = v;
+    const history = { funds: Object.fromEntries(Object.keys(fundRows).map((f) => [f, { name: f }])), names: { "A.SZ": "甲", "B.SZ": "乙" }, days };
+    return buildActiveEtf({ history, generatedAt: "x", prices: { [BENCH]: { ...bench, "20261204": 100 }, ...prices } }).snapshot.signals;
+  };
+  it("两只不同风格的主观基金连续加仓：持续加仓 · 跨风格；交易权重按上一交易日收盘计算", () => {
+    const rows = [{ "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1100 }, { "A.SZ": 1200 }];
+    const other = [{ "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2100 }, { "A.SZ": 2200 }];
+    const signals = build({ "158902": rows, "158903": other }, { "A.SZ": Object.fromEntries([["20261204", 10], ...D.map((d) => [d, 10])]) });
+    expect(signals.accumulating).toHaveLength(1);
+    expect(signals.accumulating[0]).toMatchObject({ name: "甲", type: "跨风格", days: 2, funds: ["158902", "158903"], rel: 0 });
+    expect(signals.accumulating[0].week).toBeCloseTo(0.2, 5); // (100+100) 股 × 10 元 ÷ 100 万 = 0.2 个百分点
+  });
+  it("股价跌、股数同比例增加：维持比例，不算加仓", () => {
+    const rows = [{ "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1100 }, { "A.SZ": 1210 }];
+    const px = { "20261204": 10, "20261207": 10, "20261208": 10, "20261209": 10, "20261210": 10 / 1.1, "20261211": 10 / 1.21, "20261214": 8 };
+    const signals = build({ "158902": rows }, { "A.SZ": px });
+    expect(signals.accumulating).toHaveLength(0);
+  });
+  it("只有量化基金在减：持续减仓 · 量化", () => {
+    const rows = [{ "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 4000 }, { "B.SZ": 3000 }];
+    const signals = build({ "158908": rows }, {});
+    expect(signals.trimming[0]).toMatchObject({ name: "乙", type: "量化", days: 2 });
   });
 });
