@@ -1,5 +1,5 @@
 // 主动ETF持仓 /activeetf（2026-12-14 先上 Exp）：读 /api/activeetf（已算好的快照，不调用 Wind）。
-// 概览、值得留意的调仓（持续加仓 / 单日大幅 / 持续减仓，带风格与信号类型）、风格动向、信号事后表现、
+// 概览、基金经理在买什么（今日 / 近5日 / 近20日 × 买入 / 卖出，疑似建仓）、风格动向、信号事后表现、
 // 各基金调仓明细、共同持有与个股反查；导出长图 / 小卡。页面不展示判断门槛。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { failed } from "/shared/skeleton.js";
@@ -33,67 +33,72 @@ const current = () => data.periods.find((p) => p.key === period);
 function overviewMarkup() {
   const d1 = data.periods.find((p) => p.key === "d1");
   const quant = data.funds.filter((f) => f.method === "量化").length;
-  const sig = data.signals || {};
-  const len = (k) => (Array.isArray(sig[k]) ? sig[k].length : Number(sig[k] || 0));
+  const c5 = data.buying?.d5?.counts || {};
   return `<div class="ae-tiles">
     <div><span>收录基金</span><b class="ae-num">${data.funds.length}<small>只${quant ? `，其中量化 ${quant}` : ""}</small></b></div>
     <div><span>今日有调仓</span><b class="ae-num">${d1?.active ?? 0}<small>只</small></b></div>
-    <div><span>持续加仓的股票</span><b class="ae-num">${len("accumulating") + len("running")}<small>只</small></b></div>
-    <div><span>持续减仓的股票</span><b class="ae-num">${len("trimming")}<small>只</small></b></div>
+    <div><span>近5日多只基金在买</span><b class="ae-num">${c5.multiUp ?? "—"}<small>只股票</small></b></div>
+    <div><span>近5日疑似建仓</span><b class="ae-num">${c5.building ?? "—"}<small>只股票</small></b></div>
   </div><p class="ae-note">最新持仓清单：${esc(day(data.meta.latest))}，已记录 ${data.meta.dates} 个交易日。目前收录深市上市的主动 ETF，沪市的稍后加入。</p>`;
 }
 
-// ── 重点调仓：按重要性排序的加仓 / 减仓清单 ──
-const GROUP_INFO = {
-  accumulating: ["持续加仓 · 股价未启动"], running: ["持续加仓 · 股价已启动"], single: ["单日大幅加仓"], trimming: ["持续减仓"]
-};
-const TYPE_LABEL = { 跨风格: "跨风格共识", 红利: "红利型", 价值: "价值型", 均衡: "均衡型", 成长: "成长型", 量化: "仅量化", 分歧: "风格分歧" };
+// ── 基金经理在买什么 ──
+let bp = "d5";
 let side = "up";
 const signed = (v, digits = 2) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}`;
-function brand(code) {
-  const f = data.funds.find((item) => item.code === code);
-  return `${String(f?.name || code).split("ETF").pop() || code}·${f?.style || ""}${f?.method === "量化" ? "量化" : ""}`;
+const STYLE_ORDER = { 红利: 0, 价值: 1, 均衡: 2, 成长: 3 };
+const fundOrder = () => [...data.funds].sort((a, b) => (a.method === "量化") - (b.method === "量化") || (STYLE_ORDER[a.style] ?? 9) - (STYLE_ORDER[b.style] ?? 9) || a.code.localeCompare(b.code));
+const brand = (f) => `${String(f?.name || "").split("ETF").pop()}·${f?.style || ""}${f?.method === "量化" ? "量化" : ""}`;
+function dots(item, dir) {
+  const movers = new Set(item.funds), against = new Set(item.opposite || []);
+  return `<span class="ae-dots" aria-hidden="true">${fundOrder().map((f) => {
+    const state = movers.has(f.code) ? dir : against.has(f.code) ? (dir === "up" ? "down" : "up") : data.holdings.some((h) => h.code === item.code && h.funds.includes(f.code)) ? "hold" : "none";
+    return `<i class="ae-dot ae-dot-${state}" title="${esc(brand(f))}"></i>`;
+  }).join("")}</span>`;
 }
-function sizeText(item) {
-  if (item.week !== null && item.week !== undefined) return `<b class="ae-num">${signed(item.week)}</b><small>个百分点</small>`;
-  if (item.group !== "trimming" && item.built && item.funds.length === 1) return "<b>新建仓</b>";
-  if (item.group === "trimming" && item.exited && item.funds.length === 1) return "<b>清仓</b>";
-  if (item.shares !== null && item.shares !== undefined) return `<b class="ae-num">持股 ${signed(item.shares * 100, 0)}%</b>`;
-  return "<b>—</b>";
+function sizeText(item, dir) {
+  if (item.size !== null && item.size !== undefined) return `<b class="ae-num">${signed(item.size)}</b><small>个百分点</small>`;
+  if (dir === "up" && item.built && item.subjective === 1) return "<b>新建仓</b>";
+  if (dir === "down" && item.exited && item.subjective === 1) return "<b>清仓</b>";
+  return `<b class="ae-num">持股 ${signed(item.shares * 100, 0)}%</b>`;
 }
-function actionText(item) {
-  if (item.group === "single") return item.newPosition ? "今日新进" : "今日大幅加仓";
-  return `连续 ${item.days} 天${item.group === "trimming" ? "减仓" : "加仓"}`;
-}
-function focusRow(item, i) {
-  const down = item.group === "trimming";
-  const bits = [
-    `<span class="${down ? "ae-down" : "ae-up"}">${actionText(item)}</span>`,
-    item.funds.map((code) => esc(brand(code))).join("、"),
-    ["跨风格", "分歧"].includes(item.type) ? `<span class="ae-chip ae-type">${esc(TYPE_LABEL[item.type])}</span>` : "",
-    item.group === "running" ? '<span class="ae-chip">股价已启动</span>' : "",
-    item.rel !== null && item.rel !== undefined ? `相对大盘 <b class="ae-num">${signed(item.rel * 100, 1)}%</b>` : "",
-    item.industry ? esc(item.industry) : ""
-  ].filter(Boolean).join(" · ");
+function buyRow(item, i, dir, period) {
+  const word = dir === "up" ? "买" : "卖";
+  const sub = item.funds.length - item.subjective;
+  const head = `<b class="${dir === "up" ? "ae-up" : "ae-down"}">${item.subjective} 只在${word}</b>${sub ? `<small>（另有量化 ${sub} 只）</small>` : ""}`;
+  const time = period === "d1" ? "" : `累计 ${item.days} 天 · 最长连续 ${item.streak} 天`;
+  const tags = [
+    item.building ? `<span class="ae-chip ae-type">疑似建仓</span>` : "",
+    item.building && item.started === false ? '<span class="ae-chip">股价未启动</span>' : "",
+    item.building && item.started === true ? '<span class="ae-chip">股价已启动</span>' : "",
+    item.built && item.subjective > 1 ? '<span class="ae-chip">有新建仓</span>' : "",
+    item.exited && item.subjective > 1 ? '<span class="ae-chip">有清仓</span>' : "",
+    item.opposite?.length ? `<span class="ae-chip">${item.opposite.length} 只在${dir === "up" ? "卖" : "买"}</span>` : ""
+  ].filter(Boolean).join("");
+  const meta = [item.rel !== null && item.rel !== undefined ? `相对大盘 <b class="ae-num">${signed(item.rel * 100, 1)}%</b>` : "", item.industry ? esc(item.industry) : ""].filter(Boolean).join(" · ");
   return `<li><span class="ae-rank ae-num">${i + 1}</span>
-    <div class="ae-focus-main"><span class="ae-stock"${stockAttrs(item.code, item.name)}>${esc(item.name)}<small>${esc(short(item.code))}</small></span><p class="ae-meta">${bits}</p></div>
-    <span class="ae-size ${down ? "ae-down" : "ae-up"}">${sizeText(item)}</span></li>`;
+    <div class="ae-focus-main"><span class="ae-stock"${stockAttrs(item.code, item.name)}>${esc(item.name)}<small>${esc(short(item.code))}</small></span>
+      <div class="ae-breadth">${dots(item, dir)}<span class="ae-who">${head}</span></div>
+      ${time ? `<p class="ae-meta">${time}</p>` : ""}
+      ${tags ? `<div class="ae-chips">${tags}</div>` : ""}
+      ${meta ? `<p class="ae-meta">${meta}</p>` : ""}</div>
+    <span class="ae-size ${dir === "up" ? "ae-up" : "ae-down"}">${sizeText(item, dir)}</span></li>`;
 }
-function focusMarkup(which = side) {
-  const list = data.focus?.[which];
-  if (!list) return '<div class="ds-state">数据更新中，稍后再来</div>';
-  if (!list.length) return `<div class="ds-state">最近 5 个交易日没有明显的${which === "up" ? "加仓" : "减仓"}</div>`;
-  const priced = list.some((item) => item.week !== null && item.week !== undefined);
-  return `<ol class="ae-focus">${list.map(focusRow).join("")}</ol>
-    <p class="ae-note">${priced ? "右侧是近5日这几只基金平均买卖的金额占基金资产的百分点。" : "股价数据暂缺，右侧先用持股数量的变化表示幅度；股价恢复后改为占基金资产的百分点。"}只列至少有一只主观基金参与、幅度够大的调仓，量化基金单独的动作不列。</p>`;
+function buyingMarkup(period = bp, dir = side, limit = 15) {
+  const p = data.buying?.[period];
+  if (!p) return '<div class="ds-state">数据更新中，稍后再来</div>';
+  const list = p[dir].slice(0, limit);
+  const range = `${day(p.from)} → ${day(p.to)}${p.short ? "（上市不足 20 个交易日，按上市以来）" : ""}`;
+  if (!list.length) return `<p class="ae-note">${range}</p><div class="ds-state">这段时间没有明显的${dir === "up" ? "买入" : "卖出"}</div>`;
+  const priced = list.some((item) => item.size !== null && item.size !== undefined);
+  return `<p class="ae-note">${range}</p><ol class="ae-focus">${list.map((item, i) => buyRow(item, i, dir, period)).join("")}</ol>
+    <p class="ae-legend"><span><i class="ae-dot ae-dot-up"></i>在买</span><span><i class="ae-dot ae-dot-down"></i>在卖</span><span><i class="ae-dot ae-dot-hold"></i>持有未动</span><span><i class="ae-dot ae-dot-none"></i>未持有</span></p>
+    <p class="ae-note">${priced ? "右侧是这几只基金平均买卖的金额占基金资产的百分点。" : "股价数据暂缺，右侧先用持股数量的变化表示幅度。"}只有一只基金参与的，幅度够大才列。</p>`;
 }
-function renderFocus() {
-  for (const button of document.querySelectorAll("[data-side]")) {
-    const on = button.dataset.side === side;
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-pressed", String(on));
-  }
-  $("ae-signals").innerHTML = focusMarkup();
+function renderBuying() {
+  for (const button of document.querySelectorAll("[data-bp]")) { const on = button.dataset.bp === bp; button.classList.toggle("active", on); button.setAttribute("aria-pressed", String(on)); }
+  for (const button of document.querySelectorAll("[data-side]")) { const on = button.dataset.side === side; button.classList.toggle("active", on); button.setAttribute("aria-pressed", String(on)); }
+  $("ae-signals").innerHTML = buyingMarkup();
 }
 
 // ── 风格动向 ──
@@ -118,8 +123,8 @@ function trackMarkup() {
   const cell = (stat, down) => (stat.n < 5 ? `<span class="ae-wait">记录中${stat.n ? `（${stat.n}）` : ""}</span>`
     : `<b class="ae-num">${Math.round(stat.hit * 100)}%</b><small>${down ? "跑输" : "跑赢"} · 平均超额 ${stat.avg >= 0 ? "+" : "−"}${Math.abs(stat.avg * 100).toFixed(1)}%</small>`);
   return `<table class="ae-track-table"><thead><tr><th>信号</th><th>已记录</th><th>5 日后</th><th>20 日后</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr><td>${esc(GROUP_INFO[r.group]?.[0] || r.group)}</td><td class="ae-num">${r.logged}</td><td>${cell(r.t5, r.group === "trimming")}</td><td>${cell(r.t20, r.group === "trimming")}</td></tr>`).join("")}
-    </tbody></table><p class="ae-note">持续减仓看的是之后有没有跑输大盘。不到 5 次时只记录，先不算比例。</p>`;
+    ${rows.map((r) => `<tr><td>${esc(({ build: "疑似建仓", buy: "多只基金买入", sell: "多只基金卖出" })[r.group] || r.group)}</td><td class="ae-num">${r.logged}</td><td>${cell(r.t5, r.group === "sell")}</td><td>${cell(r.t20, r.group === "sell")}</td></tr>`).join("")}
+    </tbody></table><p class="ae-note">多只基金卖出看的是之后有没有跑输大盘。不到 5 次时只记录，先不算比例。</p>`;
 }
 
 // ── 各基金 ──
@@ -167,7 +172,7 @@ function renderAll() {
   $("ae-date").textContent = updatedLabel();
   $("ae-overview").innerHTML = overviewMarkup();
   $("ae-signal-pill").textContent = data.meta.priceDay ? `股价截至 ${day(data.meta.priceDay)}` : "近5日";
-  renderFocus();
+  renderBuying();
   $("ae-flows").innerHTML = flowsMarkup();
   $("ae-track").innerHTML = trackMarkup();
   renderPeriod();
@@ -192,9 +197,15 @@ async function load() {
 
 document.querySelector(".ae-sides").addEventListener("click", (event) => {
   const button = event.target.closest("[data-side]");
-  if (!button || !data || button.dataset.side === side) return;
+  if (!button || !data) return;
   side = button.dataset.side;
-  renderFocus();
+  renderBuying();
+});
+document.querySelector(".ae-bperiods").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-bp]");
+  if (!button || !data) return;
+  bp = button.dataset.bp;
+  renderBuying();
 });
 document.querySelector(".ae-periods").addEventListener("click", (event) => {
   const button = event.target.closest("[data-period]");
@@ -217,8 +228,8 @@ function exportSection(title, markup) {
   return section;
 }
 const exportOverview = () => exportSection("主动ETF持仓", overviewMarkup());
-const exportSignals = () => exportSection("重点调仓 · 加仓", focusMarkup("up"));
-const exportCuts = () => exportSection("重点调仓 · 减仓", focusMarkup("down"));
+const exportSignals = () => exportSection(`基金经理在买什么 · ${data.buying?.[bp]?.label || ""}`, buyingMarkup(bp, "up", 10));
+const exportCuts = () => exportSection(`基金经理在卖什么 · ${data.buying?.[bp]?.label || ""}`, buyingMarkup(bp, "down", 10));
 const exportFlows = () => exportSection("风格动向 · 近5日", flowsMarkup());
 const exportHoldings = () => { const q = query; query = ""; const s = exportSection("共同持有", holdingsMarkup(10)); query = q; return s; };
 async function runExport(kind) {
@@ -237,7 +248,7 @@ async function runExport(kind) {
       await shareOrDownload([{ blob, title: "主动ETF持仓", name: `主动ETF持仓-长图-${date}.png` }], "主动ETF持仓");
       toast("长图已生成");
     } else {
-      const cards = [["概览", exportOverview()], ["加仓", exportSignals()], ["减仓", exportCuts()], ["风格动向", exportFlows()]];
+      const cards = [["概览", exportOverview()], ["在买什么", exportSignals()], ["在卖什么", exportCuts()], ["风格动向", exportFlows()]];
       const files = [];
       for (const [i, [title, section]] of cards.entries()) {
         toast(`正在生成小卡 ${i + 1}/${cards.length}…`);
@@ -265,7 +276,7 @@ $("ae-export").addEventListener("click", (event) => {
   const menu = document.createElement("div");
   menu.className = "export-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、重点调仓、风格动向与共同持有合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、加仓、减仓、风格动向各一张</small></button>';
+  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>概览、在买 / 在卖什么、风格动向与共同持有合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>概览、在买、在卖、风格动向各一张</small></button>';
   menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) void runExport(item.dataset.kind); });
   $("ae-export").parentElement.append(menu);
   $("ae-export").setAttribute("aria-expanded", "true");

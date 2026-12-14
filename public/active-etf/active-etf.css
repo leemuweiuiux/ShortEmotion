@@ -81,7 +81,19 @@
 .ae-hint { margin: 0; color: var(--muted); font-size: var(--fs-1); line-height: 1.6; }
 
 /* 重点调仓 */
-.ae-sides { margin-top: 10px; }
+.ae-bperiods { margin-top: 10px; }
+.ae-sides { margin-top: 8px; }
+.ae-breadth { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ae-who { font-size: var(--fs-2); }
+.ae-who small { margin-left: 2px; color: var(--muted); font-size: var(--fs-1); }
+.ae-dots { display: inline-flex; gap: 2px; }
+.ae-dot { display: inline-block; width: 9px; height: 12px; box-sizing: border-box; }
+.ae-dot-up { background: var(--price-up); }
+.ae-dot-down { background: var(--price-down); }
+.ae-dot-hold { background: color-mix(in srgb, var(--muted) 28%, var(--surface)); }
+.ae-dot-none { border: 1px solid var(--border); }
+.ae-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; color: var(--muted); font-size: var(--fs-1); }
+.ae-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .ae-focus { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
 .ae-focus li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
 .ae-focus li:first-child { border-top: 0; }

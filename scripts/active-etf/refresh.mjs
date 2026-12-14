@@ -3,7 +3,7 @@
 //   数据目录（active-etf-data 分支）：history.json 每日清单（首日 + 近 60 个交易日）；prices.json 候选股与中证800收盘价；
 //   industries.json 申万一级行业（每只只查一次）；tracking.json 信号记录；snapshot.json 看板数据。
 // 清单来自深交所文件（按「代码 + 日期」下载，周末、节假日 404 跳过）。
-// Wind 只取两样，都用固定参数：有信号的候选股（最多 40 只）与待结算信号的日 K 线 + 中证800；行业每次最多补 60 只。
+// Wind 只取两样，都用固定参数：买卖清单里的候选股（最多 40 只）与待结算信号的日 K 线 + 中证800；行业每次最多补 60 只。
 // Wind 失败（限流、额度）时立即停止调用，沿用已有价格与行业照常发布，页面相应项显示「待更新」。
 // 每次先在 158900–158930 里找出全部深市主动 ETF（名称含「主动」），以后新上市的会自动纳入。
 // 某只某天的清单只数对不上：不存，记在 meta.failures，下次再补。
@@ -167,7 +167,7 @@ for (const code of want) {
   await bars(code, begin, todayIso);
 }
 const recentMoves = recentActions(history, funds, {});
-const moved = [...new Set(Object.values(recentMoves).flatMap((days) => days.flatMap(({ list }) => list.map((a) => a.code))))];
+const moved = [...new Set([...want, ...Object.values(recentMoves).flatMap((days) => days.flatMap(({ list }) => list.map((a) => a.code)))])];
 let filled = 0;
 for (const code of moved) {
   if (industries[code] || filled >= 60) continue;
@@ -190,6 +190,6 @@ await writeFile(industriesPath, JSON.stringify(industries));
 await writeFile(trackingPath, JSON.stringify(built.tracking));
 await writeFile(snapshotPath, JSON.stringify(snapshot));
 const stats = windCallStats();
-const count = (k) => snapshot.signals[k].length;
-console.log(`主动ETF ${snapshot.meta.latest}：${snapshot.funds.length} 只，${snapshot.meta.dates} 个交易日；信号 持续加仓 ${count("accumulating")}+${count("running")}、单日大幅 ${count("single")}、持续减仓 ${count("trimming")}；行业已知 ${Object.keys(industries).length}（本次补 ${filled}）；Wind ${stats.total} 次 ${Math.round(stats.bytes / 1024)}KB${windStopped ? "（中途停止）" : ""}；清单请求 ${requests} 次；失败 ${failures.length}`);
+const c5 = snapshot.buying.d5.counts;
+console.log(`主动ETF ${snapshot.meta.latest}：${snapshot.funds.length} 只，${snapshot.meta.dates} 个交易日；近5日 买入 ${c5.up}（多基金 ${c5.multiUp}、疑似建仓 ${c5.building}）、卖出 ${c5.down}；行业已知 ${Object.keys(industries).length}（本次补 ${filled}）；Wind ${stats.total} 次 ${Math.round(stats.bytes / 1024)}KB${windStopped ? "（中途停止）" : ""}；清单请求 ${requests} 次；失败 ${failures.length}`);
 if (failures.length) console.log(failures.join("\n"));
