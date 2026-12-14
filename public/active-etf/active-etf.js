@@ -171,7 +171,7 @@ function renderPeriod() {
 function renderAll() {
   $("ae-date").textContent = updatedLabel();
   $("ae-overview").innerHTML = overviewMarkup();
-  $("ae-signal-pill").textContent = data.meta.priceDay ? `股价截至 ${day(data.meta.priceDay)}` : "近5日";
+  $("ae-signal-pill").textContent = data.meta.priceDay ? `股价截至 ${day(data.meta.priceDay)}` : `持仓 ${day(data.meta.latest)}`;
   renderBuying();
   $("ae-flows").innerHTML = flowsMarkup();
   $("ae-track").innerHTML = trackMarkup();
