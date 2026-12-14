@@ -1,0 +1,28 @@
+name: Probe active ETF PCF (temporary)
+on:
+  push:
+    branches: [probe/active-etf-pcf]
+    paths: [scripts/probe/active-etf-pcf.mjs, .github/workflows/probe-active-etf.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe
+        run: node scripts/probe/active-etf-pcf.mjs
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Commit probe output to this branch
+        if: always()
+        run: |
+          git config user.name "probe-bot"
+          git config user.email "probe-bot@users.noreply.github.com"
+          git add -f probe-output || true
+          git commit -m "probe output [skip ci]" || exit 0
+          git push
