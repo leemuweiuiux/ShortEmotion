@@ -1,7 +1,7 @@
 name: Active ETF holdings
 
-# 主动ETF持仓看板（2026-12-14 先上 Exp）：抓深交所每日申购赎回清单，结果写入 active-etf-data 分支，/api/activeetf 只读。
-# 不调用 Wind。GitHub 自带定时只在本文件进 main 后生效，且只作后备；准点触发等进 main 后再用 Supabase Cron 接上（同宏观、金价）。
+# 主动ETF持仓看板（2026-12-14）：抓深交所每日申购赎回清单，结果写入 active-etf-data 分支，/api/activeetf 只读。
+# Wind 只取候选股与待结算信号的日 K 线、中证800，以及新出现股票的申万行业（缓存）。GitHub 自带定时只在本文件进 main 后生效，且只作后备；准点触发等进 main 后再用 Supabase Cron 接上（同宏观、金价）。
 # 定时与手动运行用 main 的脚本；推送触发用推送的分支。
 on:
   schedule:
@@ -53,12 +53,14 @@ jobs:
           fi
       - name: Fetch holdings lists
         run: node scripts/active-etf/refresh.mjs "$DATA_DIR" ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
       - name: Publish data
         run: |
           cd "$DATA_DIR"
           [ -f snapshot.json ] || exit 0
           printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
-          git add snapshot.json history.json vercel.json
+          git add snapshot.json history.json prices.json industries.json tracking.json vercel.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update active ETF data"
           data_commit=$(git rev-parse HEAD)
