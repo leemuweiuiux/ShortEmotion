@@ -504,6 +504,26 @@ async function loadMacro() {
   }
 }
 
+// ── 主动ETF持仓（市场页，2026-12-14 先上 Exp）：收录基金数、今日调仓、近5日几只基金同时加 / 减仓 ──
+async function loadActiveEtf() {
+  try {
+    const { response, payload } = await request("/api/activeetf?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取主动ETF数据");
+    $("#active-etf-home-funds").textContent = `${payload.fundCount} 只`;
+    $("#active-etf-home-today").textContent = `${payload.todayActive} 只`;
+    const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
+    const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
+    $("#active-etf-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
+    const list = (items) => items.map((item) => `${item.name}（${item.funds} 只）`).join("、");
+    const lines = [payload.buying?.length ? `近5日同时加仓：${list(payload.buying)}` : "", payload.selling?.length ? `同时减仓：${list(payload.selling)}` : ""].filter(Boolean);
+    $("#active-etf-home-note").textContent = lines.join("；") || "近5日没有多只基金同时调仓的股票";
+  } catch (error) {
+    $("#active-etf-home-pill").textContent = "—";
+    for (const id of ["#active-etf-home-funds", "#active-etf-home-today"]) $(id).textContent = "—";
+    $("#active-etf-home-note").textContent = error.message || "暂时无法读取主动ETF数据";
+  }
+}
+
 // ── 事件进程（题材页，2026-12-07 起主站也显示）：各阶段数量 + 落地 / 发酵中的事件 ──
 async function loadEvents() {
   const box = $("#ev-home-body");
@@ -580,3 +600,4 @@ if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemoti
   whenNearViewport($("#events-card"), loadEvents);
 }
 if ($("#macro-card")) whenNearViewport($("#macro-card"), loadMacro);
+if ($("#active-etf-card")) whenNearViewport($("#active-etf-card"), loadActiveEtf);
