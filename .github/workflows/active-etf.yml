@@ -3,7 +3,7 @@ name: Active ETF holdings
 # 主动ETF持仓看板（2026-12-14）：抓深交所每日申购赎回清单，结果写入 active-etf-data 分支，/api/activeetf 只读。
 # Wind 只取候选股与待结算信号的日 K 线、中证800，以及新出现股票的申万行业（缓存）。
 # 准点由 Supabase Cron（20261214160000_active_etf_cron.sql）经 /api/cron 触发；GitHub 自带定时只作后备。
-# 定时与手动运行用 main 的脚本；推送触发用推送的分支。
+# 只由定时与手动运行触发（用 main 的脚本）；推送代码不再自动跑，避免 exp、main 各跑一次多耗 Wind 额度。
 on:
   schedule:
     - cron: '25 1 * * 1-5'   # 北京时间交易日 09:25，只作后备（准点由 Supabase Cron 08:40 主取、09:10 备援）
@@ -14,12 +14,6 @@ on:
         type: choice
         options: [primary, backup]
         default: primary
-  push:
-    branches: [main, exp]
-    paths:
-      - .github/workflows/active-etf.yml
-      - scripts/active-etf/**
-      - api/_lib/active-etf/**
 
 permissions:
   contents: write
@@ -38,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'push' && github.ref_name || 'main' }}
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

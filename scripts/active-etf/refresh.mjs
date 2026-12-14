@@ -3,14 +3,14 @@
 //   数据目录（active-etf-data 分支）：history.json 每日清单（首日 + 近 60 个交易日）；prices.json 候选股与中证800收盘价；
 //   industries.json 申万一级行业（每只只查一次）；tracking.json 信号记录；snapshot.json 看板数据。
 // 清单来自深交所文件（按「代码 + 日期」下载，周末、节假日 404 跳过）。
-// Wind 只取两样，都用固定参数：买卖清单里的候选股（最多 40 只）与待结算信号的日 K 线 + 中证800；行业每次最多补 60 只。
+// Wind 用量有上限（每次 ≤20 次）：只取多只基金在买卖 / 疑似建仓的股票与待结算信号的日 K 线、中证800（都只补缺的日子），行业每次最多补 6 只。
 // Wind 失败（限流、额度）时立即停止调用，沿用已有价格与行业照常发布，页面相应项显示「待更新」。
 // 每次先在 158900–158930 里找出全部深市主动 ETF（名称含「主动」），以后新上市的会自动纳入。
 // 某只某天的清单只数对不上：不存，记在 meta.failures，下次再补。
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { parsePcf, buildActiveEtf, fundList } from "../../api/_lib/active-etf/compute.js";
-import { BENCH, candidates, pendingTrackingCodes, recentActions } from "../../api/_lib/active-etf/signals.js";
+import { BENCH, breadth, pendingTrackingCodes } from "../../api/_lib/active-etf/signals.js";
 import { callWindTool, windCallStats } from "../../api/_lib/short-emotion/wind-client.js";
 import { unpack } from "../../supabase/functions/exp-watchlist-daily/wind.js";
 import { dailyBars } from "../../supabase/functions/exp-watchlist-daily/model.js";
@@ -36,7 +36,8 @@ const today = beijingDay();
 
 if (flags.includes("--skip-if-fresh")) {
   const old = await readJson(snapshotPath);
-  if (old?.meta?.latest === today && !old.meta.failures?.length) {
+  // 只看清单：今天的清单已处理就跳过（Wind 失败不重跑，避免备援再耗额度）
+  if (old?.meta?.latest === today) {
     console.log("主动ETF：今天的清单已处理，备援跳过");
     process.exit(0);
   }
@@ -144,10 +145,21 @@ async function wind(server, tool, params) {
     return null;
   }
 }
+// Wind 用量控制（2026-12-15）：每次最多 WIND_BUDGET 次调用；股价只取「多只基金在买卖 / 疑似建仓」的股票（最多 12 只）
+// 与待结算信号（最多 4 只）；已缓存到最近交易日的不再取；只补缺的那几天（不复权，区间短，除权影响可忽略）；
+// 行业只补页面清单里的股票，每次最多 6 只。一次运行合计约 20 次以内，几 KB 到几十 KB。
+const WIND_BUDGET = 20;
+let windUsed = 0;
+async function budgeted(server, tool, params) {
+  if (windUsed >= WIND_BUDGET) { windStopped = true; return null; }
+  windUsed += 1;
+  return wind(server, tool, params);
+}
+const lastCached = (code) => Object.keys(prices[code] || {}).sort().at(-1) || null;
 async function bars(code, begin, end) {
   const index = code === BENCH;
-  const data = await wind(index ? "index_data" : "stock_data", index ? "get_index_kline" : "get_stock_kline",
-    { windcode: code, begin_date: begin, end_date: end, period: "1d", aftype: "2", issusp: "1" });
+  const data = await budgeted(index ? "index_data" : "stock_data", index ? "get_index_kline" : "get_stock_kline",
+    { windcode: code, begin_date: begin, end_date: end, period: "1d", aftype: "0", issusp: "1" });
   if (!data) return false;
   const rows = dailyBars(data);
   if (!rows.length) return false;
@@ -157,21 +169,32 @@ async function bars(code, begin, end) {
 }
 const todayIso = iso(today);
 const firstIso = shiftIso(iso(FIRST_DAY), -10);
-// 前复权价每次整段重取，避免除权前后口径不一
-await bars(BENCH, firstIso, todayIso);
+const fromCache = (code) => { const last = lastCached(code); return last ? shiftIso(iso(last), 1) : firstIso; };
+// 中证800：只补缓存之后的日子；今天之前的最近交易日已经有了就不取
+const benchLast = lastCached(BENCH);
+if (!benchLast || benchLast < beijingDay(new Date(Date.now() - 86400000))) await bars(BENCH, fromCache(BENCH), todayIso);
+const tradingDays = Object.keys(prices[BENCH] || {}).sort();
+const latestTrading = tradingDays.filter((d) => d < today).at(-1) || null;
 const funds = fundList(history);
-const want = [...new Set([...candidates(history, funds), ...pendingTrackingCodes(tracking, prices)])];
+const { periods: shareOnly } = breadth({ history, funds, prices: {}, names: {}, latest: Object.keys(history.days).sort().at(-1) });
+const important = new Map();
+for (const key of ["d5", "d20", "d1"]) for (const r of [...shareOnly[key].up, ...shareOnly[key].down]) {
+  if (r.subjective >= 2 || r.building) important.set(r.code, Math.max(important.get(r.code) || 0, r.subjective * 10 + r.days));
+}
+const priceTargets = [...important].sort((x, y) => y[1] - x[1]).map(([code]) => code).slice(0, 12);
+const want = [...new Set([...priceTargets, ...pendingTrackingCodes(tracking, prices).slice(0, 4)])];
 for (const code of want) {
+  if (latestTrading && lastCached(code) >= latestTrading) continue;
   const since = tracking.filter((s) => s.code === code).map((s) => iso(s.base)).sort()[0];
-  const begin = since && since < firstIso ? shiftIso(since, -5) : firstIso;
+  const begin = lastCached(code) ? fromCache(code) : since && since < firstIso ? shiftIso(since, -5) : firstIso;
   await bars(code, begin, todayIso);
 }
-const recentMoves = recentActions(history, funds, {});
-const moved = [...new Set([...want, ...Object.values(recentMoves).flatMap((days) => days.flatMap(({ list }) => list.map((a) => a.code)))])];
+// 行业：只补页面清单（各区间前 15）里的股票
+const listed = [...new Set(["d1", "d5", "d20"].flatMap((key) => [...shareOnly[key].up, ...shareOnly[key].down].map((r) => r.code)))];
 let filled = 0;
-for (const code of moved) {
-  if (industries[code] || filled >= 60) continue;
-  const data = await wind("stock_data", "get_stock_basicinfo", { question: `${code}所属申万一级行业名称` });
+for (const code of listed) {
+  if (industries[code] || filled >= 6) continue;
+  const data = await budgeted("stock_data", "get_stock_basicinfo", { question: `${code}所属申万一级行业名称` });
   if (!data) continue;
   const tables = (Array.isArray(data) ? data : [data]).filter((t) => t?.columns && Array.isArray(t.rows));
   const row = tables.flatMap((t) => t.rows.map((r) => Object.fromEntries(t.columns.map((c, i) => [c.name, r[i]]))))[0] || {};
@@ -191,5 +214,5 @@ await writeFile(trackingPath, JSON.stringify(built.tracking));
 await writeFile(snapshotPath, JSON.stringify(snapshot));
 const stats = windCallStats();
 const c5 = snapshot.buying.d5.counts;
-console.log(`主动ETF ${snapshot.meta.latest}：${snapshot.funds.length} 只，${snapshot.meta.dates} 个交易日；近5日 买入 ${c5.up}（多基金 ${c5.multiUp}、疑似建仓 ${c5.building}）、卖出 ${c5.down}；行业已知 ${Object.keys(industries).length}（本次补 ${filled}）；Wind ${stats.total} 次 ${Math.round(stats.bytes / 1024)}KB${windStopped ? "（中途停止）" : ""}；清单请求 ${requests} 次；失败 ${failures.length}`);
+console.log(`主动ETF ${snapshot.meta.latest}：${snapshot.funds.length} 只，${snapshot.meta.dates} 个交易日；近5日 买入 ${c5.up}（多基金 ${c5.multiUp}、疑似建仓 ${c5.building}）、卖出 ${c5.down}；行业已知 ${Object.keys(industries).length}（本次补 ${filled}）；Wind ${stats.total} 次（上限 ${WIND_BUDGET}）${Math.round(stats.bytes / 1024)}KB${windStopped ? "（中途停止）" : ""}；清单请求 ${requests} 次；失败 ${failures.length}`);
 if (failures.length) console.log(failures.join("\n"));
