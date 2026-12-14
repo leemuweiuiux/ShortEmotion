@@ -214,7 +214,7 @@ export function buildSignals({ history, funds, prices, names, latest }) {
     });
   }
   const order = (a, b) => b.subjective - a.subjective || b.funds.length - a.funds.length || Math.abs(b.week ?? 0) - Math.abs(a.week ?? 0) || b.days - a.days;
-  for (const key of GROUPS) groups[key] = groups[key].sort(order).slice(0, 8);
+  for (const key of GROUPS) groups[key] = groups[key].sort(order).slice(0, 30);
   return { groups, recent, priceDay: nowDay };
 }
 
@@ -258,6 +258,8 @@ export function styleFlows(recent, funds, industries) {
 
 /** 信号记录与事后表现：新信号入列；到 T+5 / T+20 时按相对中证800 的超额收益结算 */
 export function updateTracking(log, groups, { prices, latest, priceDay }) {
+  // 只记重点清单里的信号（与页面一致）
+  groups = Object.fromEntries(GROUPS.map((key) => [key, (groups[key] || []).filter((item) => item.focus)]));
   const days = calendar(prices);
   const list = Array.isArray(log) ? [...log] : [];
   const recentKey = new Set(list.filter((s) => days.indexOf(s.base) >= days.length - 6 || !days.includes(s.base)).map((s) => `${s.code}|${s.group}`));

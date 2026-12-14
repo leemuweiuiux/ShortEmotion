@@ -80,6 +80,17 @@
 .ae-more summary { padding: 8px 0 0; color: var(--muted); font-size: var(--fs-2); cursor: pointer; }
 .ae-hint { margin: 0; color: var(--muted); font-size: var(--fs-1); line-height: 1.6; }
 
+/* 重点调仓 */
+.ae-sides { margin-top: 10px; }
+.ae-focus { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+.ae-focus li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+.ae-focus li:first-child { border-top: 0; }
+.ae-focus .ae-rank { padding-top: 2px; }
+.ae-focus-main { display: grid; gap: 3px; min-width: 0; }
+.ae-size { display: grid; justify-items: end; gap: 1px; padding-top: 1px; white-space: nowrap; }
+.ae-size b { font-size: var(--fs-4); font-weight: 700; }
+.ae-size small { color: var(--muted); font-size: var(--fs-1); }
+
 /* 风格动向、事后表现 */
 .ae-consensus { display: grid; gap: 4px; margin: 10px 0 0; padding: 10px; list-style: none; background: var(--panel); font-size: var(--fs-3); line-height: 1.7; }
 .ae-consensus b { margin-right: 8px; color: var(--muted); font-size: var(--fs-2); font-weight: 500; }

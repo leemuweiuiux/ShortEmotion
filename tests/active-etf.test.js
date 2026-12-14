@@ -69,25 +69,27 @@ describe("主动ETF调仓信号", () => {
     const days = {};
     for (const [fund, rows] of Object.entries(fundRows)) for (const [d, v] of Object.entries(mk(rows))) if (v) (days[d] ||= {})[fund] = v;
     const history = { funds: Object.fromEntries(Object.keys(fundRows).map((f) => [f, { name: f }])), names: { "A.SZ": "甲", "B.SZ": "乙" }, days };
-    return buildActiveEtf({ history, generatedAt: "x", prices: { [BENCH]: { ...bench, "20261204": 100 }, ...prices } }).snapshot.signals;
+    return buildActiveEtf({ history, generatedAt: "x", prices: { [BENCH]: { ...bench, "20261204": 100 }, ...prices } }).snapshot;
   };
   it("两只不同风格的主观基金连续加仓：持续加仓 · 跨风格；交易权重按上一交易日收盘计算", () => {
     const rows = [{ "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1100 }, { "A.SZ": 1200 }];
     const other = [{ "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2000 }, { "A.SZ": 2100 }, { "A.SZ": 2200 }];
-    const signals = build({ "158902": rows, "158903": other }, { "A.SZ": Object.fromEntries([["20261204", 10], ...D.map((d) => [d, 10])]) });
-    expect(signals.accumulating).toHaveLength(1);
-    expect(signals.accumulating[0]).toMatchObject({ name: "甲", type: "跨风格", days: 2, funds: ["158902", "158903"], rel: 0 });
-    expect(signals.accumulating[0].week).toBeCloseTo(0.2, 5); // (100+100) 股 × 10 元 ÷ 100 万 = 0.2 个百分点
+    const snap = build({ "158902": rows, "158903": other }, { "A.SZ": Object.fromEntries([["20261204", 10], ...D.map((d) => [d, 10])]) });
+    expect(snap.signals.accumulating).toBe(1);
+    expect(snap.focus.up[0]).toMatchObject({ name: "甲", type: "跨风格", days: 2, funds: ["158902", "158903"], rel: 0, focus: true });
+    expect(snap.focus.up[0].week).toBeCloseTo(0.2, 5); // (100+100) 股 × 10 元 ÷ 100 万 = 0.2 个百分点
   });
   it("股价跌、股数同比例增加：维持比例，不算加仓", () => {
     const rows = [{ "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1000 }, { "A.SZ": 1100 }, { "A.SZ": 1210 }];
     const px = { "20261204": 10, "20261207": 10, "20261208": 10, "20261209": 10, "20261210": 10 / 1.1, "20261211": 10 / 1.21, "20261214": 8 };
-    const signals = build({ "158902": rows }, { "A.SZ": px });
-    expect(signals.accumulating).toHaveLength(0);
+    const snap = build({ "158902": rows }, { "A.SZ": px });
+    expect(snap.signals.accumulating).toBe(0);
+    expect(snap.focus.up).toHaveLength(0);
   });
-  it("只有量化基金在减：持续减仓 · 量化", () => {
+  it("只有量化基金在减：算作持续减仓，但不进重点清单", () => {
     const rows = [{ "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 5000 }, { "B.SZ": 4000 }, { "B.SZ": 3000 }];
-    const signals = build({ "158908": rows }, {});
-    expect(signals.trimming[0]).toMatchObject({ name: "乙", type: "量化", days: 2 });
+    const snap = build({ "158908": rows }, {});
+    expect(snap.signals.trimming).toBe(1);
+    expect(snap.focus.down).toHaveLength(0);
   });
 });

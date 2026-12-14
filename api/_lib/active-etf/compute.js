@@ -157,14 +157,36 @@ export function buildActiveEtf({ history, generatedAt, failures = [], prices = {
 
   const { groups, recent, priceDay } = buildSignals({ history, funds, prices, names, latest });
   const flows = styleFlows(recent, funds, industries);
+  // 近5日每只基金对这只股票的股数变化（新进 = +100%，清仓 = −100%），用来衡量幅度
+  const d5 = periods.find((p) => p.key === "d5");
+  const d5map = new Map((d5?.funds || []).map((f) => [f.code, new Map(f.changes.map((c) => [c.code, c]))]));
+  for (const list of Object.values(groups)) for (const item of list) {
+    item.industry = industries[item.code] || null;
+    const pcts = item.funds.map((fund) => d5map.get(fund)?.get(item.code)).filter(Boolean)
+      .map((c) => (c.kind === "new" ? 1 : c.kind === "exit" ? -1 : c.pct));
+    item.shares = pcts.length ? Number((pcts.reduce((t, v) => t + v, 0) / pcts.length).toFixed(4)) : null;
+    item.exited = item.funds.some((fund) => d5map.get(fund)?.get(item.code)?.kind === "exit");
+    item.built = item.funds.some((fund) => d5map.get(fund)?.get(item.code)?.kind === "new");
+    // 重点清单：至少一只主观基金，且幅度够大（交易权重 ≥ 0.2 个百分点，或股数变化 ≥ 20%，或新进 / 清仓）
+    const big = (item.week !== null && Math.abs(item.week) >= 0.2) || (item.shares !== null && Math.abs(item.shares) >= 0.2) || item.newPosition || item.built || item.exited;
+    item.focus = item.subjective >= 1 && big;
+    item.strength = Number((item.subjective * 2 + item.funds.length + Math.min(item.days, 5) * 0.5 +
+      Math.min(Math.abs(item.shares ?? 0), 1) * 3 + (item.week !== null ? Math.min(Math.abs(item.week), 2) * 3 : 0) +
+      (item.type === "跨风格" ? 2 : 0)).toFixed(2));
+  }
+  const byStrength = (a, b) => b.strength - a.strength;
+  const focus = {
+    up: [...groups.accumulating, ...groups.running, ...groups.single].filter((i) => i.focus).sort(byStrength).slice(0, 10),
+    down: groups.trimming.filter((i) => i.focus).sort(byStrength).slice(0, 10)
+  };
   const log = updateTracking(tracking, groups, { prices, latest, priceDay });
-  for (const list of Object.values(groups)) for (const item of list) item.industry = industries[item.code] || null;
 
   return {
     snapshot: {
       meta: { generatedAt, latest, priceDay, dates: dates.length, first: dates[0], failures, coverage: `深市 ${funds.length} 只` },
       funds,
-      signals: groups,
+      focus,
+      signals: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])),
       flows,
       tracking: trackingStats(log),
       periods,
@@ -177,13 +199,12 @@ export function buildActiveEtf({ history, generatedAt, failures = [], prices = {
 /** 市场页卡片 */
 export function summarizeActiveEtf(data) {
   const d1 = data.periods.find((p) => p.key === "d1");
-  const pick = (key) => (data.signals?.[key] || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.funds.length }));
+  const pick = (list) => (list || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.funds.length }));
   return {
     meta: data.meta,
     fundCount: data.funds.length,
     todayActive: d1?.active ?? 0,
-    accumulating: pick("accumulating"),
-    trimming: pick("trimming"),
-    counts: Object.fromEntries(Object.entries(data.signals || {}).map(([k, v]) => [k, v.length]))
+    accumulating: pick(data.focus?.up),
+    trimming: pick(data.focus?.down)
   };
 }
