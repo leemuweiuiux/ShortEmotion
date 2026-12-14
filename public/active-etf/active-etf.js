@@ -117,7 +117,7 @@ function trackMarkup() {
     : `<b class="ae-num">${Math.round(stat.hit * 100)}%</b><small>${down ? "跑输" : "跑赢"} · 平均超额 ${stat.avg >= 0 ? "+" : "−"}${Math.abs(stat.avg * 100).toFixed(1)}%</small>`);
   return `<table class="ae-track-table"><thead><tr><th>信号</th><th>已记录</th><th>5 日后</th><th>20 日后</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(GROUP_INFO[r.group]?.[0] || r.group)}</td><td class="ae-num">${r.logged}</td><td>${cell(r.t5, r.group === "trimming")}</td><td>${cell(r.t20, r.group === "trimming")}</td></tr>`).join("")}
-    </tbody></table><p class="ae-note">持续减仓看的是之后有没有跑输大盘。样本少于 5 次时只记录，不算比例。</p>`;
+    </tbody></table><p class="ae-note">持续减仓看的是之后有没有跑输大盘。不到 5 次时只记录，先不算比例。</p>`;
 }
 
 // ── 各基金 ──
