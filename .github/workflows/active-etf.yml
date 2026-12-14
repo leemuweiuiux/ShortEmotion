@@ -1,0 +1,69 @@
+name: Active ETF holdings
+
+# 主动ETF持仓看板（2026-12-14）：抓深交所每日申购赎回清单，结果写入 active-etf-data 分支，/api/activeetf 只读。
+# Wind 只取候选股与待结算信号的日 K 线、中证800，以及新出现股票的申万行业（缓存）。
+# 准点由 Supabase Cron（20261214160000_active_etf_cron.sql）经 /api/cron 触发；GitHub 自带定时只作后备。
+# 定时与手动运行用 main 的脚本；推送触发用推送的分支。
+on:
+  schedule:
+    - cron: '25 1 * * 1-5'   # 北京时间交易日 09:25，只作后备（准点由 Supabase Cron 08:40 主取、09:10 备援）
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "primary / backup（当天已处理则跳过）"
+        type: choice
+        options: [primary, backup]
+        default: primary
+  push:
+    branches: [main, exp]
+    paths:
+      - .github/workflows/active-etf.yml
+      - scripts/active-etf/**
+      - api/_lib/active-etf/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: active-etf-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_BRANCH: active-etf-data
+      DATA_DIR: ${{ github.workspace }}/../active-etf-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Load last published data
+        run: |
+          branch=$(git ls-remote --heads origin "refs/heads/$DATA_BRANCH")
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add --detach "$DATA_DIR" FETCH_HEAD
+          else
+            mkdir -p "$DATA_DIR"
+            git -C "$DATA_DIR" init -q
+          fi
+      - name: Fetch holdings lists
+        run: node scripts/active-etf/refresh.mjs "$DATA_DIR" ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
+        env:
+          WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
+      - name: Publish data
+        run: |
+          cd "$DATA_DIR"
+          [ -f snapshot.json ] || exit 0
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add snapshot.json history.json prices.json industries.json tracking.json vercel.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update active ETF data"
+          data_commit=$(git rev-parse HEAD)
+          git -C "$GITHUB_WORKSPACE" fetch "$DATA_DIR" "$data_commit"
+          git -C "$GITHUB_WORKSPACE" push origin "FETCH_HEAD:refs/heads/$DATA_BRANCH"
