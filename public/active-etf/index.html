@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=6"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
-  <link rel="stylesheet" href="/active-etf/active-etf.css?v=3">
+  <link rel="stylesheet" href="/active-etf/active-etf.css?v=4">
 </head>
 <body class="wide-page wide-active-etf">
   <div class="app-shell">
@@ -48,11 +48,16 @@
         <div id="ae-overview"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div>
       </section>
       <section class="card" aria-labelledby="ae-signal-title">
-        <div class="card-head"><h2 id="ae-signal-title" class="card-title">重点调仓</h2><span id="ae-signal-pill" class="pill ds-await"></span></div>
-        <p class="card-desc">最近 5 个交易日，基金经理们最值得留意的买卖，按重要性排序。</p>
+        <div class="card-head"><h2 id="ae-signal-title" class="card-title">基金经理在买什么</h2><span id="ae-signal-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">看几只基金同时在买、买了几天。多只基金连续多天分批买入，可能是在建仓。</p>
+        <div class="segmented ae-bperiods" role="group" aria-label="区间">
+          <button class="timeline-toggle" data-bp="d1" aria-pressed="false" type="button">今日</button>
+          <button class="timeline-toggle active" data-bp="d5" aria-pressed="true" type="button">近5日</button>
+          <button class="timeline-toggle" data-bp="d20" aria-pressed="false" type="button">近20日</button>
+        </div>
         <div class="segmented ae-sides" role="group" aria-label="方向">
-          <button class="timeline-toggle active" data-side="up" aria-pressed="true" type="button">加仓</button>
-          <button class="timeline-toggle" data-side="down" aria-pressed="false" type="button">减仓</button>
+          <button class="timeline-toggle active" data-side="up" aria-pressed="true" type="button">买入</button>
+          <button class="timeline-toggle" data-side="down" aria-pressed="false" type="button">卖出</button>
         </div>
         <div id="ae-signals"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
@@ -78,7 +83,7 @@
       </section>
       <section class="card" aria-labelledby="ae-track-title">
         <div class="card-head"><h2 id="ae-track-title" class="card-title">信号事后表现</h2></div>
-        <p class="card-desc">重点调仓里的每一笔都会记下来，5 个、20 个交易日后看股价有没有跑赢大盘（中证800）。</p>
+        <p class="card-desc">近5日、近20日出现的疑似建仓、多只基金买入、多只基金卖出都会记下来，5 个、20 个交易日后看股价有没有跑赢大盘（中证800）。</p>
         <div id="ae-track"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div>
       </section>
       <section class="card ds-help-card">
@@ -86,11 +91,12 @@
           <summary>怎么看</summary>
           <ul>
             <li><b>主动ETF</b>：由基金经理自己选股的 ETF，每个交易日开盘前公布全部持仓，所以能每天看到调仓。</li>
-            <li><b>持续加仓</b>：最近几天连续买入同一只股票，比一次性的买卖更能看出基金经理的想法。</li>
-            <li><b>股价未启动 / 已启动</b>：从开始加仓那天算，股价有没有明显跑赢大盘。已启动的要留意是否追高。</li>
-            <li><b>单日大幅加仓</b>：今天一次买了不少，之前没有连续买。</li>
-            <li><b>幅度</b>：买卖的金额占基金资产的百分点；股价数据暂缺时，先用持股数量的变化表示。股价跌了、为了维持原来比例而补的股数，不算加仓。</li>
-            <li><b>排序</b>：主观基金参与得越多、连续越久、幅度越大、跨风格共识越靠前。</li>
+            <li><b>几只在买</b>：这段时间内净买入这只股票的基金数。方块代表收录的每只基金：实心是在买（或卖），浅色是持有但没动，空心是没持有。</li>
+            <li><b>累计 / 最长连续</b>：这几只基金加起来买了多少个交易日，以及其中最长连续买了几天。分批、连续地买，比一次性买更像是在建仓。</li>
+            <li><b>疑似建仓</b>：两只以上主观基金在多个交易日分批买入，期间没有主观基金在卖。有股价时再看股价是否已经跑赢大盘（已启动要留意追高）。</li>
+            <li><b>新建仓 / 清仓</b>：这段时间从没有到有、从有到没有。</li>
+            <li><b>幅度</b>：买卖的金额占基金资产的百分点；股价数据暂缺时，先用持股数量的变化表示。股价跌了、为了维持原来比例而补的股数，不算买入。</li>
+            <li><b>排序</b>：先看几只主观基金在买，再看买了几天、连续几天，最后看幅度。量化基金按模型调仓，显示但不计入排序。</li>
             <li><b>风格</b>：红利型看重分红，价值型看重估值，均衡型兼顾各行业。不同风格同时加码，共识更强；只有某一种风格在动，可能与这类风格看重的东西有关，例如分红或估值。量化基金按模型调仓，参考性较低。</li>
             <li><b>可能的原因</b>只是提示，持仓本身看不出基金经理为什么买卖，请结合公司公告和行情自己判断。</li>
             <li>持仓是前一个交易日收盘后的组合。目前收录深市上市的主动 ETF，沪市的稍后加入。</li>
@@ -102,6 +108,6 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=13"></script>
-  <script type="module" src="/active-etf/active-etf.js?v=3"></script>
+  <script type="module" src="/active-etf/active-etf.js?v=4"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // 来源：深交所静态文件 reportdocs.static.szse.cn/files/text/etf/ETF{代码}{yyyymmdd}.txt（GBK 纯文本）。
 // 跨市场 ETF 的深交所清单列出全部成份（含沪市股票）。沪市上市的主动 ETF 暂无稳定来源，未纳入。
 
-import { fundProfile, buildSignals, styleFlows, updateTracking, trackingStats } from "./signals.js";
+import { fundProfile, breadth, recentActions, styleFlows, trackItems, updateTracking, trackingStats } from "./signals.js";
 
 export const CASH_CODE = "159900"; // 申赎现金占位，不是股票
 const PER = 1_000_000; // 统一换算成「每 100 万份基金」持有的股数，避开最小申赎单位调整
@@ -155,38 +155,15 @@ export function buildActiveEtf({ history, generatedAt, failures = [], prices = {
   const holdings = [...holders.values()].sort((a, b) => b.funds.length - a.funds.length || a.code.localeCompare(b.code));
   for (const fund of funds) fund.count = Object.keys(history.days[latest][fund.code].rows).length;
 
-  const { groups, recent, priceDay } = buildSignals({ history, funds, prices, names, latest });
-  const flows = styleFlows(recent, funds, industries);
-  // 近5日每只基金对这只股票的股数变化（新进 = +100%，清仓 = −100%），用来衡量幅度
-  const d5 = periods.find((p) => p.key === "d5");
-  const d5map = new Map((d5?.funds || []).map((f) => [f.code, new Map(f.changes.map((c) => [c.code, c]))]));
-  for (const list of Object.values(groups)) for (const item of list) {
-    item.industry = industries[item.code] || null;
-    const pcts = item.funds.map((fund) => d5map.get(fund)?.get(item.code)).filter(Boolean)
-      .map((c) => (c.kind === "new" ? 1 : c.kind === "exit" ? -1 : c.pct));
-    item.shares = pcts.length ? Number((pcts.reduce((t, v) => t + v, 0) / pcts.length).toFixed(4)) : null;
-    item.exited = item.funds.some((fund) => d5map.get(fund)?.get(item.code)?.kind === "exit");
-    item.built = item.funds.some((fund) => d5map.get(fund)?.get(item.code)?.kind === "new");
-    // 重点清单：至少一只主观基金，且幅度够大（交易权重 ≥ 0.2 个百分点，或股数变化 ≥ 20%，或新进 / 清仓）
-    const big = (item.week !== null && Math.abs(item.week) >= 0.2) || (item.shares !== null && Math.abs(item.shares) >= 0.2) || item.newPosition || item.built || item.exited;
-    item.focus = item.subjective >= 1 && big;
-    item.strength = Number((item.subjective * 2 + item.funds.length + Math.min(item.days, 5) * 0.5 +
-      Math.min(Math.abs(item.shares ?? 0), 1) * 3 + (item.week !== null ? Math.min(Math.abs(item.week), 2) * 3 : 0) +
-      (item.type === "跨风格" ? 2 : 0)).toFixed(2));
-  }
-  const byStrength = (a, b) => b.strength - a.strength;
-  const focus = {
-    up: [...groups.accumulating, ...groups.running, ...groups.single].filter((i) => i.focus).sort(byStrength).slice(0, 10),
-    down: groups.trimming.filter((i) => i.focus).sort(byStrength).slice(0, 10)
-  };
-  const log = updateTracking(tracking, groups, { prices, latest, priceDay });
+  const { periods: buying, priceDay } = breadth({ history, funds, prices, names, latest, industries });
+  const flows = styleFlows(recentActions(history, funds, prices, 5), funds, industries);
+  const log = updateTracking(tracking, trackItems(buying), { prices, latest, priceDay });
 
   return {
     snapshot: {
       meta: { generatedAt, latest, priceDay, dates: dates.length, first: dates[0], failures, coverage: `深市 ${funds.length} 只` },
       funds,
-      focus,
-      signals: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])),
+      buying,
       flows,
       tracking: trackingStats(log),
       periods,
@@ -196,15 +173,17 @@ export function buildActiveEtf({ history, generatedAt, failures = [], prices = {
   };
 }
 
-/** 市场页卡片 */
+/** 市场页卡片：近5日几只基金同时在买 / 在卖 */
 export function summarizeActiveEtf(data) {
   const d1 = data.periods.find((p) => p.key === "d1");
-  const pick = (list) => (list || []).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.funds.length }));
+  const d5 = data.buying?.d5;
+  const pick = (list) => (list || []).filter((r) => r.subjective >= 2).slice(0, 3).map((r) => ({ code: r.code, name: r.name, funds: r.subjective, building: r.building }));
   return {
     meta: data.meta,
     fundCount: data.funds.length,
     todayActive: d1?.active ?? 0,
-    accumulating: pick(data.focus?.up),
-    trimming: pick(data.focus?.down)
+    buying: pick(d5?.up),
+    selling: pick(d5?.down),
+    building: d5?.counts?.building ?? 0
   };
 }
