@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=6"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
-  <link rel="stylesheet" href="/active-etf/active-etf.css?v=2">
+  <link rel="stylesheet" href="/active-etf/active-etf.css?v=3">
 </head>
 <body class="wide-page wide-active-etf">
   <div class="app-shell">
@@ -48,8 +48,12 @@
         <div id="ae-overview"><div class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i><i></i><i></i></div></div>
       </section>
       <section class="card" aria-labelledby="ae-signal-title">
-        <div class="card-head"><h2 id="ae-signal-title" class="card-title">值得留意的调仓</h2><span id="ae-signal-pill" class="pill ds-await"></span></div>
-        <p class="card-desc">看最近 5 个交易日。加仓幅度是这次买卖占基金资产的比例。</p>
+        <div class="card-head"><h2 id="ae-signal-title" class="card-title">重点调仓</h2><span id="ae-signal-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">最近 5 个交易日，基金经理们最值得留意的买卖，按重要性排序。</p>
+        <div class="segmented ae-sides" role="group" aria-label="方向">
+          <button class="timeline-toggle active" data-side="up" aria-pressed="true" type="button">加仓</button>
+          <button class="timeline-toggle" data-side="down" aria-pressed="false" type="button">减仓</button>
+        </div>
         <div id="ae-signals"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div></div>
       </section>
       <section class="card" aria-labelledby="ae-style-title">
@@ -74,7 +78,7 @@
       </section>
       <section class="card" aria-labelledby="ae-track-title">
         <div class="card-head"><h2 id="ae-track-title" class="card-title">信号事后表现</h2></div>
-        <p class="card-desc">每次出现上面的信号都会记下来，5 个、20 个交易日后看股价有没有跑赢大盘（中证800）。</p>
+        <p class="card-desc">重点调仓里的每一笔都会记下来，5 个、20 个交易日后看股价有没有跑赢大盘（中证800）。</p>
         <div id="ae-track"><div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></div></div>
       </section>
       <section class="card ds-help-card">
@@ -85,7 +89,8 @@
             <li><b>持续加仓</b>：最近几天连续买入同一只股票，比一次性的买卖更能看出基金经理的想法。</li>
             <li><b>股价未启动 / 已启动</b>：从开始加仓那天算，股价有没有明显跑赢大盘。已启动的要留意是否追高。</li>
             <li><b>单日大幅加仓</b>：今天一次买了不少，之前没有连续买。</li>
-            <li><b>加仓幅度</b>：这次买卖的金额占基金资产的百分点。股价跌了、为了维持原来比例而补的股数，不算加仓。</li>
+            <li><b>幅度</b>：买卖的金额占基金资产的百分点；股价数据暂缺时，先用持股数量的变化表示。股价跌了、为了维持原来比例而补的股数，不算加仓。</li>
+            <li><b>排序</b>：主观基金参与得越多、连续越久、幅度越大、跨风格共识越靠前。</li>
             <li><b>风格</b>：红利型看重分红，价值型看重估值，均衡型兼顾各行业。不同风格同时加码，共识更强；只有某一种风格在动，可能与这类风格看重的东西有关，例如分红或估值。量化基金按模型调仓，参考性较低。</li>
             <li><b>可能的原因</b>只是提示，持仓本身看不出基金经理为什么买卖，请结合公司公告和行情自己判断。</li>
             <li>持仓是前一个交易日收盘后的组合。目前收录深市上市的主动 ETF，沪市的稍后加入。</li>
@@ -97,6 +102,6 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=13"></script>
-  <script type="module" src="/active-etf/active-etf.js?v=2"></script>
+  <script type="module" src="/active-etf/active-etf.js?v=3"></script>
 </body>
 </html>
