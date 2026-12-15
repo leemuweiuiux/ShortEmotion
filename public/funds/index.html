@@ -36,7 +36,7 @@
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="/shared/etf-overview.css?v=2">
-<link rel="stylesheet" href="/home/home.css?v=26">
+<link rel="stylesheet" href="/home/home.css?v=27">
 <link rel="stylesheet" href="/qdii/board.css?v=13">  <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
@@ -133,8 +133,8 @@
         <div class="home-card-body"><div class="home-card-meta"><span id="active-etf-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">主动 ETF 每天公布全部持仓，看基金经理们在买什么、卖什么。</p>
         <div class="home-market" aria-label="主动ETF持仓概况">
-          <div><span>收录基金</span><b id="active-etf-home-funds" class="ds-await"></b></div>
-          <div><span>今日有调仓</span><b id="active-etf-home-today" class="ds-await"></b></div>
+          <div><span>近5日都在买</span><ol id="active-etf-home-buying" class="home-etf-list ds-await"></ol></div>
+          <div><span>近5日都在卖</span><ol id="active-etf-home-selling" class="home-etf-list ds-await"></ol></div>
         </div>
         <p id="active-etf-home-note" class="card-desc"></p></div>
       </section>
@@ -144,7 +144,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=46"></script>
+  <script type="module" src="/home/home.js?v=47"></script>
   <script type="module" src="/qdii/home-card.js?v=17"></script>
   <script type="module" src="/shared/nav-points.js?v=2"></script>
   <script type="module" src="/shared/global-header.js?v=13"></script>
