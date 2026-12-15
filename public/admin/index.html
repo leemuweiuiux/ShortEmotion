@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/shared/form.css?v=2">
   <link rel="stylesheet" href="/shared/date-range.css?v=2">
   <link rel="stylesheet" href="/account/account.css?v=15">
-  <link rel="stylesheet" href="/admin/admin.css?v=dash-1">
+  <link rel="stylesheet" href="/admin/admin.css?v=dash-2">
   <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
 </head>
 <body class="sub-page admin-page wide-account wide-admin">
@@ -195,6 +195,11 @@
       <section class="sub-card">
         <div class="admin-table-wrap"><table class="admin-table health-table"><thead><tr><th scope="col">看板</th><th scope="col">状态</th><th scope="col">最近更新</th><th scope="col">排程</th><th scope="col">今日任务</th></tr></thead><tbody id="health-rows"><tr><td colspan="5" class="admin-empty">读取中…</td></tr></tbody></table></div>
         <p class="admin-muted">「最近更新」：短线情绪、题材异动、涨停、资金流向、新闻、看点取数据本身的时间，其他看板取数据分支最后写入时间。交易日按周一至周五，引擎判定休市时按非交易日。「今日任务」是对应 GitHub Actions 工作流今天的成功 / 失败次数，同一个工作流的看板数字相同。</p>
+      </section>
+      <section class="sub-card" id="login-funnel-card">
+        <div class="card-row"><div class="section-title">登录漏斗</div><span id="login-funnel-alert" class="admin-muted">—</span></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">步骤</th><th scope="col">今日</th><th scope="col">近 7 日</th><th scope="col">近 30 日</th></tr></thead><tbody id="login-funnel-rows"><tr><td colspan="4" class="admin-empty">读取中…</td></tr></tbody></table></div>
+        <p class="admin-muted">打开登录页、点发送按人数去重；其余按次数。「网页端超时 / 连不上」是请求没到服务器的情况，服务器与 Supabase 都不会有记录，由浏览器下次能打开本站时补报，可能晚到。「发码后 1 小时未登录」可能是没收到信、进了垃圾邮件或放弃。</p>
       </section>
       <section class="sub-card">
         <div class="section-title">最近一次短线任务的 Wind 调用</div>
@@ -470,6 +475,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/short-emotion/vendor/qrcode-generator.js" defer></script>
   <script src="/short-emotion/vendor/html-to-image.js" defer></script>
-  <script type="module" src="/admin/admin.js?v=13"></script>
+  <script type="module" src="/admin/admin.js?v=14"></script>
 </body>
 </html>

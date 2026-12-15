@@ -73,6 +73,8 @@ export function todoItems(todo = {}, health = null) {
   const items = [];
   const bad = (health?.boards || []).filter((b) => b.status !== "ok");
   if (bad.length) items.push(["bad", `${bad.length} 个看板更新异常：${bad.map((b) => b.name).join("、")}`, "#health"]);
+  const loginBad = loginIssue(health?.login);
+  if (loginBad) items.push(["bad", `登录异常：${loginBad}`, "#health"]);
   if (Number(todo.candidates)) items.push(["", `${number(todo.candidates)} 个新闻发现的候选事件待登记`, "#events"]);
   if (Number(todo.bannersEnding)) items.push(["warn", `${number(todo.bannersEnding)} 条 Banner 3 天内到期`, "#banner"]);
   if (Number(todo.codesEnding)) items.push(["warn", `${number(todo.codesEnding)} 个兑换码 3 天内到期`, "#redemption"]);
@@ -106,6 +108,31 @@ export function healthRowsHtml(health, now = new Date()) {
       `<td><small class="inline">${esc(b.rule || "")}</small></td><td>${runText}${fail}</td></tr>`;
   });
   return rows.join("") || '<tr><td colspan="5" class="admin-empty">暂无数据</td></tr>';
+}
+
+// 登录漏斗（2026-12-15）
+const LOGIN_ROWS = [
+  ["pageView", "打开登录页（人）"], ["sendClick", "点发送验证码（人）"], ["sendOk", "验证码发出"], ["sendFail", "发送失败（服务器）"],
+  ["clientTimeout", "网页端超时"], ["clientNetwork", "网页端连不上"], ["clientSlow", "发送很慢（超过 8 秒）"],
+  ["verifyOk", "登录成功"], ["verifyFail", "验证失败"], ["notVerified", "发码后 1 小时未登录"]
+];
+const LOGIN_BAD = new Set(["sendFail", "clientTimeout", "clientNetwork", "clientSlow", "notVerified"]);
+/** 近 7 日网页端失败（超时 + 连不上）占点发送人数 20% 以上、或服务器发送失败占 20% 以上，算异常。 */
+export function loginIssue(login) {
+  const w = login?.d7;
+  if (!w) return null;
+  const client = (w.clientTimeout || 0) + (w.clientNetwork || 0);
+  const tries = Math.max(w.sendClick || 0, (w.sendOk || 0) + (w.sendFail || 0), 1);
+  if (client >= 3 && client / tries >= 0.2) return `近 7 日网页端超时或连不上 ${client} 次，占点发送的 ${Math.round(client / tries * 100)}%`;
+  if ((w.sendFail || 0) >= 3 && w.sendFail / tries >= 0.2) return `近 7 日验证码发送失败 ${w.sendFail} 次`;
+  return null;
+}
+export function loginRowsHtml(login) {
+  if (!login) return '<tr><td colspan="4" class="admin-empty">暂时读不到</td></tr>';
+  return LOGIN_ROWS.map(([key, label]) => `<tr><td>${esc(label)}</td>${["today", "d7", "d30"].map((w) => {
+    const n = login[w]?.[key] ?? null;
+    return `<td class="${LOGIN_BAD.has(key) && n > 0 ? "bad" : ""}">${n === null ? "—" : number(n)}</td>`;
+  }).join("")}</tr>`).join("");
 }
 
 export function healthSummary(health) {
@@ -149,6 +176,10 @@ export function initDashboard({ api, $, toast }) {
     $("#dash-health-issues").hidden = !issues.length;
     $("#dash-health-issues").innerHTML = issues.map((b) => `<li class="${(STATUS[b.status] || [])[1] || ""}">${esc(b.name)}：${esc((STATUS[b.status] || [b.status])[0])}，最近更新 ${esc(whenLabel(b.lastWrite, now))}</li>`).join("");
     $("#health-rows").innerHTML = healthRowsHtml(health, now);
+    $("#login-funnel-rows").innerHTML = loginRowsHtml(health?.login);
+    const loginBad = loginIssue(health?.login);
+    $("#login-funnel-alert").textContent = health?.login ? loginBad || "正常" : "—";
+    $("#login-funnel-alert").classList.toggle("bad", Boolean(loginBad));
     $("#health-time").textContent = health ? `检查时间 ${whenLabel(health.generatedAt, now)}${health.githubConfigured === false ? " · 未配置 GitHub Token，任务状态读不到" : ""}` : "暂时无法读取";
     const w = health?.lastWind;
     $("#health-wind").textContent = w ? `${whenLabel(w.at, now)}：调用 ${number(w.total)} 次，失败 ${number(w.failed)} 次，接近单次上限 ${number(w.nearLimit)} 次。` : "暂无记录";

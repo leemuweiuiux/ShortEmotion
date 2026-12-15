@@ -211,13 +211,31 @@ function showCodeForm(clear) {
   refreshCountdown();
 }
 
+// 登录漏斗监控（2026-12-15）：请求在网络上就断了时，服务器一笔记录都没有。
+// 网页端把失败类型（超时 / 断网 / 很慢）先存在本机，交给 /shared/usage.js 补报（这次报不上，下次打开任一页再报）。不存邮箱。
+function noteIssue(step, kind) {
+  try {
+    const list = JSON.parse(localStorage.getItem("se_login_issues") || "[]").slice(-9);
+    list.push({ id: crypto.randomUUID(), action: `client:${step}_${kind}` });
+    localStorage.setItem("se_login_issues", JSON.stringify(list));
+  } catch {}
+  window.seFlushLoginIssues?.();
+}
+function noteFailure(step, error) {
+  if (error?.code === "request_timeout") noteIssue(step, "timeout");
+  else if (!error?.status && error?.name === "TypeError") noteIssue(step, "network"); // fetch 连不上
+}
+
 async function sendCode() {
+  const started = Date.now();
   try {
     await authPost("otp", { email });
   } catch (error) {
+    noteFailure("send", error);
     if (error.retryAfter > 0) markSent(email, error.retryAfter); // 被挡下时接着倒数剩下的秒数
     throw error;
   }
+  if (Date.now() - started > 8000) noteIssue("send", "slow");
   markSent(email);
   showCodeForm(true);
 }
@@ -382,6 +400,7 @@ codeForm.addEventListener("submit", async (event) => {
     }
     location.replace(NEXT);
   } catch (error) {
+    noteFailure("verify", error);
     showError(friendly(error, "verify"));
     busy(verifyButton, "", "登录");
     verifying = false;
