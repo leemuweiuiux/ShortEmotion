@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>A股投资决策 · Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色主题与红涨/绿涨配色（twsvp_*）。
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      if (get("twsvp_price_scheme") === "green_up") {
+        root.style.setProperty("--price-up", "#76BB40");
+        root.style.setProperty("--price-down", "#FF4015");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <script defer src="/shared/usage.js?v=6"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
+  <link rel="stylesheet" href="/decision/decision.css?v=1">
+</head>
+<body class="wide-page wide-decision">
+  <div class="app-shell">
+    <nav class="nav" aria-label="页面导航">
+      <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
+      <div class="nav-title">A股投资决策</div>
+    </nav>
+    <main class="dc-page">
+      <div class="dc-bar">
+        <nav class="dc-subnav" aria-label="决策看板">
+          <a href="/decision" data-page="overview">总览</a>
+          <a href="/macro">宏观</a>
+          <a href="/decision/temperature" data-page="temperature">温度</a>
+          <a href="/decision/funds" data-page="funds">资金</a>
+          <a href="/decision/rotation" data-page="rotation">轮动</a>
+          <a href="/decision/options" data-page="options">期权</a>
+          <a href="/decision/risk" data-page="risk">风险</a>
+        </nav>
+        <div class="dc-head-actions"><span id="dc-date" class="pill ds-await"></span><div class="dc-share-wrap"><button id="dc-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      </div>
+      <div id="dc-root" class="dc-root"><section class="card"><div class="ds-skel ds-skel-stat" role="status" aria-label="加载中"><i></i><i></i><i></i></div></section><section class="card"><div class="ds-skel ds-skel-text" role="status" aria-label="加载中"><i></i><i></i><i></i></div></section></div>
+      <footer class="legal"><p>仅用于研究与情绪观察，不构成投资建议。</p></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
+  <script type="module" src="/decision/decision.js?v=1"></script>
+</body>
+</html>

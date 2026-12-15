@@ -87,6 +87,17 @@
         </div>
       </section>
 
+      <section id="decision-card" class="card home-card home-decision" aria-labelledby="home-decision-title">
+        <div class="card-head"><h2 id="home-decision-title" class="card-title"><a href="/decision">A股投资决策</a></h2><a class="home-more" href="/decision" aria-label="查看更多A股投资决策">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="home-card-body"><div class="home-card-meta"><span id="decision-home-pill" class="pill ds-await"></span></div>
+        <p class="card-desc">从宏观、情绪、资金到风险，四层决策链给出今天的仓位判断。</p>
+        <div class="home-market" aria-label="A股投资决策概况">
+          <div><span>综合分</span><b id="decision-home-score" class="ds-await"></b></div>
+          <div><span>今日判断</span><b id="decision-home-stance" class="ds-await"></b></div>
+        </div>
+        <p id="decision-home-note" class="card-desc"></p></div>
+      </section>
+
       <section id="macro-card" class="card home-card home-macro" aria-labelledby="home-macro-title">
         <div class="card-head"><h2 id="home-macro-title" class="card-title"><a href="/macro">宏观流动性</a></h2><a class="home-more" href="/macro" aria-label="查看更多宏观流动性">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="macro-home-pill" class="pill ds-await"></span></div>
@@ -133,7 +144,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=44"></script>
+  <script type="module" src="/home/home.js?v=46"></script>
   <script type="module" src="/qdii/home-card.js?v=17"></script>
   <script type="module" src="/shared/nav-points.js?v=2"></script>
   <script type="module" src="/shared/global-header.js?v=13"></script>
