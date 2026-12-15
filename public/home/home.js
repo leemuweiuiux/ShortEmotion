@@ -505,22 +505,25 @@ async function loadMacro() {
   }
 }
 
-// ── 主动ETF持仓（市场页，2026-12-14）：收录基金数、今日调仓、近5日多只基金在买 / 在卖的股票 ──
+// ── 主动ETF持仓（市场页；2026-12-15 改为直接显示近5日多只基金都在买 / 都在卖的股票）──
 async function loadActiveEtf() {
+  const lists = { buying: $("#active-etf-home-buying"), selling: $("#active-etf-home-selling") };
   try {
     const { response, payload } = await request("/api/activeetf?resource=summary");
     if (!response.ok) throw new Error(payload.error || "暂时无法读取主动ETF数据");
-    $("#active-etf-home-funds").textContent = `${payload.fundCount} 只`;
-    $("#active-etf-home-today").textContent = `${payload.todayActive} 只`;
+    for (const [key, box] of Object.entries(lists)) {
+      const items = payload[key] || [];
+      box.innerHTML = items.length
+        ? items.map((item) => `<li><b>${esc(item.name)}</b><small>${esc(item.funds)} 只基金${item.building ? " · 疑似建仓" : ""}</small></li>`).join("")
+        : '<li class="home-etf-empty">暂无</li>';
+    }
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#active-etf-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
-    const names = (items) => (items || []).map((item) => `${item.name}（${item.funds} 只${item.building ? "，疑似建仓" : ""}）`).join("、");
-    const lines = [payload.buying?.length ? `近5日多只基金在买：${names(payload.buying)}` : "", payload.selling?.length ? `在卖：${names(payload.selling)}` : ""].filter(Boolean);
-    $("#active-etf-home-note").textContent = lines.join("；") || "近5日没有多只基金同时在买卖的股票";
+    $("#active-etf-home-note").textContent = payload.building ? `近5日有 ${payload.building} 只股票被多只基金连续买入，疑似建仓` : "";
   } catch (error) {
     $("#active-etf-home-pill").textContent = "—";
-    for (const id of ["#active-etf-home-funds", "#active-etf-home-today"]) $(id).textContent = "—";
+    for (const box of Object.values(lists)) box.innerHTML = '<li class="home-etf-empty">—</li>';
     $("#active-etf-home-note").textContent = error.message || "暂时无法读取主动ETF数据";
   }
 }
