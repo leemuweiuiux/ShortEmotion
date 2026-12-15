@@ -1,4 +1,4 @@
-// 探查 v4（2026-12-15）：只调用 Wind 1 次，记录原始回应，确认额度状态
+// 探查 v5（2026-12-15 10:10）：只调用 Wind 1 次，记录原始回应，确认额度状态
 import fs from "node:fs";
 const key = process.env.WIND_API_KEY;
 const url = "https://mcp.wind.com.cn/vserver_index_data/mcp/";
@@ -9,7 +9,7 @@ const rpc = async (method, params, session) => {
 const out = { at: new Date().toISOString(), keyLength: key ? key.length : 0 };
 out.init = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "shortemotion-probe", version: "1.7.0" } });
 await new Promise((r) => setTimeout(r, 1500));
-out.call = await rpc("tools/call", { name: "get_index_kline", arguments: { windcode: "000906.SH", begin_date: "2026-12-10", end_date: "2026-12-14", period: "1d" }, _meta: { clientVersion: "1.7.0" } }, out.init.session);
+out.call = await rpc("tools/call", { name: "get_index_kline", arguments: { windcode: "000906.SH", begin_date: "2026-12-12", end_date: "2026-12-15", period: "1d" }, _meta: { clientVersion: "1.7.0" } }, out.init.session);
 fs.mkdirSync("probe-output", { recursive: true });
 fs.writeFileSync("probe-output/wind-check.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 2));
