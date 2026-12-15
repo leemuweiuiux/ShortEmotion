@@ -120,7 +120,7 @@ async function handler(req, res) {
       ]);
       balance = status?.balance ?? null;
       unlimited = Boolean(status?.unlimited);
-      used = Number.isFinite(Number(status?.used)) ? Number(status.used) : null;
+      used = status?.used != null && Number.isFinite(Number(status.used)) ? Number(status.used) : null;
       recent = rows.slice(0, RECENT_LIMIT);
       latest = platformRows;
     }
@@ -188,10 +188,13 @@ async function runAnalysis(req, { session, config, needsPoints }) {
       fallback = shared?.result ? { data: shared.result, analyzedAt: shared.updatedAt } : null;
       const offHoursReuse = isOffHoursReusable(shared);
       if (shared?.result && ((!isRefresh(req) && isAnalysisCurrent(shared)) || offHoursReuse)) {
-        const status = await pointsStatus(config, session.accessToken);
+        // 已确认查看权，无需扣费。余额与最近记录并行读取，临时不可用时仍返回已保存报告。
+        const [status, recent] = await Promise.all([
+          pointsStatus(config, session.accessToken).catch(() => null),
+          historyRecent(config, session.accessToken).catch(() => null)
+        ]);
         return result(200, { ok: true, viewed: true, ...(offHoursReuse ? { offHours: true } : {}), data: shared.result, partial: Boolean(shared.result.partial), analyzedAt: shared.updatedAt,
-          charged: 0, balance: status.balance, unlimited: Boolean(status.unlimited),
-          recent: await historyRecent(config, session.accessToken).catch(() => null) });
+          charged: 0, balance: status?.balance ?? null, unlimited: Boolean(status?.unlimited), recent });
       }
     }
     stage = "balance";
@@ -255,6 +258,7 @@ async function runAnalysis(req, { session, config, needsPoints }) {
       charged: charged ? charged.charged : 0,
       balance: charged ? charged.balance : null,
       unlimited: Boolean(charged?.unlimited),
+      ...(FREE_ANALYSIS && charged ? { used: charged.used, dailyLimit: charged.limit } : {}),
       historyId,
       recent,
       analyzedAt: new Date().toISOString()
@@ -263,7 +267,7 @@ async function runAnalysis(req, { session, config, needsPoints }) {
     if (error instanceof InsufficientPointsError) {
       return result(402, { error: error.message, code: error.code, balance: error.balance, cost: POINTS.analysis, ...(fallback ? { fallback } : {}) });
     }
-    console.error("technical-analysis failure", { stage, code: error?.code || "analysis_failed", message: error?.message, refunded: Boolean(charged?.refunded), elapsedMs: Date.now() - started });
+    if (!(error instanceof AnalysisQuotaError)) console.error("technical-analysis failure", { stage, code: error?.code || "analysis_failed", message: error?.message, refunded: Boolean(charged?.refunded), elapsedMs: Date.now() - started });
     if (error?.detail) console.error(`technical-analysis failed: ${error.detail}`);
     else if (!error?.statusCode) console.error("technical-analysis failed", error);
     const status = error?.statusCode || 502;
@@ -273,6 +277,7 @@ async function runAnalysis(req, { session, config, needsPoints }) {
     return result(status, {
       error: charged?.refunded ? `${message}（${Number.isFinite(Number(charged.balance)) ? `已退回积分，剩余 ${charged.balance} 积分` : "已退回积分"}）` : message,
       code: error?.code || "analysis_failed",
+      ...(error instanceof AnalysisQuotaError ? { used: error.used, dailyLimit: error.limit } : {}),
       stage,
       ...(fallback ? { fallback } : {}),
       refunded: Boolean(charged?.refunded),

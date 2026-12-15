@@ -3,8 +3,8 @@ import { initRedemption } from "/admin/redemption.js?v=7";
 import { initEvents } from "/admin/events.js?v=1";
 import { initInsights } from "/admin/insights.js?v=1";
 import { initOps } from "/admin/ops.js?v=1";
-import { initDashboard } from "/admin/dashboard.js?v=2";
-import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=2";
+import { initDashboard } from "/admin/dashboard.js?v=3";
+import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=3";
 // 管理后台 /admin（只给管理员）：概览、积分流水、直接发放、兑换码管理。
 // 流水沿用匿名代号；兑换码详情仅管理员可查看邮箱与名单。接口见 api/admin.js。
 import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";

@@ -193,7 +193,14 @@ export async function runScheduledRefresh({ force = false, now = new Date(), mar
     try {
       const snapshot = await loadEmotion(undefined, await scoreContinuity(store, plan.day, engine.SCORE_VERSION));
       const quoteDay = quoteDayOf(snapshot);
-      if (quoteDay === plan.day && SCHEDULE.sessionStart && quoteMinuteOf(snapshot) != null && quoteMinuteOf(snapshot) < SCHEDULE.sessionStart) {
+      // 当天已有盘中行情后，偶发的旧报价不能覆盖快照或把整个交易日锁成休市。
+      const previous = (await store.kvGet(KEY.emotion))?.value;
+      const previousMinute = quoteMinuteOf(previous);
+      if (quoteDayOf(previous) === plan.day && previousMinute >= SCHEDULE.sessionStart &&
+          (quoteDay !== plan.day || quoteMinuteOf(snapshot) == null || quoteMinuteOf(snapshot) < previousMinute)) {
+        marketLive = false;
+        result.errors.push(`emotion: 行情时间回退或缺失，保留 ${previous.quoteTime} 快照`);
+      } else if (quoteDay === plan.day && SCHEDULE.sessionStart && quoteMinuteOf(snapshot) != null && quoteMinuteOf(snapshot) < SCHEDULE.sessionStart) {
         // 集合竞价（09:15–09:25）的行情：涨跌家数为 0、涨跌停是虚拟撮合价，不保存，保留上一份快照。
         marketLive = false;
         inAuction = true;

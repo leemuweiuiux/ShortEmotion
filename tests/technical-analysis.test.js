@@ -336,6 +336,47 @@ describe("个股技术分析接口：每次扣 10 积分", () => {
     expect(ledger.filter(item=>item.kind==="analysis_refund")).toHaveLength(0);
   });
 
+  it("免费分析返回服务器实际次数，达到上限不再发起行情查询", async () => {
+    vi.resetModules();
+    vi.stubEnv("SE_POINTS_MODE", "");
+    try {
+      const { default: freeApi } = await import("../api/technical-analysis.js");
+      const fetchRpc = globalThis.fetch;
+      let used = 8;
+      globalThis.fetch = vi.fn(async (url, options) => {
+        if (url.endsWith("/points_analysis_quota")) return Response.json({used, balance:50, limit:10});
+        if (url.endsWith("/points_charge_analysis_quota")) return Response.json({ok:true, used:10, limit:10, charged:0, ledgerId:2, balance:50});
+        return fetchRpc(url, options);
+      });
+      const request = async () => {
+        const res = mockRes();
+        await freeApi({method:"POST", query:{}, body:{q:"603936",refresh:true}, headers:{host:"www.lfjmwl.com",cookie:COOKIE}}, res);
+        return res;
+      };
+      vi.setSystemTime(new Date("2026-10-20T14:00:00+08:00"));
+      expect((await request()).body).toMatchObject({ok:true, used:10, dailyLimit:10, charged:0});
+      used = 10;
+      const blocked = await request();
+      expect(blocked.statusCode).toBe(429);
+      expect(blocked.body).toMatchObject({code:"analysis_quota", used:10, dailyLimit:10, stage:"balance"});
+      expect(history).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
+  it("已获权的当日报告不因余额接口故障而不可读，也不再扣分", async () => {
+    const first = await call({body:{q:"603936"}});
+    expect(first.statusCode).toBe(200);
+    const fetchRpc = globalThis.fetch;
+    globalThis.fetch = vi.fn((url, options) => String(url).endsWith("/points_status")
+      ? Promise.resolve(Response.json({message:"offline"}, {status:503})) : fetchRpc(url,options));
+    const viewed = await call({body:{q:"603936"}});
+    expect(viewed.body).toMatchObject({ viewed:true, charged:0, balance:null, data:{code:"603936.SH"} });
+    expect(ledger.filter(row => row.kind === "analysis")).toHaveLength(1);
+  });
+
   it("只接受本站页面发起", async () => {
     const res = mockRes();
     await api({ method: "POST", query: {}, body: { q: "603936" }, headers: { host: "www.lfjmwl.com", origin: "https://evil.example", "x-forwarded-proto": "https", cookie: COOKIE } }, res);

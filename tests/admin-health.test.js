@@ -75,3 +75,34 @@ describe('总览呈现', () => {
     expect(healthSummary({ boards: [{ status: 'ok' }], closedToday: true })).toBe('1 个看板都已按排程更新（今天休市）');
   });
 });
+
+describe("看板更新完整性", () => {
+  it("午休不误报，也不放过缺失的午盘", () => {
+    const expected = expectedSince(board("emotion"), sh("2026-12-15T13:05:00"));
+    expect(boardStatus(sh("2026-12-15T11:32:00"), expected)).toBe("ok");
+    expect(boardStatus(sh("2026-12-15T11:02:00"), expected)).toBe("late");
+    expect(boardStatus(sh("2026-12-15T11:32:00"), expectedSince(board("emotion"), sh("2026-12-15T13:20:00")))).toBe("late");
+  });
+
+  it("同日失败与旧行情不构成休市，只有明确的休市结果才跳过", async () => {
+    const now = sh("2026-12-15T11:10:00");
+    const read = (status) => readHealth({ fresh: true, now, fetchImpl: async (url) => Response.json({
+      value: url.includes("cron_last-run") ? { status, startedAt: now.toISOString() }
+        : { tradingDate: "20261214", capturedAt: "2026-12-14T07:35:00Z" }
+    }) });
+    const failed = await read("error");
+    expect(failed.closedToday).toBe(false);
+    expect(failed.boards.find((b) => b.key === "emotion").status).toBe("late");
+    expect((await read("holiday")).closedToday).toBe(true);
+  });
+
+  it("收盘已更新但 09:30 缺采时列明时段，15:35 重算不能填补", async () => {
+    const now = sh("2026-12-15T15:55:00");
+    const history = ["10:02","10:32","11:02","11:32","13:02","13:32","14:02","14:32","15:02","15:35"]
+      .map((time) => ({ inSession: true, record: { capturedAt: sh("2026-12-15T" + time + ":00").toISOString() } }));
+    const health = await readHealth({ fresh: true, now, fetchImpl: async (url) => Response.json(url.includes("/history/") ? history
+      : { value: { capturedAt: "2026-12-15T07:35:00Z", tradingDate: "20261215" } }) });
+    expect(health.boards.find((b) => b.key === "emotion")).toMatchObject({ status: "incomplete", detail: "交易日 20261215 · 缺少采样 09:30" });
+    expect(health.boards.map((b) => b.workflow)).toEqual(expect.arrayContaining(["active-etf.yml","macro.yml","decision.yml"]));
+  });
+});

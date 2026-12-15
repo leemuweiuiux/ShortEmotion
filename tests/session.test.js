@@ -15,7 +15,7 @@ vi.mock("../api/_lib/short-emotion/service.js", () => ({
 }));
 
 const session = await import("../api/_lib/session.js");
-const { default: middleware } = await import("../middleware.js");
+const { default: middleware, config: middlewareConfig } = await import("../middleware.js");
 const { default: authApi } = await import("../api/auth.js");
 const { default: dataApi } = await import("../api/short-emotion.js");
 
@@ -192,6 +192,12 @@ describe("会话 cookie", () => {
 });
 
 describe("页面守门（middleware）", () => {
+  it("金价页与其他市场页一样在加载前回跳登录", async () => {
+    for (const path of ["/gold", "/gold/"]) {
+      expect(middlewareConfig.matcher).toContain(path);
+      expect((await visit(path)).headers.get("location")).toBe("/login?next=" + encodeURIComponent(path));
+    }
+  });
   it("/：未登录去介绍页，已登录去首页", async () => {
     expect((await visit("/")).headers.get("location")).toBe("/about");
     expect((await visit("/", loggedIn())).headers.get("location")).toBe("/home");

@@ -1,6 +1,6 @@
 // 每日签到 /account/signin：连签天数、本周打卡、月历、累计统计、签到成就（只记录不加分）、积分用途。
 // 数据：/api/auth?action=points（余额、今天是否已签到、是否不限额）+ /api/auth?action=signin-calendar（签到过的日子）。
-import { $, authRequest, readPoints, signin, toast, setText } from "/account/common.js?v=11";
+import { $, authRequest, readPoints, signin, toast, setText } from "/account/common.js?v=12";
 import { badges, hintText, monthCells, shanghaiToday, shiftMonth, summarize, weekCells } from "/account/signin/calendar.js?v=1";
 
 const button = $("#signin-submit");
@@ -16,6 +16,8 @@ try {
 
 const state = {
   loaded: false,
+  loading: false,
+  loadedOn: null,
   failed: false,
   busy: false,
   unlimited: false,
@@ -65,10 +67,10 @@ function renderHero(info) {
   });
 
   const done = info.signedToday;
-  button.disabled = !state.loaded || state.busy || done || state.unlimited;
+  button.disabled = !state.failed && (!state.loaded || state.busy || done || state.unlimited);
   button.classList.toggle("is-done", Boolean(state.loaded && (done || state.unlimited)));
   if (state.busy) setText(button, "签到中…");
-  else if (!state.loaded) setText(button, state.failed ? "暂时无法签到" : "签到");
+  else if (!state.loaded) setText(button, state.failed ? "重新加载签到记录" : "签到");
   else if (state.unlimited) setText(button, "无需签到");
   else if (done) setText(button, "今日已签到");
   else setText(button, `签到 +${state.reward} 积分`);
@@ -143,44 +145,63 @@ function applyCosts(costs) {
 }
 
 async function load() {
+  if (state.loading || state.busy) return;
+  state.loading = true;
+  state.loaded = state.failed = false;
+  render();
   try {
     const [points, calendar] = await Promise.all([readPoints(), authRequest("action=signin-calendar")]);
     state.unlimited = Boolean(points.unlimited);
     state.balance = points.balance;
     state.inviteEligible = Boolean(points.inviteEligible);
-    state.today = calendar.today || shanghaiToday();
+    const today = calendar.today || shanghaiToday();
+    if (state.today !== today) state.month = today.slice(0, 7);
+    state.today = today;
     state.days = (calendar.days || []).map((row) => row.day);
     state.points = (calendar.days || []).reduce((sum, row) => sum + (Number(row.points) || 0), 0);
     // 余额接口说今天已签到、但日历还没有今天（例如流水较多时）：以余额接口为准
     if (points.signedToday && !state.days.includes(state.today)) state.days.push(state.today);
     applyCosts(calendar.costs);
+    state.loadedOn = shanghaiToday();
     state.loaded = true;
     state.failed = false;
   } catch (error) {
     state.failed = true;
     toast(error.message || "读取签到记录失败", true);
   }
+  state.loading = false;
   render();
 }
 
 button.addEventListener("click", async () => {
+  if (state.failed || state.loadedOn !== shanghaiToday()) return load();
   const info = summary();
   if (state.busy || !state.loaded || info.signedToday || state.unlimited) return;
   state.busy = true;
   render();
   try {
     const result = await signin();
+    if (!result.ok && result.reason !== "already") throw new Error("签到状态未确认，请重新加载");
+    if (result.reason === "already" || state.loadedOn !== shanghaiToday()) {
+      // 其他窗口已签到或请求跨日时，重新读取实际的积分与日期。
+      state.busy = false;
+      window.dispatchEvent(new Event("se:points-updated"));
+      await load();
+      if (state.loaded) toast(result.ok ? "签到成功" : "今天已经签到过了");
+      return;
+    }
     if (!state.days.includes(state.today)) state.days.push(state.today);
-    if (result.ok) state.points += Number(result.delta) || state.reward;
+    state.points += Number(result.delta) || state.reward;
     if (result.balance != null) state.balance = result.balance;
     const after = summary();
-    const message = !result.ok ? "今天已经签到过了"
-      : result.inviteBonus ? `签到成功 +${result.delta || state.reward}，邀请奖励 +${result.inviteBonus}`
+    const message = result.inviteBonus ? `签到成功 +${result.delta || state.reward}，邀请奖励 +${result.inviteBonus}`
       : `签到成功 +${result.delta || state.reward}，已连续 ${after.streak} 天`;
     toast(message);
     window.dispatchEvent(new Event("se:points-updated"));
   } catch (error) {
-    toast(error.message || "签到失败，请重试", true);
+    state.failed = true;
+    state.loaded = false;
+    toast(error.message || "签到状态未确认，请重新加载", true);
   } finally {
     state.busy = false;
     state.month = state.today.slice(0, 7);
@@ -191,7 +212,9 @@ button.addEventListener("click", async () => {
 $("#month-prev").addEventListener("click", () => { state.month = shiftMonth(state.month, -1); render(); });
 $("#month-next").addEventListener("click", () => { state.month = shiftMonth(state.month, 1); render(); });
 
-render();
 load();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.loaded && state.loadedOn !== shanghaiToday()) load();
+});
 window.addEventListener("pageshow", (event) => { if (event.persisted && !state.busy) load(); });
 

@@ -41,7 +41,11 @@ body.has-se-primary-tabs .se-cookie{bottom:calc(76px + env(safe-area-inset-botto
   // ── 1. Cookie 横幅 ──
   window.seSetAnalytics = (allowed) => {
     setCookie("se_consent", allowed ? "all" : "necessary", 31536000);
-    if (!allowed) { setCookie("se_usage_visit", "", 0); setCookie("se_src", "", 0); }
+    if (!allowed) {
+      setCookie("se_usage_visit", "", 0);
+      setCookie("se_src", "", 0);
+      try { localStorage.removeItem("se_login_issues"); } catch {}
+    }
     document.querySelector(".se-cookie")?.remove();
     document.querySelector(".se-cookie-space")?.remove();
   };

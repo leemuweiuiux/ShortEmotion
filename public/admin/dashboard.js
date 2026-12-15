@@ -11,7 +11,7 @@ export const FEATURE_NAMES = {
   mcp: "MCP", changelog: "更新日志", invite: "邀请", redemption: "兑换码", buypoints: "积分充值", signin: "签到", account: "个人中心"
 };
 export const SOURCE_NAMES = { qr: "分享图二维码", invite: "邀请链接", redeem: "兑换码", direct: "直接访问", unknown: "未记录" };
-export const STATUS = { ok: ["正常", "ok"], late: ["延迟", "warn"], failed: ["失败", "bad"], missing: ["无数据", "bad"], unknown: ["读不到", "warn"] };
+export const STATUS = { incomplete: ["采样不全", "warn"], ok: ["正常", "ok"], late: ["延迟", "warn"], failed: ["失败", "bad"], missing: ["无数据", "bad"], unknown: ["读不到", "warn"] };
 
 /** 相对时间：「3 分钟前」「今天 15:35」「12-04 15:35」。 */
 export function whenLabel(value, now = new Date()) {

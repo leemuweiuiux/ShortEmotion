@@ -76,7 +76,8 @@ async function refreshInviteNote() {
   const code = cleanInvite(inviteInput.value);
   if (!code) return renderInviteNote(null);
   if (!INVITE_PATTERN.test(code)) return renderInviteNote({ valid: false, message: "邀请码是 SE 开头加 6 位，请检查后再试" });
-  try { renderInviteNote(await checkInvite(code)); } catch { renderInviteNote(null); }
+  const result = await checkInvite(code).catch(() => null);
+  if (!sending && cleanInvite(inviteInput.value) === code) renderInviteNote(result);
 }
 
 const fromLink = cleanInvite(new URLSearchParams(location.search).get("invite"));
@@ -108,12 +109,6 @@ inviteInput.addEventListener("input", () => { if (!inviteNote.hidden) renderInvi
   } catch {}
 })();
 
-// Load on demand: a failed startup request must not poison every later manual attempt.
-async function checkConfig() {
-  const config = await requestJson("/api/auth?action=config", { cache: "no-store" }, 6000);
-  if (!config.enabled) throw Object.assign(new Error("登录服务暂时不可用"), { code: "auth_unavailable" });
-}
-
 function showError(message) {
   const element = $("#login-error");
   if (!message) {
@@ -131,7 +126,7 @@ function busy(button, text, label) {
 
 /** 调用本站的登录接口（otp / verify）；失败时带上状态码与错误代码，交给 friendly() 翻成提示。 */
 async function authPost(action, body) {
-  await checkConfig();
+  // otp / verify 自己检查登录配置，避免每步都串行等待一次 config。
   return requestJson(`/api/auth?action=${action}`, {
     method: "POST",
     credentials: "same-origin",
@@ -149,7 +144,7 @@ function friendly(error, step) {
   if (error.status === 429 || /rate_limit/.test(code)) return step === "send" ? "发送太频繁了，请稍等一分钟再试。" : "尝试次数太多，请稍后再试。";
   if (step === "verify" && code === "validation_failed") return "请输入邮件里的完整验证码。";
   if (code === "email_address_invalid" || code === "validation_failed") return "邮箱格式不正确，请检查后再试。";
-  if (code === "auth_unavailable") return step === "send" ? "验证码暂时发不出去，请稍后再试。" : "登录服务暂时不可用，请稍后再试。";
+  if (code === "auth_disabled" || code === "auth_unavailable") return step === "send" ? "验证码暂时发不出去，请稍后再试。" : "登录服务暂时不可用，请稍后再试。";
   if (code === "signup_disabled") return "暂时不开放新用户注册。";
   if (code === "otp_expired" || /expired|invalid/i.test(error.message)) return "验证码不正确或已过期，请检查或重新发送。";
   if (error instanceof TypeError) return "网络连接失败，请检查网络后再试。";
@@ -214,6 +209,7 @@ function showCodeForm(clear) {
 // 登录漏斗监控（2026-12-15）：请求在网络上就断了时，服务器一笔记录都没有。
 // 网页端把失败类型（超时 / 断网 / 很慢）先存在本机，交给 /shared/usage.js 补报（这次报不上，下次打开任一页再报）。不存邮箱。
 function noteIssue(step, kind) {
+  if (document.cookie.split(";").some((item) => item.trim() === "se_consent=necessary")) return;
   try {
     const list = JSON.parse(localStorage.getItem("se_login_issues") || "[]").slice(-9);
     list.push({ id: crypto.randomUUID(), action: `client:${step}_${kind}` });
@@ -241,7 +237,7 @@ async function sendCode() {
 }
 
 // 一键同意：协议与隐私政策、境外存储（单独同意）在底部弹层里逐条列明，按一次「同意并发送验证码」完成并直接发送。
-let agreed = false;
+let agreedEmail = "";
 const agreeSheet = $("#agree-sheet");
 function openAgreeSheet() {
   agreeSheet.hidden = false;
@@ -252,7 +248,7 @@ function closeAgreeSheet() {
   sendButton.focus();
 }
 $("#agree-yes").addEventListener("click", () => {
-  agreed = true;
+  agreedEmail = email;
   agreeSheet.hidden = true;
   emailForm.requestSubmit();
 });
@@ -262,14 +258,17 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
 
 emailForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (sending || verifying || emailForm.hidden) return;
   showError("");
-  email = emailInput.value.trim().toLowerCase();
+  const address = emailInput.value.trim().toLowerCase();
+  if (address !== email) codeInput.value = "";
+  email = address;
   if (!EMAIL_PATTERN.test(email)) {
     showError("请输入正确的邮箱地址。");
     emailInput.focus();
     return;
   }
-  if (!agreed) {
+  if (agreedEmail !== email) {
     openAgreeSheet();
     return;
   }
@@ -281,6 +280,7 @@ emailForm.addEventListener("submit", async (event) => {
     return;
   }
   sending = true;
+  emailInput.readOnly = inviteInput.readOnly = true;
   sendButton.disabled = true;
   label(sendButton, "发送中…");
   try {
@@ -300,6 +300,7 @@ emailForm.addEventListener("submit", async (event) => {
   } catch (error) {
     showError(friendly(error, "send"));
   } finally {
+    emailInput.readOnly = inviteInput.readOnly = false;
     sending = false;
     refreshCountdown();
   }
@@ -309,7 +310,7 @@ resendButton.addEventListener("click", async () => {
   if (sending || verifying || waitLeft(email) > 0) return;
   showError("");
   sending = true;
-  resendButton.disabled = true;
+  resendButton.disabled = verifyButton.disabled = $("#change-email").disabled = true;
   label(resendButton, "发送中…");
   try {
     await sendCode();
@@ -317,6 +318,7 @@ resendButton.addEventListener("click", async () => {
     showError(friendly(error, "send"));
   } finally {
     sending = false;
+    verifyButton.disabled = $("#change-email").disabled = false;
     refreshCountdown();
   }
 });
@@ -375,7 +377,7 @@ async function redeemInvite(code) {
 
 codeForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (verifying) return;
+  if (sending || verifying || codeForm.hidden) return;
   showError("");
   const token = codeInput.value.replace(/\D/g, "");
   if (token.length < 6) {

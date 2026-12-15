@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>MCP 文档 · Market Emotion</title>
   <meta name="description" content="Market Emotion MCP 服务文档：接入地址、Key 认证、计费规则、数据范围、全部工具的参数与回传格式、错误码与更新日志。">
@@ -32,7 +32,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=7"></script>
-  <link rel="stylesheet" href="/ai/docs.css?v=1">
+  <link rel="stylesheet" href="/ai/docs.css?v=2">
 </head>
 <body>
   <nav class="nav" data-account-actions="hidden">
@@ -94,7 +94,7 @@
         <p>读取 A 股短线情绪分（0–100）、情绪阶段与各维度分；传入 tradingDate 可读取该交易日发布的结果。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td data-label="必填">否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据时间（北京时间）</td></tr><tr><td><code>snapshotType</code></td><td>字符串</td><td>close=收盘结果；intraday=盘中；last_available=最近可用；latest_published=最近一次发布（不代表已收盘）</td></tr><tr><td><code>score</code></td><td>数字</td><td>短线情绪分（0–100）</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>情绪阶段</td></tr><tr><td><code>scoreVersion</code></td><td>数字</td><td>评分版本</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的页面</td></tr><tr><td><code>dimensions</code></td><td>任意</td><td>各维度分（维度 → 分数）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_market_sentiment&quot;,&quot;arguments&quot;:{}}}</pre></details>
@@ -105,7 +105,7 @@
         <p>读取最近最多 10 个交易日的情绪分与阶段（新到旧），并标明是否为收盘结果。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>limit</code></td><td>整数</td><td>否</td><td>交易日数量，默认 5，最多 10。</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>limit</code></td><td>整数</td><td data-label="必填">否</td><td>交易日数量，默认 5，最多 10。</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>新到旧的每日结果</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_market_sentiment_history&quot;,&quot;arguments&quot;:{}}}</pre></details>
@@ -221,7 +221,7 @@
         <p>把 A 股名称或代码转成标准代码（例如 贵州茅台 → 600519.SH）。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td>是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>标准代码</td></tr><tr><td><code>name</code></td><td>字符串</td><td>名称</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;resolve_stock&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;贵州茅台&quot;}}}</pre></details>
@@ -232,7 +232,7 @@
         <p>分析任意一只 A 股：趋势结构、胜率与赔率、关键价位、短线与波段判断、历史同类量价结构与事件驱动，与网站个股分析一致。重新分析约需 20–40 秒。</p>
         <p class="doc-price">今天已有有效报告时直接沿用，扣 2 积分；否则重新分析，扣 10 积分，并占用每人每天 10 次的分析额度（与网站共用）。失败自动退回。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td>是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>代码</td></tr><tr><td><code>name</code></td><td>字符串</td><td>名称</td></tr><tr><td><code>price</code></td><td>数字</td><td>现价</td></tr><tr><td><code>pct</code></td><td>数字</td><td>涨跌幅（%）</td></tr><tr><td><code>score</code></td><td>数字</td><td>胜率评分</td></tr><tr><td><code>opportunityScore</code></td><td>数字</td><td>机会评分</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>所处阶段</td></tr><tr><td><code>headline</code></td><td>字符串</td><td>一句话结论</td></tr><tr><td><code>summary</code></td><td>字符串</td><td>量价解读</td></tr><tr><td><code>shortText</code></td><td>字符串</td><td>短线判断</td></tr><tr><td><code>shortGrade</code></td><td>字符串</td><td>短线评级</td></tr><tr><td><code>swingText</code></td><td>字符串</td><td>波段判断（2–8 周）</td></tr><tr><td><code>swingGrade</code></td><td>字符串</td><td>波段评级</td></tr><tr><td><code>finalDecision</code></td><td>任意</td><td>综合决策：动作、胜率与赔率</td></tr><tr><td><code>buyValue</code></td><td>任意</td><td>赔率与买入价值</td></tr><tr><td><code>levels</code></td><td>任意</td><td>关键价位（压力、支撑）</td></tr><tr><td><code>scenarios</code></td><td>任意</td><td>偏强、震荡、偏弱情景</td></tr><tr><td><code>dims</code></td><td>任意</td><td>各维度得分</td></tr><tr><td><code>history</code></td><td>任意</td><td>历史同类量价结构的后续表现</td></tr><tr><td><code>surge</code></td><td>任意</td><td>近期涨停与事件驱动</td></tr><tr><td><code>indicators</code></td><td>任意</td><td>均线、MACD、布林等指标值</td></tr><tr><td><code>limits</code></td><td>任意</td><td>分析的局限说明</td></tr><tr><td><code>analyzedAt</code></td><td>字符串</td><td>报告生成时间</td></tr><tr><td><code>reused</code></td><td>布尔</td><td>是否沿用当日已有报告</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;analyze_stock&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;贵州茅台&quot;}}}</pre></details>
@@ -257,7 +257,7 @@
         <p>把一只 A 股加入关注列表（最多 10 只，已在列表中视为成功）。加入后会出现在每日预测里。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td>是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>代码</td></tr><tr><td><code>name</code></td><td>字符串</td><td>名称</td></tr><tr><td><code>added</code></td><td>布尔</td><td>是否新加入</td></tr><tr><td><code>alreadyWatched</code></td><td>布尔</td><td>是否原本就在列表中</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;add_to_watchlist&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;贵州茅台&quot;}}}</pre></details>
@@ -268,7 +268,7 @@
         <p>把一只股票从关注列表移除。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>是</td><td>标准代码，例如 600519.SH（可先用 get_watchlist 查看）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td data-label="必填">是</td><td>标准代码，例如 600519.SH（可先用 get_watchlist 查看）</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>代码</td></tr><tr><td><code>removed</code></td><td>布尔</td><td>是否已移除</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;remove_from_watchlist&quot;,&quot;arguments&quot;:{&quot;code&quot;:&quot;600519.SH&quot;}}}</pre></details>
@@ -293,7 +293,7 @@
         <p>读取已发布的每日看点（早报、午间、收评）标题与摘要，最多 3 篇；传入 tradingDate 只看该交易日。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td data-label="必填">否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>最多 3 篇，新到旧</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_daily_brief&quot;,&quot;arguments&quot;:{}}}</pre></details>
@@ -317,16 +317,16 @@
     <section class="doc-section" id="errors">
       <h2>错误码</h2>
       <table class="doc-table"><thead><tr><th>代码</th><th>含义</th><th>处理</th></tr></thead><tbody>
-        <tr><td><code>401 key_required</code></td><td>没有带 MCP Key</td><td>到 https://www.lfjmwl.com/account/mcp 生成，客户端设置 Authorization: Bearer &lt;Key&gt;</td></tr>
-        <tr><td><code>401 invalid_key</code></td><td>Key 无效或已撤销</td><td>重新生成 Key</td></tr>
-        <tr><td><code>429 rate_limited</code></td><td>每把 Key 每分钟超过 30 次</td><td>稍后再试（看 Retry-After）</td></tr>
-        <tr><td><code>429 daily_limit</code></td><td>每人每天超过 1000 次</td><td>明天再试</td></tr>
-        <tr><td><code>insufficient_points</code></td><td>积分不足，工具没有执行</td><td>到个人中心签到或兑换积分</td></tr>
-        <tr><td><code>quota_exhausted</code></td><td>今天的 10 次个股分析额度已用完（与网站共用）</td><td>明天再试</td></tr>
-        <tr><td><code>no_snapshot</code></td><td>该日期或该看板没有已发布的结果（不代表数值为零）</td><td>换日期，或等下一次发布</td></tr>
-        <tr><td><code>not_found</code></td><td>找不到这只 A 股</td><td>改用六位代码或完整名称</td></tr>
-        <tr><td><code>watchlist_full</code></td><td>关注列表已满（10 只）</td><td>先移除一只</td></tr>
-        <tr><td><code>timeout / analysis_failed / data_unavailable</code></td><td>分析或读取失败，已退回积分</td><td>稍后再试</td></tr>
+        <tr><td><code>401 key_required</code></td><td>没有带 MCP Key</td><td data-label="处理">到 https://www.lfjmwl.com/account/mcp 生成，客户端设置 Authorization: Bearer &lt;Key&gt;</td></tr>
+        <tr><td><code>401 invalid_key</code></td><td>Key 无效或已撤销</td><td data-label="处理">重新生成 Key</td></tr>
+        <tr><td><code>429 rate_limited</code></td><td>每把 Key 每分钟超过 30 次</td><td data-label="处理">稍后再试（看 Retry-After）</td></tr>
+        <tr><td><code>429 daily_limit</code></td><td>每人每天超过 1000 次</td><td data-label="处理">明天再试</td></tr>
+        <tr><td><code>insufficient_points</code></td><td>积分不足，工具没有执行</td><td data-label="处理">到个人中心签到或兑换积分</td></tr>
+        <tr><td><code>quota_exhausted</code></td><td>今天的 10 次个股分析额度已用完（与网站共用）</td><td data-label="处理">明天再试</td></tr>
+        <tr><td><code>no_snapshot</code></td><td>该日期或该看板没有已发布的结果（不代表数值为零）</td><td data-label="处理">换日期，或等下一次发布</td></tr>
+        <tr><td><code>not_found</code></td><td>找不到这只 A 股</td><td data-label="处理">改用六位代码或完整名称</td></tr>
+        <tr><td><code>watchlist_full</code></td><td>关注列表已满（10 只）</td><td data-label="处理">先移除一只</td></tr>
+        <tr><td><code>timeout / analysis_failed / data_unavailable</code></td><td>分析或读取失败，已退回积分</td><td data-label="处理">稍后再试</td></tr>
       </tbody></table>
     </section>
 
@@ -345,6 +345,6 @@
     </footer>
   </main>
 
-  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
 </body>
 </html>
