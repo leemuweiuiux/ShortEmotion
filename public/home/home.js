@@ -483,20 +483,21 @@ async function loadGold() {
   }
 }
 
-// ── 宏观流动性（市场页，2026-12-10）：整体环境 + 国内、外部、经济三块状态 ──
+// ── 宏观流动性（市场页；2026-12-15 改版）：健康分 + 美林时钟、信用周期、美联储，备注为宏观结论 ──
 async function loadMacro() {
   const cells = ["overall", "domestic", "external", "cycle"];
   try {
     const { response, payload } = await request("/api/macro?resource=summary");
     if (!response.ok) throw new Error(payload.error || "暂时无法读取宏观数据");
-    const blocks = Object.fromEntries((payload.blocks || []).map((item) => [item.key, item]));
-    $("#macro-home-overall").textContent = payload.overall?.label || "—";
-    for (const key of cells.slice(1)) $(`#macro-home-${key}`).textContent = blocks[key]?.label || "—";
+    const s = payload.summary || {};
+    $("#macro-home-overall").textContent = Number.isFinite(Number(payload.verdict?.score)) ? `${payload.verdict.score}` : "—";
+    $("#macro-home-domestic").textContent = s.clock ? `${s.clock}期` : "—";
+    $("#macro-home-cycle").textContent = s.credit || "—";
+    $("#macro-home-external").textContent = s.fed || "—";
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#macro-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
-    const { support = [], pressure = [] } = payload.overall || {};
-    $("#macro-home-note").textContent = [support.length ? `支撑：${support.join("、")}` : "", pressure.length ? `压力：${pressure.join("、")}` : ""].filter(Boolean).join("；");
+    $("#macro-home-note").textContent = payload.verdict ? `${payload.verdict.title}；仓位天花板 ${payload.verdict.ceiling}` : "";
   } catch (error) {
     $("#macro-home-pill").textContent = "—";
     for (const key of cells) $(`#macro-home-${key}`).textContent = "—";
