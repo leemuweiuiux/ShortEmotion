@@ -12,6 +12,13 @@ describe('功能统计口径', () => {
     expect(operationEvent('technicalanalysis',req(),502,{refunded:true}).outcome).toBe('failure');
     expect(operationEvent('technicalanalysis',req(),200,{partial:true}).outcome).toBe('partial');
   });
+  it('日限额单独统计，行情限流和超时仍算失败，不保存任意错误码', () => {
+    const event = (status, code) => operationEvent('technicalanalysis', req('POST','',{refresh:true}), status, {code});
+    expect(event(429,'analysis_quota')).toMatchObject({action:'analysis_update:analysis_quota',outcome:'skipped'});
+    expect(event(429,'rate_limit')).toMatchObject({action:'analysis_update:rate_limit',outcome:'failure'});
+    expect(event(504,'timeout')).toMatchObject({action:'analysis_update:timeout',outcome:'failure'});
+    expect(event(502,'private-value')).toMatchObject({action:'analysis_update',outcome:'failure'});
+  });
   it('自动轮询、余额与配置读取不计算为使用操作', () => {
     for (const [api,action] of [['technicalanalysis','config'],['auth','points'],['shortemotion','refresh-status'],['limitup',''],['kandian','']]) {
       expect(operationEvent(api,req('GET',action),200,{})).toBeNull();
@@ -79,6 +86,24 @@ describe('浏览器采集', () => {
     runInNewContext(readFileSync('public/shared/usage.js','utf8'), { document:fresh, location:{pathname:'/about',search:'?from=QR&x=private',protocol:'https:'}, crypto:{randomUUID}, URL, URLSearchParams, addEventListener:()=>{}, fetch:()=>Promise.resolve({}) });
     expect(fresh.cookie).toContain('se_src=qr');
     expect(fresh.cookie).not.toContain('private');
+  });
+  it('同页改选仅必要后，点击、提交、返回和补报立即停止', async () => {
+    const { runInNewContext } = await import('node:vm');
+    const { randomUUID } = await import('node:crypto');
+    const listeners = {}, doc = fakeDoc(listeners);
+    const fetch = vi.fn(async () => ({ ok: true }));
+    const localStorage = { removeItem: vi.fn(), getItem: () => null, setItem: vi.fn() };
+    const context = { document: doc, location: {pathname:'/login',search:'',protocol:'https:'},
+      crypto:{randomUUID}, URL, URLSearchParams, localStorage, addEventListener:(name,fn)=>{listeners[name]=fn;}, fetch };
+    runInNewContext(readFileSync('public/shared/usage.js','utf8'), context);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    doc.cookie = 'se_consent=necessary';
+    listeners.submit();
+    listeners.pageshow({persisted:true});
+    listeners.click({target:{closest:()=>({id:'send',dataset:{},tagName:'BUTTON',classList:{contains:()=>false},getAttribute:()=>null})}});
+    context.seFlushLoginIssues();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(localStorage.removeItem).toHaveBeenCalledWith('se_login_issues');
   });
   it('只传功能与控件标识，不传查询参数和输入内容；手机返回另记一次访问', async () => {
     const { runInNewContext } = await import('node:vm');

@@ -8,7 +8,10 @@ const FEATURES = {
   settings: ['设置', '/account/settings'], profile: ['编辑资料', '/account/edit'], invite: ['邀请', '/account/invite'], legal: ['条款与隐私', '/terms · /privacy']
 };
 const ACTIONS = { page_view:'访问页面', click:'点击', submit:'提交表单', change:'切换选项', report_view:'查看已有报告', analysis_run:'生成分析', analysis_update:'更新分析', refresh:'刷新行情', unlock:'解锁', publish:'发布观点', close:'结束观点', stock_lookup:'查询股票', like:'点赞', unlike:'取消赞', send_code:'发送验证码', login:'登录', logout:'退出登录', signin:'签到', redeem:'绑定邀请码', save:'保存资料', nickname:'修改昵称', nickname_candidate:'生成候选昵称' };
-const CONTROLS = { navigation:'页面导航（历史未区分去向）', button:'其他按钮', export:'导出／分享', like:'点赞', stock_pill:'历史查询股票', chart_switch:'切换图表', 'ta-run':'提交个股分析', refresh:'刷新', unlock:'解锁', 'limitup-unlock':'解锁涨停情绪', 'anomaly-unlock':'解锁题材异动', 'share-limitup':'分享涨停情绪', 'share-btn':'分享', account:'账号菜单', send:'发送验证码', verify:'确认登录', resend:'重发验证码', 'change-email':'更换邮箱', 'lang-hans':'切换简体', 'lang-hant':'切换繁体' };
+const CONTROLS = {
+  analysis_quota:'当日分析次数已用完', timeout:'分析超时', rate_limit:'行情服务限流', quota_exhausted:'行情服务额度用完',
+  upstream_auth:'行情服务认证失败', data_error:'行情数据异常', data_unavailable:'行情不可用', points_unavailable:'积分服务不可用', history_unavailable:'历史记录不可用',
+  navigation:'页面导航（历史未区分去向）', button:'其他按钮', export:'导出／分享', like:'点赞', stock_pill:'历史查询股票', chart_switch:'切换图表', 'ta-run':'提交个股分析', refresh:'刷新', unlock:'解锁', 'limitup-unlock':'解锁涨停情绪', 'anomaly-unlock':'解锁题材异动', 'share-limitup':'分享涨停情绪', 'share-btn':'分享', account:'账号菜单', send:'发送验证码', verify:'确认登录', resend:'重发验证码', 'change-email':'更换邮箱', 'lang-hans':'切换简体', 'lang-hant':'切换繁体' };
 const SECTIONS = { overview:'情绪总览',breadth:'市场广度',themes:'题材异动',timeline:'情绪路径','lu-overview':'涨停概览','lu-highlights-section':'今日亮点','lu-ladder-section':'涨停天梯','lu-down-section':'跌停股','lu-promo-section':'晋级率','lu-concepts-section':'概念题材聚合' };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function actionLabel(action = '') {
