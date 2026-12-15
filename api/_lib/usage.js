@@ -9,7 +9,10 @@ export const analyticsDeclined = (cookieHeader) => parseCookies(cookieHeader).se
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function browserEvent(body) {
   if (!body || !UUID.test(body.id || '') || !FEATURES.includes(body.feature)) return null;
-  if (!/^(page_view|click|submit|change)(:[a-z0-9_-]{1,48})?$/.test(body.action || '')) return null;
+  // client:*（2026-12-15）：登录页网页端失败（超时、断网、发送很慢），只限 login，且只收固定几种
+  const client = /^client:(send|verify)_(timeout|network|slow)$/.test(body.action || '');
+  if (client && body.feature !== 'login') return null;
+  if (!client && !/^(page_view|click|submit|change)(:[a-z0-9_-]{1,48})?$/.test(body.action || '')) return null;
   return { id: body.id, feature: body.feature, action: body.action, outcome: 'observed', source: 'browser' };
 }
 const jsonBody = (req) => { try { return typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}; } catch { return {}; } };
