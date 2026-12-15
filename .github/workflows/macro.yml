@@ -1,9 +1,12 @@
 name: Macro board
 
 # 宏观流动性看板（2026-12-10 先上 Exp）：取月度宏观数据计算，结果写入 macro-data 分支，/api/macro 读取。
-# 目前只有推送到 exp / main 或手动运行才更新；每日准点触发要等本工作流进 main 后，再用 Supabase Cron 接上（同金价）。
+# 准点触发（2026-12-15）：Supabase Cron 北京时间工作日 17:50 主取、19:20 备援（统计局 09:30、央行下午发布的月度数据当天能取到）；
+# GitHub 自带定时只作最后后备。备援与后备在当天已完整生成时跳过，不调用 Wind。
 # 定时与手动运行用 main 的脚本；推送触发用推送的分支。
 on:
+  schedule:
+    - cron: '50 12 * * 1-5' # 北京时间 20:50，备援之后的最后后备
   workflow_dispatch:
     inputs:
       slot:
@@ -50,7 +53,7 @@ jobs:
             git -C "$DATA_DIR" init -q
           fi
       - name: Fetch and model
-        run: node scripts/macro/refresh.mjs "$DATA_DIR" ${{ inputs.slot == 'backup' && '--skip-if-fresh' || '' }}
+        run: node scripts/macro/refresh.mjs "$DATA_DIR" ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
         env:
           WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
       - name: Publish data
