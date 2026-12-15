@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-14T16:14:26.098Z",
+  "at": "2026-12-15T02:07:36.975Z",
   "keyLength": 35,
   "init": {
     "status": 200,
     "session": null,
-    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1797264866098,\"result\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{\"experimental\":{},\"resources\":{\"subscribe\":false,\"listChanged\":false},\"tools\":{\"listChanged\":false}},\"serverInfo\":{\"name\":\"wind-mcp-streamable-http-stateless\",\"version\":\"1.25.0\"}}}\r\n\r\n"
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1797300456976,\"result\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{\"experimental\":{},\"resources\":{\"subscribe\":false,\"listChanged\":false},\"tools\":{\"listChanged\":false}},\"serverInfo\":{\"name\":\"wind-mcp-streamable-http-stateless\",\"version\":\"1.25.0\"}}}\r\n\r\n"
   },
   "call": {
     "status": 200,
     "session": null,
-    "body": "{\"id\":1797264870472,\"jsonrpc\":\"2.0\",\"result\":{\"isError\":true,\"structuredContent\":{\"code\":429,\"message\":\"原因：本月套餐工具调用额度已用完。建议：可升级套餐获取更高额度，或等待下月配额重置后再使用。\"},\"content\":[{\"text\":\"原因：本月套餐工具调用额度已用完。建议：可升级套餐获取更高额度，或等待下月配额重置后再使用。\",\"type\":\"text\"}]}}"
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1797300460652,\"result\":{\"_meta\":{\"requestId\":\"d94871e126ecb72d453deb6c828c30ba\"},\"content\":[{\"type\":\"text\",\"text\":\"{\\\"data\\\": {\\\"columns\\\": [{\\\"name\\\": \\\"TIME\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"OPEN\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"MATCH\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"HIGH\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"LOW\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"TURNOVER\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"VOLUME\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"CHANGEHANDRATE\\\", \\\"type\\\": \\\"string\\\"}, {\\\"name\\\": \\\"AVPRICE\\\", \\\"type\\\": \\\"string\\\"}], \\\"rows\\\": [[\\\"2026-12-14T00:00:00.000+08:00\\\", \\\"4423.12\\\", \\\"4427.44\\\", \\\"4457.21\\\", \\\"4410.56\\\", \\\"659033885500\\\", \\\"34580042500\\\", \\\"0.7804\\\", \\\"4429.58\\\"], [\\\"2026-12-15T00:00:00.000+08:00\\\", \\\"4403.54\\\", \\\"4414.74\\\", \\\"4416.75\\\", \\\"4403.53\\\", \\\"184544730000\\\", \\\"9307542800\\\", \\\"0.2100\\\", \\\"4409.64\\\"]], \\\"unit\\\": {\\\"TURNOVER 单位：\\\": \\\"元\\\"}}, \\\"error\\\": null}\"}],\"isError\":false}}\r\n\r\n"
   }
 }
