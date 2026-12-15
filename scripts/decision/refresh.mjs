@@ -6,7 +6,7 @@
 //   日线：指数与行业各自缓存，每天用截面补当天一根，只在缓存缺日或新代码时用 get_index_kline 回填（首次约 29 次）。
 //   宏观不重复取：读 macro-data 分支的 series.json，与 /macro 同一份判断。
 // 某一组这次没取到：沿用上次的数据并记在 meta.failures。
-// --skip-if-fresh：备援用；同一交易日已有完整结果时不再调用 Wind。收盘前（15:05）不计算。
+// --skip-if-fresh：备援用；同一交易日已有收盘后的完整结果时不再调用 Wind。盘中也能生成（meta.intraday），收盘后覆盖。
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { callWindTool, windCallStats } from "../../api/_lib/short-emotion/wind-client.js";
@@ -125,11 +125,9 @@ const guard = async (name, fn) => { try { return await fn(); } catch (error) { f
 const idxRows = await snapshot("index_data", "get_index_price_indicators", INDEX_LIST, "最新交易日,中文简称,最新成交价,涨跌幅,成交额,上涨家数,下跌家数");
 const tradeDate = day(idxRows.get("000001.SH")?.["最新交易日"]);
 if (!tradeDate) throw new Error("上证指数快照没有最新交易日");
-if (tradeDate === now.day && now.minute < 15 * 60 + 5) {
-  console.log(`盘中（北京时间 ${Math.floor(now.minute / 60)}:${String(now.minute % 60).padStart(2, "0")}），收盘后再计算`);
-  process.exit(0);
-}
-if (flags.includes("--skip-if-fresh") && previous.tradeDate === tradeDate && !previous.meta?.failures?.length) {
+// 原版随时可刷新；这里盘中也能生成（记为盘中），收盘后的定时任务会用收盘数据覆盖
+const intraday = tradeDate === now.day && now.minute < 15 * 60 + 5;
+if (flags.includes("--skip-if-fresh") && previous.tradeDate === tradeDate && !previous.meta?.intraday && !previous.meta?.failures?.length) {
   console.log(`已有 ${tradeDate} 的完整结果，跳过取数`);
   process.exit(0);
 }
@@ -246,7 +244,7 @@ if (macroSeries) db.macroBoard = buildBoard(macroSeries).decision;
 
 db.tradeDate = tradeDate;
 db.generatedAt = new Date().toISOString();
-db.meta = { failures };
+db.meta = { failures, intraday };
 
 // ── 渲染各页 ──
 const pages = {};
@@ -260,7 +258,7 @@ if (!pages.overview) throw new Error(`总览页渲染失败，未发布\n${failu
 await mkdir(dataDir, { recursive: true });
 await writeFile(barsPath, JSON.stringify(bars));
 await writeFile(dataPath, JSON.stringify(db));
-await writeFile(pagesPath, JSON.stringify({ meta: { generatedAt: db.generatedAt, tradeDate, failures }, summary, pages }));
+await writeFile(pagesPath, JSON.stringify({ meta: { generatedAt: db.generatedAt, tradeDate, intraday, failures }, summary, pages }));
 const stats = windCallStats();
 console.log(`A股决策看板 ${tradeDate}：综合分 ${summary?.score}（${summary?.title}）；Wind 调用 ${stats.total} 次、${Math.round(stats.bytes / 1024)}KB，最大单次 ${Math.round((stats.maxBytes?.bytes || 0) / 1024)}KB；缺 ${failures.length} 项`);
 if (failures.length) console.log(failures.join("\n"));
