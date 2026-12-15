@@ -25,6 +25,17 @@
     fetch('/api/auth?action=usage', { method:'POST', credentials:'same-origin', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:crypto.randomUUID(),feature,action}) }).catch(() => {});
   }
   track('page_view');
+  // 登录页网页端失败（超时 / 断网 / 很慢）：login.js 先存在本机，这里补报；报成功才删，同一条用同一个 id 不会重复计数
+  globalThis.seFlushLoginIssues = () => {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('se_login_issues') || '[]').filter((x) => /^client:(send|verify)_(timeout|network|slow)$/.test(x?.action || '')).slice(-10); localStorage.setItem('se_login_issues', JSON.stringify(list)); } catch {}
+    for (const item of list) {
+      fetch('/api/auth?action=usage', { method:'POST', credentials:'same-origin', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:item.id,feature:'login',action:item.action}) })
+        .then((r) => { if (r.ok) { try { const left = JSON.parse(localStorage.getItem('se_login_issues') || '[]').filter((x) => x.id !== item.id); left.length ? localStorage.setItem('se_login_issues', JSON.stringify(left)) : localStorage.removeItem('se_login_issues'); } catch {} } })
+        .catch(() => {});
+    }
+  };
+  globalThis.seFlushLoginIssues();
   addEventListener('pageshow', e => { if (e.persisted) track('page_view'); });
   document.addEventListener('click', e => {
     const el = e.target.closest?.('a,button');
