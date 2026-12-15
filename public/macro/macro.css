@@ -2,7 +2,7 @@
    好 / 中性 / 差用青、琥珀、红，不用涨跌色，避免与行情涨跌混淆 */
 :root { --mc-ok: var(--chart-4); --mc-warn: var(--warn); --mc-danger: var(--danger); }
 :root[data-theme="dark"] { --mc-ok: #55b3a8; --mc-warn: #e0a63a; --mc-danger: #f0705f; }
-.mc-page { display: grid; gap: 10px; align-content: start; }
+.mc-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
 .mc-modules { display: grid; gap: 10px; }
 .mc-page [hidden] { display: none !important; }
 .mc-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -109,6 +109,12 @@ em[data-tone] { font-style: normal; }
 .mc-export .card-title { margin: 0 0 10px; }
 .mc-export .mc-verdict, .mc-export .mc-cards { margin-top: 0; }
 .mc-export .mc-table { min-width: 0; }
+
+/* 两列小卡片数为奇数时最后一张撑满（周期判断 5 张：康波单独一行，四阶段横排） */
+@media (max-width: 767px) {
+  .mc-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mc-cards > :last-child:nth-child(odd) .mc-stages { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 @media (min-width: 768px) {
   .mc-page { max-width: 960px; margin-inline: auto; width: 100%; }
