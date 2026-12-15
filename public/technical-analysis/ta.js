@@ -1,3 +1,4 @@
+import { requestJSON } from "/shared/request.js?v=1";
 import {loadImageExporter} from '/shared/export-loader.js?v=2';
 import { updateNavPoints } from "/shared/nav-points.js?v=2";
 // 个股技术分析 /technicalanalysis
@@ -30,7 +31,7 @@ const signClass = (value) => (Number(value) > 0 ? "up-text" : Number(value) < 0 
 const setText = (selector, value) => { const element = $(selector); if (element) element.textContent = value ?? "—"; };
 
 // ── 积分与按钮（2026-11-19 起个股分析免费，每天限次：config.free / dailyLimit / used）──
-const quotaText = (c) => `*免费分析，每天 ${c.dailyLimit} 次${Number.isFinite(Number(c.used)) ? `，今日剩余 ${Math.max(0, c.dailyLimit - Number(c.used))} 次` : ""}`;
+const quotaText = (c) => `*免费分析，每天 ${c.dailyLimit} 次${c.used != null && Number.isFinite(Number(c.used)) ? `，今日剩余 ${Math.max(0, c.dailyLimit - Number(c.used))} 次` : ""}`;
 function renderButton() {
   viewDrawer.setBusy(busy);
   runButton.textContent = busy ? "分析中…" : "开始分析";
@@ -104,16 +105,21 @@ async function analyze(query, refresh = false) {
   renderButton();
   $("#ta-loading").hidden = false;
   try {
-    const response = await fetch("/api/technical-analysis", {
+    const { response, payload } = await requestJSON("/api/technical-analysis", {
       method: "POST",
       credentials: "same-origin",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
+      timeout: 65_000,
       body: JSON.stringify({ q, refresh })
+    }).catch(() => {
+      throw new Error("暂未确认分析结果，请先查看最近分析，避免重复更新。");
     });
-    const payload = await response.json().catch(() => ({}));
+    if (Number.isInteger(payload.used) && Number.isInteger(payload.dailyLimit)) {
+      Object.assign(config, { free: true, used: payload.used, dailyLimit: payload.dailyLimit });
+    }
     updateNavPoints(payload);
     if (payload.code === "login_required") return goLogin();
-    if (Number.isFinite(Number(payload.balance))) config.balance = payload.balance;
+    if (payload.balance != null && Number.isFinite(Number(payload.balance))) config.balance = payload.balance;
     if (payload.code === "not_configured") config.configured = false;
     if (!response.ok) {
       if (payload.fallback?.data) {
@@ -133,7 +139,6 @@ async function analyze(query, refresh = false) {
     render();
     setUrl({ q: current.code || q });
     if (payload.recent) renderRecent($("#ta-recent"), payload.recent, (row) => openHistory(row.code, true));
-    if (config.free && !payload.viewed && Number.isFinite(Number(config.used))) { config.used = Number(config.used) + 1; renderHint(); }
     toast(payload.charged > 0 && Number.isFinite(Number(payload.balance)) ? `已完成分析，剩余 ${payload.balance} 积分` : payload.offHours ? "非交易时段，已显示最近收盘的分析" : payload.viewed ? "已显示最新结果" : "分析完成");
   } catch (error) {
     toast(error.message, true);

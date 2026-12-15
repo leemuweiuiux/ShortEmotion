@@ -35,6 +35,15 @@ export function operationEvent(api, req, status, data = {}) {
   }
   if (!action) return null; // 排除 config、余额读取、列表及自动轮询。
   let outcome = data.reason === 'already' && status < 400 ? 'skipped' : status >= 400 || data.error || data.ok === false ? 'failure' : data.partial ? 'partial' : data.dispatched === false || data.already === true || (action === 'unlock' && data.charged === false) ? 'skipped' : status === 202 ? 'accepted' : 'success';
+  // 只保存固定分类，不把上游响应、查询内容或账号信息写入统计。
+  if (api === 'technicalanalysis' && status >= 400) {
+    if (status === 429 && data.code === 'analysis_quota') {
+      action += ':analysis_quota';
+      outcome = 'skipped';
+    } else if (['timeout', 'rate_limit', 'quota_exhausted', 'upstream_auth', 'data_error', 'data_unavailable', 'points_unavailable', 'history_unavailable'].includes(data.code)) {
+      action += ':' + data.code;
+    }
+  }
   return { id: randomUUID(), feature, action, outcome, source: 'api' };
 }
 export async function recordUsage(req, event) {

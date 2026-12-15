@@ -40,6 +40,9 @@ for (const market of markets) {
   if (!historyOnly) {
     const result = await runScheduledRefresh({ force, market });
     console.log(JSON.stringify(result, null, 2));
+    if (result.windCalls?.failed || result.errors?.length) {
+      console.log(`::warning::${market} 本轮 Wind 请求失败 ${result.windCalls?.failed || 0}/${result.windCalls?.total || 0}，任务错误 ${result.errors?.length || 0} 条，请核对快照与重试结果`);
+    }
     if (result.status === "error") failures.push(`${market}: ${result.errors.join(" | ")}`);
   }
   // 独立于情绪/收盘快照的调度，idle、收盘已完成时仍检查历史缺口。

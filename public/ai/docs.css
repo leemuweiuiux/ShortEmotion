@@ -1,8 +1,17 @@
 /* /ai/docs：MCP 服务文档（由 scripts/build-mcp-docs.mjs 生成，沿用 /about 版型） */
-.doc-section { margin-top: 28px; }
+/* 长字段和代码示例不能撑宽父网格。 */
+.nav, nav.global-header.nav, .page { max-width: 984px; }
+.page, .data-source { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.page > *, .source-list li, .doc-tool { min-width: 0; }
+.hero-lead { max-width: none; }
+.board-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.source-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.source-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.doc-section, .doc-tool { scroll-margin-top: calc(var(--nav-height) + 12px + env(safe-area-inset-top, 0px)); }
 .doc-section > h2 { margin: 0 0 12px; font-size: var(--fs-6); }
+.data-source > h2 { margin-bottom: 0; }
 .doc-muted { color: var(--muted, var(--subtle)); font-size: var(--fs-3); }
-.doc-toc { display: grid; gap: 10px; margin-top: 24px; padding: 16px; border: 1px solid var(--border, #e5e5e5); }
+.doc-toc { display: grid; gap: 10px; background: var(--surface); padding: 16px; border: 1px solid var(--border, #e5e5e5); }
 .doc-toc div { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: var(--fs-3); }
 .doc-toc b { min-width: 3em; }
 .doc-toc a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -17,11 +26,29 @@
 .doc-badge.paid { border-color: var(--heat, var(--price-up)); color: var(--heat, var(--price-up)); }
 .doc-badge.write { border-style: dashed; }
 .doc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
-.doc-table th, .doc-table td { padding: 6px 8px; border-bottom: 1px solid var(--border, #e5e5e5); text-align: left; vertical-align: top; }
+.doc-table th, .doc-table td { padding: 9px 8px; line-height: 1.6; border-bottom: 1px solid var(--border, #e5e5e5); text-align: left; vertical-align: top; }
 .doc-table th { color: var(--muted, var(--subtle)); font-weight: 500; white-space: nowrap; }
-.doc-table code, .doc-tool code, .doc-section code { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-2); word-break: break-all; }
+.doc-section code { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-2); overflow-wrap: anywhere; }
 .doc-example summary { cursor: pointer; font-size: var(--fs-3); color: var(--muted, var(--subtle)); margin-top: 10px; }
-.doc-example pre { margin: 8px 0 0; padding: 10px; overflow-x: auto; border: 1px solid var(--border, #e5e5e5); font-size: var(--fs-1); white-space: pre-wrap; word-break: break-all; }
-@media (max-width: 640px) { .doc-table { display: block; overflow-x: auto; } }
-.doc-table td:nth-child(2) { white-space: nowrap; }
-.doc-table td:first-child code { word-break: normal; white-space: nowrap; }
+.doc-example pre { margin: 8px 0 0; padding: 10px; overflow-x: auto; border: 1px solid var(--border, #e5e5e5); font-size: var(--fs-1); white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc-tool h3 code { font-size: var(--fs-4); }
+@media (min-width: 641px) {
+  .doc-table td:first-child { width: 24%; }
+  .doc-tool .doc-table td:nth-child(2) { width: 7em; }
+  .doc-table td:nth-child(3):not(:last-child) { width: 4em; }
+}
+@media (max-width: 640px) {
+  .hero, .doc-section { padding: 14px; }
+  .source-list { grid-template-columns: minmax(0, 1fr); }
+  .board-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 手机上每个字段占一组，保留表头供读屏使用。 */
+  .doc-table, .doc-table tbody { display: block; }
+  .doc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .doc-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .doc-table tbody tr td { max-width: 100%; padding: 0; border: 0; }
+  .doc-table td:first-child { font-weight: 600; margin-right: auto; }
+  .doc-table td:last-child, #errors td:nth-child(2) { flex-basis: 100%; }
+  .doc-table td:last-child:empty { display: none; }
+  .doc-table td:not(:first-child) { color: var(--muted); }
+  .doc-table td[data-label]::before { content: attr(data-label) " "; }
+}

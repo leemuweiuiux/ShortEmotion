@@ -97,10 +97,15 @@ const readAnalytics = () => (document.cookie.split(";").map((c) => c.trim()).fin
 function markAnalytics(value) { document.querySelectorAll("[data-analytics]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.analytics === value))); }
 document.querySelectorAll("[data-analytics]").forEach((button) => button.addEventListener("click", () => {
   const allowed = button.dataset.analytics === "all";
-  const secure = location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `se_consent=${allowed ? "all" : "necessary"}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-  if (!allowed) ["se_usage_visit", "se_src"].forEach((name) => { document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`; });
-  document.querySelector(".se-cookie")?.remove();
+  if (window.seSetAnalytics) window.seSetAnalytics(allowed);
+  else {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `se_consent=${allowed ? "all" : "necessary"}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    if (!allowed) {
+      ["se_usage_visit", "se_src"].forEach((name) => { document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`; });
+      try { localStorage.removeItem("se_login_issues"); } catch {}
+    }
+  }
   markAnalytics(allowed ? "all" : "necessary");
   toast(allowed ? "已允许使用统计" : "已改为仅必要 Cookie");
 }));

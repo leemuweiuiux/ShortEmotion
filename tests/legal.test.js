@@ -87,7 +87,7 @@ describe("登录页与个人页面的入口", () => {
 
   it("登录页脚本：未同意先弹出确认，不发验证码；同意后直接发送，登录成功后记录同意（不含产品更新邮件）", () => {
     const js = read("public/login/login.js");
-    expect(js).toMatch(/if \(!agreed\) \{\s*openAgreeSheet\(\);\s*return;/);
+    expect(js).toMatch(/if \(agreedEmail !== email\) \{\s*openAgreeSheet\(\);\s*return;/);
     expect(js).toContain("emailForm.requestSubmit()");
     expect(js).toContain("action=consent");
     expect(js).not.toContain('kind: "marketing"');
