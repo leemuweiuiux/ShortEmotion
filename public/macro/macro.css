@@ -96,7 +96,7 @@ em[data-tone] { font-style: normal; }
 
 /* 情形表 */
 .mc-table-wrap { margin-top: 12px; overflow-x: auto; }
-.mc-table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: var(--fs-2); }
+.mc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
 .mc-table th { padding: 6px 8px 6px 0; color: var(--muted); font-weight: 400; text-align: left; border-bottom: 1px solid var(--border); }
 .mc-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
 .mc-c-beat { color: var(--mc-ok); font-weight: 700; }
