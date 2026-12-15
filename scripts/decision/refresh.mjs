@@ -1,8 +1,9 @@
 // A股投资决策看板（2026-12-15 先上 Exp）：取数 → 用移植的页面脚本渲染成 HTML。
 // 用法：node scripts/decision/refresh.mjs <数据目录> [--skip-if-fresh]
 //   数据目录（decision-data 分支）：bars.json 指数与行业日线缓存；data.json 看板原始数据；pages.json 渲染好的页面。
-// 清单照 lfjDashboard「A股投资决策看板_20261215/refresh.mjs」固定不变；取数改为多代码合并调用：
-//   截面 5 次（指数 9、行业 20、ETF 16、个股 20（含主力资金）、期权 6），每次远低于 100KB；
+// 清单照 lfjDashboard「A股投资决策看板_20261215/refresh.mjs」固定不变：
+//   指数 9、行业 20 各合并为 1 次；ETF 16、个股 20（截面与主力资金一次取）、期权 6 的接口只收单个代码，共 42 次，每次都很小；
+//   行业代码 886001–886020 实为万得行业指数（能源设备、石油天然气…），与原版标注的名称不符，页面以 Wind 返回的名称为准。
 //   日线：指数与行业各自缓存，每天用截面补当天一根，只在缓存缺日或新代码时用 get_index_kline 回填（首次约 29 次）。
 //   宏观不重复取：读 macro-data 分支的 series.json，与 /macro 同一份判断。
 // 某一组这次没取到：沿用上次的数据并记在 meta.failures。
@@ -93,12 +94,25 @@ const pk = (o, ...ks) => { for (const k of ks) if (o && o[k] !== undefined && o[
 async function wind(server, tool, params) {
   return payloadOf(await callWindTool(server, tool, params, { timeoutMs: 60_000, fresh: true }));
 }
-/** 多代码一次取截面，按 Wind代码 对回清单；单代码时回包可能不带代码列。 */
+// 指数接口可多代码合并；基金、个股（含期权）接口只收单个代码（2026-12-15 实测 PARAM_VALIDATION_ERROR），逐个取、4 个并发。
+const SINGLE_CODE = new Set(["fund_data", "stock_data"]);
+/** 取截面，按 Wind代码 对回清单；单代码时回包可能不带代码列。 */
 async function snapshot(server, tool, list, fields) {
   const codes = list.map(([code]) => code);
-  const payload = await wind(server, tool, { windcode: codes.join(","), indexes: fields });
   const rows = new Map();
-  for (const row of tables(payload).flatMap(objects)) rows.set(String(row["Wind代码"] || (codes.length === 1 ? codes[0] : "")).toUpperCase(), row);
+  const put = (payload, batch) => { for (const row of tables(payload).flatMap(objects)) rows.set(String(row["Wind代码"] || (batch.length === 1 ? batch[0] : "")).toUpperCase(), row); };
+  if (!SINGLE_CODE.has(server)) put(await wind(server, tool, { windcode: codes.join(","), indexes: fields }), codes);
+  else {
+    let next = 0;
+    const errors = [];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (next < codes.length) {
+        const code = codes[next++];
+        try { put(await wind(server, tool, { windcode: code, indexes: fields }), [code]); } catch (error) { errors.push(`${code} ${String(error?.message || error).slice(0, 60)}`); }
+      }
+    }));
+    if (errors.length) console.log(`${tool} 部分代码没取到：${errors.join("；")}`);
+  }
   if (!rows.size) throw new Error("没有返回数据");
   return rows;
 }

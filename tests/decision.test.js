@@ -50,9 +50,10 @@ describe("A股投资决策：接线", () => {
     expect(js.indexOf("<b>导出长图</b>")).toBeLessThan(js.indexOf("<b>导出小卡</b>"));
     expect(read("public/decision/index.html")).toContain("不构成投资建议");
   });
-  it("取数用固定清单、多代码合并调用", () => {
+  it("取数用固定清单：指数多代码合并，基金个股逐个取", () => {
     const script = read("scripts/decision/refresh.mjs");
     expect(script).toContain('windcode: codes.join(",")');
+    expect(script).toContain('SINGLE_CODE = new Set(["fund_data", "stock_data"])');
     expect(script).not.toContain("question");
   });
 });
