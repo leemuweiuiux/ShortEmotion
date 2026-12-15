@@ -1,29 +1,39 @@
-// /api/macro：宏观流动性看板（2026-12-10 先上 Exp）。只读 macro-data 分支的 snapshot.json，不调用 Wind。
-//   ?resource=summary 「市场」页卡片：三块与整体状态；默认返回完整快照。
+// /api/macro：宏观流动性看板。只读 macro-data 分支，不调用 Wind。
+//   2026-12-15 改版：照 lfjDashboard 1215 版面，由 series.json 在服务端算出各模块结论（board.js），snapshot.json 只取更新时间。
+//   ?resource=summary 「市场」页卡片；默认返回完整看板。
 // 看资料类内容全部免费（2026-11-19），只需登录。
 import { DATA_RAW_BASE, githubToken } from "../short-emotion/github.js";
 import { requireSession } from "../session.js";
-import { summarizeMacro } from "./compute.js";
+import { buildBoard, summarizeBoard } from "./board.js";
+import { PPI_SEED } from "./ppi-seed.js";
 
 const dataBranch = "macro-data";
-const snapshotUrl = `${DATA_RAW_BASE}/${dataBranch}/snapshot.json`;
-const apiUrl = `https://api.github.com/repos${new URL(DATA_RAW_BASE).pathname}/contents/snapshot.json?ref=${dataBranch}`;
+const rawUrl = (file) => `${DATA_RAW_BASE}/${dataBranch}/${file}`;
+const apiUrl = (file) => `https://api.github.com/repos${new URL(DATA_RAW_BASE).pathname}/contents/${file}?ref=${dataBranch}`;
 let cached;
 let cachedUntil = 0;
 
-export async function readMacro({ fetchImpl = fetch } = {}) {
-  if (Date.now() < cachedUntil) return cached;
-  let response = await fetchImpl(snapshotUrl, { signal: AbortSignal.timeout(2500) }).catch(() => null);
+async function readFile(file, fetchImpl) {
+  let response = await fetchImpl(rawUrl(file), { signal: AbortSignal.timeout(2500) }).catch(() => null);
   if (!response?.ok) {
     const token = githubToken();
-    response = await fetchImpl(apiUrl, {
+    response = await fetchImpl(apiUrl(file), {
       signal: AbortSignal.timeout(4000),
       headers: { Accept: "application/vnd.github.raw+json", "User-Agent": "shortemotion", ...(token ? { Authorization: `Bearer ${token}` } : {}) }
     });
   }
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("宏观数据暂时不可用");
-  cached = await response.json();
+  return response.json();
+}
+
+export async function readMacro({ fetchImpl = fetch } = {}) {
+  if (Date.now() < cachedUntil) return cached;
+  const [series, snapshot] = await Promise.all([readFile("series.json", fetchImpl), readFile("snapshot.json", fetchImpl).catch(() => null)]);
+  if (!series) return null;
+  // 定时任务还没取到 PPI 时，用随代码发布的历史序列补上（取到后即以 series.json 为准）
+  if (!series.ppi) series.ppi = PPI_SEED;
+  cached = buildBoard(series, { generatedAt: snapshot?.meta?.generatedAt || null });
   cachedUntil = Date.now() + 120_000;
   return cached;
 }
@@ -41,7 +51,7 @@ export default async function macro(req, res) {
     await requireSession(req, res);
     const data = await readMacro();
     if (!data) return res.status(404).json({ error: "数据还没准备好，请稍后再来", code: "not_ready" });
-    return res.status(200).json(req.query?.resource === "summary" ? summarizeMacro(data) : data);
+    return res.status(200).json(req.query?.resource === "summary" ? summarizeBoard(data) : data);
   } catch (error) {
     return res.status(error.statusCode || 503).json({ error: error.statusCode ? error.message : "宏观数据暂时不可用" });
   }
