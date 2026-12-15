@@ -483,6 +483,26 @@ async function loadGold() {
   }
 }
 
+// ── A股投资决策（市场页，2026-12-15 先上 Exp）：综合分、今日判断、四层状态 ──
+async function loadDecision() {
+  try {
+    const { response, payload } = await request("/api/decision?resource=summary");
+    if (!response.ok) throw new Error(payload.error || "暂时无法读取决策看板");
+    const s = payload.summary || {};
+    $("#decision-home-score").textContent = Number.isFinite(Number(s.score)) ? `${s.score}` : "—";
+    $("#decision-home-stance").textContent = s.title || "—";
+    const word = { ok: "偏暖", warn: "中性", danger: "偏弱" };
+    $("#decision-home-note").textContent = (s.layers || []).map((x) => `${x.name.replace("层", "")}${word[x.level] || "—"}`).join(" · ");
+    const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
+    const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
+    $("#decision-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
+  } catch (error) {
+    $("#decision-home-pill").textContent = "—";
+    for (const id of ["#decision-home-score", "#decision-home-stance"]) $(id).textContent = "—";
+    $("#decision-home-note").textContent = error.message || "暂时无法读取决策看板";
+  }
+}
+
 // ── 宏观流动性（市场页；2026-12-15 改版）：健康分 + 美林时钟、信用周期、美联储，备注为宏观结论 ──
 async function loadMacro() {
   const cells = ["overall", "domestic", "external", "cycle"];
@@ -604,4 +624,5 @@ if ($("#events-card") && ["lfjmwl.com", "www.lfjmwl.com", "stockmarketshortemoti
   whenNearViewport($("#events-card"), loadEvents);
 }
 if ($("#macro-card")) whenNearViewport($("#macro-card"), loadMacro);
+if ($("#decision-card")) whenNearViewport($("#decision-card"), loadDecision);
 if ($("#active-etf-card")) whenNearViewport($("#active-etf-card"), loadActiveEtf);
