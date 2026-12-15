@@ -55,6 +55,20 @@ describe("收盘补抓（mock Wind，内存存储）", () => {
     expect(result.ran).not.toContain("news");
   });
 
+  it("盘中行情回退不覆盖当天快照，也不写入休市锁", async () => {
+    const store = getStore("cn");
+    const previous = { quoteTime: "20261215 10:32:00", score: 60 };
+    await store.kvSet("emotion:latest", previous);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(bj("2026-12-14", "15:00"));
+    const result = await runScheduledRefresh({ now: bj("2026-12-15", "11:02") });
+    expect(result.errors.join()).toContain("行情时间回退");
+    expect((await store.kvGet("emotion:latest")).value).toEqual(previous);
+    expect(await store.kvGet("calendar:20261215")).toBeFalsy();
+    const next = await runAt("2026-12-15", "11:32");
+    expect(next.ran).toContain("emotion");
+  });
+
   it("已判定休市的日子不补抓", async () => {
     const store = getStore("cn");
     await store.kvSet("emotion:latest", { quoteTime: "20261023 15:00:00", score: 70 });

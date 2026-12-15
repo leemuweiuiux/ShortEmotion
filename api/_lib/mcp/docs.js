@@ -70,7 +70,7 @@ function toolSection(tool) {
         <p>${escape(tool.description)}</p>
         <p class="doc-price">${escape(priceText(tool))}</p>
         <h4>参数</h4>
-        ${params.length ? `<table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody>${params.map((p) => `<tr><td><code>${escape(p.name)}</code></td><td>${escape(p.type)}</td><td>${p.required ? "是" : "否"}</td><td>${escape(p.description)}</td></tr>`).join("")}</tbody></table>` : "<p class=\"doc-muted\">无参数</p>"}
+        ${params.length ? `<table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody>${params.map((p) => `<tr><td><code>${escape(p.name)}</code></td><td>${escape(p.type)}</td><td data-label="必填">${p.required ? "是" : "否"}</td><td>${escape(p.description)}</td></tr>`).join("")}</tbody></table>` : "<p class=\"doc-muted\">无参数</p>"}
         <h4>回传</h4>
         <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody>${fields.map((f) => `<tr><td><code>${escape(f.name)}</code></td><td>${escape(f.type)}</td><td>${escape(f.description)}</td></tr>`).join("")}</tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>${escape(example)}</pre></details>
@@ -85,12 +85,12 @@ export function docsPage({ head, nav }) {
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>MCP 文档 · Market Emotion</title>
   <meta name="description" content="${desc}">
   <link rel="canonical" href="${SERVER.docs}">
-${head}  <link rel="stylesheet" href="/ai/docs.css?v=1">
+${head}  <link rel="stylesheet" href="/ai/docs.css?v=2">
 </head>
 <body>
 ${nav}  <main class="page">
@@ -131,7 +131,7 @@ ${groups.map((group) => `
     <section class="doc-section" id="errors">
       <h2>错误码</h2>
       <table class="doc-table"><thead><tr><th>代码</th><th>含义</th><th>处理</th></tr></thead><tbody>
-${ERRORS.map((item) => `        <tr><td><code>${escape(item.code)}</code></td><td>${escape(item.meaning)}</td><td>${escape(item.action)}</td></tr>`).join("\n")}
+${ERRORS.map((item) => `        <tr><td><code>${escape(item.code)}</code></td><td>${escape(item.meaning)}</td><td data-label="处理">${escape(item.action)}</td></tr>`).join("\n")}
       </tbody></table>
     </section>
 
@@ -148,7 +148,7 @@ ${CHANGELOG.map((item) => `        <li><b>${escape(item.version)} · ${escape(it
     </footer>
   </main>
 
-  <script type="module" src="/shared/global-header.js?v=7"></script>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
 </body>
 </html>
 `;

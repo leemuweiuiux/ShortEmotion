@@ -1,5 +1,6 @@
 // 个人中心共用：/account（基本信息、积分、我发布的观点）、/account/edit（编辑电话）、/account/points（积分流水）、/account/settings（设置）。
 import { initLanguage, setText } from "/shared/lang.js?v=20";
+import { requestJSON } from "/shared/request.js?v=1";
 
 export { setText };
 export const $ = (selector) => document.querySelector(selector);
@@ -8,7 +9,7 @@ export const TIMEZONE = (() => { try { return Intl.DateTimeFormat().resolvedOpti
 initLanguage();
 
 export function goLogin() {
-  location.replace(`/login?next=${encodeURIComponent(location.pathname)}`);
+  location.replace(`/login?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`);
 }
 
 // 结果用页面底部的轻提示（几秒后自动消失），不占版面。
@@ -23,13 +24,17 @@ export function toast(message, error = false) {
 
 /** 调用 /api/auth；未登录时回到登录页。 */
 export async function authRequest(query, { method = "GET", body } = {}) {
-  const response = await fetch(`/api/auth?${query}`, {
-    method,
-    credentials: "same-origin",
-    headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const payload = await response.json().catch(() => ({}));
+  let response, payload;
+  try {
+    ({ response, payload } = await requestJSON(`/api/auth?${query}`, {
+      method, timeout: 18000,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    }));
+    if (!payload || typeof payload !== "object") throw new Error();
+  } catch {
+    throw new Error(method === "GET" ? "暂时无法读取，请检查网络后重试。" : "操作结果未确认，请刷新核对后再试。");
+  }
   if (payload.code === "login_required") goLogin();
   if (!response.ok) throw new Error(payload.error || "暂时无法读取，请稍后再试。");
   return payload;
