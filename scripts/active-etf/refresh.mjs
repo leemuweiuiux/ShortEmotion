@@ -3,7 +3,7 @@
 //   数据目录（active-etf-data 分支）：history.json 每日清单（首日 + 近 60 个交易日）；prices.json 候选股与中证800收盘价；
 //   industries.json 申万一级行业（每只只查一次）；tracking.json 信号记录；snapshot.json 看板数据。
 // 清单来自深交所文件（按「代码 + 日期」下载，周末、节假日 404 跳过）。
-// Wind 用量有上限（每次 ≤20 次）：只取多只基金在买卖 / 疑似建仓的股票与待结算信号的日 K 线、中证800（都只补缺的日子），行业每次最多补 6 只。
+// Wind 用量有上限（每次 ≤30 次）：只取多只基金在买卖 / 疑似建仓的股票与待结算信号的日 K 线、中证800（都只补缺的日子），行业每次最多补 6 只。
 // Wind 失败（限流、额度）时立即停止调用，沿用已有价格与行业照常发布，页面相应项显示「待更新」。
 // 每次先在 158900–158930 里找出全部深市主动 ETF（名称含「主动」），以后新上市的会自动纳入。
 // 某只某天的清单只数对不上：不存，记在 meta.failures，下次再补。
@@ -131,6 +131,8 @@ if (kept.length > 1 && dates.length > kept.length) history.floor = kept[1];
 const prices = (await readJson(pricesPath)) || {};
 const industries = (await readJson(industriesPath)) || {};
 const tracking = (await readJson(trackingPath)) || [];
+// 清掉今天及以后的价格（曾误存过盘中价）
+for (const series of Object.values(prices)) for (const d of Object.keys(series)) if (d >= today) delete series[d];
 const iso = (d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
 const shiftIso = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 const windFailures = [];
@@ -145,10 +147,10 @@ async function wind(server, tool, params) {
     return null;
   }
 }
-// Wind 用量控制（2026-12-15）：每次最多 WIND_BUDGET 次调用；股价只取「多只基金在买卖 / 疑似建仓」的股票（最多 12 只）
-// 与待结算信号（最多 4 只）；已缓存到最近交易日的不再取；只补缺的那几天（不复权，区间短，除权影响可忽略）；
-// 行业只补页面清单里的股票，每次最多 6 只。一次运行合计约 20 次以内，几 KB 到几十 KB。
-const WIND_BUDGET = 20;
+// Wind 用量控制（2026-12-15）：每次最多 WIND_BUDGET 次调用；股价只取各区间清单前 8 行里「多只主观基金在买卖 / 疑似建仓」的股票
+// （最多 20 只）与待结算信号（最多 4 只）；已缓存到最近交易日的不再取；只补缺的那几天（不复权，区间短，除权影响可忽略）；
+// 只存今天以前的收盘价；行业只补页面清单里的股票，每次最多 6 只。一次运行合计约 30 次以内，几十 KB。
+const WIND_BUDGET = 30;
 let windUsed = 0;
 async function budgeted(server, tool, params) {
   if (windUsed >= WIND_BUDGET) { windStopped = true; return null; }
@@ -164,7 +166,8 @@ async function bars(code, begin, end) {
   const rows = dailyBars(data);
   if (!rows.length) return false;
   prices[code] ||= {};
-  for (const row of rows) prices[code][row.day.replaceAll("-", "")] = Number(row.close.toFixed(4));
+  // 只存今天以前的收盘价：今天盘中的 K 线还没收盘，存下来会被当成收盘价
+  for (const row of rows) { const d = row.day.replaceAll("-", ""); if (d < today) prices[code][d] = Number(row.close.toFixed(4)); }
   return true;
 }
 const todayIso = iso(today);
@@ -177,11 +180,12 @@ const tradingDays = Object.keys(prices[BENCH] || {}).sort();
 const latestTrading = tradingDays.filter((d) => d < today).at(-1) || null;
 const funds = fundList(history);
 const { periods: shareOnly } = breadth({ history, funds, prices: {}, names: {}, latest: Object.keys(history.days).sort().at(-1) });
+// 每个区间（今日 / 近5日 / 近20日）买入、卖出清单前 8 行里，多只主观基金参与或疑似建仓的股票，合计最多 20 只
 const important = new Map();
-for (const key of ["d5", "d20", "d1"]) for (const r of [...shareOnly[key].up, ...shareOnly[key].down]) {
+for (const key of ["d1", "d5", "d20"]) for (const r of [...shareOnly[key].up.slice(0, 8), ...shareOnly[key].down.slice(0, 8)]) {
   if (r.subjective >= 2 || r.building) important.set(r.code, Math.max(important.get(r.code) || 0, r.subjective * 10 + r.days));
 }
-const priceTargets = [...important].sort((x, y) => y[1] - x[1]).map(([code]) => code).slice(0, 12);
+const priceTargets = [...important].sort((x, y) => y[1] - x[1]).map(([code]) => code).slice(0, 20);
 const want = [...new Set([...priceTargets, ...pendingTrackingCodes(tracking, prices).slice(0, 4)])];
 for (const code of want) {
   if (latestTrading && lastCached(code) >= latestTrading) continue;
