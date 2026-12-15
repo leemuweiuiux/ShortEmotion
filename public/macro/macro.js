@@ -1,6 +1,6 @@
-// 宏观流动性看板 /macro（2026-12-10 先上 Exp）：读 /api/macro（已算好的快照，不调用 Wind）。
-// 概览（整体 + 国内、外部、经济三块）、近两年变化、三块的指标与走势、中美对比；导出长图 / 小卡。
-// 页面不展示判断门槛与算法，也不给仓位、胜率。
+// 宏观流动性看板 /macro（2026-12-15 改版）：版面照 lfjDashboard「宏观流动性看板-20261215」，视觉用 Market Emotion 设计系统。
+// 读 /api/macro（服务端已算好各模块结论，页面不取数）；判断门槛与算法不在页面里。
+// 顺序：结论（健康分 + 仓位天花板）→ 周期判断 → 经济指标 → 跨看板提示 → 七个模块（库存、信用、美林、美联储、康波、国内流动性、中美联动）。
 import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { failed } from "/shared/skeleton.js";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
@@ -10,12 +10,11 @@ const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const ok = (value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
 const fmt = (value, digits = 1) => (ok(value) ? Number(value).toFixed(digits).replace("-", "−") : "—");
-const toneOf = (state) => (state === 1 ? "mc-good" : state === -1 ? "mc-bad" : "");
-const monthName = (m) => (m ? `${Number(String(m).slice(4))} 月` : "");
 const monthLabel = (m) => (m ? `${String(m).slice(2, 4)}/${String(m).slice(4)}` : "");
-const UNIT = { pp: "个百分点", "%": "%" };
+// 服务端文案只含 <b>/<em> 标记，其余一律转义
+const rich = (text) => esc(text).replace(/&lt;(\/?)b&gt;/g, "<$1b>").replace(/&lt;b data-tone=&quot;([a-z]+)&quot;&gt;/g, '<b data-tone="$1">').replace(/&lt;em data-tone=&quot;([a-z]+)&quot;&gt;/g, '<em data-tone="$1">').replace(/&lt;\/em&gt;/g, "</em>");
+const tone = (t) => (t ? ` data-tone="${esc(t)}"` : "");
 const EXPORT_WIDTH = 552;
-const BLOCK_KEYS = ["domestic", "external", "cycle"];
 
 let data = null;
 
@@ -27,8 +26,6 @@ function timeLabel(value) {
   return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 const updatedLabel = () => (timeLabel(data?.meta?.generatedAt) ? `更新 ${timeLabel(data.meta.generatedAt)}` : "—");
-const monthsBetween = (a, b) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(4)) - Number(a.slice(4));
-const sinceLabel = (since) => (since && data.meta?.month ? `持续 ${monthsBetween(since, data.meta.month) + 1} 个月` : "");
 
 // ── 折线图：按容器实际宽度绘制，坐标文字 11px；null 的月份跳过并连线（1 月不单独发布的数据） ──
 function lineChart({ width, height = 150, months, lines, mark = null }) {
@@ -74,86 +71,79 @@ function lineChart({ width, height = 150, months, lines, mark = null }) {
   return `${svg}</svg>`;
 }
 
-// ── 概览 ──
-function overviewMarkup() {
-  const { overall, blocks } = data;
-  const value = (item) => `<b class="${item.state === null ? "mc-wait" : toneOf(item.state)}">${esc(item.label)}</b>`;
-  const tile = (name, item) => `<div><span>${esc(name)}</span>${value(item)}<small>${esc(item.hint || sinceLabel(item.since))}</small></div>`;
-  const reason = [["支撑", overall.support], ["压力", overall.pressure]].filter(([, list]) => list?.length)
-    .map(([name, list]) => `<div><dt>${name}</dt><dd>${esc(list.join("、"))}</dd></div>`).join("");
-  return `<div class="mc-tiles">${tile("整体环境", overall)}${blocks.map((item) => tile(item.name, item)).join("")}</div>${reason ? `<dl class="mc-reason">${reason}</dl>` : ""}`;
+// 迷你走势线
+function spark(points, color = "--ink") {
+  const v = (points || []).map((p) => p.v).filter(ok);
+  if (v.length < 2) return "";
+  const W = 120, H = 30;
+  let min = Math.min(...v), max = Math.max(...v);
+  if (min === max) { min -= 1; max += 1; }
+  const d = v.map((x, i) => `${i ? "L" : "M"}${(i / (v.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 3 - (x - min) / (max - min) * (H - 6)).toFixed(1)}`).join("");
+  return `<svg class="mc-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(${color})" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
+const stageBar = (stages, cls = "") => `<div class="mc-stages ${cls}">${stages.map((s) => `<span${s.on ? ' class="on"' : ""}>${esc(s.t)}</span>`).join("")}</div>`;
 
-// ── 近两年变化 ──
-function historyMarkup() {
-  const rows = data.history || [];
-  const name = { 1: "向好", 0: "中性", "-1": "向差" };
-  const strip = (label, key) => `<div><span>${esc(label)}</span><div class="mc-cells" role="img" aria-label="${esc(`${label}：${rows.map((row) => `${monthLabel(row.m)} ${row[key] === null ? "待更新" : name[row[key]]}`).join("，")}`)}">${rows.map((row) => `<i data-s="${row[key] ?? ""}" title="${monthLabel(row.m)}"></i>`).join("")}</div></div>`;
-  return `<div class="mc-strip">${data.blocks.map((item) => strip(item.name, item.key)).join("")}${strip("整体环境", "overall").replace("<div>", '<div class="mc-all">')}
-      <div class="mc-axis"><span></span><p class="mc-months"><span>${monthLabel(rows[0]?.m)}</span><span>${monthLabel(rows[Math.floor(rows.length / 2)]?.m)}</span><span>${monthLabel(rows.at(-1)?.m)}</span></p></div></div>
-    <div class="mc-legend"><span><i style="background:var(--mc-good)"></i>宽松 / 回升</span><span><i></i>中性 / 平稳</span><span><i style="background:var(--mc-bad)"></i>偏紧 / 走弱</span></div>`;
+// ── 结论 ──
+function verdictMarkup() {
+  const v = data.verdict;
+  return `<div class="mc-verdict"${tone(v.level)}><div class="mc-score"><b>${esc(v.score)}</b><small>宏观健康分 / 100</small></div>
+    <div class="mc-verdict-text"><h2>${rich(v.title)}</h2><p>${rich(v.action)}</p></div></div>`;
 }
-
-// ── 三块：指标 + 走势 ──
-const CHARTS = {
-  domestic: [
-    { title: "M1−M2 剪刀差", lines: [["scissor", "--ink", "剪刀差"]], mark: 0 },
-    { title: "社融增速（%）", lines: [["sf", "--ink", "社融增速"]] }
-  ],
-  external: [
-    { title: "中美利差（10 年）", lines: [["spread", "--ink", "中美利差"]] },
-    { title: "美元兑人民币", lines: [["cny", "--ink", "美元兑人民币"]] }
-  ],
-  cycle: [
-    { title: "制造业 PMI", lines: [["pmi", "--ink", "制造业 PMI"]], mark: 50 },
-    { title: "营收与库存增速（%）", lines: [["rev", "--chart-2", "营收"], ["inv", "--chart-3", "库存"]] }
-  ]
-};
-function itemWhen(item) {
-  if (!item.m) return "";
-  if (item.changed) return `${monthName(item.m)}调整`;
-  return `${monthName(item.m)}${item.avg ? "均值" : ""}`;
-}
-function itemsMarkup(block) {
-  return `<ol class="mc-items">${block.items.map((item) => `<li><b>${esc(item.name)}<small>${esc(itemWhen(item))}</small></b><strong>${fmt(item.value, item.digits)}${item.unit && ok(item.value) ? `<small>${esc(UNIT[item.unit] || item.unit)}</small>` : ""}</strong><em class="${item.note ? "" : toneOf(item.dir)}">${esc(item.tag)}</em></li>`).join("")}</ol>`;
-}
-function chartsMarkup(key, width) {
-  return `<div class="mc-charts">${CHARTS[key].map((chart) => {
-    const legend = chart.lines.length > 1 ? `<span class="mc-legend">${chart.lines.map(([, color, name]) => `<span><i class="mc-l-line" style="background:var(${color})"></i>${esc(name)}</span>`).join("")}</span>` : "";
-    return `<div><h3>${esc(chart.title)}${legend}</h3><div class="mc-chart">${lineChart({ width, months: data.charts.months, mark: chart.mark ?? null, lines: chart.lines.map(([k, color, name]) => ({ values: data.charts[k] || [], color, name })) })}</div></div>`;
+// ── 周期判断 ──
+function cyclesMarkup() {
+  return `<div class="mc-cards mc-cards-cycle">${data.cycleCards.map((c) => {
+    const visual = c.stages ? stageBar(c.stages, c.gold ? "gold" : "") : c.quad ? stageBar(c.quad, "quad") : spark(c.spark, "--chart-2");
+    return `<div class="mc-cardlet"><div class="mc-cardlet-head"><span>${esc(c.name)}</span><i>${esc(c.horizon)}</i></div><b${tone(c.tone)}>${esc(c.value)}</b><small>${esc(c.sub)}</small>${visual}</div>`;
   }).join("")}</div>`;
 }
+// ── 经济指标 ──
+function econMarkup() {
+  return `<div class="mc-cards">${data.econCards.map((c) => `<div class="mc-cardlet"><div class="mc-cardlet-head"><span>${esc(c.name)}</span><i>${esc(c.horizon)}</i></div><b${tone(c.tone)}>${esc(c.value)}${c.unit && c.value !== "—" ? `<small>${esc(c.unit)}</small>` : ""}</b><small>${esc(c.sub)}</small>${spark(c.spark)}</div>`).join("")}</div>`;
+}
+const linksMarkup = () => `<dl class="mc-links">${data.links.map((l) => `<div><dt>${esc(l.name)}</dt><dd>${rich(l.text)}</dd></div>`).join("")}</dl>`;
+
+// ── 模块 ──
+const statsMarkup = (stats) => `<div class="mc-stats">${stats.map((s) => `<div><span>${esc(s.label)}</span><b${tone(s.tone)}>${esc(s.value)}</b><small>${esc(s.sub)}</small></div>`).join("")}</div>`;
+function chartsMarkup(charts, width) {
+  return `<div class="mc-charts">${charts.map((c) => `<div><h3>${esc(c.title)}</h3><div class="mc-chart">${lineChart({ width, height: 140, months: c.points.map((p) => p.m), mark: c.mark ?? null, lines: [{ values: c.points.map((p) => p.v), color: "--ink", name: c.title }] })}</div></div>`).join("")}</div>`;
+}
+function quadMarkup(q) {
+  return `<div class="mc-quad" role="img" aria-label="美林时钟四象限，当前${esc(q.zones.find((z) => z.key === q.current)?.nm || "")}">
+    ${q.zones.map((z) => `<div class="${z.key === q.current ? "on" : ""}"><b${tone(z.tone)}>${esc(z.nm)}</b><small>${esc(z.ass)}</small></div>`).join("")}
+    <span class="ax-t">通胀 ↑</span><span class="ax-b">通胀 ↓</span><span class="ax-l">增长 ↓</span><span class="ax-r">增长 ↑</span></div>`;
+}
+const kondMarkup = (k) => `<div class="mc-kond">${k.phases.map((p) => `<div${p.key === k.current ? ' class="on"' : ""}><b>${esc(p.nm)}</b><small>${esc(p.yy)}</small></div>`).join("")}</div>`;
+const cell = (c) => (typeof c === "string" ? `<td>${esc(c)}</td>` : `<td class="mc-c-${esc(c.c)}">${esc(c.v)}</td>`);
+const tableMarkup = (t) => `<div class="mc-table-wrap"><table class="mc-table"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map(cell).join("")}</tr>`).join("")}</tbody></table></div>`;
+function moduleBody(m, width) {
+  let html = "";
+  if (m.quad) html += quadMarkup(m.quad);
+  if (m.kond) html += kondMarkup(m.kond);
+  if (m.groups) html += m.groups.map((g) => `<h3 class="mc-sub">${esc(g.title)}</h3>${statsMarkup(g.stats)}`).join("");
+  if (m.checks) html += `<ul class="mc-checks">${m.checks.map((c) => `<li><span>${esc(c.label)}</span><b>${esc(c.value)}</b><em${tone(c.tone)}>${esc(c.verdict)}</em></li>`).join("")}</ul>`;
+  if (m.charts) html += chartsMarkup(m.charts, width);
+  if (m.stats) html += statsMarkup(m.stats);
+  if (m.facts) html += `<p class="mc-facts">${m.facts.map((x) => `<span>${rich(x)}</span>`).join("")}</p>`;
+  if (m.callout) html += `<div class="mc-callout">${m.callout.title ? `<h3>${rich(m.callout.title)}</h3>` : ""}<p>${rich(m.callout.text)}${m.callout.act ? `<br>操作含义：<b>${esc(m.callout.act)}</b>` : ""}</p></div>`;
+  if (m.table) html += tableMarkup(m.table);
+  if (m.note) html += `<p class="mc-note">${rich(m.note)}</p>`;
+  return html;
+}
+const moduleSection = (m, width) => `<section class="card mc-module" id="mc-${esc(m.key)}" aria-labelledby="mc-${esc(m.key)}-title"><div class="card-head"><h2 id="mc-${esc(m.key)}-title" class="card-title">${esc(m.title)}</h2><span class="pill">${esc(m.horizon)}</span></div>${moduleBody(m, width)}</section>`;
 // 宽屏两张图并排，窄屏一张一行
-const chartWidth = (id) => {
-  const w = $(id)?.clientWidth || 340;
+const chartWidth = () => {
+  const w = $("mc-verdict")?.clientWidth || 340;
   return window.matchMedia("(min-width: 768px)").matches ? (w - 24) / 2 : w;
 };
-function renderBlocks() {
-  for (const key of BLOCK_KEYS) {
-    const block = data.blocks.find((item) => item.key === key);
-    const pill = $(`mc-${key}-pill`);
-    pill.textContent = block.label;
-    pill.classList.remove("mc-good", "mc-bad");
-    if (toneOf(block.state)) pill.classList.add(toneOf(block.state));
-    $(`mc-${key}`).innerHTML = itemsMarkup(block) + chartsMarkup(key, chartWidth(`mc-${key}`));
-  }
-}
-
-// ── 中美对比 ──
-function compareMarkup() {
-  const cell = (p, row) => (p ? `${fmt(p.value, row.digits)}${row.unit}<small>${esc(monthName(p.m))}${row.avg ? "均值" : ""}</small>` : "—");
-  const rows = data.compare.map((row) => `<tr><td>${esc(row.name)}</td><td>${cell(row.cn, row)}</td><td>${cell(row.us, row)}</td></tr>`).join("");
-  const { dxy, term } = data.usd || {};
-  const line = [dxy ? `美元指数<b>${fmt(dxy.value, 1)}</b>` : "", term ? `美债 10 年与 2 年利差<b>${fmt(term.value, 2)}</b>个百分点` : ""].filter(Boolean).join("，");
-  return `<table class="mc-compare"><thead><tr><th></th><th>中国</th><th>美国</th></tr></thead><tbody>${rows}</tbody></table>${line ? `<p class="mc-line">${line}。</p>` : ""}`;
-}
 
 function renderAll() {
   $("mc-date").textContent = updatedLabel();
-  $("mc-overview").innerHTML = overviewMarkup();
-  $("mc-history").innerHTML = historyMarkup();
-  renderBlocks();
-  $("mc-compare").innerHTML = compareMarkup();
+  $("mc-verdict").innerHTML = verdictMarkup();
+  $("mc-cycles").innerHTML = cyclesMarkup();
+  $("mc-econ").innerHTML = econMarkup();
+  $("mc-links").innerHTML = linksMarkup();
+  const width = chartWidth();
+  $("mc-modules").innerHTML = data.modules.map((m) => moduleSection(m, width)).join("");
 }
 
 async function load() {
@@ -164,43 +154,39 @@ async function load() {
     if (!response.ok) throw new Error(payload.error || "没加载出来");
     data = payload;
     renderAll();
-    lastWidth = $("mc-domestic").clientWidth;
+    lastWidth = $("mc-verdict").clientWidth;
     $("mc-export").disabled = false;
   } catch (error) {
     $("mc-date").textContent = "—";
-    $("mc-overview").innerHTML = failed(error.message || "没加载出来");
-    for (const key of BLOCK_KEYS) { $(`mc-${key}`).innerHTML = ""; $(`mc-${key}-pill`).textContent = "—"; }
-    for (const id of ["mc-history", "mc-compare"]) $(id).innerHTML = "";
+    $("mc-verdict").innerHTML = failed(error.message || "没加载出来");
+    for (const id of ["mc-cycles", "mc-econ", "mc-links", "mc-modules"]) $(id).innerHTML = "";
   }
 }
-$("mc-overview").addEventListener("click", (event) => { if (event.target.closest('[data-action="retry"]')) load(); });
+$("mc-verdict").addEventListener("click", (event) => { if (event.target.closest('[data-action="retry"]')) load(); });
 
 let resizeTimer = null;
 let lastWidth = 0;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    const w = $("mc-domestic").clientWidth;
+    const w = $("mc-verdict").clientWidth;
     if (data && Math.abs(w - lastWidth) > 8) { lastWidth = w; renderAll(); }
   }, 200);
 });
 
 // ── 导出（长图直接分享 / 下载，小卡先预览）──
 let exporting = false;
-const footer = () => exportFooter({ title: "Market Emotion · 宏观流动性", line: "看资金松紧和经济冷暖，了解 A 股所处的大环境", note: "仅供研究，不构成投资建议。" });
+const footer = () => exportFooter({ title: "Market Emotion · 宏观流动性", line: "周期阶段、外部流动性与宏观仓位天花板", note: "仅供研究，不构成投资建议。" });
 function exportSection(title, markup) {
   const section = document.createElement("section");
   section.className = "card";
   section.innerHTML = `<h2 class="card-title">${esc(title)}</h2>${markup}`;
   return section;
 }
-const exportOverview = () => exportSection("整体环境", overviewMarkup());
-const exportHistory = () => exportSection("近两年变化", historyMarkup());
-const exportBlock = (key) => {
-  const block = data.blocks.find((item) => item.key === key);
-  return exportSection(`${block.name} · ${block.label}`, itemsMarkup(block) + chartsMarkup(key, EXPORT_WIDTH));
-};
-const exportCompare = () => exportSection("中美对比", compareMarkup());
+const exportVerdict = () => exportSection("宏观结论", verdictMarkup());
+const exportCycles = () => exportSection("周期判断", cyclesMarkup());
+const exportEcon = () => exportSection("经济指标", econMarkup());
+const exportModule = (m) => exportSection(m.title, moduleBody({ ...m, note: null }, EXPORT_WIDTH));
 async function runExport(kind) {
   closeMenu();
   if (exporting || !data) return;
@@ -213,13 +199,11 @@ async function runExport(kind) {
     await loadImageExporter();
     await withTimeout(prepareExportAssets(), 8000).catch(() => {});
     if (kind === "long") {
-      const blob = await renderImage([exportHeader("宏观流动性", updatedLabel()), exportOverview(), exportHistory(), ...BLOCK_KEYS.map(exportBlock), exportCompare(), footer()], { extraClass: "mc-export" });
+      const blob = await renderImage([exportHeader("宏观流动性", updatedLabel()), exportVerdict(), exportCycles(), exportEcon(), ...data.modules.map(exportModule), footer()], { extraClass: "mc-export" });
       await shareOrDownload([{ blob, title: "宏观流动性", name: `宏观流动性-长图-${date}.png` }], "宏观流动性");
       toast("长图已生成");
     } else {
-      const overview = exportOverview();
-      overview.append(...exportHistory().childNodes);
-      const cards = [["整体环境", overview], ...BLOCK_KEYS.map((key) => [data.blocks.find((item) => item.key === key).name, exportBlock(key)])];
+      const cards = [["宏观结论", exportVerdict()], ["周期判断", exportCycles()], ["经济指标", exportEcon()]];
       const files = [];
       for (const [i, [title, section]] of cards.entries()) {
         toast(`正在生成小卡 ${i + 1}/${cards.length}…`);
@@ -247,7 +231,7 @@ $("mc-export").addEventListener("click", (event) => {
   const menu = document.createElement("div");
   menu.className = "export-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>整体环境与三块各一张</small></button>';
+  menu.innerHTML = '<button type="button" role="menuitem" data-kind="long"><b>导出长图</b><small>全部内容合成一张</small></button><button type="button" role="menuitem" data-kind="card"><b>导出小卡</b><small>结论、周期判断、经济指标各一张</small></button>';
   menu.addEventListener("click", (e) => { const item = e.target.closest("[data-kind]"); if (item) void runExport(item.dataset.kind); });
   $("mc-export").parentElement.append(menu);
   $("mc-export").setAttribute("aria-expanded", "true");

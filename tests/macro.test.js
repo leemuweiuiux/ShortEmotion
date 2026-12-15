@@ -103,10 +103,11 @@ describe("宏观流动性：页面与接线", () => {
     expect(read("middleware.js")).toContain('"/macro"');
     expect(read("public/funds/index.html")).toContain('id="macro-card"');
   });
-  it("页面不出现数据来源、仓位与胜率，导出长图在前", () => {
+  it("页面不出现数据来源与判断门槛，导出长图在前", () => {
     const html = read("public/macro/index.html");
     const js = read("public/macro/macro.js");
-    expect(html).not.toMatch(/Wind|万得|仓位|加仓|胜率/);
+    expect(html + js).not.toMatch(/Wind|万得/);
+    expect(js).not.toMatch(/103|2\.2/);
     expect(html).toContain("/shared/usage.js?v=");
     expect(html).toContain("不构成投资建议");
     expect(js.indexOf("<b>导出长图</b>")).toBeLessThan(js.indexOf("<b>导出小卡</b>"));
