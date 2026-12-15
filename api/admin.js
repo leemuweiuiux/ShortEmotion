@@ -102,7 +102,9 @@ export default async function handler(req, res) {
     }
     if (action === "health") {
       if (!(await isAdmin(config, token))) return send(res, 404, NOT_FOUND, session.setCookies);
-      return send(res, 200, await readHealth({ fresh: req.query?.fresh === "1" }), session.setCookies);
+      // 登录漏斗（2026-12-15）：读不到时不影响看板更新
+      const [health, login] = await Promise.all([readHealth({ fresh: req.query?.fresh === "1" }), adminRpc(config, token, "admin_login_funnel").catch(() => null)]);
+      return send(res, 200, { ...health, login }, session.setCookies);
     }
     if (action === "ledger") return send(res, 200, { rows: await adminLedger(config, token, req.query || {}) }, session.setCookies);
     if (action === "lookup") {

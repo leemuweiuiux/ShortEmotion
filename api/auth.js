@@ -313,9 +313,13 @@ async function handler(req, res) {
   if (action === "otp") {
     const email = cleanEmail(readJson(req.body).email);
     if (!email) return send(res, 400, { error: "邮箱格式不正确，请检查后再试", code: "email_address_invalid" });
+    // 记一笔耗时（不记邮箱），排查「发送超时」时看是不是 Supabase 慢（2026-12-15）
+    const started = Date.now();
     try {
       send(res, 200, await sendOtp(config, email));
+      console.log(`short-emotion otp ok ${Date.now() - started}ms`);
     } catch (error) {
+      console.error(`short-emotion otp fail ${error.code || "auth_unavailable"} ${Date.now() - started}ms`);
       send(res, error.statusCode || 503, { error: error.message, code: error.code || "auth_unavailable", ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}) });
     }
     return;

@@ -336,3 +336,4 @@
   body.wide-account.wide-admin > .sub-frame { max-width: 1400px; margin: 0; padding-left: 244px; }
   body.wide-account.wide-admin > nav.subnav { max-width: none; }
 }
+.admin-table td.bad, #login-funnel-alert.bad { color: var(--heat, #ff4015); font-weight: 600; } /* 登录漏斗（2026-12-15） */
