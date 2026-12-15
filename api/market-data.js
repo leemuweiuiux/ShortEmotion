@@ -7,6 +7,7 @@ import gold from "./_lib/gold/handler.js";
 import events from "./_lib/events/handler.js";
 import macro from "./_lib/macro/handler.js";
 import activeEtf from "./_lib/active-etf/handler.js";
+import decision from "./_lib/decision/handler.js";
 
 const handlers = {
   sectorflow,
@@ -17,7 +18,8 @@ const handlers = {
   gold,
   events,
   macro,
-  activeetf: activeEtf
+  activeetf: activeEtf,
+  decision
 };
 
 // vercel.json maps each existing board URL to this function.

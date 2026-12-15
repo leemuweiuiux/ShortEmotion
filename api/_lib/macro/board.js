@@ -300,6 +300,8 @@ export function buildBoard(series, { generatedAt = null } = {}) {
     meta: { generatedAt, month: months.at(-1) || null },
     verdict: { level, score, title: VERDICT.title, action: VERDICT.action, ceiling: VERDICT.ceiling },
     summary: { clock: CLOCK.nm, fed: FED.nm, inventory: INV.nm, credit: CRED.nm, liquidity: liq.nm },
+    // 决策看板总览的「环境层」直接引用这份结果，保证两边一致
+    decision: { score, level, clock: CLOCK.nm, clockAss: CLOCK.ass, fed: FED.nm, cnDirTxt, mismatch, pmi: r(pmi), ppi: r(ppi), bond10: r(bond10, 2) },
     cycleCards, econCards, links, modules
   };
 }
