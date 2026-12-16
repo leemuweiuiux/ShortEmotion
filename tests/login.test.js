@@ -132,7 +132,7 @@ describe("登录页只连本站", () => {
     expect(code).toContain("if (waitLeft(email) > 0) showCodeForm(false)");
   });
 
-  it("首页情绪卡显示行情时间", () => {
-    expect(readFileSync(resolve(import.meta.dirname, "../public/home/index.html"), "utf8")).toContain('id="emotion-time"');
+  it("首页四格含短线情绪，点进看板", () => {
+    expect(readFileSync(resolve(import.meta.dirname, "../public/home/index.html"), "utf8")).toContain('id="mk-emotion" class="card home-mini" href="/shortemotion/cn"');
   });
 });

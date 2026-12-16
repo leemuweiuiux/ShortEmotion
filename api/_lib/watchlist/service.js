@@ -1,5 +1,7 @@
 import { authConfig, requireSession } from "../session.js";
+import { waitUntil } from "@vercel/functions";
 import { InputError, StockNotFoundError, resolveStock as resolveWind } from "../technical-analysis/engine.js";
+import { emptyProfile, fetchProfile, profileStale } from "./profile.js";
 
 /** Resolve a code or full name through Wind; only an exact A-share match is accepted. */
 async function resolveStock(query) {
@@ -65,6 +67,18 @@ async function readUser(read, id) {
   return { stocks, forecasts, outcomes, cached };
 }
 
+/** 缺「关联板块」或超过 30 天的，在响应后补取（每次最多 2 只，失败下次再试）。新加入的股票在加入后的那次读取时补。 */
+function fillProfiles(read, id, stocks = []) {
+  // "profile" 不在行里表示字段还没上线：不取，避免每次打开都调用 Wind
+  const due = stocks.filter((stock) => "profile" in stock && profileStale(stock.profile)).slice(0, 2);
+  if (!due.length) return;
+  const job = Promise.all(due.map(async ({ code }) => {
+    const profile = (await fetchProfile(code).catch(() => null)) || emptyProfile();
+    await read(tables.stocks, { user_id: userFilter(id), code: "eq." + code }, { method: "PATCH", body: { profile } }).catch(() => {});
+  }));
+  try { waitUntil(job); } catch { job.catch(() => {}); }
+}
+
 export function scheduledDashboard({ stocks, forecasts, outcomes, cached = [] }) {
   const latest = forecasts.find((row) => row.picks.daily);
   const market = latest?.picks.daily.marketDays ?? [];
@@ -94,7 +108,8 @@ export function scheduledDashboard({ stocks, forecasts, outcomes, cached = [] })
   }
   const dates = [...new Set([...market, ...signals.keys()])].sort().slice(-FORECAST_DAYS);
   return {
-    stocks: stocks.map(({ code, name }) => ({ ...quotes.get(code), code, name })),
+    stocks: stocks.map(({ code, name, profile }) => ({ ...quotes.get(code), code, name,
+      ...(profile ? { sectors: { industry: profile.industry || null, concepts: profile.concepts || [] } } : {}) })),
     days: dates.map((day) => signals.get(day) ?? { day }),
     tradingDay,
     needsRefresh: stocks.some(({ code }) => !quotes.has(code))
@@ -147,7 +162,9 @@ export async function watchlistHandler(req, res) {
       await updatePool(read, session.user.id, body);
       return res.status(200).json({ ok: true });
     }
-    return res.status(200).json(scheduledDashboard(await readUser(read, session.user.id)));
+    const data = await readUser(read, session.user.id);
+    fillProfiles(read, session.user.id, data.stocks);
+    return res.status(200).json(scheduledDashboard(data));
   } catch (error) {
     const status = error instanceof SyntaxError ? 400 : error.statusCode || 503;
     if (status >= 500) console.error("[watchlist]", error.message);

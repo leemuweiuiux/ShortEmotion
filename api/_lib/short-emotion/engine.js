@@ -1086,7 +1086,7 @@ function predictFullDayAmount(currentAmount, tradeTimeStr) {
 }
 
 const NON_BUSINESS_CONCEPT_PATTERN = /全部A股|全A|基金重仓|陆股通|等权|动量|小市值|小盘股|微盘股|大盘股|私募重仓|融资融券|深股通|沪股通|QFII|综合$|可转债正股|标普道琼斯|MSCI|富时罗素|成交主力|贷款回购|股票回购|保底增持|近期减持|股权激励|员工持股|预增|预减|业绩预|国资$/;
-function conceptNamesFromValue(value) {
+export function conceptNamesFromValue(value) {
   return [...new Set(String(value || "").split(/[;；]/).map(anomalyThemeName)
     .filter((name) => name && !NON_BUSINESS_CONCEPT_PATTERN.test(name) && isEligibleNarrativeTheme(name)))];
 }

@@ -167,6 +167,10 @@ a.home-forecast-row:hover { opacity: .85; }
 .home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: var(--fs-3); font-weight: 600; text-decoration: none; }
 .home-forecast-action:hover { background: var(--panel); }
 @media (min-width: 768px) {
+  /* 2026-12-16：当前市场四格 → 每日预测 → 板块速览（8 张）→ 看点，各占满一行 */
+  .wide-home-grid > #home-market, .wide-home-grid > #home-minis { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wide-home-grid > #home-market { order: 0; }
   .wide-home-grid > #home-forecast { grid-column: 1 / -1; order: 1; }
+  .wide-home-grid > #home-minis { order: 1; }
   .wide-home-grid > .mr-home, .wide-home-grid > .legal { order: 2; }
 }

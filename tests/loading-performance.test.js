@@ -75,10 +75,10 @@ describe('homepage loading',()=>{
     await flush();
     return request.mock.calls.map(c=>c[0]);
   };
-  it('shows market data while the points request is still unresolved',async()=>{
+  it('首页由小卡脚本读取四格，home.js 不再单独请求情绪（2026-12-16）',async()=>{
     const calls=await loadPage('home');
-    expect(calls).toEqual(['/api/short-emotion?market=cn&resource=emotion']);
-    expect(dom.document.querySelector('#emotion-score').textContent).toBe('78');
+    expect(calls).toEqual([]);
+    expect(dom.document.querySelector('#emotion-card')).toBeNull();
   });
   it('首页板块速览小卡：免费数字直接显示，需积分的只显示解锁查看',async()=>{
     dom.document.write(readFileSync('public/home/index.html','utf8'));
@@ -87,7 +87,12 @@ describe('homepage loading',()=>{
       'anomalies':{locked:true,total:4,items:[]},
       'limitup':{metrics:{limitUpCount:28,limitDownCount:83,maxStreak:3,promotionRate:0.12}},
       'sectorflow':{locked:true},
-      'global-linkage':{groups:[{label:'中美联动',themes:[{theme:'AI算力',pairs:[{heat:{rank:1}}]}]}]}
+      'global-linkage':{groups:[{label:'中美联动',themes:[{theme:'AI算力',pairs:[{heat:{rank:1}}]}]}]},
+      'api/macro':{summary:{clock:'复苏',credit:'紧信用',fed:'加息周期'}},
+      'resource=emotion':{score:42.4,regime:{phase:'退潮'}},
+      'api/decision':{summary:{temperature:{level:'warn',score:47},risk:{level:'ok',score:32}}},
+      'activeetf':{buying:[{name:'中际旭创',funds:2}]},
+      'api/gold':{price:{gold:{price:3703.1,chg:1.07}},month:{status:'inside'}}
     };
     const requestJSON=vi.fn(async url=>({response:{ok:true,status:200},payload:payloads[Object.keys(payloads).find(k=>url.includes(k))]}));
     const deps={document:dom.document,location:{hostname:'example.com'},requestJSON,etfflowRequest:async()=>({ready:true,locked:true}),
@@ -100,6 +105,14 @@ describe('homepage loading',()=>{
     expect(text('mini-sectorflow')).toBe('解锁查看');
     expect(text('mini-etf')).toBe('解锁查看');
     expect(text('mini-linkage')).toBe('AI算力');
+    expect(text('mk-macro')).toBe('复苏期');
+    expect(text('mk-temp')).toBe('47/100');
+    expect(text('mk-emotion')).toBe('42/100');
+    expect(text('mk-risk')).toBe('32/100');
+    expect(dom.document.querySelector('#mk-temp .home-mini-sub').textContent).toBe('偏冷');
+    expect(text('mini-activeetf')).toBe('中际旭创');
+    expect(text('mini-gold')).toBe('3703.1');
+    expect([...dom.document.querySelectorAll('#home-minis > a')].map(a=>a.id)).toEqual(['mini-anomaly','mini-secondwave','mini-sectorflow','mini-activeetf','mini-gold','mini-qdii','mini-etf','mini-linkage']);
     expect(dom.document.querySelector('#mini-qdii').hidden).toBe(true);
     expect(dom.document.querySelector('#mini-secondwave').hidden).toBe(true);
     expect(dom.document.querySelectorAll('#home-minis button').length).toBe(0);
