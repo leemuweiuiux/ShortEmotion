@@ -105,26 +105,38 @@ async function loadQdii() {
   } catch { fail("mini-qdii"); }
 }
 
-// ── 首页「当前市场」四格（2026-12-16）：宏观、温度、短线情绪、风险度，各点进对应看板 ──
-const TEMP_BANDS = [[78, "过热"], [62, "偏热"], [48, "中性"], [34, "偏冷"], [-Infinity, "冰点"]];
-const RISK_WORD = { ok: "低风险", warn: "中等风险", danger: "高风险" };
+// ── 首页「市场刻度」（2026-12-16）：宏观阶段条、温度与风险度进度条，各点进对应看板 ──
+const TEMP_BANDS = [[78, "过热", "var(--price-up)"], [62, "偏热", "var(--price-up)"], [48, "中性", "var(--gold)"], [34, "偏冷", "var(--price-down)"], [-Infinity, "冰点", "var(--price-down)"]];
+const RISK = { ok: ["低风险", "var(--price-down)"], warn: ["中等风险", "var(--gold)"], danger: ["高风险", "var(--price-up)"] };
 
-async function loadMarketGrid() {
+function scale(id, { score, color, note }) {
+  const row = $(id);
+  if (!row) return;
+  const bar = row.querySelector(".scale-bar b");
+  if (bar && Number.isFinite(score)) { bar.style.setProperty("--v", `${Math.max(0, Math.min(100, score))}%`); bar.style.setProperty("--c", color); }
+  const value = row.querySelector(".scale-val");
+  value.classList.remove("ds-await");
+  value.textContent = Number.isFinite(score) ? String(Math.round(score)) : "—";
+  const line = row.querySelector(".scale-note");
+  line.classList.remove("ds-await");
+  line.textContent = note;
+}
+
+function loadScale() {
   read("/api/macro?resource=summary").then((data) => {
     const s = data.summary || {};
-    fill("mk-macro", { value: esc(s.clock ? `${s.clock}期` : "—"), text: true, sub: [s.credit, s.fed].filter(Boolean).join(" · ") });
-  }).catch(() => fail("mk-macro"));
-  read("/api/short-emotion?market=cn&resource=emotion").then((data) => {
-    const score = Number(data.score);
-    fill("mk-emotion", { value: Number.isFinite(score) ? `${Math.round(score)}<small>/100</small>` : "—", sub: data.regime?.phase || "" });
-  }).catch(() => fail("mk-emotion"));
+    for (const item of $("sc-macro").querySelectorAll(".scale-stages i")) item.classList.toggle("on", item.textContent === s.clock);
+    scale("sc-macro", { score: NaN, note: [s.credit, s.fed].filter(Boolean).join(" · ") || "稍后更新" });
+  }).catch(() => scale("sc-macro", { score: NaN, note: "暂时无法读取" }));
   read("/api/decision?resource=summary").then((data) => {
     const { temperature: temp, risk } = data.summary || {};
-    if (temp) fill("mk-temp", { value: `${temp.score}<small>/100</small>`, sub: TEMP_BANDS.find(([min]) => temp.score >= min)[1] });
-    else fill("mk-temp", { sub: "稍后更新" });
-    if (risk) fill("mk-risk", { value: `${risk.score}<small>/100</small>`, tone: risk.level === "danger" ? "home-mini-neg" : "", sub: RISK_WORD[risk.level] || "" });
-    else fill("mk-risk", { sub: "稍后更新" });
-  }).catch(() => { fail("mk-temp"); fail("mk-risk"); });
+    if (temp) {
+      const [, word, color] = TEMP_BANDS.find(([min]) => temp.score >= min);
+      scale("sc-temp", { score: temp.score, color, note: word });
+    } else scale("sc-temp", { score: NaN, note: "稍后更新" });
+    if (risk) scale("sc-risk", { score: risk.score, color: RISK[risk.level]?.[1] || "var(--ink)", note: RISK[risk.level]?.[0] || "" });
+    else scale("sc-risk", { score: NaN, note: "稍后更新" });
+  }).catch(() => { scale("sc-temp", { score: NaN, note: "暂时无法读取" }); scale("sc-risk", { score: NaN, note: "暂时无法读取" }); });
 }
 
 // 主动ETF：近5日多只基金都在买的第一只
@@ -149,7 +161,7 @@ async function loadGold() {
   } catch { fail("mini-gold"); }
 }
 
-if ($("home-market")) loadMarketGrid();
+if ($("home-scale")) loadScale();
 
 if ($("home-minis")) {
   loadActiveEtf();

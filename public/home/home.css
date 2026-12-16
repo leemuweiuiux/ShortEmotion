@@ -167,10 +167,30 @@ a.home-forecast-row:hover { opacity: .85; }
 .home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: var(--fs-3); font-weight: 600; text-decoration: none; }
 .home-forecast-action:hover { background: var(--panel); }
 @media (min-width: 768px) {
-  /* 2026-12-16：当前市场四格 → 每日预测 → 板块速览（8 张）→ 看点，各占满一行 */
-  .wide-home-grid > #home-market, .wide-home-grid > #home-minis { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wide-home-grid > #home-market { order: 0; }
-  .wide-home-grid > #home-forecast { grid-column: 1 / -1; order: 1; }
-  .wide-home-grid > #home-minis { order: 1; }
-  .wide-home-grid > .mr-home, .wide-home-grid > .legal { order: 2; }
+  /* 2026-12-16：按页面顺序排；短线情绪与市场刻度并排，其余占满一行 */
+  .wide-home-grid > .home-section-label, .wide-home-grid > #home-forecast { grid-column: 1 / -1; }
+  .wide-home-grid > #home-minis, .wide-home-grid > #home-minis-wide { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible; margin: 0; padding: 0; }
+  .wide-home-grid > .home-section-label { margin-top: 8px; }
 }
+
+/* ── 首页分区与市场刻度（2026-12-16） ── */
+.home-section-label { margin: 10px 2px -2px; color: var(--muted); font-size: var(--fs-3); font-weight: 600; line-height: 1.4; }
+.home-section-label:first-child { margin-top: 0; }
+.scale-list { display: grid; }
+.scale-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; align-items: center; column-gap: 10px; row-gap: 3px; padding: 10px 0; border-top: 1px solid var(--border); color: inherit; text-decoration: none; }
+.scale-row:first-child { border-top: 0; padding-top: 2px; }
+.scale-row:active { opacity: .8; }
+.scale-name { color: var(--muted); font-size: var(--fs-3); font-weight: 600; }
+.scale-bar { height: 6px; overflow: hidden; border-radius: 999px; background: var(--panel); }
+.scale-bar b { display: block; width: var(--v, 0%); height: 100%; border-radius: inherit; background: var(--c, var(--ink)); transition: width .4s ease; }
+.scale-val { text-align: right; font-family: "Manrope", sans-serif; font-size: var(--fs-5); font-weight: 700; font-variant-numeric: tabular-nums; }
+.scale-note { grid-column: 2 / -1; color: var(--muted); font-size: var(--fs-2); }
+#sc-macro .scale-stages { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+#sc-macro .scale-val { display: none; }
+.scale-stages i { padding: 2px 0; background: var(--panel); color: var(--muted); font-size: var(--fs-1); font-style: normal; text-align: center; }
+.scale-stages i.on { background: var(--ink); color: var(--surface); font-weight: 600; }
+/* 大类与海外：手机上横滑 */
+.home-minis-wide { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 44%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; }
+.home-minis-wide::-webkit-scrollbar { display: none; }
+.home-minis-wide > .home-mini { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { .scale-bar b { transition: none; } }
