@@ -13,6 +13,12 @@ const page = PAGES[location.pathname.replace(/^\/decision\/?/, "").replace(/\/$/
 let meta = null;
 
 for (const link of document.querySelectorAll(".dc-subnav a")) if (link.dataset.page === page) link.setAttribute("aria-current", "page");
+// 当前子页在横向导航里居中可见（窄屏「期权」「风险」原本在屏幕外）
+{
+  const nav = document.querySelector(".dc-subnav");
+  const current = nav?.querySelector('[aria-current="page"]');
+  if (nav && current) nav.scrollLeft += current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2;
+}
 document.querySelector(".nav-title").textContent = TITLES[page];
 document.title = `${TITLES[page]} · Market Emotion`;
 
