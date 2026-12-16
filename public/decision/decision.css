@@ -13,17 +13,13 @@
   --tint-danger: color-mix(in srgb, var(--danger) 10%, transparent);
   display: grid; gap: 10px; align-content: start; color: var(--ink); font-size: var(--fs-3); line-height: 1.6;
 }
-.dc-page { display: grid; gap: 10px; align-content: start; }
+.dc-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
 .dc-page [hidden] { display: none !important; }
 .dc-root a { color: inherit; }
 .dc-root #main { display: grid; gap: 10px; }
 
-/* 子导航 + 更新时间 */
-.dc-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.dc-subnav { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; flex: 1; }
-.dc-subnav::-webkit-scrollbar { display: none; }
-.dc-subnav a { flex: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); background: var(--surface); color: var(--muted); font-size: var(--fs-3); text-decoration: none; white-space: nowrap; }
-.dc-subnav a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
+/* 更新时间 + 导出（子导航见 subnav.css） */
+.dc-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .dc-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .dc-share-wrap { position: relative; flex: none; }
 .dc-share-wrap .export-menu { top: calc(100% + 8px); right: 0; }
@@ -115,7 +111,9 @@
 
 @media (min-width: 768px) {
   .dc-page { max-width: 960px; margin-inline: auto; width: 100%; }
-  .dc-root .cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .dc-root .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dc-root .cards:has(> .card:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dc-root .cards:has(> .card:nth-child(6):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); } /* 6 张一行，不留孤卡 */
   .dc-root .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .dc-root .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -243,11 +241,11 @@
 .dc-root .rot .st .ar{position:absolute;right:-7px;top:50%;transform:translateY(-50%);color:var(--sub2);font-size:11px;z-index:2}
 .dc-root .rot .st:last-child .ar{display:none}
 .dc-root /* 动量矩阵 */
-.mtx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.dc-root .mtx .c{padding:11px 12px;background:var(--panel2);border-radius:9px;border-left:3px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dc-root .mtx .c .nm2{font-size:12.5px;font-weight:600}
-.dc-root .mtx .c .rt2{font-size:11px;color:var(--sub2);margin-top:2px}
-.dc-root .mtx .c .bg2{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+div.mtx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dc-root div.mtx .c{padding:11px 12px;background:var(--panel2);border-radius:9px;border-left:3px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dc-root div.mtx .c .nm2{font-size:12.5px;font-weight:600}
+.dc-root div.mtx .c .rt2{font-size:11px;color:var(--sub2);margin-top:2px}
+.dc-root div.mtx .c .bg2{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dc-root /* 扩散条 */
 .spread{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:8px 0 4px}
 .dc-root .spread i{display:block;height:100%}
@@ -297,4 +295,37 @@
 .dc-root .verdict-hero, .dc-root .flow .stage .box, .dc-root .flow .stage .rail .num, .dc-root .flow .stage .box .foot a { border-radius: var(--radius-card); }
 .dc-root .verdict-hero { padding: 16px 14px; }
 .dc-root .hero .date { right: 12px; top: 14px; }
-@media (max-width: 760px) { .dc-root .hero .date { position: static; margin-top: 10px; } .dc-bar { flex-wrap: wrap; } .dc-subnav { flex-basis: 100%; } .dc-head-actions { margin-left: auto; } }
+@media (max-width: 760px) { .dc-root .hero .date { position: static; margin-top: 10px; } }
+
+/* ══ 2026-12-15 UI 走查：手机排版补丁 ══ */
+/* 温度仓位矩阵是表格，撑满模块 */
+.dc-root table.mtx { display: table; width: 100%; }
+.dc-root table.mtx td:first-child { white-space: nowrap; }
+.dc-root table.mtx tr.on td:nth-child(2) { color: var(--gold); white-space: nowrap; }
+/* 表格里的空状态整行说明可换行 */
+.dc-root table.grid td[colspan] { white-space: normal; text-align: left !important; line-height: 1.7; }
+/* 指标卡角标不压标题 */
+.dc-root .card .k { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.dc-root .card .k > span[style*="absolute"] { position: static !important; order: 2; flex: none; margin-top: 1px; white-space: nowrap; }
+/* PCR 刻度：读数放到刻度条上方，刻度说明两行，避免互相压住 */
+.dc-root .pcrscale { height: 64px; }
+.dc-root .pcrscale .mk { display: flex; flex-direction: column-reverse; align-items: center; }
+.dc-root .pcrscale .mk .pt { margin-top: 2px; }
+.dc-root .pcrscale .mk .tx { margin-top: 0; }
+.dc-root .pcrscale .lb { width: 4em; text-align: center; line-height: 1.35; white-space: normal; }
+
+@media (max-width: 767px) {
+  /* 5 张指标卡：上 2 下 3，撑满两行 */
+  .dc-root .cards[style*="repeat(5"] { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .dc-root .cards[style*="repeat(5"] > .card { grid-column: span 2; }
+  .dc-root .cards[style*="repeat(5"] > .card:nth-child(-n+2) { grid-column: span 3; }
+  .dc-root .cards[style*="repeat(5"] > .card:nth-child(n+3) .k > span { display: none; } /* 三列时角标让位给标题 */
+  /* 两列卡片数为奇数时，最后一张撑满 */
+  .dc-root .cards:not([style*="grid-template-columns"]) > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 资金漏斗：说明另起一行 */
+  .dc-root .funnel .lv { flex-wrap: wrap; row-gap: 6px; }
+  .dc-root .funnel .lv .val { margin-left: auto; }
+  .dc-root .funnel .lv .ds { flex-basis: 100%; }
+  /* 风险仪表 + 三层漏斗：上下排 */
+  .dc-root .bd > div[style*="display:flex"]:has(> div > .gauge) { flex-direction: column; align-items: stretch !important; gap: 14px !important; }
+}
