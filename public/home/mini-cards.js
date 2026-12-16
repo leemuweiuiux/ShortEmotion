@@ -105,7 +105,55 @@ async function loadQdii() {
   } catch { fail("mini-qdii"); }
 }
 
+// ── 首页「当前市场」四格（2026-12-16）：宏观、温度、短线情绪、风险度，各点进对应看板 ──
+const TEMP_BANDS = [[78, "过热"], [62, "偏热"], [48, "中性"], [34, "偏冷"], [-Infinity, "冰点"]];
+const RISK_WORD = { ok: "低风险", warn: "中等风险", danger: "高风险" };
+
+async function loadMarketGrid() {
+  read("/api/macro?resource=summary").then((data) => {
+    const s = data.summary || {};
+    fill("mk-macro", { value: esc(s.clock ? `${s.clock}期` : "—"), text: true, sub: [s.credit, s.fed].filter(Boolean).join(" · ") });
+  }).catch(() => fail("mk-macro"));
+  read("/api/short-emotion?market=cn&resource=emotion").then((data) => {
+    const score = Number(data.score);
+    fill("mk-emotion", { value: Number.isFinite(score) ? `${Math.round(score)}<small>/100</small>` : "—", sub: data.regime?.phase || "" });
+  }).catch(() => fail("mk-emotion"));
+  read("/api/decision?resource=summary").then((data) => {
+    const { temperature: temp, risk } = data.summary || {};
+    if (temp) fill("mk-temp", { value: `${temp.score}<small>/100</small>`, sub: TEMP_BANDS.find(([min]) => temp.score >= min)[1] });
+    else fill("mk-temp", { sub: "稍后更新" });
+    if (risk) fill("mk-risk", { value: `${risk.score}<small>/100</small>`, tone: risk.level === "danger" ? "home-mini-neg" : "", sub: RISK_WORD[risk.level] || "" });
+    else fill("mk-risk", { sub: "稍后更新" });
+  }).catch(() => { fail("mk-temp"); fail("mk-risk"); });
+}
+
+// 主动ETF：近5日多只基金都在买的第一只
+async function loadActiveEtf() {
+  try {
+    const data = await read("/api/activeetf?resource=summary");
+    const [top] = data.buying || [];
+    if (!top) return fill("mini-activeetf", { sub: "近5日暂无多只基金同买" });
+    fill("mini-activeetf", { value: esc(top.name), text: true, sub: `${top.funds} 只基金在买${top.building ? " · 疑似建仓" : ""}` });
+  } catch { fail("mini-activeetf"); }
+}
+
+// 金价：现货黄金价格与涨跌
+async function loadGold() {
+  try {
+    const data = await read("/api/gold?resource=summary");
+    const gold = data.price?.gold;
+    if (!num(gold?.price)) return fill("mini-gold", { sub: "暂无金价" });
+    const chg = Number(gold.chg);
+    const status = { inside: "在 4 周预测内", above: "高于 4 周预测", below: "低于 4 周预测" }[data.month?.status];
+    fill("mini-gold", { value: Number(gold.price).toFixed(1), tone: toneOf(chg), sub: [num(chg) ? `${chg > 0 ? "+" : ""}${chg.toFixed(2)}%` : "", status].filter(Boolean).join(" · ") });
+  } catch { fail("mini-gold"); }
+}
+
+if ($("home-market")) loadMarketGrid();
+
 if ($("home-minis")) {
+  loadActiveEtf();
+  loadGold();
   loadAnomaly();
   loadSecondWave();
   loadSectorFlow();

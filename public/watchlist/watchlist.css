@@ -102,3 +102,8 @@
 .watch-hit[data-status="beat"] { color: var(--ink); font-weight: 700; }
 .watch-hit b { font-weight: 600; }
 
+
+/* 关联板块标签（2026-12-16） */
+.watch-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.watch-tags i { padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); color: var(--muted); font-size: var(--fs-1); font-style: normal; line-height: 1.5; white-space: nowrap; }
+.watch-tags i.is-hot { border-color: var(--price-up); color: var(--price-up); }

@@ -128,6 +128,11 @@ describe("网址：介绍页、登录页与看板", () => {
 
   it("页面里的站内链接都指向存在的网址", () => {
     const known = new Set([...Object.keys(rewrites), ...Object.keys(redirects)]);
+    // 展开 /decision/:page(a|b) 这类带选项的规则
+    for (const source of [...known]) {
+      const match = /^(.*):\w+\(([^)]+)\)$/.exec(source);
+      if (match) for (const option of match[2].split("|")) known.add(match[1] + option);
+    }
     for (const file of ["public/short-emotion/index.html", "public/about/index.html", "public/login/index.html", "public/account/index.html", "public/account/edit/index.html", "public/account/points/index.html", "public/account/settings/index.html", "public/account/invite/index.html", "public/home/index.html", "public/technical-analysis/index.html", "public/sectorflow/index.html"]) {
       const html = readFileSync(resolve(root, file), "utf8");
       const links = [...html.matchAll(/<a[^>]+href="(\/[^"#?]*)"/g)].map((m) => m[1]);

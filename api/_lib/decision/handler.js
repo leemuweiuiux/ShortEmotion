@@ -26,6 +26,12 @@ export async function readDecision({ fetchImpl = fetch } = {}) {
   return cached;
 }
 
+// 首页「市场四格」用：从温度页、风险页的「决策结论」块取分数与等级（2026-12-16）
+export function verdictOf(html) {
+  const match = /<div class="verdict v-(ok|warn|danger)">[\s\S]*?<div class="score"><div class="n">(\d+(?:\.\d+)?)<\/div>/.exec(String(html || ""));
+  return match ? { level: match[1], score: Number(match[2]) } : null;
+}
+
 export default async function decision(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   if (req.method !== "GET") {
@@ -39,7 +45,7 @@ export default async function decision(req, res) {
     await requireSession(req, res);
     const data = await readDecision();
     if (!data) return res.status(404).json({ error: "数据还没准备好，请稍后再来", code: "not_ready" });
-    if (req.query?.resource === "summary") return res.status(200).json({ meta: data.meta, summary: data.summary });
+    if (req.query?.resource === "summary") return res.status(200).json({ meta: data.meta, summary: { ...data.summary, temperature: verdictOf(data.pages?.temperature), risk: verdictOf(data.pages?.risk) } });
     const page = PAGE_KEYS.includes(req.query?.page) ? req.query.page : "overview";
     if (!data.pages?.[page]) return res.status(404).json({ error: "这一页的数据还没准备好", code: "not_ready" });
     return res.status(200).json({ meta: data.meta, page, html: data.pages[page] });

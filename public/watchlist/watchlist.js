@@ -3,6 +3,7 @@ import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDo
 import { toast } from "/shared/nav-account.js?v=4";
 import { mountForecastEmpty } from "/watchlist/forecast-empty.js?v=1";
 import { renderAsof } from "/shared/local-time.js?v=2";
+import { flowDataset, selectFlowLines } from "/shared/fund-flow.js?v=11";
 
 const $ = (id) => document.getElementById(id);
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
@@ -110,12 +111,37 @@ function renderPool() {
     || `<tr><td class="watch-empty" colspan="${managing ? 4 : 3}">还没有关注的公司，点击「管理」添加，最多 10 只。</td></tr>`;
 }
 
+// ── 关联板块标签（2026-12-16）：申万二级 + 当日最热的 1 个概念（先看题材异动，再看资金流入）──
+const themeKey = (name) => String(name || "").replace(/(?:Wind)?(?:概念)?指数$|概念板块$|板块$|概念$|精选$/g, "").trim();
+let hotThemes = null;
+async function loadHotThemes() {
+  if (hotThemes) return hotThemes;
+  const get = (url) => fetch(url, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [anomaly, flow] = await Promise.all([get("/api/short-emotion?market=cn&resource=anomalies&preview=1"), get("/api/sectorflow?resource=summary")]);
+  const ranks = new Map();
+  (anomaly?.items || []).forEach((item) => ranks.set(themeKey(item.name), 1000 + Number(item.tabScores?.all ?? item.score ?? 0)));
+  const lines = flow?.dashboard ? selectFlowLines(flowDataset(flow.dashboard, "today").lines) : [];
+  for (const line of lines) {
+    const key = themeKey(line.name);
+    if (key && Number(line.last) > 0 && !ranks.has(key)) ranks.set(key, Number(line.last));
+  }
+  hotThemes = ranks;
+  return ranks;
+}
+function sectorTags(stock) {
+  const { industry, concepts = [] } = stock.sectors || {};
+  const hot = hotThemes && concepts.map((name) => ({ name, rank: hotThemes.get(themeKey(name)) }))
+    .filter((item) => item.rank !== undefined).sort((a, b) => b.rank - a.rank)[0];
+  const tags = [industry && `<i>${escape(industry)}</i>`, hot && `<i class="is-hot">${escape(themeKey(hot.name))}</i>`].filter(Boolean);
+  return tags.length ? `<span class="watch-tags">${tags.join("")}</span>` : "";
+}
+
 function stockRow(stock, forExport = false) {
   const name = escape(stock.name);
   const stockDate = stock.day && stock.day !== state.tradingDay ? " · " + escape(stock.day.slice(5)) : "";
   return `<tr>
     <td>${forExport ? `<strong>${name}</strong>` : `<a href="/technicalanalysis?q=${encodeURIComponent(stock.code)}">${name}</a>`}
-      <small>${escape(stock.code)}${stockDate}</small></td>
+      <small>${escape(stock.code)}${stockDate}</small>${sectorTags(stock)}</td>
     <td class="watch-number">${price(stock.close)}<small class="${tone(stock.change)}">${pct(stock.change)}</small></td>
     <td class="watch-number">${volume(stock.volume)}<small>${present(stock.volumeRatio) ? stock.volumeRatio.toFixed(2) + " 倍" : "—"}</small></td>
     ${!forExport && managing ? `<td><button type="button" data-remove="${escape(stock.code)}" ${busy ? "disabled" : ""}>移除</button></td>` : ""}
@@ -260,6 +286,7 @@ async function load() {
     loaded = true;
     renderForecast();
     renderPool();
+    if (state.stocks.some((stock) => stock.sectors?.concepts?.length) && !hotThemes) loadHotThemes().then(renderPool);
     $("watch-status").textContent = state.needsRefresh ? "关注已保存，行情将在晚间更新后显示。" : "";
   } catch (error) {
     $("watch-status").textContent = error.message;
