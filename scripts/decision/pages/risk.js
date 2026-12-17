@@ -85,23 +85,21 @@ export default async function render(B, document, window) {
       </div>
       <div style="flex:1" class="funnel">${funnelHtml}</div>
     </div>
-    ${B.howto('<b>风险不是一个数字，而是分层的。把风险拆成"系统性→结构性→个股性"三层漏斗，才能判断该不该慌：</b><br>① <b>第一层 系统性风险</b>：只有上证、创业板、沪深300 <b>同步大跌</b> 才算系统性风险，此时无差别杀跌、个股难幸免；<br>② <b>第二层 结构风险</b>：看下跌广度与行业普跌程度，反映是"局部调整"还是"全面撤退"；<br>③ <b>第三层 个股风险</b>：放量下跌（资金真出货）和高估值（泡沫）是个股层面的雷。<br><b>关键判断：只有三层同时亮红才是真危险（该果断降仓）；单层亮红多为局部噪音，反而是调仓换股的机会。</b>当前系统性风险' + (sysLv === 'ok' ? '<b>低</b>（指数未同步大跌）' : sysLv === 'warn' ? '<b>中等</b>（部分指数走弱）' : '<b>高</b>（指数同步杀跌）') + '，结构风险' + (structLv === 'ok' ? '<b>低</b>（' + downShare + '% 下跌占比，广度健康）' : '<b>偏高</b>') + '，个股风险' + (stockLv === 'ok' ? '<b>低</b>（放量杀跌个股少）' : '<b>需排查</b>') + '。<b>当前综合风险度 ' + avgRisk + '，' + (level === 'danger' ? '已进入高风险区，宁可错过不可做错。' : level === 'warn' ? '处于中等风险，操作要保守。' : '风险较低，可正常操作。') + '</b>')}
+    ${B.howto('<b>风险分三层看，才能判断该不该慌：</b>①系统性（上证/创业板/沪深300 同步大跌＝无差别杀跌）；②结构性（下跌广度与行业普跌程度）；③个股性（放量下跌＝真出货、高估值＝泡沫）。<b>只有三层同时亮红才是真危险（果断降仓）；单层亮红多为局部噪音，反是调仓机会。</b>')}
   `);
 
   /* ===== 模块2：风险时钟 ===== */
   const rcHtml = RC.map(r => `<div class="p ${r.k === clock ? 'on' : ''}"><div class="n" style="${r.k === clock ? 'color:var(--ink)' : ''}">${r.nm}</div><div class="d">${r.ds}</div><span class="a">→</span></div>`).join('');
   const clockConcl = {
-    accumulate: '指数在跌但个股还在扛（下跌广度不高），这是<b>风险积聚期</b>——大盘先倒、个股后知后觉。此时最危险的是"以为没事"，应提前降仓，等个股补跌就晚了。',
-    release: '指数与个股同步杀跌，<b>风险正在集中释放</b>。此时不要抄底、不要扛，先降仓保住本金，等杀跌衰竭（缩量、跌幅收窄）再议。',
-    clear: '极度普跌、情绪近冰点，<b>风险已释放到尾声</b>。历史上这是最好的逆向布局窗口（回撤>10% 后5日胜率 88%），但要分批、要等企稳。',
-    repair: '广度健康、情绪修复中，<b>风险处于低位</b>。可正常操作，但疫苗是"不追高、守纪律"——牛市中亏钱的人，往往是在高位忘了风险。',
+    accumulate: '<b>风险积聚期</b>——大盘先倒、个股后知后觉。最危险的"以为没事"，应提前降仓，等个股补跌就晚了。',
+    release: '<b>风险集中释放</b>——不要抄底、不要扛，先降仓保本，等杀跌衰竭（缩量、跌幅收窄）再议。',
+    clear: '<b>风险释放到尾声</b>——历史最好的逆向布局窗口（回撤>10% 后5日胜率 88%），但要分批、等企稳。',
+    repair: '<b>风险低位</b>——可正常操作，但疫苗是"不追高、守纪律"。牛市中亏钱的人，往往是在高位忘了风险。',
   }[clock];
   const mod2 = B.module(2, '风险时钟 · 现在处于哪个阶段', '短周期 · 时机', 'short', `
     <div class="rclock">${rcHtml}</div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      当前：<b style="color:var(--ink)">${clockNm}</b>（${clockDs}）。${clockConcl}
-    </div>
-    ${B.howto('<b>风险是有生命周期的，不是静态的"有/没有"。</b>一个完整的风险周期是：<b>积聚</b>（大盘先跌、个股扛着）→ <b>释放</b>（普跌、泥沙俱下）→ <b>出清</b>（极度恐慌、缩量见底）→ <b>修复</b>（企稳回升）。<b>每个阶段的正确动作完全不同：积聚期提前降仓、释放期坚决不抄底、出清期分批逆向、修复期正常持有。</b>搞错阶段是散户亏钱的头号原因——在积聚期以为安全、在出清期恐慌割肉。当前处于「' + clockNm + '」，对应动作见上方结论。')}
+    <div class="kline"><span class="lb">当前</span><em>${clockNm}</em>（${clockDs}）${clockConcl}</div>
+    ${B.howto('<b>风险有生命周期：</b>积聚（大盘先跌、个股扛）→ 释放（普跌泥沙俱下）→ 出清（极度恐慌缩量见底）→ 修复（企稳回升）。<b>各阶段动作完全不同：积聚期提前降仓、释放期坚决不抄底、出清期分批逆向、修复期正常持有。</b>搞错阶段是散户亏钱头号原因。')}
   `);
 
   /* ===== 模块3：深跌之后是机会（核心反常识） ===== */
@@ -123,7 +121,7 @@ export default async function render(B, document, window) {
         <div style="font-size:12.5px;line-height:1.7">单日急涨后 5 日胜率仅 <b class="down">${vrise.win}%</b><br><span style="color:var(--sub)">→ 追高即被套，涨出来的是风险</span></div>
       </div>
     </div>
-    ${B.howto('<b>这是全看板最反直觉、也最值钱的一条：风险最大的时刻，往往就是机会最大的时刻。</b>历史回测（上证近两年）：<b>指数回撤超10%后，5日胜率高达 ' + v10.win + '%、均涨 +' + v10.avg + '%（' + v10.n + ' 次样本几乎全胜）</b>；连续3日下跌后胜率 ' + v3d.win + '%。反过来，<b>单日急涨后 5 日胜率只有 ' + vrise.win + '%——追高的期望是负的</b>。<b>所以"风险预警"绝不等于"恐慌卖出"</b>：它的作用有二——①风险积聚时提醒你降仓保命；②风险释放到极端时提醒你"这是机会，别在黎明前割肉"。<b>真正让你亏大钱的，是在风险出清的尾声恐慌割肉。</b>')}
+    ${B.howto('<b>风险最大的时刻，往往就是机会最大的时刻。</b>上证近两年：<b>回撤超10%后5日胜率 ' + v10.win + '%、均涨 +' + v10.avg + '%</b>；连跌3日后 ' + v3d.win + '%。反过来<b>单日急涨后胜率仅 ' + vrise.win + '%——追高期望为负</b>。<b>风险预警≠恐慌卖出：</b>积聚时提醒降仓保命，释放到极端时提醒"别在黎明前割肉"。')}
   `);
 
   /* ===== 模块4：弱势与风险名单 ===== */
@@ -159,7 +157,7 @@ export default async function render(B, document, window) {
         <div style="font-size:12px;line-height:1.75">${negPrem.map(e => `<b class="down">${B.esc(e.name)}</b> ${e.premium.toFixed(2)}%`).join('<br>') || '<span style="color:var(--sub)">无</span>'}</div>
       </div>
     </div>
-    ${B.howto('<b>同样是下跌，性质完全不同，甄别方法是看"量"：</b><br>① <b style="color:var(--danger)">放量杀跌</b>（下跌且明显放量）= 资金真出逃，<b>坚决回避，绝不抄底</b>——这是接飞刀；<br>② <b>缩量阴跌</b>（跌+量比<0.8）= 无人抛也无人接，是"等待"而非"崩溃"，等放量阳线企稳再考虑；<br>③ <b>温和下跌</b>（量比正常）= 正常回调，看趋势是否破坏。<br><b>另外两类隐性风险：高估值（市盈率畸高，泡沫破裂杀伤力最大）和 ETF 大幅折价（机构在抛售）。</b>当前放量杀跌 ' + highVolList.length + ' 只、高估值 ' + highPe.length + ' 只、ETF折价 ' + negPrem.length + ' 只——' + (highVolList.length + highPe.length + negPrem.length > 8 ? '风险点较多，需重点排查持仓' : '风险点不多，持仓中的这几类个股留意即可') + '。')}
+    ${B.howto('<b>同样是下跌，性质完全不同，看"量"甄别：</b>①<b>放量杀跌</b>（下跌且明显放量）＝资金真出逃，<b>坚决回避不抄底</b>（接飞刀）；②<b>缩量阴跌</b>（量比<0.8）＝无人抛无人接，等放量阳线企稳；③<b>温和下跌</b>＝正常回调，看趋势是否破坏。<b>隐性风险：高估值（市盈率畸高，泡沫破裂杀伤最大）与 ETF 大幅折价（机构抛售）。</b>')}
   `);
 
   /* ===== 模块5：风控铁律 ===== */
@@ -174,7 +172,7 @@ export default async function render(B, document, window) {
         • 总仓位随风险度动态调整<br>• 单笔止损 -5%~-8% 严格执行<br>• 分 3 批建仓，不一次满仓<br>• 冰点逆向布局，过热兑现<br>• 保留现金应对极端机会
       </div>
     </div>
-    ${B.howto('<b>风控不是看板，是纪律。</b>再好的信号，没有止损纪律都会亏光。记住两个数字：<b>①单笔止损幅度 -5%~-8%；②单只上限 30%。</b>风险看板告诉你"现在危不危险"，但只有铁律能在你情绪失控时保护你。<b>投资活下来的第一原则是"永不爆仓"，第二原则才是"持续盈利"。</b>一个 -30% 的回撤需要 +43% 才能回本——这就是为什么控制风险永远优先于追求收益。')}
+    ${B.howto('<b>风控不是看板，是纪律。</b>记住两个数字：<b>单笔止损 -5%~-8%；单只上限 30%。</b>风险看板告诉你"危不危险"，只有铁律能在你情绪失控时保护你。<b>第一原则"永不爆仓"，第二原则才是"持续盈利"</b>——-30% 回撤需 +43% 才能回本。')}
   `);
 
   /* ===== 模块6：决策合成 ===== */
@@ -197,15 +195,13 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">${clockDs}</div>
       </div>
     </div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      <b style="color:var(--ink)">一句话结论：</b>系统性风险 ${sysVal}、下跌广度 ${downShare}%、风险时钟处于「${clockNm}」，综合风险度 ${avgRisk}。<b>${vm[1]}。${clock === 'repair' ? '风险低位不是可以浪，而是可以正常做多，但守住止损纪律。' : clock === 'clear' ? '极度恐慌往往是黄金坑，分批低吸而非割肉。' : clock === 'release' ? '泥沙俱下时不接飞刀，等杀跌衰竭再进。' : '大盘先倒，提前降仓，别等个股补跌。'}</b>
-    </div>
+    <div class="kline"><span class="lb">一句话结论</span>系统性风险 ${sysVal}、下跌广度 ${downShare}%、风险时钟「${clockNm}」，综合风险度 <em>${avgRisk}</em>。<br>操作：<b>${vm[1]}。${clock === 'repair' ? '可正常做多，但守住止损纪律。' : clock === 'clear' ? '极度恐慌往往是黄金坑，分批低吸而非割肉。' : clock === 'release' ? '泥沙俱下时不接飞刀，等杀跌衰竭再进。' : '大盘先倒，提前降仓，别等个股补跌。'}</b></div>
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">风险度高 + 温度冰点同时出现 = 恐慌极值，历史上是最强逆向买点（回撤后5日胜率 88%），此时该贪婪而非恐惧。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与⑤期权</span><span class="d">认沽PCR飙升 + 波动率抬升 + 本看板风险度高 = 三重风险确认，应果断降仓或买入认沽对冲。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">风险释放期板块普跌无主线，此时不追强势板块（补跌风险大），等风险时钟转入"修复"再布局轮动主线。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">风险度高 + 温度冰点同时出现＝恐慌极值，历史最强逆向买点（回撤后5日胜率 88%），<b>该贪婪而非恐惧</b>。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与⑤期权</span><span class="d">认沽 PCR 飙升 + 波动率抬升 + 本页风险度高＝三重风险确认，<b>果断降仓或对冲</b>。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">风险释放期普跌无主线，<b>不追强势板块</b>（补跌风险大），等时钟转入"修复"再布局。</span></div>
   </div>`;
 
   const html = B.pagehead(6, '风险预警', '现在有什么风险？该不该防守、该不该降仓？')

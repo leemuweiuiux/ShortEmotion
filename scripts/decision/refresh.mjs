@@ -1,10 +1,12 @@
 // A股投资决策看板（2026-12-15 先上 Exp）：取数 → 用移植的页面脚本渲染成 HTML。
 // 用法：node scripts/decision/refresh.mjs <数据目录> [--skip-if-fresh]
 //   数据目录（decision-data 分支）：bars.json 指数与行业日线缓存；data.json 看板原始数据；pages.json 渲染好的页面。
-// 清单照 lfjDashboard「A股投资决策看板_20261215/refresh.mjs」固定不变：
-//   指数 9、行业 20 各合并为 1 次；ETF 16、个股 20（截面与主力资金一次取）、期权 6 的接口只收单个代码，共 42 次，每次都很小；
-//   行业代码 886001–886020 实为万得行业指数（能源设备、石油天然气…），与原版标注的名称不符，页面以 Wind 返回的名称为准。
-//   日线：指数与行业各自缓存，每天用截面补当天一根，只在缓存缺日或新代码时用 get_index_kline 回填（首次约 29 次）。
+// 清单照 lfjDashboard「A股决策投资看板_20261216/refresh.mjs」固定不变（2026-12-17 起，行业改为申万一级 31 个）：
+//   指数 9、行业 31 各合并为 1 次；ETF 16、个股 20（截面与主力资金一次取）、期权 6 的接口只收单个代码，共 42 次，每次都很小；
+//   一次运行约 44 次 Wind 调用，单次都在几 KB 内（规范：单次 ≤80KB，见项目文档 wind-mcp-data-rules）。
+//   日线：指数与行业各自缓存，每天用截面补当天一根，只在缓存缺日或新代码时用 get_index_kline 回填
+//   （每个代码约 190 个日历日、一次一个代码；换成申万一级后首次回填 31 次）。不在清单里的旧代码从缓存移除。
+//   三级行业与题材（1216 版的模块 7、8）留到第二步，需分批取数后再上。
 //   宏观不重复取：读 macro-data 分支的 series.json，与 /macro 同一份判断。
 // 某一组这次没取到：沿用上次的数据并记在 meta.failures。
 // --skip-if-fresh：备援用；同一交易日已有收盘后的完整结果时不再调用 Wind。盘中也能生成（meta.intraday），收盘后覆盖。
@@ -24,14 +26,19 @@ const INDEX_LIST = [
   ["000688.SH", "科创50"], ["000300.SH", "沪深300"], ["000905.SH", "中证500"],
   ["000852.SH", "中证1000"], ["899050.BJ", "北证50"], ["881001.WI", "万得全A"]
 ];
+// 申万一级行业指数（31 个，A股标准行业分类），代码与名称一一对应（2026-12-17 起，替换原 886001–886020）
 const INDUSTRY_LIST = [
-  ["886001.WI", "半导体"], ["886002.WI", "消费电子"], ["886003.WI", "通信设备"],
-  ["886004.WI", "计算机设备"], ["886005.WI", "软件开发"], ["886006.WI", "电力"],
-  ["886007.WI", "银行"], ["886008.WI", "证券"], ["886009.WI", "保险"],
-  ["886010.WI", "白酒"], ["886011.WI", "食品饮料"], ["886012.WI", "医药生物"],
-  ["886013.WI", "新能源"], ["886014.WI", "军工"], ["886015.WI", "有色金属"],
-  ["886016.WI", "煤炭"], ["886017.WI", "房地产"], ["886018.WI", "机械设备"],
-  ["886019.WI", "汽车"], ["886020.WI", "传媒"]
+  ["801010.SI", "农林牧渔"], ["801030.SI", "基础化工"], ["801040.SI", "钢铁"],
+  ["801050.SI", "有色金属"], ["801080.SI", "电子"], ["801110.SI", "家用电器"],
+  ["801120.SI", "食品饮料"], ["801130.SI", "纺织服饰"], ["801140.SI", "轻工制造"],
+  ["801150.SI", "医药生物"], ["801160.SI", "公用事业"], ["801170.SI", "交通运输"],
+  ["801180.SI", "房地产"], ["801200.SI", "商贸零售"], ["801210.SI", "社会服务"],
+  ["801230.SI", "综合"], ["801710.SI", "建筑材料"], ["801720.SI", "建筑装饰"],
+  ["801730.SI", "电力设备"], ["801740.SI", "国防军工"], ["801750.SI", "计算机"],
+  ["801760.SI", "传媒"], ["801770.SI", "通信"], ["801780.SI", "银行"],
+  ["801790.SI", "非银金融"], ["801880.SI", "汽车"], ["801890.SI", "机械设备"],
+  ["801950.SI", "煤炭"], ["801960.SI", "石油石化"], ["801970.SI", "环保"],
+  ["801980.SI", "美容护理"]
 ];
 const ETF_LIST = [
   ["510300.SH", "沪深300ETF"], ["510500.SH", "中证500ETF"], ["588000.SH", "科创50ETF"],
@@ -156,17 +163,17 @@ const sh = indices.find((i) => i.code === "000001.SH"), sz = indices.find((i) =>
 const up = (sh?.up || 0) + (sz?.up || 0), down = (sh?.down || 0) + (sz?.down || 0);
 if (up + down > 0) db.summary = { totalAmount: (sh?.amount || 0) + (sz?.amount || 0), totalUp: up, totalDown: down, upDownRatio: down ? Number((up / down).toFixed(2)) : null };
 
-// ── 行业截面（名称以 Wind 返回为准，与清单不一致时记日志）──
+// ── 行业截面（申万一级名称用清单里的标准名；Wind 简称不同时只记日志）──
 const indRows = await guard("行业", () => snapshot("index_data", "get_index_price_indicators", INDUSTRY_LIST, "最新交易日,中文简称,最新成交价,涨跌幅,成交额,换手率"));
 if (indRows) {
   const mismatch = [];
   db.industries = INDUSTRY_LIST.map(([code, label]) => {
     const o = indRows.get(code) || {};
-    const name = nameOf(o, label);
-    if (name !== label) mismatch.push(`${code} ${label}→${name}`);
-    return { code, name, price: num(o["最新成交价"]), chg: num(o["涨跌幅"]), amount: num(o["成交额"]), turnover: num(o["换手率"]) };
+    const windName = nameOf(o, label);
+    if (o["中文简称"] && windName !== label) mismatch.push(`${code} ${label}→${windName}`);
+    return { code, name: label, price: num(o["最新成交价"]), chg: num(o["涨跌幅"]), amount: num(o["成交额"]), turnover: num(o["换手率"]) };
   }).filter((i) => i.chg !== null).sort((a, b) => b.chg - a.chg);
-  if (mismatch.length) console.log(`行业名称与清单不同（已用 Wind 名称）：${mismatch.join("；")}`);
+  if (mismatch.length) console.log(`行业 Wind 简称与清单不同（页面用清单名称）：${mismatch.join("；")}`);
 }
 
 // ── ETF ──
@@ -197,8 +204,8 @@ if (optRows) {
   const options = OPTION_LIST.map(([code, label, type, underlying]) => {
     const o = optRows.get(code) || {};
     return { code, windName: nameOf(o, label), label, type, underlying, price: num(o["最新成交价"]), chg: num(o["涨跌幅"]), volume: num(o["成交量"]) };
-  });
-  if (options.some((o) => o.volume !== null)) {
+  }).filter((o) => o.price !== null && o.chg !== null && o.volume !== null);
+  if (options.length) {
     const pcr = (u) => {
       const g = options.filter((o) => o.underlying === u);
       const put = g.filter((o) => o.type === "认沽").reduce((s, o) => s + (o.volume || 0), 0);
@@ -212,6 +219,8 @@ if (optRows) {
 
 // ── 日线缓存：指数（迷你图、温度）与行业（5/20/60 日收益）──
 const bars = (await readJson(barsPath)) || {};
+const wanted = new Set([...INDEX_LIST, ...INDUSTRY_LIST].map(([code]) => code));
+for (const code of Object.keys(bars)) if (!wanted.has(code)) delete bars[code];
 const begin = compact(addDays(tradeDate, -LOOKBACK_DAYS));
 const snapshotBar = (code, chg, amount) => {
   const prior = (bars[code] || []).filter((b) => b.d < tradeDate).at(-1);

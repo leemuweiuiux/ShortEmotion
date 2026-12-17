@@ -1,19 +1,20 @@
 // 由 lfjDashboard「A股投资决策看板_20261215/看板07_期权波动率.html」移植：页面逻辑原样保留，在数据任务里渲染成 HTML（判断门槛不下发到浏览器）。
 export default async function render(B, document, window) {
   const d = await B.load();
-  const opts = d.options || [];
+  // 过滤掉 Wind 无有效数据的合约（price/chg/volume 为 null），防止整页渲染中断
+  const opts = (d.options || []).filter(o => o.price != null && o.chg != null && o.volume != null);
   const pcr = d.pcrMap || {};
   const etfs = d.etfs || [];
   const sh = d.indices.find(i => i.code === '000001.SH');
   const V = d.validity.V;
 
-  const pcr50 = pcr['上证50ETF'], pcr300 = pcr['沪深300ETF'];
+  const pcr50 = pcr['上证50ETF'] ?? 0, pcr300 = pcr['沪深300ETF'] ?? 0;
   const avgPcr = +((pcr50 + pcr300) / 2).toFixed(2);
   const callOpts = opts.filter(o => o.type === '认购');
   const putOpts = opts.filter(o => o.type === '认沽');
   const callVol = callOpts.reduce((s, o) => s + o.volume, 0);
   const putVol = putOpts.reduce((s, o) => s + o.volume, 0);
-  const volPcr = +(putVol / callVol).toFixed(2);
+  const volPcr = +(putVol / Math.max(1, callVol)).toFixed(2);
   const callChg = callOpts.reduce((s, o) => s + o.chg, 0) / Math.max(1, callOpts.length);
   const putChg = putOpts.reduce((s, o) => s + o.chg, 0) / Math.max(1, putOpts.length);
 
@@ -37,7 +38,7 @@ export default async function render(B, document, window) {
   }[volState];
 
   /* ===== 第三层：多空力量（认购 vs 认沽） ===== */
-  const bullBear = callVol / (callVol + putVol) * 100;
+  const bullBear = callVol + putVol > 0 ? callVol / (callVol + putVol) * 100 : 50;
   const bbLv = bullBear > 60 ? 'ok' : bullBear < 40 ? 'danger' : 'warn';
   const bbTxt = bullBear > 60 ? '认购主导·多头占优' : bullBear < 40 ? '认沽主导·空头占优' : '多空均衡';
 
@@ -85,10 +86,8 @@ export default async function render(B, document, window) {
   const mod1 = B.module(1, 'PCR 情绪定位 · 聪明钱的投票器', '短周期 · 核心', 'short', `
     ${pcrScale('上证50ETF 期权 PCR', pcr50, lv50)}
     ${pcrScale('沪深300ETF 期权 PCR', pcr300, lv300)}
-    <div style="margin-top:16px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      <b style="color:var(--ink)">当前解读：</b>50ETF PCR <b>${pcr50}</b>（${z50}），300ETF PCR <b>${pcr300}</b>（${z300}）。两者${Math.abs(pcr50 - pcr300) > 0.4 ? '<b>明显背离</b>——蓝筹与宽基期权情绪不一致，说明资金在大小盘之间分歧，需警惕结构切换' : '<b>基本一致</b>，期权市场对后市看法统一'}。
-    </div>
-    ${B.howto('<b>PCR = 认沽成交量 / 认购成交量，是期权市场最直接的"多空投票器"。</b>数值越低说明买认购（看涨）的人越多、市场越乐观；越高说明买认沽（避险）的人越多、市场越谨慎。<b>但要注意它是"反向指标"的极端用法</b>：PCR 极低（&lt;0.5）说明众人一致看涨，反而要警惕；PCR 极高（&gt;1.3）说明众人一致恐慌，反而是底部。当前 50ETF PCR ' + pcr50 + '（' + z50 + '）、300ETF PCR ' + pcr300 + '（' + z300 + '），' + (avgPcr < 0.7 ? '整体偏乐观，对持有是支撑，但需留意是否已到"一致看多"的警戒区' : avgPcr > 1 ? '整体偏防守，避险情绪浓，需关注下行风险' : '整体中性，期权市场无明确方向指引') + '。')}
+    <div class="kline"><span class="lb">当前</span>50ETF PCR <b>${pcr50}</b>（${z50}）、300ETF <b>${pcr300}</b>（${z300}）—— ${Math.abs(pcr50 - pcr300) > 0.4 ? '<em>两者明显背离，大小盘情绪分歧，警惕结构切换</em>' : '<em>两者一致，后市看法统一</em>'}。</div>
+    ${B.howto('<b>PCR＝认沽/认购成交量，最直接的多空投票器。</b>越低＝看涨人多、越乐观；越高＝避险人多、越谨慎。<b>极端值反向用：</b>PCR&lt;0.5 一致看涨反而警惕；PCR&gt;1.3 一致恐慌反是底部。')}
   `);
 
   /* ===== 模块2：波动率状态机 ===== */
@@ -99,14 +98,12 @@ export default async function render(B, document, window) {
   ].map(s => `<div class="s ${s.k === volState ? 'on' : ''}"><div class="n" style="${s.k === volState ? 'color:var(--ink)' : ''}">${s.nm}</div><div class="d">${s.ds}</div><span class="a">→</span></div>`).join('');
   const mod2 = B.module(2, '波动率状态机 · 恐慌还是平静', '短周期 · 风险', 'short', `
     <div class="vsm">${vsmHtml}</div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      当前：<b style="color:var(--ink)">${VS.nm}</b>。${VS.concl}
-    </div>
+    <div class="kline"><span class="lb">当前</span><em>${VS.nm}</em>。${VS.concl}</div>
     ${B.validityTable(['波动率信号（上证20日年化）', '样本', '后续5日胜率', '5日均收益', '基准胜率'], [
       [{ v: '低波动（<25分位）', cls: 'neg' }, String(lowVol.n), { v: lowVol.win + '%', cls: lowVol.win > 51.7 ? 'pos' : 'neg' }, '+' + lowVol.avg + '%', '51.7%'],
       [{ v: '高波动（>75分位）', cls: 'beat' }, String(highVol.n), { v: highVol.win + '%', cls: 'pos' }, '+' + highVol.avg + '%', '51.7%'],
     ])}
-    ${B.howto('<b>波动率不是用来预测方向的，而是用来判断"风险状态"的。</b>历史回测（上证近两年）：<b>高波动后5日胜率 ' + highVol.win + '%、均收益 +' + highVol.avg + '%，明显高于基准 51.7%</b>——因为高波动往往伴随急跌，而急跌后是修复窗口；<b>低波动后胜率仅 ' + lowVol.win + '%，方向不明</b>，因为平静期市场在等待变盘。<b>所以波动率的正确用法是：高波动时别恐慌割肉（反而是机会），低波动时别重仓押注（变盘方向未知）。</b>当前处于「' + VS.nm + '」，' + VS.concl.replace(/<[^>]+>/g, '') + '')}
+    ${B.howto('<b>波动率不预测方向，只判断风险状态。</b>上证近两年：<b>高波动后5日胜率 ' + highVol.win + '%、均赚 +' + highVol.avg + '%</b>（即使急跌后也是修复窗口）；<b>低波动后胜率仅 ' + lowVol.win + '%</b>（平静期等待变盘）。<b>用法：高波动别恐慌割肉，低波动别重仓押注。</b>')}
   `);
 
   /* ===== 模块3：多空力量对比 ===== */
@@ -120,7 +117,8 @@ export default async function render(B, document, window) {
       <span>认沽成交 ${B.fmtAmt(putVol * 100)} · 均涨跌 <span class="${B.cls(putChg)}">${putChg.toFixed(1)}%</span></span>
     </div>
     <table class="grid"><thead><tr><th>合约</th><th>类型</th><th>最新价</th><th>涨跌</th><th>成交量(手)</th></tr></thead><tbody>${opts.map(o => `<tr><td>${B.esc(o.label)}</td><td><span class="tag ${o.type === '认购' ? 'up' : 'down'}">${o.type}</span></td><td>${o.price.toFixed(4)}</td><td class="${B.cls(o.chg)}">${B.fmtPct(o.chg)}</td><td>${o.volume.toLocaleString()}</td></tr>`).join('')}</tbody></table>
-    ${B.howto('<b>看期权合约要抓两个矛盾：谁更活跃、谁在涨。</b>当前认购成交占比 ' + bullBear.toFixed(0) + '%（' + bbTxt + '），认购合约平均 ' + callChg.toFixed(1) + '%、认沽平均 ' + putChg.toFixed(1) + '%。<b>关键看"量价是否一致"</b>：如果认购放量且上涨，说明多头真金白银在做多；如果认购放量却下跌（如今天），说明是<b>多头在平仓离场，而非新多进场</b>——这是容易误读的地方。<b>虚值期权（远离行权价）对情绪最敏感，是市场预期的"温度计"。</b>')}
+    <div class="kline"><span class="lb">当前</span>认购占比 <b>${bullBear.toFixed(0)}%</b>（${bbTxt}），认购均 ${callChg.toFixed(1)}%、认沽均 ${putChg.toFixed(1)}% —— ${callChg < 0 && bullBear > 50 ? '<em>认购放量却下跌＝多头平仓离场，不是新多进场</em>' : callChg > 0 && bullBear > 50 ? '<em>认购放量上涨＝多头真金白银做多</em>' : '<em>多空未形成合力</em>'}。</div>
+    ${B.howto('<b>看期权抓两个矛盾：谁更活跃、谁在涨。</b>关键看"量价是否一致"——认购放量且涨＝新多进场；认购放量却跌＝多头平仓离场（最易误读）。<b>虚值期权对情绪最敏感，是市场预期的温度计。</b>')}
   `);
 
   /* ===== 模块4：期权实战用法 ===== */
@@ -131,7 +129,7 @@ export default async function render(B, document, window) {
       ['抄底确认', '极端高PCR + 高波动', '观察认沽放量衰竭', '底部信号增强'],
       ['情绪佐证', 'PCR 与股指背离', '警惕反转', '提前感知拐点'],
     ])}
-    ${B.howto('<b>对股票投资者，期权不是用来赌方向，而是"对冲 + 择时佐证"的工具。</b>①重仓时，期权市场的认沽异动是免费的风险预警；②想抄底时，隐波飙升到极致往往是恐慌见底；③PCR 与现货走势背离时，往往是变盘前兆。<b>本看板不要求你交易期权，而是把期权市场当作"更聪明的资金"给出的情绪信号，辅助股票决策。</b>当前期权情绪' + (level === 'ok' ? '偏乐观，对持有是支撑。' : level === 'danger' ? '偏防守，需关注下行风险。' : '中性，无明显指引。') + '')}
+    ${B.howto('<b>期权不是用来赌方向，而是"对冲 + 择时佐证"。</b>①重仓时，认沽异动是免费风险预警；②抄底时，隐波飙至极致常是恐慌见底；③PCR 与现货背离，常是变盘前兆。<b>不要求真交易期权，只把它当"更聪明资金"的情绪信号。</b>')}
   `);
 
   /* ===== 模块5：期权标的 ETF 状态 ===== */
@@ -139,7 +137,8 @@ export default async function render(B, document, window) {
   const etf300 = etfs.find(e => e.name.includes('300'));
   const mod5 = B.module(5, '期权标的 ETF 状态 · 折溢价', '短周期 · 背离', 'short', `
     <table class="grid"><thead><tr><th>ETF（期权标的）</th><th>涨跌</th><th>折溢价率</th><th>状态</th></tr></thead><tbody>${etfRows}</tbody></table>
-    ${B.howto('<b>ETF 折溢价是套利资金与真实供需的温度计，也是期权定价的锚。</b>溢价（&gt;0）说明场内买盘强于净值、资金抢筹；折价（&lt;0）说明抛压大于净值。当前沪深300ETF 折溢价 ' + (etf300?.premium != null ? etf300.premium.toFixed(2) + '%' : '—') + '，' + (etf300?.premium > 0.1 ? '溢价明显，场内资金抢筹，与期权偏乐观情绪一致' : etf300?.premium < -0.1 ? '折价，场内存在抛压，需警惕' : '基本平水，供需均衡') + '。<b>溢价大幅为正且持续 = 资金进场强信号；大幅折价且持续 = 抛压提示。</b>期权标的 ETF 的状态直接影响期权定价与套利空间。')}
+    <div class="kline"><span class="lb">当前</span>沪深300ETF 折溢价 <b>${etf300?.premium != null ? etf300.premium.toFixed(2) + '%' : '—'}</b> —— ${etf300?.premium > 0.1 ? '<em>溢价明显，场内资金抢筹，与期权偏乐观一致</em>' : etf300?.premium < -0.1 ? '<em>折价，场内存在抛压</em>' : '<em>基本平水，供需均衡</em>'}。</div>
+    ${B.howto('<b>ETF 折溢价＝套利资金与真实供需的温度计，也是期权定价的锚。</b>溢价＝场内买盘强、资金抢筹；折价＝抛压大于净值。<b>溢价大幅为正且持续＝资金进场强信号；大幅折价且持续＝抛压提示。</b>')}
   `);
 
   /* ===== 模块6：决策合成 ===== */
@@ -157,15 +156,13 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">波动状态：${VS.nm}</div>
       </div>
     </div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      <b style="color:var(--ink)">一句话结论：</b>50ETF PCR ${pcr50}（${z50}）、300ETF PCR ${pcr300}（${z300}），认购成交占比 ${bullBear.toFixed(0)}%（${bbTxt}），波动率处于「${VS.nm}」。<b>期权市场${level === 'ok' ? '偏乐观，对持有是支撑，无需对冲' : level === 'danger' ? '偏防守，避险情绪浓，建议对冲或降仓' : '多空分歧，方向不明，控制仓位等待'}。</b>
-    </div>
+    <div class="kline"><span class="lb">一句话结论</span>50ETF PCR ${pcr50}（${z50}）、300ETF PCR ${pcr300}（${z300}），认购占比 ${bullBear.toFixed(0)}%（${bbTxt}），波动率「${VS.nm}」。<br>操作：<b>${level === 'ok' ? '期权偏乐观，支撑持有，无需对冲' : level === 'danger' ? '期权偏防守，<em>建议对冲或降仓</em>' : '多空分歧，控制仓位等方向'}</b>。</div>
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">现货情绪冰点 + 期权 PCR 极端高/波动率飙升 = 恐慌见底双确认，是最高胜率的逆向买点。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与⑥风险</span><span class="d">期权波动率与认沽 PCR 同步抬升时，是风险预警的提前信号，应主动降仓或对冲。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与③资金</span><span class="d">ETF 溢价 + 资金净流入 + 期权偏乐观，三者同向才是真增量资金进场，单看期权易被套利盘误导。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">现货冰点 + PCR 极端高 + 波动率飙升＝恐慌见底三重确认，最高胜率逆向买点。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与⑥风险</span><span class="d">波动率与认沽 PCR 同步抬升＝风险提前预警，应主动降仓或对冲。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与③资金</span><span class="d">ETF 溢价 + 资金净流入 + 期权偏乐观三者同向，才是真增量资金。</span></div>
   </div>`;
 
   const html = B.pagehead(5, '期权与波动率', '机构在期权市场怎么投票？恐慌还是乐观？')

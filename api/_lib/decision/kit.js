@@ -46,7 +46,8 @@ export function createKit(db) {
       const b = badge ? `<span class="badge ${badgeType || "mid"}">${badge}</span>` : "";
       return `<div class="module"><div class="hd"><span class="idx">${idx}</span><span class="t">${title}</span>${b}</div><div class="bd">${bodyHtml}</div></div>`;
     },
-    howto(text) { return `<div class="howto"><span class="lab">怎么看</span>${text}</div>`; },
+    // 「怎么看」默认收起（2026-12-17，照 1216 版折叠，用站上 ds-help 样式）
+    howto(text) { return `<details class="howto ds-help"><summary>怎么看</summary><div class="howto-bd">${text}</div></details>`; },
     validityTable(headers, rows) {
       const th = headers.map((h) => `<th>${h}</th>`).join("");
       const trs = rows.map((r) => `<tr>${r.map((c, i) => {
