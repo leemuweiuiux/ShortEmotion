@@ -1,0 +1,72 @@
+/* About 复用首页的卡片、情绪环、表单和宽屏网格。旧 about.css 仍供登录页等使用。 */
+.about-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.about-grid [hidden] { display: none; }
+.about-grid > :is(.invite-banner, .about-intro, .footer) { grid-column: 1 / -1; }
+.about-grid > .home-card { align-self: stretch; align-content: start; }
+.about-grid .card-desc { line-height: 1.7; }
+.about-grid .home-more { color: var(--muted); }
+.about-grid .home-more:hover { color: var(--ink); }
+.about-grid section { scroll-margin-top: calc(var(--nav-height) + var(--sp-4) + env(safe-area-inset-top, 0px)); }
+.about-grid h3:not(.live-phase) { font-size: var(--fs-4); font-weight: var(--fw-semibold); }
+.about-intro { padding-block: var(--sp-2); }
+.about-intro h1 { margin: 0; font-size: var(--fs-8); line-height: 1.45; text-wrap: balance; }
+.about-intro p, .invite-banner-copy, .board-link p { margin-top: var(--sp-1); font-size: var(--fs-3); color: var(--muted); line-height: 1.65; }
+.invite-banner { padding: var(--sp-4); border: 1px solid var(--ink); background: var(--surface); overflow-wrap: anywhere; font-size: var(--fs-4); }
+.app-download-link { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; padding: 0 10px; min-height: 34px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; font-size: var(--fs-3); text-decoration: none; }
+.app-download-link:hover { border-color: var(--ink); }
+.live-tile { display: grid; gap: var(--sp-2); }
+.live-tile .home-emotion-foot { gap: var(--sp-1); }
+.live-tile .home-more { color: var(--ink); }
+.live-tile:hover .home-more { text-decoration: underline; }
+.recent-wrap, .dimensions, .section-note, .tracking { padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+.dimensions summary { gap: var(--sp-2); font-size: var(--fs-3); }
+.live-posture { margin-right: auto; }
+.dimensions .dimension-bars { border-top: none; }
+.trend { display: flex; position: relative; margin-top: var(--sp-3); font-variant-numeric: tabular-nums; }
+.trend svg { position: absolute; inset: 20px 0 auto; width: 100%; height: 56px; pointer-events: none; }
+.trend polyline { fill: none; stroke: var(--ink); stroke-width: var(--chart-line-strong); vector-effect: non-scaling-stroke; }
+.trend a { position: relative; display: grid; flex: 1; justify-items: center; gap: var(--sp-1); padding-top: 88px; color: var(--muted); font-size: var(--fs-2); text-decoration: none; }
+.trend small { font-size: var(--fs-1); font-weight: var(--fw-medium); }
+.trend b { position: absolute; left: 50%; transform: translateX(-50%); top: var(--point); color: var(--ink); font: var(--fw-bold) var(--fs-4)/16px Manrope, sans-serif; }
+.trend b::after { content: ""; display: block; margin: 0 auto; box-sizing: border-box; width: 8px; height: 8px; background: var(--surface); border: 2px solid var(--ink); border-radius: 50%; }
+.trend a:last-child b::after { background: var(--ink); }
+.trend a:last-child { color: var(--ink); font-weight: var(--fw-semibold); }
+.trend a:hover { text-decoration: underline; color: var(--ink); }
+.section-note, .footer { color: var(--muted); font-size: var(--fs-2); line-height: 1.7; }
+.news-latest { margin: 0; padding: 0; list-style: none; }
+.news-latest li + li, .board-link + .board-link { border-top: 1px solid var(--border); }
+.news-latest a { display: grid; gap: var(--sp-1); padding: var(--sp-3) 0; text-decoration: none; }
+.news-latest li:first-child a { padding-top: 0; }
+.news-latest li:last-child a { padding-bottom: 0; }
+.news-latest small { font-size: var(--fs-2); color: var(--muted); }
+.news-latest span { font-size: var(--fs-4); line-height: 1.6; font-weight: var(--fw-semibold); }
+.news-latest li:first-child span { font-size: var(--fs-5); }
+.news-latest p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news-latest a:hover span, .board-link:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.board-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sp-3); text-decoration: none; }
+.board-link > svg { width: 20px; height: 20px; }
+.board-link .home-more { min-height: 22px; }
+.board-link + .board-link { padding-top: var(--sp-4); margin-top: var(--sp-4); }
+.ai-example { padding: var(--sp-3); font-size: var(--fs-4); line-height: 1.6; background: var(--panel); }
+.footer { text-align: center; padding-bottom: var(--sp-4); }
+.drawer { position: fixed; inset: auto 0 0; z-index: 10; max-width: 600px; margin: auto; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -4px 18px #0001; }
+.drawer-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); }
+.drawer-copy { font-size: var(--fs-3); font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-cta { flex: none; padding: var(--sp-3) var(--sp-5); background: var(--ink); color: var(--surface); border-radius: var(--radius-pill); text-decoration: none; font-size: var(--fs-4); font-weight: var(--fw-semibold); }
+@media (max-width: 380px) {
+  .about-intro h1 { font-size: var(--fs-7); }
+  .live-ring { width: 86px; height: 86px; }
+  .live-ring strong, .phase-copy .live-phase { font-size: var(--fs-8); }
+  .live-tile .pulse-main, .board-link { gap: var(--sp-2); }
+  .ta-tile .se-bar > svg, .app-download-link svg { display: none; }
+  .ta-tile .se-bar { padding-left: var(--sp-2); }
+  .ta-tile .se-bar button { padding-inline: var(--sp-2); }
+  .drawer-copy { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (min-width: 768px) {
+  .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-intro { padding-block: 0; }
+  .about-intro h1 { font-size: var(--fs-9); }
+  .about-intro p { font-size: var(--fs-4); }
+  .drawer { max-width: 720px; bottom: var(--sp-4); border: 1px solid var(--border); box-shadow: 0 6px 28px #0002; }
+}

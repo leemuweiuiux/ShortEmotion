@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>Market Emotion · A股短线情绪、题材与资金看板</title>
-  <meta name="description" content="A股短线情绪、题材与资金看板：一个情绪分看清该进攻还是防守，题材异动、涨停天梯、板块资金与个股分析在同一个地方看完。">
+  <meta name="description" content="查看 A 股短线情绪、近五个交易日的变化和每日看点。追踪题材与资金，分析自选股，回看市场判断。">
   <link rel="canonical" href="https://www.lfjmwl.com/about">
   <link rel="alternate" type="application/rss+xml" title="Market Emotion 每日看点" href="https://www.lfjmwl.com/news/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Market Emotion">
   <meta property="og:url" content="https://www.lfjmwl.com/about">
   <meta property="og:title" content="Market Emotion · A股短线情绪、题材与资金看板">
-  <meta property="og:description" content="A股短线情绪、题材与资金看板：一个情绪分看清该进攻还是防守，题材异动、涨停天梯、板块资金与个股分析在同一个地方看完。">
+  <meta property="og:description" content="查看 A 股短线情绪、近五个交易日的变化和每日看点。追踪题材与资金，分析自选股，回看市场判断。">
   <meta property="og:image" content="https://www.lfjmwl.com/about/img/pulse-light.webp">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,31 +36,30 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="/shared/ds.css?v=4">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/about/about.css?v=15">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
+  <link rel="stylesheet" href="/home/home.css?v=27">
   <link rel="stylesheet" href="/shared/form.css?v=2">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=8">
+  <link rel="stylesheet" href="/about/overview.css?v=1">
   <script defer src="/shared/usage.js?v=8"></script>
 </head>
-<body>
+<body class="wide-page wide-about">
+<div class="app-shell">
   <nav class="nav" data-account-actions="hidden">
-    <a class="brand" href="/about" aria-label="Market Emotion 介绍">
-      <img class="brand-logo" src="/short-emotion/logo.svg?v=2" alt="">
-      <span class="brand-text">
-        <b>Market Emotion</b>
-        <small>看懂A股情绪与走势</small>
-      </span>
-    </a>
+    <a class="nav-logo" href="/about" aria-label="Market Emotion 介绍"><img src="/short-emotion/logo.svg?v=2" alt=""></a>
+    <div class="nav-title">Market Emotion</div>
     <a class="app-download-link" href="/download">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
-      <span>android 下载</span>
+      <span>Android 下载</span>
     </a>
   </nav>
 
-  <main class="page">
+  <main class="wide-home-grid about-grid">
     <div data-site-banner="about" class="site-banner-slot"></div>
     <!-- 从邀请链接（/about?invite=SE…）进来时显示：谁邀请你、奖励 -->
     <div class="invite-banner" hidden>
@@ -68,123 +67,106 @@
       <p class="invite-banner-copy">免费注册，邮箱验证码登录。</p>
     </div>
 
-    <header class="hero">
-      <h1 class="hero-title">
-        <span class="sr-only">量化 A股的短线情绪，看清题材与资金</span>
-        <span class="hero-word" aria-hidden="true">量化</span>
-        <span class="hero-object" aria-hidden="true">A股的短线情绪</span>
-      </h1>
-      <p class="hero-lead">一个情绪分，告诉你该进攻还是防守；题材、资金与个股，在同一个地方看完。</p>
+    <header class="about-intro">
+      <h1>指数之外，看懂真正的市场。</h1>
+      <p>今天是普涨，还是只有少数题材在涨？从 A 股短线情绪看起，追踪资金和自选股的变化。</p>
+    </header>
 
-      <div class="live">
-        <!-- 与看板「A股短线情绪」卡同款：姿态、分数环、阶段与说明、六个维度 -->
-        <a class="live-tile" data-market="cn" href="/shortemotion/cn" aria-label="A股今日情绪">
-          <div class="live-head"><span class="live-title">A股短线情绪</span><span class="live-posture">—</span></div>
-          <div class="live-main">
-            <div class="live-ring" style="--score: 0"><div><strong class="live-score">—</strong><small>/ 100</small></div></div>
-            <div class="live-copy"><span>情绪阶段</span><b class="live-phase ds-quiet"></b><p class="live-summary"></p></div>
+    <section class="card home-card home-emotion" id="market">
+      <div class="card-head">
+        <h2 class="card-title">A股短线情绪</h2>
+        <a class="home-more" href="/market">历史数据<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <a class="live-tile home-preview-link" data-market="cn" href="/market">
+        <div class="pulse-main">
+          <div class="live-ring score-ring"><div><strong class="live-score">—</strong><small>/ 100</small></div></div>
+          <div class="phase-copy">
+            <span class="live-time">正在获取行情…</span>
+            <h3 class="live-phase ds-quiet"></h3>
+            <p class="live-summary"></p>
           </div>
-          <div class="live-dims">
-            <div class="live-dim" data-key="breadth"><span>市场广度</span><i><em></em></i><b>—</b></div>
-            <div class="live-dim" data-key="limits"><span>极端反馈</span><i><em></em></i><b>—</b></div>
-            <div class="live-dim" data-key="ladder"><span>连板梯队</span><i><em></em></i><b>—</b></div>
-            <div class="live-dim" data-key="profit"><span>赚钱效应</span><i><em></em></i><b>—</b></div>
-            <div class="live-dim" data-key="themes"><span>题材聚焦</span><i><em></em></i><b>—</b></div>
-            <div class="live-dim" data-key="liquidity"><span>成交环境</span><i><em></em></i><b>—</b></div>
-          </div>
-          <small class="live-time">盘中数据</small>
+        </div>
+        <div class="home-emotion-foot">
+          <span class="live-delta home-time">情绪分越高，市场越热</span>
+          <span class="home-more"><span class="detail-label">查看历史数据</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </a>
+      <div class="recent-wrap" hidden>
+        <div class="home-emotion-foot"><h3>近期短线情绪</h3><span class="home-time recent-note"></span></div>
+        <div class="trend" aria-label="按交易日查看情绪分"></div>
+      </div>
+      <p class="card-desc recent-status" role="status">正在读取近期数据…</p>
+      <details class="ds-help dimensions">
+        <summary>情绪分怎么看？<span class="live-posture pill pill-solid" hidden></span></summary>
+        <p class="card-desc">分数从 0 到 100，越高代表短线情绪越热。结合近期分数的变化，可以看出市场在升温还是降温。</p>
+        <div class="dimension-bars">
+          <div class="live-dim dimension-item" data-key="breadth"><span>市场广度</span><div class="dimension-track"><i></i></div><b>—</b></div>
+          <div class="live-dim dimension-item" data-key="limits"><span>极端反馈</span><div class="dimension-track"><i></i></div><b>—</b></div>
+          <div class="live-dim dimension-item" data-key="ladder"><span>连板梯队</span><div class="dimension-track"><i></i></div><b>—</b></div>
+          <div class="live-dim dimension-item" data-key="profit"><span>赚钱效应</span><div class="dimension-track"><i></i></div><b>—</b></div>
+          <div class="live-dim dimension-item" data-key="themes"><span>题材聚焦</span><div class="dimension-track"><i></i></div><b>—</b></div>
+          <div class="live-dim dimension-item" data-key="liquidity"><span>成交环境</span><div class="dimension-track"><i></i></div><b>—</b></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card home-card" id="news">
+      <div class="card-head">
+        <h2 class="card-title">每日看点</h2>
+        <a class="home-more" href="/news">全部看点<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <ul class="news-latest" hidden></ul>
+      <p class="card-desc news-status" role="status">正在读取每日看点…</p>
+      <p class="section-note">早报列出观察点，午评跟进盘面，收评回看哪些判断需要修正。</p>
+    </section>
+
+    <section class="card home-card" id="features">
+      <div class="card-head">
+        <h2 class="card-title">从市场看到题材</h2>
+        <a class="home-more" href="/home">打开首页<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="board-list">
+        <a class="board-link" href="/funds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h3.8l2.4-6 4.6 11.5 2.6-5.5h3.6"/></svg><div><h3>市场热度在扩散吗？</h3><p>看涨跌停、连板晋级和宽基 ETF 资金，再对照海外市场与金价。</p></div>
+          <span class="home-more">市场<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <form class="ta-tile" action="/technicalanalysis" method="get" autocomplete="off">
-          <span class="live-market">个股分析</span>
+        <a class="board-link" href="/themes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c.6 3.2 4.8 5.2 4.8 9.7a4.8 4.8 0 0 1-9.6 0c0-2.3 1.2-3.8 2.4-4.8.2 1.7 1 2.7 2.2 3.2.2-2.9-.8-5.4.2-8.1z"/></svg><div><h3>热门题材有资金跟进吗？</h3><p>对照题材异动、消息和近 5 日、20 日资金流向，区分单日异动与持续走强。</p></div>
+          <span class="home-more">题材<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card home-card">
+      <div class="card-head">
+        <h2 class="card-title">个股分析</h2>
+        <a class="home-more" href="/watchlist">我的自选<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <form class="ta-tile home-card-body" action="/technicalanalysis" method="get" autocomplete="off">
+        <p class="card-desc">输入一家公司，查看趋势、关键价位、历史相似走势和近期事件。</p>
           <div class="se-bar">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <input name="q" type="search" inputmode="search" enterkeyhint="go" maxlength="30" placeholder="股票代码或完整名称" aria-label="股票代码或完整名称" required>
             <button type="submit">开始分析</button>
           </div>
-          <small class="live-time">趋势结构、胜率与赔率、关键价位、历史同类量价结构、事件驱动</small>
-        </form>
-      </div>
-      <p class="hero-note">情绪分 0–100，越高越热。</p>
-    </header>
-
-    <section class="steps-intro" id="features">
-      <h2>四个看板，一站看清</h2>
-      <p>登录后底部有首页、题材、资金、个股四个入口，从市场总览一路看到单只股票。</p>
+        <small class="home-time">登录后每天可免费分析 10 次</small>
+      </form>
+      <a class="board-link tracking" href="/watchlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4v16M16.5 4v16"/><rect x="5.5" y="8" width="4" height="7" rx="1"/><rect x="14.5" y="6.5" width="4" height="8" rx="1"/></svg><div><h3>昨天的判断，今天验证了吗？</h3><p>加入自选，跟踪每日预测，回看后续实际表现。</p></div>
+        <span class="home-more">个股<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
     </section>
 
-    <section class="boards tab-cards">
-      <article class="board tab-card">
-        <div>
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>首页</h3>
-          <p>市场总览。短线情绪分与阶段放在最上面，下面是各板块的速览小卡，一眼看完今天的重点。</p>
-          <ul class="tab-items"><li>短线情绪分：六个维度合成 0–100，并给出进攻、精选或防守的姿态</li><li>板块速览：题材异动、涨跌停、资金流向、宽基 ETF、全球联动等，每张一个重点数字</li><li>每日看点：最新一篇短线复盘</li></ul>
-        </div>
-        <div class="board-links"><a class="board-link" href="/home">打开首页</a></div>
-      </article>
-      <article class="board tab-card">
-        <div>
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5h3.8l2.4-6 4.6 11.5 2.6-5.5h3.6"/></svg>市场</h3>
-          <p>整体冷热：A 股接力强度、大资金进出与海外、黄金等大类资产的温度。</p>
-          <ul class="tab-items"><li>涨停情绪：涨停、跌停、连板天梯与晋级率</li><li>宽基 ETF：沪深 300、中证 500、中证 1000 等宽基 ETF 的资金净流入</li><li>全球联动：海外市场的强势方向映射到哪些 A 股题材</li><li>QDII 温度计：纳指、标普 QDII 的限购松紧，判断海外资产的拥挤程度</li><li>金价：按利率、美元、油价推算金价未来 4 周的涨跌概率，每天用实际金价检验</li></ul>
-        </div>
-        <div class="board-links"><a class="board-link" href="/funds">看市场</a></div>
-      </article>
-      <article class="board tab-card">
-        <div>
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c.6 3.2 4.8 5.2 4.8 9.7a4.8 4.8 0 0 1-9.6 0c0-2.3 1.2-3.8 2.4-4.8.2 1.7 1 2.7 2.2 3.2.2-2.9-.8-5.4.2-8.1z"/></svg>题材</h3>
-          <p>哪里有机会：资金正在攻击哪些题材、哪些方向在酝酿下一波。</p>
-          <ul class="tab-items"><li>题材异动：按涨停点火、批量拉升与消息催化找出在动的题材，个股分核心、点火、跟风、候选四层，每只都标明归属依据</li><li>资金流向：行业与概念板块的主力净流入，今日、5 日与 20 日累计</li><li>题材二波：第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数</li><li>事件进程：重大会议、政策与产业链事件走到哪一步</li></ul>
-        </div>
-        <div class="board-links"><a class="board-link" href="/themes">看题材</a></div>
-      </article>
-      <article class="board tab-card">
-        <div>
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4v16M16.5 4v16"/><rect x="5.5" y="8" width="4" height="7" rx="1"/><rect x="14.5" y="6.5" width="4" height="8" rx="1"/></svg>个股</h3>
-          <p>看自己的股票：一只股票的结构、价位与胜率，加上自选股票池。</p>
-          <ul class="tab-items"><li>个股分析：趋势结构、胜率与赔率、关键价位、历史同类量价结构与事件驱动，登录后免费使用，每人每天 10 次</li><li>关注：自选股票池与每日看涨、看跌预测，并回看命中记录</li><li>分析结果与预测都能导出长图或小卡分享</li></ul>
-        </div>
-        <div class="board-links"><a class="board-link" href="/watchlist">分析个股</a></div>
-      </article>
+    <section class="card home-card">
+      <div class="card-head"><h2 class="card-title" id="ai-heading">连接我的 AI</h2><a class="home-more" href="/ai">查看连接方式<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <p class="ai-example">「过去五个交易日，市场情绪有什么变化？」</p>
+      <p class="card-desc">登录后在个人中心生成 MCP Key，连接支持 MCP 的 AI，直接查询情绪分、历史趋势和每日看点。</p>
     </section>
 
-    <section class="news-intro market-intro" id="market">
-      <h2>近期短线情绪</h2>
-      <p>最近几个交易日的情绪分、阶段与涨跌停家数，不用登录就能看，每一天都有单独的数据页。</p>
-      <div class="recent-wrap" hidden>
-        <table class="recent-table">
-          <thead><tr><th scope="col">日期</th><th scope="col">情绪分</th><th scope="col">阶段</th><th scope="col">涨停 / 跌停</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="board-links">
-        <a class="board-link" href="/market">查看每日数据</a>
-      </div>
-    </section>
-
-    <section class="news-intro" id="news">
-      <h2>每日看点</h2>
-      <p>A 股短线复盘：开盘前的看点早报、午间看点与收盘后的看点收评，附当日情绪分与可回看验证的观点卡。不用登录就能读。</p>
-      <ul class="news-latest" hidden></ul>
-      <div class="board-links">
-        <a class="board-link" href="/news">阅读每日看点</a>
-      </div>
-    </section>
-
-    <section class="data-source">
-      <h2>用 Wind MCP 数据搭建</h2>
-      <p>Market Emotion 的数据来自 Wind Alice Market 的 MCP 服务：行情、涨跌停、概念板块和财经新闻，经我们整理成情绪分与题材异动；个股分析在你发起时取得这只股票的最新行情与公告新闻。</p>
-      <ul class="source-list">
-        <li><b>行情与涨跌停</b><span>涨跌家数、涨跌停、连板与溢价</span></li>
-        <li><b>概念板块</b><span>板块行情与成分股</span></li>
-        <li><b>财经新闻</b><span>消息催化与个股归因</span></li>
-        <li><b>个股行情</b><span>分时、近 6 年日 K、公告与新闻</span></li>
-      </ul>
-    </section>
-
-    <section class="news-intro" aria-labelledby="ai-heading">
-      <h2 id="ai-heading">连接我的 AI</h2>
-      <p>登录后在个人中心生成 MCP Key，即可在支持 MCP 的 AI 中查看 A 股情绪分、历史趋势与每日看点。</p>
-      <div class="board-links"><a class="board-link" href="/ai">查看连接方式</a></div>
+    <section class="card home-card data-source">
+      <div class="card-head"><h2 class="card-title">数据从哪里来？</h2></div>
+      <p class="card-desc">Wind Alice Market 通过 MCP 提供行情、涨跌停、概念板块与财经新闻。Market Emotion 据此计算情绪分，整理题材异动和每日看点。</p>
+      <p class="section-note">行情以卡片标注的时间为准。盘前可回看上一交易日的数据。</p>
     </section>
 
     <footer class="footer">
@@ -192,15 +174,16 @@
       <p>© 2026 Market Emotion</p>
     </footer>
   </main>
+</div>
 
   <div class="drawer">
     <div class="drawer-inner">
-      <span class="drawer-copy">免费注册 · 邮箱验证码登录</span>
-      <a class="drawer-cta" href="/login">登录</a>
+      <span class="drawer-copy">跟踪自选，回看每日预测</span>
+      <a class="drawer-cta" href="/login">登录 / 注册</a>
     </div>
   </div>
 
-  <script type="module" src="/about/about.js?v=27"></script>
+  <script type="module" src="/about/about.js?v=28"></script>
   <script defer src="/shared/site-banner.js?v=1"></script>
   <script type="module" src="/shared/global-header.js?v=13"></script>
 </body>
