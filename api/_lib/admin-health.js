@@ -17,7 +17,7 @@ export const BOARDS = [
   { key: "news", name: "新闻", kv: "news_latest", workflow: "short-emotion.yml", kind: "intraday", grace: 75 },
   { key: "kandian", name: "每日看点", kv: "morning-report_index", workflow: "morning-report.yml", kind: "checkpoints",
     checkpoints: [{ at: "07:45", since: "06:30", label: "早报" }, { at: "12:30", since: "11:30", label: "午间" }, { at: "19:30", since: "15:30", label: "收评" }] },
-  { key: "etf", name: "宽基ETF", branch: "etf-flow-data", workflow: "etf-flow.yml", kind: "checkpoints", checkpoints: [{ at: "21:30", since: "20:00" }] },
+  { key: "etf", name: "宽基ETF", branch: "etf-flow-data", workflow: "etf-flow.yml", kind: "checkpoints", days: [2, 3, 4, 5, 6], tradingDays: false, checkpoints: [{ at: "09:30", since: "06:55" }] },
   { key: "secondwave", name: "题材二波", branch: "second-wave-data", workflow: "second-wave-exp.yml", kind: "checkpoints", checkpoints: [{ at: "19:00", since: "15:30" }] },
   { key: "events", name: "事件看板", branch: "events-data", workflow: "events.yml", kind: "checkpoints", checkpoints: [{ at: "19:30", since: "15:30" }] },
   { key: "gold", name: "金价", branch: "gold-data", workflow: "gold.yml", kind: "checkpoints", days: [2, 3, 4, 5, 6], tradingDays: false, checkpoints: [{ at: "11:00", since: "06:00" }] },

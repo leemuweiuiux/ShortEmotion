@@ -211,9 +211,9 @@ describe("Supabase 准点定时表", () => {
     expect(triggersFor("evening-report")).toEqual(WEEKDAYS.map(day => `${day} 16:05`).sort());
   });
 
-  it("日频主取与备援：资金历史 17:20/18:20、ETF 21:00 与次日 08:30、全球联动 08:10/08:40", () => {
+  it("日频主取与备援：资金历史 17:20/18:20、ETF 次日 07:00 与 08:30、全球联动 08:10/08:40", () => {
     expect(triggersFor("sectorflow-history")).toEqual(WEEKDAYS.flatMap((day) => [`${day} 17:20`, `${day} 18:20`]).sort());
-    expect(triggersFor("etf-flow-primary")).toEqual(WEEKDAYS.map((day) => `${day} 21:00`).sort());
+    expect(triggersFor("etf-flow-primary")).toEqual(["Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => `${day} 07:00`).sort());
     expect(triggersFor("etf-flow-backup")).toEqual(["Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => `${day} 08:30`).sort());
     expect(triggersFor("global-linkage")).toEqual(WEEKDAYS.map((day) => `${day} 08:10`).sort());
     expect(triggersFor("global-linkage-backup")).toEqual(WEEKDAYS.map((day) => `${day} 08:40`).sort());
