@@ -3,17 +3,16 @@ on:
   push:
     branches: [main, develop]
     paths: [api/_lib/etf-flow/source.js, api/_lib/etf-flow/catalog.json, scripts/etf-flow/refresh.mjs, scripts/etf-flow/repair.mjs]
-  # 准点触发（2026-11-13）：Supabase Cron 北京时间 21:00 主取（slot=primary）、次日 08:30 备援（slot=backup）
+  # 准点触发（2026-12-17 改）：Supabase Cron 北京时间次日 07:00 主取（slot=primary）、08:30 备援（slot=backup），取上一交易日；周五的数据在周六取
   workflow_dispatch:
     inputs:
       slot:
-        description: "primary（当日 21:00）/ backup（次日 08:30）；留空为手动补采"
+        description: "primary（次日 07:00）/ backup（次日 08:30）；留空为手动补采"
         type: choice
         options: ['', primary, backup]
         default: ''
   schedule:
     # GitHub 自带定时只作后备（实测常晚约 1 小时）；目标日已完整发布时直接跳过
-    - cron: '0 13 * * 1-5'   # 北京时间交易日21:00
     - cron: '30 0 * * 2-6'   # 次日08:30，周五的数据在周六补采
 permissions:
   contents: read
