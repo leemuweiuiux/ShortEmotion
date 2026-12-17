@@ -69,23 +69,24 @@
 
     <header class="about-intro">
       <h1>指数之外，看懂真正的市场。</h1>
-      <p>今天是普涨，还是只有少数题材在涨？从 A 股短线情绪看起，追踪资金和自选股的变化。</p>
+      <p>今天是普涨，还是只有少数题材在涨？看 A 股情绪、资金流向和自选股的变化。</p>
     </header>
 
     <section class="card home-card home-emotion" id="market">
       <div class="card-head">
         <h2 class="card-title">A股短线情绪</h2>
-        <a class="home-more" href="/market">历史数据<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="board-link" href="/market"><span class="home-more">历史数据<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
       <a class="live-tile home-preview-link" data-market="cn" href="/market">
         <div class="pulse-main">
           <div class="live-ring score-ring"><div><strong class="live-score">—</strong><small>/ 100</small></div></div>
           <div class="phase-copy">
-            <span class="live-time">正在获取行情…</span>
+            <span class="live-time ds-await"></span>
             <h3 class="live-phase ds-quiet"></h3>
             <p class="live-summary"></p>
           </div>
         </div>
+        <p class="live-breadth" hidden></p>
         <div class="home-emotion-foot">
           <span class="live-delta home-time">情绪分越高，市场越热</span>
           <span class="home-more"><span class="detail-label">查看历史数据</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -95,7 +96,7 @@
         <div class="home-emotion-foot"><h3>近期短线情绪</h3><span class="home-time recent-note"></span></div>
         <div class="trend" aria-label="按交易日查看情绪分"></div>
       </div>
-      <p class="card-desc recent-status" role="status">正在读取近期数据…</p>
+      <div class="recent-status" role="status"><div class="ds-skel ds-skel-text" aria-label="近期数据"><i></i><i></i><i></i></div></div>
       <details class="ds-help dimensions">
         <summary>情绪分怎么看？<span class="live-posture pill pill-solid" hidden></span></summary>
         <p class="card-desc">分数从 0 到 100，越高代表短线情绪越热。结合近期分数的变化，可以看出市场在升温还是降温。</p>
@@ -113,17 +114,17 @@
     <section class="card home-card" id="news">
       <div class="card-head">
         <h2 class="card-title">每日看点</h2>
-        <a class="home-more" href="/news">全部看点<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="board-link" href="/news"><span class="home-more">全部看点<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
       <ul class="news-latest" hidden></ul>
-      <p class="card-desc news-status" role="status">正在读取每日看点…</p>
+      <div class="news-status" role="status"><div class="ds-skel ds-skel-list" aria-label="每日看点"><i></i><i></i><i></i></div></div>
       <p class="section-note">早报列出观察点，午评跟进盘面，收评回看哪些判断需要修正。</p>
     </section>
 
     <section class="card home-card" id="features">
       <div class="card-head">
         <h2 class="card-title">从市场看到题材</h2>
-        <a class="home-more" href="/home">打开首页<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="board-link" href="/home"><span class="home-more">打开首页<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
       <div class="board-list">
         <a class="board-link" href="/funds">
@@ -142,7 +143,7 @@
         <h2 class="card-title">个股分析</h2>
         <a class="home-more" href="/watchlist">我的自选<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-      <form class="ta-tile home-card-body" action="/technicalanalysis" method="get" autocomplete="off">
+      <form class="ta-tile" action="/technicalanalysis" method="get" autocomplete="off">
         <p class="card-desc">输入一家公司，查看趋势、关键价位、历史相似走势和近期事件。</p>
           <div class="se-bar">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -151,7 +152,7 @@
           </div>
         <small class="home-time">登录后每天可免费分析 10 次</small>
       </form>
-      <a class="board-link tracking" href="/watchlist">
+      <a class="board-link" href="/watchlist">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4v16M16.5 4v16"/><rect x="5.5" y="8" width="4" height="7" rx="1"/><rect x="14.5" y="6.5" width="4" height="8" rx="1"/></svg><div><h3>昨天的判断，今天验证了吗？</h3><p>加入自选，跟踪每日预测，回看后续实际表现。</p></div>
         <span class="home-more">个股<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -163,10 +164,12 @@
       <p class="card-desc">登录后在个人中心生成 MCP Key，连接支持 MCP 的 AI，直接查询情绪分、历史趋势和每日看点。</p>
     </section>
 
-    <section class="card home-card data-source">
-      <div class="card-head"><h2 class="card-title">数据从哪里来？</h2></div>
-      <p class="card-desc">Wind Alice Market 通过 MCP 提供行情、涨跌停、概念板块与财经新闻。Market Emotion 据此计算情绪分，整理题材异动和每日看点。</p>
-      <p class="section-note">行情以卡片标注的时间为准。盘前可回看上一交易日的数据。</p>
+    <section class="data-source">
+      <div class="card home-card">
+        <div class="card-head"><h2 class="card-title">数据从哪里来？</h2></div>
+        <p class="card-desc">Wind Alice Market 的 MCP 服务提供行情、涨跌停、概念板块与财经新闻。Market Emotion 据此计算情绪分，整理题材异动和每日看点。</p>
+        <p class="section-note">行情以卡片标注的时间为准。盘前可回看上一交易日的数据。</p>
+      </div>
     </section>
 
     <footer class="footer">
@@ -179,7 +182,7 @@
   <div class="drawer">
     <div class="drawer-inner">
       <span class="drawer-copy">跟踪自选，回看每日预测</span>
-      <a class="drawer-cta" href="/login">登录 / 注册</a>
+      <a class="drawer-cta" href="/login">登录</a>
     </div>
   </div>
 

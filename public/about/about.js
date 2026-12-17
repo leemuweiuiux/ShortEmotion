@@ -164,6 +164,13 @@ Promise.all([loadLive(tile), loadRecent()]).then(([live, days]) => {
   tile.dataset.hantHref = current.hantUrl || current.url;
   syncNewsLinks();
   setText($(".live-tile .detail-label"), "查看当日数据");
+  // 仅在收盘数据对齐时展示涨跌家数，盘中历史接口可能比情绪摘要滞后。
+  if (current.closed && current.score === live.score && [current.up, current.down].every(n => Number.isInteger(n) && n >= 0)) {
+    const breadth = $(".live-breadth");
+    const count = new Intl.NumberFormat("zh-CN");
+    setText(breadth, `上涨 ${count.format(current.up)} 家，下跌 ${count.format(current.down)} 家`);
+    breadth.hidden = false;
+  }
   const previous = days[index + 1];
   if (previous?.closed) {
     const change = live.score - previous.score;

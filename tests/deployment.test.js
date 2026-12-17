@@ -51,7 +51,7 @@ describe("网址：介绍页、登录页与看板", () => {
     expect(html).toMatch(/<a class="drawer-cta" href="\/login">登录<\/a>/);
   });
 
-  it("介绍页（2026-11-20 改版）：主视觉入口、四个看板卡、近期短线情绪，不提积分与更新频率", () => {
+  it("介绍页：保留个股查询、四个看板与公开入口，不提积分与更新频率", () => {
     const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     expect(html).toMatch(/<form class="ta-tile" action="\/technicalanalysis" method="get"/);
     for (const href of ["/home", "/themes", "/funds", "/watchlist", "/market", "/news"]) expect(html).toContain(`<a class="board-link" href="${href}"`);
@@ -61,14 +61,15 @@ describe("网址：介绍页、登录页与看板", () => {
     expect(html).not.toContain("更多看板陆续上线");
   });
 
-  it("介绍页轮换标题：动词与对象成对，对象都是 7 个字（切换时不换行）", () => {
+  it("介绍页固定主标题，公开行情和每日看点先于登录后功能，沿用首页布局", () => {
+    const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     const code = readFileSync(resolve(root, "public/about/about.js"), "utf8");
-    const pairs = [...code.matchAll(/\["([^"]+)", "([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
-    expect(pairs[0]).toEqual(["量化", "A股的短线情绪"]);
-    expect(pairs.some(([, object]) => object.startsWith("个股"))).toBe(true);
-    for (const [verb, object] of pairs) {
-      expect([...verb]).toHaveLength(2);
-      expect([...object]).toHaveLength(7);
+    expect(html).toContain("<h1>指数之外，看懂真正的市场。</h1>");
+    expect(code).not.toContain("setInterval(");
+    const order = ['id="market"', 'id="news"', 'id="features"', 'class="ta-tile"'].map(key => html.indexOf(key));
+    expect(order.every((at, i) => at >= 0 && (!i || at > order[i - 1]))).toBe(true);
+    for (const sheet of ["/short-emotion/twsvp.css", "/home/home.css", "/shared/wide-layout.css"]) {
+      expect(html).toContain('href="' + sheet);
     }
   });
 

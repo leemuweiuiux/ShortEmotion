@@ -15,10 +15,11 @@
 .app-download-link { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; padding: 0 10px; min-height: 34px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; font-size: var(--fs-3); text-decoration: none; }
 .app-download-link:hover { border-color: var(--ink); }
 .live-tile { display: grid; gap: var(--sp-2); }
+.live-breadth { font-size: var(--fs-3); font-variant-numeric: tabular-nums; padding: var(--sp-2) var(--sp-3); background: var(--panel); }
 .live-tile .home-emotion-foot { gap: var(--sp-1); }
 .live-tile .home-more { color: var(--ink); }
 .live-tile:hover .home-more { text-decoration: underline; }
-.recent-wrap, .dimensions, .section-note, .tracking { padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+.recent-wrap, .dimensions, .section-note, .ta-tile + .board-link { padding-top: var(--sp-3); border-top: 1px solid var(--border); }
 .dimensions summary { gap: var(--sp-2); font-size: var(--fs-3); }
 .live-posture { margin-right: auto; }
 .dimensions .dimension-bars { border-top: none; }
@@ -43,7 +44,13 @@
 .news-latest li:first-child span { font-size: var(--fs-5); }
 .news-latest p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .news-latest a:hover span, .board-link:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
-.board-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sp-3); text-decoration: none; }
+.ta-tile { display: grid; gap: 10px; min-width: 0; }
+.card-head .board-link { text-decoration: none; flex: none; }
+.card-head .board-link:hover { text-decoration: underline; }
+.data-source { min-width: 0; }
+.data-source .home-card { height: 100%; align-content: start; }
+.news-status, .recent-status { color: var(--muted); font-size: var(--fs-3); }
+.board-list .board-link, .ta-tile + .board-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sp-3); text-decoration: none; }
 .board-link > svg { width: 20px; height: 20px; }
 .board-link .home-more { min-height: 22px; }
 .board-link + .board-link { padding-top: var(--sp-4); margin-top: var(--sp-4); }

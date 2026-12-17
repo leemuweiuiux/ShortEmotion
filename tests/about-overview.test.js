@@ -9,7 +9,7 @@ const language = read("shared/lang.js").replace(/^import .*;$/m, "").replace(/^e
 const chars = read("short-emotion/hant-map.js").replace(/^export /gm, "");
 const days = [38, 42, 71, 67, 82].map((score, i) => ({
   date: "2026-12-" + [16,15,14,11,10][i], score, closed: true,
-  url: "/market/2026-12-" + [16,15,14,11,10][i], phase: "退潮", limitUp: 35, limitDown: 37
+  url: "/market/2026-12-" + [16,15,14,11,10][i], phase: "退潮", limitUp: 35, limitDown: 37, up: 1512, down: 3942
 }));
 let window;
 afterEach(() => window.close());
@@ -36,12 +36,19 @@ async function render({history = days, quoteTime = "20261216 15:00", offline = f
 it("links the matching public day, draws oldest first, and shows the previous trading day change", async () => {
   const $ = await render();
   expect($(".live-tile").getAttribute("href")).toBe(days[0].url);
+  expect($(".live-breadth").textContent).toBe("上涨 1,512 家，下跌 3,942 家");
   expect($(".live-delta").textContent).toBe("较 12/15 -4 分");
   expect($(".trend a b").textContent).toBe("82");
   expect($(".trend a:last-child b").textContent).toBe("38");
   expect($(".trend a:last-child small").textContent).toBe("35/37");
   expect($(".live-dim[data-key=limits] i").style.width).toBe("21%");
   expect($(".news-latest p").textContent).toBe("观察点");
+});
+it("distinguishes intraday values from a closed session", async () => {
+  const $ = await render({history:[{...days[0], closed:false}, ...days.slice(1)], quoteTime:"20261216 11:30"});
+  expect($(".live-breadth").hidden).toBe(true);
+  expect($(".recent-note").textContent).toContain("盘中");
+  expect($(".live-time").textContent).toContain("11:30");
 });
 it("keeps stale history separate from a newer quote", async () => {
   const $ = await render({quoteTime:"20261217 09:32"});
