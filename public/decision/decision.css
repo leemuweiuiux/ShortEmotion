@@ -72,9 +72,17 @@
 .dc-root .validity .pos { color: var(--up); } .dc-root .validity .neg { color: var(--down); }
 .dc-root .validity .beat { color: var(--gold); font-weight: 600; }
 
-.dc-root .howto { margin-top: 12px; padding: 12px 14px; background: var(--dc-grey); border-left: 3px solid var(--ink); color: var(--muted); font-size: var(--fs-3); line-height: 1.8; }
-.dc-root .howto b { color: var(--ink); font-weight: 600; }
-.dc-root .howto .lab { margin-right: 6px; color: var(--ink); font-weight: 600; }
+/* 「怎么看」：默认收起，只留一行（2026-12-17，照 lfjDashboard 1216 版） */
+.dc-root .howto { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.dc-root .howto summary { font-size: var(--fs-2); font-weight: 600; color: var(--muted); }
+.dc-root .howto-bd { margin-top: 8px; color: var(--muted); font-size: var(--fs-2); line-height: 1.75; }
+.dc-root .howto-bd b { color: var(--ink); font-weight: 600; }
+
+/* 结论条：模块里的关键判断，替代大段解释（2026-12-17，照 1216 版） */
+.dc-root .kline { margin-top: 12px; padding: 10px 12px; background: var(--dc-grey); color: var(--ink); font-size: var(--fs-3); line-height: 1.7; }
+.dc-root .kline b { font-weight: 600; }
+.dc-root .kline em { font-style: normal; font-weight: 600; }
+.dc-root .kline .lb { margin-right: 6px; color: var(--muted); font-weight: 600; }
 
 .dc-root table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .dc-root table.grid th, .dc-root table.grid td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-2); text-align: right; white-space: nowrap; }

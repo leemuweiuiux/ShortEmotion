@@ -19,7 +19,7 @@ describe("A股投资决策：渲染", () => {
     const { html, summary } = await renderPage(PAGES.overview.render, db());
     expect(summary.layers.map((x) => x.name)).toEqual(["环境层", "情绪层", "执行层", "仓位层"]);
     expect(Number.isFinite(summary.score)).toBe(true);
-    expect(html).toContain("美林时钟处于<em>复苏</em>");
+    expect(html).toContain("美林时钟<em>复苏</em>");
   });
   it("页面间链接改为站内路由，不出现数据来源", async () => {
     for (const page of Object.values(PAGES)) {
@@ -55,5 +55,31 @@ describe("A股投资决策：接线", () => {
     expect(script).toContain('windcode: codes.join(",")');
     expect(script).toContain('SINGLE_CODE = new Set(["fund_data", "stock_data"])');
     expect(script).not.toContain("question");
+  });
+});
+
+describe("A股投资决策：Exp 与主站数据分开（2026-12-17）", () => {
+  it("Exp 先读 decision-exp-data，还没生成时退回 decision-data；主站只读 decision-data", async () => {
+    const { readDecision } = await import("../api/_lib/decision/handler.js?exp-branch");
+    const asked = [];
+    const fetchImpl = async (url) => {
+      asked.push(String(url));
+      return String(url).includes("decision-exp-data") ? { ok: false, status: 404 } : { ok: true, status: 200, json: async () => ({ pages: { overview: "ok" } }) };
+    };
+    const before = process.env.VERCEL_GIT_COMMIT_REF;
+    process.env.VERCEL_GIT_COMMIT_REF = "exp";
+    try {
+      expect(await readDecision({ fetchImpl })).toEqual({ pages: { overview: "ok" } });
+    } finally {
+      if (before === undefined) delete process.env.VERCEL_GIT_COMMIT_REF; else process.env.VERCEL_GIT_COMMIT_REF = before;
+    }
+    expect(asked[0]).toContain("/decision-exp-data/pages.json");
+    expect(asked.at(-1)).toContain("/decision-data/pages.json");
+  });
+  it("取数任务按分支写不同数据分支，定时只作后备且当天已生成则跳过", () => {
+    const workflow = read(".github/workflows/decision.yml");
+    expect(workflow).toContain("github.ref_name == 'main' && 'decision-data' || 'decision-exp-data'");
+    expect(workflow).toContain("github.event_name == 'schedule' || inputs.slot == 'backup'");
+    expect(read("scripts/decision/refresh.mjs")).toContain('["801010.SI", "农林牧渔"]');
   });
 });

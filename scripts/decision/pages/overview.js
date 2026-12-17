@@ -124,36 +124,60 @@ export default async function render(B, document, window) {
   const total = Math.round(macroScore * 0.25 + temp * 0.25 + (fundScore + rotScore) / 2 * 0.25 + (optScore + (100 - riskScore)) / 2 * 0.25);
   const stance = total >= 62 ? 'offensive' : total >= 45 ? 'neutral' : 'defensive';
   const stanceMap = {
-    offensive: { lv: 'ok', h: '四层共振，可以进攻', p: '宏观、情绪、资金、风险四层同向偏暖，<em>这是最顺手的做多窗口</em>。正常仓位 6-8 成，回调即买点，重点持有主线龙头。', score: total, unit: '综合分' },
-    neutral: { lv: 'warn', h: '结构分化，半仓应对', p: '四层信号不一致——<em>有支撑也有拖累</em>。此时最忌满仓赌方向，<em>半仓参与、挑票不追高</em>，等最弱那一层修复再加仓。', score: total, unit: '综合分' },
-    defensive: { lv: 'danger', h: '风险占上风，先防守', p: '多层信号转弱，<em>保住本金优先于赚钱</em>。仓位压到 3-5 成，只做最强主线，严格止损。', score: total, unit: '综合分' },
+    offensive: { lv: 'ok', h: '四层共振，可以进攻', p: '四层同向偏暖，<em>最顺手的做多窗口</em>。仓位 6-8 成，回调即买点，重仓主线龙头。', score: total, unit: '综合分' },
+    neutral: { lv: 'warn', h: '结构分化，半仓应对', p: '四层信号不一致——<em>有支撑也有拖累</em>。最忌满仓赌方向，<em>半仓参与、挑票不追高</em>，等最弱一层修复再加。', score: total, unit: '综合分' },
+    defensive: { lv: 'danger', h: '风险占上风，先防守', p: '多层信号转弱，<em>保本优先于赚钱</em>。仓位压到 3-5 成，只做最强主线，严格止损。', score: total, unit: '综合分' },
   }[stance];
+
+  /* ===== 今日主标题：从四层里挑出今天最该先处理的一个矛盾，只说一句 =====
+     顺序照 lfjDashboard 1216 版：风险失控 > 个股放量下跌 > 情绪过热/偏冷 > 退潮/无主线 > 宏观逆风 > 内外错位 > 主线 > 缩量 > 顺势。
+     句子改成站上语气（2026-12-17 定：动态句，语气调稳）。 */
+  const HL = (s) => `<span class="hl">${s}</span>`;
+  const headline = (() => {
+    if (riskLv === 'danger' && (sysLv === 'danger' || structLv === 'danger')) {
+      return sysLv === 'danger'
+        ? `指数同步走弱，${HL('先控制仓位')}。`
+        : `${downShare}% 的股票在跌，${HL('先守住仓位')}。`;
+    }
+    if (hvN >= 4) return `${hvN} 只龙头放量下跌，${HL('留意资金流出')}。`;
+    if (hot) return `温度 ${temp}，情绪偏热，${HL('不追高')}。`;
+    if (cold) return `温度 ${temp}，情绪偏冷，${HL('分批比追高稳')}。`;
+    if (stage === 'ebb') return `只有 ${upInd}/${inds.length} 个行业上涨，${HL('先观望')}。`;
+    if (noMain) return `${upInd}/${inds.length} 个行业上涨，${HL('但还没有主线')}。`;
+    if (macroLv === 'danger') return `宏观偏弱，${HL('个股行情难持续')}。`;
+    if (mismatch) return `国内宽松、海外偏紧，${HL('机会在结构')}。`;
+    if (stage === 'main') return `主线 ${mainline.length} 条，${HL('回调再买')}。`;
+    if (fundScore < 42) return `成交 ${amtY.toFixed(2)} 万亿，${HL('量能不足')}。`;
+    return `四层同向，${HL('持有主线')}。`;
+  })();
 
   // 四层决策链：每层先给「结论」，再给「依据」
   const stages = [
     { no: 1, lbl: '环境层', t: '宏观流动性', q: '水够不够？', href: '看板01_宏观流动性.html',
       lv: macroLv, metric: `${CLOCK.nm} · ${FEDNM} · ${cnDirTxt}`,
       verdict: macroLv === 'ok' ? '宏观偏暖，给的是下限保护' : macroLv === 'warn' ? '宏观中性，托底但不发动' : '宏观逆风，压制估值',
-      concl: `美林时钟处于<em>${CLOCK.nm}</em>（${CLOCK.ass}），美联储<em>${FEDNM}</em>、${cnDirTxt}${mismatch ? '，<em>内外政策错位</em>是当前最大变量' : ''}。PMI ${pmi ?? '—'}、PPI ${ppi ?? '—'}%、10Y国债 ${bond10 ?? '—'}%。结论：宏观给的是<em>${macroLv === 'ok' ? '下限保护' : macroLv === 'warn' ? '中性背景' : '估值压制'}</em>，${macroLv === 'ok' ? '仓位可以放，但赚的是结构性钱' : '不宜靠宏观发动行情'}。`,
-      act: macroLv === 'ok' ? '宏观定调偏暖，仓位天花板可放到中性偏上' : macroLv === 'warn' ? '宏观中性，仓位以结构为主' : '宏观逆风，控制总仓位与高估值暴露' },
+      concl: `美林时钟<em>${CLOCK.nm}</em>（${CLOCK.ass}），美联储<em>${FEDNM}</em>、${cnDirTxt}${mismatch ? '，<em>内外政策错位</em>' : ''}。PMI ${pmi ?? '—'}、PPI ${ppi ?? '—'}%、10Y ${bond10 ?? '—'}%。`,
+      act: macroLv === 'ok' ? '宏观偏暖，仓位天花板可放到中性偏上' : macroLv === 'warn' ? '宏观中性，仓位以结构为主' : '宏观逆风，控制总仓位与高估值暴露' },
     { no: 2, lbl: '情绪层', t: '温度 · 情绪', q: '现在该贪婪还是恐惧？', href: '看板02_市场温度.html',
       lv: tempLv, metric: `温度 ${temp} · ${strongest.k}拉动/${weakest.k}拖累`,
       verdict: hot ? '情绪偏热，别在高潮里追' : cold ? '情绪偏冷，等冰点修复' : '情绪中性，结构为王',
-      concl: `五维温度 <em>${temp}</em>（${temp >= 62 ? '偏热' : temp >= 42 ? '中性' : '偏冷'}），最强 <em>${strongest.k} ${strongest.v}</em>、最弱 <em>${weakest.k} ${weakest.v}</em>。今日涨跌比 ${S.upDownRatio}、成交 ${amtY.toFixed(2)} 万亿、上证距60日高点 ${dd > 0.5 ? '-' + dd.toFixed(1) + '%' : '接近高点'}。结论：<em>${hot ? '情绪冲太快，防一手分化' : cold ? '情绪冰点，左侧分批优于一次性抄底' : '温度中性，跟随最强维度做结构'}</em>。`,
-      act: hot ? '顺势参与但不追高，优先低吸' : cold ? '分批左侧建仓，不空仓也不满仓' : '按温度分执行仓位，聚焦强势结构' },
+      concl: `五维温度 <em>${temp}</em>（${temp >= 62 ? '偏热' : temp >= 42 ? '中性' : '偏冷'}），最强 <em>${strongest.k} ${strongest.v}</em>、最弱 <em>${weakest.k} ${weakest.v}</em>。涨跌比 ${S.upDownRatio}、成交 ${amtY.toFixed(2)} 万亿、距60日高点 ${dd > 0.5 ? '-' + dd.toFixed(1) + '%' : '接近高点'}。`,
+      act: hot ? '顺势但不追高，优先低吸' : cold ? '分批左侧建仓，不空仓也不满仓' : '按温度分执行仓位，聚焦强势结构' },
     { no: 3, lbl: '执行层', t: '资金 · 轮动', q: '钱往哪去？', href: '看板04_板块轮动.html',
       lv: fundLv === 'danger' || rotLv === 'danger' ? 'danger' : fundLv === 'ok' && rotLv === 'ok' ? 'ok' : 'warn',
       metric: `${stageNm} · 资金${fundScore}分 · 轮动${rotScore}分`,
-      verdict: noMain ? '普涨但没主线——是修复不是趋势' : `主线 ${mainline.length} 条，聚焦龙头`,
+      verdict: noMain
+        ? (stage === 'ebb' ? `无主线，${upInd}/${inds.length} 个行业上涨` : stage === 'spread' ? '普涨但没主线——是修复不是趋势' : '没有主线，只有轮动')
+        : `主线 ${mainline.length} 条，聚焦龙头`,
       concl: noMain
-        ? `轮动处于<em>${stageNm}</em>：上涨板块 ${upInd}/${inds.length}、前3板块成交占比 ${top3Share.toFixed(1)}%，但<em>没有一条行业能5/20/60日三周期同时为正</em>。今日领涨 <em>${top.name} ${B.fmtPct(top.chg)}</em>、领跌 <em>${bot.name} ${B.fmtPct(bot.chg)}</em>，是<em>超跌普涨的资金再平衡，不是主线行情</em>。结论：<em>快进快出做反弹，别当趋势拿</em>。`
-        : `轮动处于<em>${stageNm}</em>，三周期共振主线：<em>${mainline.map(p => p.name).join('、')}</em>。资金面 ${inN}/${flows.length} 只龙头净流入、5日/当日持续性 ${persistRatio.toFixed(1)} 倍。结论：<em>聚焦主线龙头，回调即买</em>。`,
-      act: noMain ? '低吸超跌方向，快进快出，不恋战' : '聚焦主线龙头，回调即买' },
+        ? `轮动<em>${stageNm}</em>：上涨板块 ${upInd}/${inds.length}、前3成交占比 ${top3Share.toFixed(1)}%，<em>没有行业三周期同时为正</em>。领涨 <em>${top.name} ${B.fmtPct(top.chg)}</em>、领跌 <em>${bot.name} ${B.fmtPct(bot.chg)}</em>，${stage === 'ebb' ? '是<em>资金撤离中的被动下跌</em>' : stage === 'spread' ? '是<em>超跌普涨的资金再平衡</em>' : '是<em>存量资金快速换手</em>'}。`
+        : `轮动<em>${stageNm}</em>，三周期共振主线：<em>${mainline.map(p => p.name).join('、')}</em>。${inN}/${flows.length} 只龙头净流入、5日/当日持续性 ${persistRatio.toFixed(1)} 倍。`,
+      act: noMain ? (stage === 'ebb' ? '降仓观望，等广度回升再参与' : '低吸超跌方向，快进快出不恋战') : '聚焦主线龙头，回调即买' },
     { no: 4, lbl: '仓位层', t: '期权 · 风险 · 仓位', q: '买多少？', href: '看板08_风险预警.html',
       lv: riskLv === 'danger' ? 'danger' : riskLv === 'ok' && optLv === 'ok' ? 'ok' : 'warn',
       metric: `风险 ${riskScore} · 期权 ${optScore} · PCR ${avgPcr}`,
       verdict: riskLv === 'danger' ? '风险集中，本金安全优先' : riskLv === 'warn' ? '局部风险抬升，收缩战线' : '风险可控，可正常持仓',
-      concl: `风险三层：系统性<em>${sysLv === 'ok' ? '稳健' : sysLv === 'warn' ? '分化' : '双弱'}</em>、结构<em>${structLv === 'ok' ? '健康' : structLv === 'warn' ? '偏弱' : '恶化'}</em>、个股<em>${stockLv === 'ok' ? '无放量杀跌' : stockLv === 'warn' ? '局部放量杀跌' : '放量杀跌扩散'}</em>，综合风险分 <em>${riskScore}</em>。期权 PCR 50ETF ${pcr['上证50ETF']} / 300ETF ${pcr['沪深300ETF']}，认购占比 ${bullBear.toFixed(0)}%。结论：<em>${riskLv === 'danger' ? '果断降仓至3成以下' : riskLv === 'warn' ? '降仓至5-6成，收紧止损' : '可正常持仓，保持止损纪律'}</em>。`,
+      concl: `风险三层：系统性<em>${sysLv === 'ok' ? '稳健' : sysLv === 'warn' ? '分化' : '双弱'}</em>、结构<em>${structLv === 'ok' ? '健康' : structLv === 'warn' ? '偏弱' : '恶化'}</em>、个股<em>${stockLv === 'ok' ? '无放量杀跌' : stockLv === 'warn' ? '局部放量杀跌' : '放量杀跌扩散'}</em>，风险分 <em>${riskScore}</em>。PCR 50ETF ${pcr['上证50ETF']} / 300ETF ${pcr['沪深300ETF']}，认购占比 ${bullBear.toFixed(0)}%。`,
       act: riskLv === 'danger' ? '降仓至3成以下，只留最强主线' : riskLv === 'warn' ? '半仓分批，设好止损，等主线加仓' : '正常仓位，回调加仓' },
   ];
 
@@ -170,8 +194,8 @@ export default async function render(B, document, window) {
   const body = `<div class="wrap" id="main">
     <div class="hero">
       <div class="kicker">A股投资决策系统 · DECISION ENGINE</div>
-      <h1>${stance === 'neutral' ? '普涨来了，但<span class="hl">别急着追</span>。' : stance === 'offensive' ? '行情顺了，<span class="hl">可以进攻</span>。' : '风险偏高，<span class="hl">先防守</span>。'}</h1>
-      <div class="lead">把 6 个看板压成<b>一条从宏观到仓位的决策链</b>。每一层只回答一个问题、只给一个结论，四层串起来，就是今天<b>要不要买、买什么、买多少</b>。</div>
+      <h1>${headline}</h1>
+      <div class="lead">把 6 个看板压成<b>一条从宏观到仓位的决策链</b>：每层只回答一个问题、只给一个结论，四层串起来就是今天<b>要不要买、买什么、买多少</b>。</div>
       <div class="date"><b>${d.tradeDate}</b> 收盘</div>
     </div>
 
@@ -184,7 +208,7 @@ export default async function render(B, document, window) {
     <div class="group"><span class="gt">决策链条</span><span class="gl"></span><span class="gd">自上而下 · 前一层是后一层的前提</span></div>
     <div class="flow">${stageHtml}</div>
 
-    ${B.footer('决策链逻辑：①环境层定天花板 → ②情绪层定时机 → ③执行层定方向 → ④仓位层定多少。四层共振才重仓，分歧则轻仓。本页所有分数与结论均由 6 个看板同源公式实时计算，基于历史数据实算有效性统计，仅作研究参考，不构成投资建议。')}
+    ${B.footer('决策链：①环境层定天花板 → ②情绪层定时机 → ③执行层定方向 → ④仓位层定多少。四层共振才重仓，分歧则轻仓。所有分数与结论由 6 个看板同源公式实时计算，基于历史数据实算有效性统计，仅作研究参考，不构成投资建议。')}
   </div>`;
   B.summary = { score: total, stance, level: stanceMap.lv, title: stanceMap.h, layers: stages.map((x) => ({ name: x.lbl, level: x.lv, verdict: x.verdict })) };
   B.mount('index.html', body);

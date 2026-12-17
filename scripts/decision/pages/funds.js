@@ -73,20 +73,21 @@ export default async function render(B, document, window) {
       <div class="lv" style="border-left-color:${lvC(amtLv)}">
         <span class="tag2">第一层 总量</span><span class="nm">市场水位</span>
         <span class="val" style="color:${lvC(amtLv)}">${amtY.toFixed(2)}万亿</span>
-        <span class="ds">${amtTxt}。成交额是资金的总闸门——<b>没有量的行情走不远</b>，量能决定行情的天花板。</span>
+        <span class="ds">${amtTxt}。<b>没有量的行情走不远</b>，量能决定行情天花板。</span>
       </div>
       <div class="lv" style="border-left-color:var(--accent)">
         <span class="tag2">第二层 板块</span><span class="nm">主线集中度</span>
         <span class="val" style="color:var(--ink)">${top3Share.toFixed(0)}%</span>
-        <span class="ds">${focus}。前三大板块（${top3.map(i => i.name).join('、')}）占成交 ${top3Share.toFixed(0)}%，<b>集中度越高说明主线越清晰、越值得重仓</b>。</span>
+        <span class="ds">${focus}。前三板块 ${top3.map(i => i.name).join('、')} 占成交 ${top3Share.toFixed(0)}%，<b>越集中越值得重仓</b>。</span>
       </div>
       <div class="lv" style="border-left-color:${lvC(level)}">
         <span class="tag2">第三层 个股</span><span class="nm">龙头资金</span>
         <span class="val ${B.cls(totalIn)}">${B.fmtAmt(totalIn)}</span>
-        <span class="ds">${inN} 进 / ${outN} 出，5日累计 ${B.fmtAmt(total5)}。<b>${persistTxt}</b>——单日流入是噪音，5日持续才是真吸筹。</span>
+        <span class="ds">${inN} 进 / ${outN} 出，5日 ${B.fmtAmt(total5)}。<b>${persistTxt}</b>——单日流入是噪音，5日持续才是真吸筹。</span>
       </div>
     </div>
-    ${B.howto('<b>看资金不能只看一个数字，要像漏斗一样自上而下过滤。</b>先看总量（有没有增量资金），再看板块（钱往哪个方向集中），最后看个股（龙头是否被持续买入）。<b>三层同向 = 强信号；三层背离 = 谨慎</b>。今日总量 ' + amtY.toFixed(2) + ' 万亿（' + amtTxt + '），主线集中度 ' + top3Share.toFixed(0) + '%，个股 ' + inN + ' 进 ' + outN + ' 出，' + persistTxt + '。')}
+    <div class="kline"><span class="lb">三层结论</span>总量 <b>${amtTxt}</b>，板块 <b>${focus}</b>，个股 <b>${persistTxt}</b> —— ${level === 'ok' ? '<em>三层同向，可顺势加仓</em>' : level === 'warn' ? '<em>三层分歧，只做资金明确的方向</em>' : '<em>三层同向转弱，降低仓位</em>'}。</div>
+    ${B.howto('<b>资金要看漏斗，不能只看一个数：</b>先总量（有无增量），再板块（钱往哪集中），最后个股（龙头是否被持续买入）。<b>三层同向＝强信号，三层背离＝谨慎。</b>')}
   `);
 
   /* ===== 模块2：量价共振四象限 ===== */
@@ -98,10 +99,8 @@ export default async function render(B, document, window) {
     </div>`).join('');
   const mod2 = B.module(2, '量价共振四象限 · 资金与股价的交叉验证', '回测 · 核心', 'info', `
     <div class="q4">${qCells}</div>
-    <div style="margin-top:12px;font-size:12px;color:var(--sub);line-height:1.7">
-      右上角数字为该象限历史 <b>5日上涨胜率</b>（基于上证近两年量能分位回测）。当前处于 <b style="color:var(--accent)">${curQuad.k}</b> 象限。
-    </div>
-    ${B.howto('<b>资金流最大的陷阱是"单日噪音"，正确用法是做交叉验证。</b>把"资金方向"和"股价方向"交叉，得到四个象限：<b>放量上涨（真吸筹，胜率 ' + hv.win + '%）最值得跟</b>；放量下跌（逆势吸筹或恐慌，胜率 ' + hvol.win + '%）需甄别；缩量上涨（拉高出货嫌疑，胜率 ' + lvol.win + '%）要警惕；缩量下跌（顺势阴跌，胜率 ' + lv.win + '%）等缩量见底。今日量能 ' + amtY.toFixed(2) + ' 万亿、涨跌比 ' + S.upDownRatio + '，落在「' + curQuad.k + '」——' + curQuad.w + '。')}
+    <div class="kline"><span class="lb">当前</span><em>${curQuad.k}</em>（历史5日胜率 ${curQuad.wr}%）· ${curQuad.w}</div>
+    ${B.howto('<b>资金流最大陷阱是"单日噪音"，正确用法是交叉验证。</b>把资金方向与股价方向交叉成四象限：<b>放量上涨（真吸筹，胜率 ' + hv.win + '%）最值得跟</b>；放量下跌（逆势或恐慌，' + hvol.win + '%）需甄别；缩量上涨（拉高出货嫌疑，' + lvol.win + '%）要警惕；缩量下跌（顺势阴跌，' + lv.win + '%）等缩量见底。当前量能 ' + amtY.toFixed(2) + ' 万亿、涨跌比 ' + S.upDownRatio + '，落在「' + curQuad.k + '」。')}
   `);
 
   /* ===== 模块3：资金持续性（5日 vs 当日） ===== */
@@ -113,8 +112,8 @@ export default async function render(B, document, window) {
   }).join('');
   const mod3 = B.module(3, '资金持续性 · 区分真吸筹与一日游', '短周期 · 跟踪', 'short', `
     ${persistList}
-    <div style="margin-top:10px;font-size:11.5px;color:var(--sub2)">条形 = 5日净流入 / 当日净流入 的倍数。&gt;2.5x 为持续流入，1-2.5x 温和，&lt;1x 说明主要靠单日脉冲。</div>
-    ${B.howto('<b>单日主力净流入是最容易被操纵、也最容易误导的数据。</b>机构建仓是连续多日的行为，所以要看 <b>5日累计 / 当日</b> 的比值：比值越大说明流入越持续、越可能是真吸筹；比值接近 1 说明就是单日脉冲，第二天可能就撤了。<b>只买"持续流入"的票，不追"单日暴量"的票。</b>')}
+    <div style="margin-top:10px;font-size:11.5px;color:var(--sub2)">条形 = 5日净流入 / 当日净流入 倍数。<b style="color:var(--up)">&gt;2.5x 持续流入</b>，1-2.5x 温和，&lt;1x 单日脉冲。</div>
+    ${B.howto('<b>单日主力净流入最容易被操纵。</b>机构建仓是连续多日行为，所以看 <b>5日累计 / 当日</b> 的比值：越大越持续、越可能是真吸筹；接近 1 就是单日脉冲，次日可能就撤。<b>只买"持续流入"，不追"单日暴量"。</b>')}
   `);
 
   /* ===== 模块4：ETF 被动资金 ===== */
@@ -123,7 +122,8 @@ export default async function render(B, document, window) {
   const premAvg = etfs.filter(e => e.premium !== null).reduce((s, e) => s + e.premium, 0) / etfs.filter(e => e.premium !== null).length;
   const mod4 = B.module(4, 'ETF 被动资金 · 增量资金的观察窗', '短周期', 'short', `
     <table class="grid"><thead><tr><th>ETF</th><th>涨跌</th><th>成交额</th><th>溢/折价</th><th>规模</th></tr></thead><tbody>${etfRows}</tbody></table>
-    ${B.howto('<b>ETF 是场外资金进场的"观察窗"。</b>宽基ETF份额大增 = 有场外资金借道入市（托底或抄底）；行业ETF份额暴增 = 资金集中押注某赛道。<b>溢折价反映情绪</b>：溢价（价格&gt;净值）说明抢筹情绪高，折价说明抛压大。当前样本 ETF 平均溢折价 ' + premAvg.toFixed(2) + '%，' + (premAvg > 0.1 ? '整体溢价，情绪偏热' : premAvg < -0.1 ? '整体折价，情绪偏冷' : '基本平水，情绪中性') + '。')}
+    <div class="kline"><span class="lb">当前</span>样本 ETF 平均溢折价 <b>${premAvg.toFixed(2)}%</b> —— ${premAvg > 0.1 ? '<em>整体溢价，情绪偏热</em>' : premAvg < -0.1 ? '<em>整体折价，情绪偏冷</em>' : '<em>基本平水，情绪中性</em>'}。</div>
+    ${B.howto('<b>ETF 是场外资金进场的观察窗。</b>宽基ETF份额大增＝场外资金借道入市（托底或抄底）；行业ETF份额暴增＝资金押注某赛道。<b>溢折价反映情绪</b>：溢价＝抢筹，折价＝抛压。')}
   `);
 
   /* ===== 模块5：逆势吸筹机会 ===== */
@@ -134,7 +134,8 @@ export default async function render(B, document, window) {
   const dRows = diverge.length ? diverge.map(f => `<tr><td>${B.esc(f.name)}</td><td class="down">${B.fmtPct(f.chg)}</td><td class="up">${B.fmtAmt(f.mainIn)}</td><td>${f.mainIn !== 0 ? (f.main5 / f.mainIn).toFixed(1) + 'x' : '—'}</td><td><span class="tag warn">逆势吸筹</span></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--sub)">今日无明显"资金流入但股价下跌"的背离个股</td></tr>';
   const mod5 = B.module(5, '逆势吸筹 · 资金与股价背离', '短周期 · 机会', 'short', `
     <table class="grid"><thead><tr><th>个股</th><th>当日涨跌</th><th>主力净流入</th><th>持续性</th><th>信号</th></tr></thead><tbody>${dRows}</tbody></table>
-    ${B.howto('<b>股价下跌但主力资金逆势净流入，往往是机构借跌吸筹，是潜在低吸信号。</b>说明"有聪明钱在散户恐慌时买入"。但必须确认：①流入要连续2-3日（看持续性列）；②跌幅不能太大（否则可能是接盘）。<b>背离 + 持续流入 = 高胜率低吸；背离 + 单日脉冲 = 可能是假信号。</b>')}
+    <div class="kline"><span class="lb">信号</span>${diverge.length ? `共 <em>${diverge.length}</em> 只"股价跌但主力净流入"——<b>背离 + 连续流入 = 高胜率低吸</b>；背离 + 单日脉冲 = 假信号。` : '今日无明显"资金流入但股价下跌"的背离个股。'}</div>
+    ${B.howto('<b>股价跌但主力逆势净流入，常是机构借跌吸筹。</b>但必须确认：①流入连续 2-3 日（看持续性列）；②跌幅不能太大（否则是接盘）。<b>背离 + 持续流入＝高胜率；背离 + 单日脉冲＝假信号。</b>')}
   `);
 
   /* ===== 模块6：决策合成 ===== */
@@ -152,15 +153,13 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">集中度 ${top3Share.toFixed(0)}% · ${focus}</div>
       </div>
     </div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      <b style="color:var(--ink)">一句话结论：</b>总量 ${amtY.toFixed(2)} 万亿（${amtTxt}），主线集中度 ${top3Share.toFixed(0)}%（${focus}），龙头 ${inN} 进 ${outN} 出且${persistTxt}。当前量价象限为 <b>${curQuad.k}</b>（历史胜率 ${curQuad.wr}%）。<b>操作上：仓位 ${pos}，聚焦 ${top3[0].name} 等资金持续流入的主线，只买"持续流入"不追"单日暴量"。</b>
-    </div>
+    <div class="kline"><span class="lb">一句话结论</span>总量 ${amtY.toFixed(2)} 万亿（${amtTxt}）、集中度 ${top3Share.toFixed(0)}%（${focus}）、龙头 ${inN} 进 ${outN} 出（${persistTxt}），量价象限 <em>${curQuad.k}</em>。<br>操作：仓位 <b>${pos}</b>，聚焦 <b>${top3[0].name}</b> 等持续流入主线，<b>只买持续流入、不追单日暴量</b>。</div>
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">个股资金若集中在同一板块，说明是板块级主线资金，比零散个股流入更有意义，应结合看板④确认轮动方向。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">温度低 + 资金开始回流（净流入家数增多）= 底部资金先行信号，比单纯温度反弹更可靠。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与⑥情绪</span><span class="d">资金流出 + 情绪亢奋 = 拉高出货高危区；资金流入 + 情绪冰点 = 最佳低吸共振。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">个股资金若集中在同一板块＝板块级主线资金，比零散流入更有意义，用④确认方向。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">温度低 + 资金回流＝底部资金先行信号，比单纯温度反弹更可靠。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与⑥风险</span><span class="d">资金流出 + 情绪亢奋＝拉高出货高危；资金流入 + 情绪冰点＝最佳低吸共振。</span></div>
   </div>`;
 
   const html = B.pagehead(3, '资金流向', '有没有增量资金？钱在往哪流？谁在买、谁在卖？')

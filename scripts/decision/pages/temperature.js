@@ -112,9 +112,6 @@ export default async function render(B, document, window) {
     </div>`;
   };
   const mod1 = B.module(1, '五维温度分解 · 温度计到底在说什么', '分析框架 · 核心', 'short', `
-    <div style="font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:14px">
-      市场温度<b style="color:var(--ink)">不是一个综合分，而是5个维度的加权</b>。只看总分会被"平均"掩盖矛盾——真正有用的是：<b>哪个维度在拉动、哪个在拖累</b>，它直接告诉你该加什么、减什么。
-    </div>
     ${dims.map(dimRow).join('')}
     <div class="tgap" style="margin-top:18px">
       <div class="bar"></div>
@@ -122,12 +119,8 @@ export default async function render(B, document, window) {
       <div class="lab" style="left:${temp}%;color:${lvC(level)}">温度 ${temp}</div>
       <div class="scale"><span>冰点 0</span><span>中性 50</span><span>过热 100</span></div>
     </div>
-    <div style="margin-top:12px;padding:11px 13px;background:var(--panel2);border-radius:8px;font-size:12.5px;line-height:1.7">
-      <b>当前格局：</b>温度 <b style="color:${lvC(level)}">${temp}</b>（${level === 'ok' ? '偏热' : level === 'warn' ? '中性' : '偏冷'}），
-      最强维度是 <b class="up">${strongest.k}（${strongest.v}）</b>，最弱是 <b class="down">${weakest.k}（${weakest.v}，${weakest.note}）</b>。
-      <b style="color:var(--ink)">温度高度取决于"最弱那一维"能否修复</b>——${weakest.k === '量能' ? '量能不足说明增量资金没进来，行情是存量博弈，不能期待全面普涨' : weakest.k === '广度' ? '广度弱说明赚钱效应差，指数可能被权重股撑着而个股在跌' : weakest.k === '趋势' ? '趋势弱说明大盘还在均线下方，反弹需先收复均线确认' : weakest.k === '位置' ? '位置低说明已深跌，风险释放较充分，反而是机会区' : '风格弱说明缺乏主线，资金在大小盘间摇摆，宜均衡配置'}。
-    </div>
-    ${B.howto('<b>为什么用五维而不是单一指标？</b>因为市场是"钱(量能)+人(广度)+势(趋势)+位(位置)+风格"的合力。举例：量能高但广度低=主力拉升权重护盘、个股普跌，是"假繁荣"；量能低但位置深回撤=缩量筑底，是"真机会"。<b>五维模型的价值就在于把这类"背离"一眼看穿，而不是被单一综合分误导。</b>')}
+    <div class="kline"><span class="lb">当前格局</span>温度 <em>${temp}</em>（${level === 'ok' ? '偏热' : level === 'warn' ? '中性' : '偏冷'}），最强 <b class="up">${strongest.k} ${strongest.v}</b>，最弱 <b class="down">${weakest.k} ${weakest.v}</b>。<br>${weakest.k === '量能' ? '量能不足＝存量博弈，不期待全面普涨。' : weakest.k === '广度' ? '广度弱＝指数被权重撑着、个股在跌。' : weakest.k === '趋势' ? '趋势弱＝大盘仍在均线下方，反弹先看能否收复均线。' : weakest.k === '位置' ? '位置低＝风险已释放，反而是机会区。' : '风格弱＝缺乏主线，资金大小盘摇摆，宜均衡。'}</div>
+    ${B.howto('<b>为什么用五维而不是单一指标？</b>市场是"钱（量能）+ 人（广度）+ 势（趋势）+ 位（位置）+ 风格"的合力。量能高但广度低＝主力拉权重护盘、个股普跌，是"假繁荣"；量能低但位置深回撤＝缩量筑底，是"真机会"。五维模型的价值是一眼看穿这类背离。')}
   `);
 
   /* ---------- 模块2：量能 —— 增量资金还是存量博弈 ---------- */
@@ -142,7 +135,7 @@ export default async function render(B, document, window) {
       [{ v: '放量 >1.3倍均量', cls: 'pos' }, '增量资金进场，突破有效', { v: hv.win + '% / +' + hv.avg + '%', cls: 'beat' }],
       [{ v: '地量 <0.7倍均量', cls: 'beat' }, '抛压枯竭，地量见地价', { v: lv.win + '% / +' + lv.avg + '%（样本极少）', cls: 'flat' }],
     ])}
-    ${B.howto('<b>"量在价先"是A股最硬的规律之一：有量才有行情。</b>放量后5日胜率 ' + hv.win + '%、均赚 +' + hv.avg + '%，明显高于基准（51.7%），说明<b>有增量资金推动的上涨才可持续</b>。今日 ' + amtY.toFixed(2) + ' 万亿属' + (amtY > 1.8 ? '<b>放量</b>，资金积极，可顺势' : amtY < 1.2 ? '<b>缩量</b>，承接意愿弱，反弹需谨慎' : '<b>中性存量博弈</b>，涨跌都难有持续性，宜高抛低吸而非追涨') + '。<b>关键盯点：成交额能否持续放大——这是全面行情 vs 结构行情的分水岭。</b>')}
+    ${B.howto('<b>"量在价先"是A股最硬的规律之一。</b>放量后5日胜率 ' + hv.win + '%、均赚 +' + hv.avg + '%，明显高于基准（51.7%），说明有增量资金推动的上涨才可持续。当前 ' + amtY.toFixed(2) + ' 万亿属' + (amtY > 1.8 ? '放量，可顺势' : amtY < 1.2 ? '缩量，反弹需谨慎' : '中性存量博弈，宜高抛低吸而非追涨') + '。盯成交额能否持续放大——这是全面行情与结构行情的分水岭。')}
   `);
 
   /* ---------- 模块3：广度与情绪 —— 极端值才是机会 ---------- */
@@ -195,7 +188,7 @@ export default async function render(B, document, window) {
     ])}
     <div style="margin-top:16px;font-size:12px;color:var(--sub);font-weight:600;margin-bottom:8px">涨跌结构分布（龙头样本）· 恐慌占比 ${panicShare.toFixed(0)}%</div>
     <table class="grid"><thead><tr><th>涨跌区间</th><th>个股数</th><th>分布</th></tr></thead><tbody>${bRows}</tbody></table>
-    ${B.howto('<b>这是全看板最反直觉、也最值钱的发现：A股的"情绪极端"是反向指标。</b>普跌/急跌之后，5日反弹胜率 56%~65%，明显高于随机；而<b>急涨之后胜率反而只有 47.2%——追高即被套</b>。今日下跌占比 ' + downShare + '%，情绪分 ' + emo + '（' + emoZone + '），属' + (downShare > 70 ? '<b>极度普跌，情绪冰点区，历史上正是分批低吸的黄金坑</b>' : downShare > 55 ? '<b>偏弱</b>，赚钱效应一般，不宜激进' : '<b>健康</b>，赚钱效应尚可') + '。<b>看结构比看总数更能读懂情绪质量</b>：跌幅若集中在"大跌>5%"是恐慌抛售，集中在"小跌0-3%"则是温水煮青蛙式的麻木阴跌，后者往往需要一根放量阳线才能打破。<b>操作含义：跌出来的机会要敢接，涨出来的风险不要追。</b>')}
+    ${B.howto('<b>A股的情绪极端是反向指标。</b>普跌/急跌后 5 日反弹胜率 56%~65%，明显高于随机；急涨后胜率反而只有 ' + r1.win + '%——追高即被套。今天跌占比 ' + downShare + '%、情绪分 ' + emo + '（' + emoZone + '），' + (downShare > 70 ? '极度普跌正处情绪冰点，历史上是分批低吸的黄金坑' : downShare > 55 ? '偏弱，赚钱效应一般，不宜激进' : '健康，赚钱效应尚可') + '。看结构比看总数更重要：跌幅集中在"大跌>5%"是恐慌抛售，集中在"小跌0-3%"是麻木阴跌，后者需一根放量阳线才能打破。')}
   `);
 
   /* ---------- 模块4：位置 —— 回撤深度决定赔率 ---------- */
@@ -212,7 +205,7 @@ export default async function render(B, document, window) {
        { v: ddSig.stat.h5.win + '%', cls: 'beat' }, { v: '+' + ddSig.stat.h5.avg + '%', cls: 'beat' },
        ddSig.stat.h20.win + '% / +' + ddSig.stat.h20.avg + '%'],
     ])}
-    ${B.howto('<b>位置决定了这笔交易的"赔率"——同样看多，深跌后买入的赔率远高于高位追入。</b>数据极其鲜明：<b>上证距60日高点回撤超10%后，5日胜率 88.2%、均赚 2.85%；20日胜率更是 100%、均赚 6.15%</b>（虽样本仅17次，但方向性极强）。这说明<b>深跌是朋友而不是敌人</b>。当前回撤 ' + dd.toFixed(1) + '%，处于「' + posState[0] + '」——' + posState[2] + '。<b>记住：位置低时敢重仓，位置高时要轻仓，这是仓位纪律的核心。</b>')}
+    ${B.howto('<b>位置决定这笔交易的赔率。</b>上证距 60 日高点回撤超 10% 后，5 日胜率 ' + ddSig.stat.h5.win + '%、均赚 +' + ddSig.stat.h5.avg + '%；20 日胜率 ' + ddSig.stat.h20.win + '%、均赚 +' + ddSig.stat.h20.avg + '%（样本 ' + ddSig.stat.h5.n + ' 次，方向性强）。深跌是朋友不是敌人：位置低敢重仓，位置高要轻仓。')}
   `);
 
   /* ---------- 模块5：风格轮动 —— 大小盘与行业强弱 ---------- */
@@ -222,8 +215,8 @@ export default async function render(B, document, window) {
   ].filter(x => x.i);
   const sizeSorted = [...sizes].sort((a, b) => b.i.chg - a.i.chg);
   const indPerf = d.indPerf || [];
-  const top20 = [...indPerf].sort((a, b) => b.r20 - a.r20).slice(0, 5);
-  const bot20 = [...indPerf].sort((a, b) => a.r20 - b.r20).slice(0, 5);
+  const top5 = [...indPerf].sort((a, b) => b.r20 - a.r20).slice(0, 5);
+  const bot5 = [...indPerf].sort((a, b) => a.r20 - b.r20).slice(0, 5);
   const indTop = V.ind_momentum_top5, indBot = V.ind_momentum_bottom5;
   const smallStrong = (zz1000.chg > hs300.chg);
   const hotRows = (d.stocks || []).slice().sort((a, b) => b.turnover - a.turnover).slice(0, 6).map(s => `<tr><td>${B.esc(s.name)}</td><td class="${B.cls(s.chg)}">${B.fmtPct(s.chg)}</td><td>${s.turnover.toFixed(2)}%</td><td>${s.volRatio.toFixed(2)}</td><td>${s.volRatio > 1.2 ? '<span class="tag warn">交投活跃</span>' : '<span class="tag n">温和</span>'}</td></tr>`).join('');
@@ -233,8 +226,8 @@ export default async function render(B, document, window) {
       ${sizeSorted.map(x => `<div class="dimrow"><div class="nm" style="width:72px">${x.n}</div><div class="track"><div class="fill" style="left:50%;width:${Math.min(48, Math.abs(x.i.chg) * 22)}%;${x.i.chg >= 0 ? '' : 'left:auto;right:50%'};background:${x.i.chg >= 0 ? 'var(--up)' : 'var(--down)'}"></div></div><div class="val" style="color:${x.i.chg >= 0 ? 'var(--up)' : 'var(--down)'};width:56px">${B.fmtPct(x.i.chg)}</div></div>`).join('')}
     </div>
     <div class="rank2" style="margin-bottom:14px">
-      <div class="rlist"><div class="rh up">近20日最强 5 行业</div>${top20.map((x, i) => `<div class="ri"><span>${i + 1}. ${x.name}</span><span class="up">${x.r20 > 0 ? '+' : ''}${x.r20}%</span></div>`).join('')}</div>
-      <div class="rlist"><div class="rh down">近20日最弱 5 行业</div>${bot20.map((x, i) => `<div class="ri"><span>${i + 1}. ${x.name}</span><span class="down">${x.r20}%</span></div>`).join('')}</div>
+      <div class="rlist"><div class="rh up">近20日最强 5 行业（全${indPerf.length}个申万一级）</div>${top5.map((x, i) => `<div class="ri"><span>${i + 1}. ${x.name}</span><span class="up">${x.r20 > 0 ? '+' : ''}${x.r20}%</span></div>`).join('')}</div>
+      <div class="rlist"><div class="rh down">近20日最弱 5 行业（全${indPerf.length}个申万一级）</div>${bot5.map((x, i) => `<div class="ri"><span>${i + 1}. ${x.name}</span><span class="down">${x.r20}%</span></div>`).join('')}</div>
     </div>
     ${B.validityTable(['行业动量信号', '样本', '后续5日相对超额胜率', '平均超额', '含义'], [
       [{ v: '追近20日最强5行业', cls: 'beat' }, String(indTop.h5.n), { v: indTop.h5.win + '%', cls: 'neg' }, { v: indTop.h5.avgExcess + '%', cls: 'neg' }, '追热门跑输基准'],
@@ -242,7 +235,7 @@ export default async function render(B, document, window) {
     ])}
     <div style="margin-top:16px;font-size:12px;color:var(--sub);font-weight:600;margin-bottom:8px">交投活跃度 · 拥挤风险（换手率 / 量比）</div>
     <table class="grid"><thead><tr><th>个股（换手最高）</th><th>涨跌</th><th>换手率</th><th>量比</th><th>状态</th></tr></thead><tbody>${hotRows}</tbody></table>
-    ${B.howto('<b>风格判断决定"买大还是买小、买强还是买弱"，这是温度的下一步。</b>今日' + (smallStrong ? '<b>小盘（中证1000）强于大盘（沪深300），资金偏向弹性与题材</b>，适合中小盘成长' : '<b>大盘（沪深300）强于小盘，资金偏防守与确定性</b>，适合大盘价值/红利') + '。更关键的是行业层面：<b>A股的行业动量是"反转"的——追近20日最强行业，后续相对基准胜率仅 ' + indTop.h5.win + '%、超额 ' + indTop.h5.avgExcess + '%；而买最弱行业胜率 ' + indBot.h5.win + '%、超额 +' + indBot.h5.avgExcess + '%</b>。<b>结论：别追已经涨透的热门，去低位布局超跌的方向，这比追涨有效得多。</b><br><br><b>拥挤度是温度的"体温计之外的心率"：</b>高换手 + 高量比 = 关注度爆棚，但换手过高往往是主力派发或游资博弈，短期波动极大。真正的机会是<b>"换手温和放大 + 股价稳步上行"</b>，而非极端高换手——那是拥挤风险，不是机会。')}
+    ${B.howto('<b>风格判断决定买大还是买小、买强还是买弱。</b>今日' + (smallStrong ? '小盘（中证1000）强于大盘（沪深300），资金偏弹性与题材，适合中小盘成长' : '大盘（沪深300）强于小盘，资金偏防守与确定性，适合大盘价值/红利') + '。更关键的是行业动量是"反转"的：追近20日最强行业，后续相对基准胜率仅 ' + indTop.h5.win + '%、超额 ' + indTop.h5.avgExcess + '%；买最弱行业胜率 ' + indBot.h5.win + '%、超额 +' + indBot.h5.avgExcess + '%。<b>别追涨透的热门，去低位布局超跌方向。</b><br><br><b>拥挤度＝体温计之外的心率：</b>高换手+高量比＝关注度爆棚，但换手过高常是主力派发或游资博弈，短期波动极大。真机会是"换手温和放大+股价稳步上行"，而非极端高换手——那是拥挤风险。')}
   `);
 
   /* ---------- 模块6：温度-仓位决策矩阵 ---------- */
@@ -259,10 +252,8 @@ export default async function render(B, document, window) {
       <tr><th>温度区间</th><th>市场状态</th><th>仓位建议</th><th>核心动作</th></tr>
       ${bands.map(b => `<tr class="${b === curBand ? 'on' : ''}"><td>${b.r}</td><td>${b === curBand ? '← 当前位置' : ''}</td><td>${b.p}</td><td>${b.act}</td></tr>`).join('')}
     </table>
-    <div style="margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.7">
-      <b>怎么用这张表：</b>温度只解决"该几成仓"（β），不解决"买什么"（α）。<b style="color:var(--ink)">温度 + 位置 一起看才准确</b>：温度低但位置也深回撤→是黄金坑，仓位可以比表格高一档；温度高但位置在顶部→要警惕，仓位应比表格低一档。
-    </div>
-    ${B.howto('<b>仓位纪律比选股更重要——绝大多数亏损来自"该轻仓时重仓、该重仓时轻仓"。</b>这张矩阵的意义是给你一条"不用临场纠结"的规则：温度进哪个区间，就执行对应仓位，不要因为一两天的涨跌随意推翻。<b>把温度当成"刹车和油门"，而不是"方向盘"</b>——方向由①宏观定、结构由④轮动定，温度只管速度（仓位轻重）。')}
+    <div class="kline"><span class="lb">怎么用</span>温度只解决<b>该几成仓（β）</b>，不解决买什么（α）。<b>温度 + 位置</b>一起看：温度低但位置深回撤→黄金坑，可高一档；温度高但位置顶部→减一档。</div>
+    ${B.howto('<b>仓位纪律比选股更重要——大多数亏损来自"该轻仓时重仓、该重仓时轻仓"。</b>温度进哪个区间就执行对应仓位，不因一两天涨跌推翻。<b>温度是刹车和油门，不是方向盘</b>：方向由①宏观定，结构由④轮动定，温度只管速度。')}
   `);
 
   /* ---------- 模块7：决策合成 ---------- */
@@ -280,13 +271,13 @@ export default async function render(B, document, window) {
       <div class="card" style="padding:11px 13px"><div class="k">风格（大小）</div><div class="v" style="font-size:15px">${smallStrong ? '偏小盘' : '偏大盘'}</div><div class="sub">${smallStrong ? '中证1000 > 沪深300' : '沪深300 > 中证1000'}</div></div>
       <div class="card" style="padding:11px 13px"><div class="k">行业打法</div><div class="v" style="font-size:15px">${indBot.h5.avgExcess > 0 ? '抄超跌' : '追强势'}</div><div class="sub">${indBot.h5.avgExcess > 0 ? '最弱行业后续有超额' : '动量占优'}</div></div>
     </div>
-    ${B.howto('<b>把前面所有分析收敛成三句话：</b>①<b>仓位</b>——温度 ' + temp + ' 对应 <b>' + pos + '</b>，' + (posAdj || '按纪律执行') + '；②<b>风格</b>——今日' + (smallStrong ? '小盘占优，优先中小盘成长' : '大盘占优，优先大盘价值/红利') + '；③<b>打法</b>——A股行业动量是反转的，' + (indBot.h5.avgExcess > 0 ? '<b>抄超跌比追热门更有效</b>' : '<b>当前动量占优</b>') + '。<b>温度看板只解决"多少仓位、什么风格、怎么打"，具体买哪只要结合④轮动和⑤个股。</b>')}
+    ${B.howto('<b>三句话收敛：</b>①仓位——温度 ' + temp + ' 对应 ' + pos + '，' + (posAdj || '按纪律执行') + '；②风格——' + (smallStrong ? '小盘占优，优先中小盘成长' : '大盘占优，优先大盘价值/红利') + '；③打法——' + (indBot.h5.avgExcess > 0 ? '抄超跌比追热门更有效' : '当前动量占优') + '。本页只解决仓位、风格、打法；买哪只见④轮动。')}
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与①宏观</span><span class="d">①给中期仓位天花板，本页给当日实际仓位，<b>取两者较低值最稳妥</b>——宏观5-6成、温度也5成，则按5成执行。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与⑥情绪</span><span class="d">本页广度维极端（普跌>70%）若叠加⑥情绪冰点，是<b>底部共振买点</b>；反之广度极热+情绪亢奋=风险区。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">本页给出"风格大小盘"方向，④给出"具体行业"。<b>本页定买大买小，④定买哪个行业。</b></span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与①宏观</span><span class="d">①给中期仓位天花板、本页给当日仓位，<b>取两者较低值最稳妥</b>。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与⑥风险</span><span class="d">广度极端（普跌>70%）若叠加⑥风险度高，是底部共振买点；反之广度极热+风险高＝风险区。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">本页定买大买小，④定买哪个行业。</span></div>
   </div>`;
 
   const html = B.pagehead(2, '市场温度与仓位', '今天该几成仓？哪个维度在拖后腿？钱该往大还是小、强还是弱切？')

@@ -77,10 +77,8 @@ export default async function render(B, document, window) {
   const rotHtml = STAGES.map((s, i) => `<div class="st ${s.k === stage ? 'on' : ''}"><div class="nm" style="${s.k === stage ? 'color:var(--ink)' : ''}">${s.nm}</div><div class="ds">${s.ds}</div><span class="ar">→</span></div>`).join('');
   const mod1 = B.module(1, '轮动阶段定位 · 现在处于哪一段', '框架 · 核心', 'info', `
     <div class="rot">${rotHtml}</div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      当前：<b style="color:var(--ink)">${stageNm}</b>（${stageDs}）。上涨广度 ${breadth.toFixed(0)}%、主线集中度 ${top3Share.toFixed(0)}%、三周期共振 ${resonance3} 个。
-    </div>
-    ${B.howto('<b>轮动不是随机乱窜，而是有阶段的。</b>用「上涨广度」和「主线集中度」两个维度定位：<b>主线扩散</b>（普涨+集中，最强，重仓做多）→ <b>全面扩散</b>（普涨无主线，轮动极快，难做）→ <b>结构分化</b>（涨跌各半，精选主线）→ <b>退潮收缩</b>（普跌，空仓等）。<b>阶段决定策略：扩散期做多、分化期精选、退潮期休息。</b>当前处于「' + stageNm + '」，对应策略：' + vm[1] + '。')}
+    <div class="kline"><span class="lb">当前</span><em>${stageNm}</em>（${stageDs}）· 广度 ${breadth.toFixed(0)}% · 集中度 ${top3Share.toFixed(0)}% · 共振 ${resonance3} 个<br>策略：<b>${vm[1]}</b></div>
+    ${B.howto('<b>轮动有阶段，用「上涨广度 + 主线集中度」定位：</b>主线扩散（普涨+集中，最强，重仓做多）→ 全面扩散（普涨无主线，轮动快，难做）→ 结构分化（精选主线）→ 退潮收缩（普跌，空仓等）。<b>扩散期做多、分化期精选、退潮期休息。</b>')}
   `);
 
   /* ===== 模块2：动量质量矩阵 ===== */
@@ -94,14 +92,15 @@ export default async function render(B, document, window) {
   }).join('');
   const mod2 = B.module(2, '动量质量矩阵 · 5/20/60日组合', '短-中周期 · 核心', 'mid', `
     <div class="mtx">${qHtml}</div>
-    ${B.howto('<b>把 5日、20日、60日 三个周期的正负组合起来，判断动量的"质量"：</b><br>① <b style="color:var(--up)">三周期共振</b>（全正）= 趋势最健康，是主线最可能的所在，优先配置；<br>② <b style="color:var(--warn)">强势回调</b>（5日负、20/60正）= 强势板块短期调整，是低吸机会；<br>③ <b style="color:var(--gold)">超跌反弹</b>（5日正、20/60负）= 短期反弹但中期未扭转，持续性存疑，快进快出；<br>④ <b style="color:var(--down)">持续弱势</b>（全负）= 下跌趋势，坚决回避。<br>当前三周期共振 ' + resonance3 + ' 个、强势回调 ' + pullback.length + ' 个、超跌反弹 ' + rebound.length + ' 个。')}
+    ${B.howto('<b>三个周期正负组合看动量质量：</b>① 三周期共振（全正）＝趋势最健康，优先配置；② 强势回调（5日负、20/60正）＝强势股短期调整，低吸机会；③ 超跌反弹（5日正、20/60负）＝中期未扭转，快进快出；④ 持续弱势（全负）＝坚决回避。')}
   `);
 
   /* ===== 模块3：主线识别（三周期共振） ===== */
   const mlRows = mainline.length ? mainline.map(p => `<tr><td>${B.esc(p.name)}</td><td class="up">${B.fmtPct(p.r5)}</td><td class="up">${B.fmtPct(p.r20)}</td><td class="up">${B.fmtPct(p.r60)}</td><td><span class="tag up">主线</span></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--sub);padding:16px">当前无板块满足"5/20/60日全部为正"的三周期共振。今日虽有 ' + upN + ' 个行业上涨（广度 ' + breadth.toFixed(0) + '%），但多为20/60日仍处下行中的超跌反弹——<b>普涨但缺中期趋势</b>，属于轮动快、持续性弱的阶段，宜精选而非重仓追涨</td></tr>';
   const mod3 = B.module(3, '主线识别 · 三周期共振板块', '中周期 · 方向', 'mid', `
     <table class="grid"><thead><tr><th>行业</th><th>5日</th><th>20日</th><th>60日</th><th>判定</th></tr></thead><tbody>${mlRows}</tbody></table>
-    ${B.howto('<b>主线 = 资金持续流入、多周期同步走强的板块，是"买哪个方向"的答案。</b>当前三周期共振板块 ' + mainline.length + ' 个' + (mainline.length ? '（' + mainline.slice(0, 3).map(p => p.name).join('、') + '），是最值得跟踪的方向' : '，说明今日普涨主要来自超跌反弹，中期趋势尚未确立') + '。<b>广度好但无共振 = 轮动快、持续性弱</b>，此时宜精选个股、快进快出，不宜重仓押注单一方向。')}
+    <div class="kline"><span class="lb">主线</span>${mainline.length ? `<em>${mainline.length}</em> 个三周期共振：<b>${mainline.slice(0, 3).map(p => p.name).join('、')}</b>，最值得跟踪的方向。` : `今日 <em>${upN}</em> 个行业上涨（广度 ${breadth.toFixed(0)}%）但<em>0 个三周期共振</em>——多为超跌反弹，<b>普涨但缺中期趋势</b>，宜精选、不宜重仓押单一方向。`}</div>
+    ${B.howto('<b>主线＝多周期同步走强、资金持续流入的板块，是"买哪个方向"的答案。</b>三周期共振 ' + mainline.length + ' 个。广度好但无共振＝轮动快、持续性弱，宜快进快出。')}
   `);
 
   /* ===== 模块4：超跌反转 + 回测 ===== */
@@ -113,14 +112,14 @@ export default async function render(B, document, window) {
       ['20日涨幅后5行业（超跌）', String(V.ind_momentum_bottom5.h20.n), { v: '+' + V.ind_momentum_bottom5.h20.avgExcess + '%', cls: 'pos' }, { v: V.ind_momentum_bottom5.h20.win + '%', cls: 'pos' }],
       ['20日涨幅前5行业（追涨）', String(V.ind_momentum_top5.h20.n), { v: '+' + V.ind_momentum_top5.h20.avgExcess + '%', cls: 'neg' }, { v: V.ind_momentum_top5.h20.win + '%', cls: 'neg' }],
     ])}
-    ${B.howto('<b>A股行业层面一个重要的反直觉规律：追涨是负期望，超跌反转反而略有效。</b>历史统计（' + V.ind_momentum_top5.h20.n + ' 个样本）显示，20日涨幅前5的板块后续20日相对沪深300超额仅 +' + V.ind_momentum_top5.h20.avgExcess + '%（胜率 ' + V.ind_momentum_top5.h20.win + '%），几乎无超额；而20日超跌后5的板块后续超额 +' + V.ind_momentum_bottom5.h20.avgExcess + '%（胜率 ' + V.ind_momentum_bottom5.h20.win + '%' + (V.ind_momentum_bottom5.h20.win > V.ind_momentum_top5.h20.win ? '，明显更高' : '') + '）。<b>所以"在超跌中找企稳反弹"比"追今天涨得最多的"更值得做</b>，但必须等 5 日转正（企稳）再介入。')}
+    ${B.howto('<b>反直觉规律：追涨是负期望，超跌反转略有效。</b>20日涨幅前5的板块后续20日超额仅 +' + V.ind_momentum_top5.h20.avgExcess + '%（胜率 ' + V.ind_momentum_top5.h20.win + '%）；而超跌后5板块超额 +' + V.ind_momentum_bottom5.h20.avgExcess + '%（胜率 ' + V.ind_momentum_bottom5.h20.win + '%）。<b>在超跌中找企稳反弹，比追今天涨最多的更值得做</b>，但须等 5 日转正再介入。')}
   `);
 
   /* ===== 模块5：行业强弱全景 ===== */
   const bars = inds.map(i => B.hbar(B.esc(i.name), i.chg, maxAbs, i.chg >= 0 ? 'var(--up)' : 'var(--down)')).join('');
   const mod5 = B.module(5, '行业当日强弱全景', '短周期 · 观察', 'short', `
     ${bars}
-    ${B.howto('<b>当日涨跌排名是最直观的板块温度，但单日排名噪音极大，不能作为买入依据。</b>真正的用法是看<b>连续性</b>——某板块能否连续3日以上居前，那才是资金在持续做多。单日暴涨的板块（尤其无基本面支撑的）往往是"一日游"，追进去容易站岗。<b>把这张图当"体检表"而不是"买卖信号"。</b>')}
+    ${B.howto('<b>单日排名噪音极大，不能当买入依据。</b>真正要看<b>连续性</b>——能否连续 3 日以上居前，那才是资金持续做多。单日暴涨多为"一日游"，追进容易站岗。<b>这是体检表，不是买卖信号。</b>')}
   `);
 
   /* ===== 模块6：决策合成 ===== */
@@ -139,15 +138,13 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">${mainline.length ? '三周期共振主线' : '暂无共振主线·等信号'}</div>
       </div>
     </div>
-    <div style="margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:9px;font-size:12.5px;line-height:1.75">
-      <b style="color:var(--ink)">一句话结论：</b>当前处于「${stageNm}」（上涨广度 ${breadth.toFixed(0)}%、集中度 ${top3Share.toFixed(0)}%、三周期共振 ${resonance3} 个）。<b>操作上：仓位 ${pos}，${mainline.length ? '重点配置 ' + mainName + ' 等三周期共振主线，强势回调可低吸' : '广度虽好但缺中期共振，以精选超跌企稳板块、快进快出为主，不重仓押注单一方向'}；坚决回避持续弱势板块，不追单日暴涨。</b>
-    </div>
+    <div class="kline"><span class="lb">一句话结论</span>「${stageNm}」（广度 ${breadth.toFixed(0)}%、集中度 ${top3Share.toFixed(0)}%、共振 ${resonance3} 个）。<br>操作：仓位 <b>${pos}</b>，${mainline.length ? `重点配置 <em>${mainName}</em> 等三周期共振主线，强势回调可低吸` : `缺中期共振，<em>精选超跌企稳板块、快进快出</em>，不重仓押单一方向`}；回避持续弱势，不追单日暴涨。</div>
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与③资金</span><span class="d">板块走强若伴随该板块个股主力资金持续净流入，才是真主线（资金+价格共振），否则可能是一日游。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与⑤个股</span><span class="d">确定主线板块后，在看板⑤中挑选该板块内量价健康、资金流入的龙头个股。</span></div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">温度低位 + 板块开始扩散（广度回升）= 轮动启动的早期信号，比温度高位追涨更安全。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与③资金</span><span class="d">板块走强 + 该板块个股主力持续净流入＝真主线（价+资金共振），否则可能是一日游。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与⑤个股</span><span class="d">定主线后，在⑤中挑该板块内量价健康、资金流入的龙头。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与②温度</span><span class="d">温度低位 + 广度回升＝轮动启动早期信号，比高位追涨安全。</span></div>
   </div>`;
 
   const html = B.pagehead(4, '板块轮动雷达', '买哪个方向？主线在哪、是扩散还是收缩？')

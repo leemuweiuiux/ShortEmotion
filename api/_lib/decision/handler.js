@@ -4,13 +4,27 @@
 import { DATA_RAW_BASE, githubToken } from "../short-emotion/github.js";
 import { requireSession } from "../session.js";
 
-const dataBranch = "decision-data";
+// Exp 部署读 decision-exp-data（Exp 的取数任务写这里，不覆盖主站）；还没生成时退回主站数据（2026-12-17）
+const MAIN_BRANCH = "decision-data";
+const dataBranches = () => (process.env.VERCEL_GIT_COMMIT_REF === "exp" ? ["decision-exp-data", MAIN_BRANCH] : [MAIN_BRANCH]);
 export const PAGE_KEYS = ["overview", "temperature", "funds", "rotation", "options", "risk"];
 let cached;
 let cachedUntil = 0;
 
 export async function readDecision({ fetchImpl = fetch } = {}) {
   if (Date.now() < cachedUntil) return cached;
+  for (const dataBranch of dataBranches()) {
+    const data = await readBranch(dataBranch, fetchImpl);
+    if (data) {
+      cached = data;
+      cachedUntil = Date.now() + 120_000;
+      return cached;
+    }
+  }
+  return null;
+}
+
+async function readBranch(dataBranch, fetchImpl) {
   let response = await fetchImpl(`${DATA_RAW_BASE}/${dataBranch}/pages.json`, { signal: AbortSignal.timeout(2500) }).catch(() => null);
   if (!response?.ok) {
     const token = githubToken();
@@ -21,9 +35,7 @@ export async function readDecision({ fetchImpl = fetch } = {}) {
   }
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("决策看板数据暂时不可用");
-  cached = await response.json();
-  cachedUntil = Date.now() + 120_000;
-  return cached;
+  return response.json();
 }
 
 // 首页「市场四格」用：从温度页、风险页的「决策结论」块取分数与等级（2026-12-16）
