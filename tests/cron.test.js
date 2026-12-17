@@ -8,7 +8,7 @@ import { duePlan } from "../api/_lib/short-emotion/schedule.js";
 
 const root = resolve(import.meta.dirname, "..");
 // 准点定时分散在几个迁移文件里（短线情绪与早报、午间看点），合起来看
-const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql", "20261201030000_events_cron.sql", "20261214160000_active_etf_cron.sql", "20261215040000_macro_cron.sql"]
+const migration = ["20261023033000_cron_dispatch.sql", "20261023070000_noon_report_cron.sql", "20261023073220_evening_report_cron.sql", "20261105115544_short_emotion_final_close.sql", "20261113030000_daily_primary_backup_cron.sql", "20261116080000_qdii_daily_cron.sql", "20261119100000_second_wave_cron.sql", "20261130140000_gold_cron.sql", "20261201030000_events_cron.sql", "20261214160000_active_etf_cron.sql", "20261215040000_macro_cron.sql", "20261217010000_decision_cron.sql"]
   .map((name) => readFileSync(resolve(root, "supabase/migrations", name), "utf8")).join("\n");
 const SECRET = "test-cron-secret";
 
@@ -246,6 +246,17 @@ describe("Supabase 准点定时表", () => {
     expect(SCHEDULED_JOBS["macro-backup"]).toEqual({ workflow: "macro.yml", inputs: { slot: "backup" } });
     const workflow = readFileSync(resolve(root, ".github/workflows/macro.yml"), "utf8");
     expect(workflow).toContain("github.event_name == 'schedule' || inputs.slot == 'backup'");
+  });
+
+  it("A股投资决策：北京时间工作日 15:40 主取、16:50 备援，Exp 15:45；GitHub 定时后备当天已生成则跳过", () => {
+    expect(triggersFor("decision-primary")).toEqual(WEEKDAYS.map((day) => `${day} 15:40`).sort());
+    expect(triggersFor("decision-backup")).toEqual(WEEKDAYS.map((day) => `${day} 16:50`).sort());
+    expect(triggersFor("decision-exp-primary")).toEqual(WEEKDAYS.map((day) => `${day} 15:45`).sort());
+    expect(SCHEDULED_JOBS["decision-backup"]).toEqual({ workflow: "decision.yml", inputs: { slot: "backup" } });
+    expect(SCHEDULED_JOBS["decision-exp-primary"]).toEqual({ workflow: "decision.yml", inputs: { slot: "primary" }, ref: "exp" });
+    const workflow = readFileSync(resolve(root, ".github/workflows/decision.yml"), "utf8");
+    expect(workflow).toContain("github.event_name == 'schedule' || inputs.slot == 'backup'");
+    expect(workflow).toContain("github.ref_name == 'main' && 'decision-data' || 'decision-exp-data'");
   });
 
   it("金价看板：北京时间周二至周六 07:50 主取、09:10 备援", () => {
