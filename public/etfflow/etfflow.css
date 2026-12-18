@@ -80,7 +80,8 @@ html[data-theme=dark] .ef-stat { background:#151922; }
 
 /* Match the stock analysis bottom action bar, including the device safe area. */
 main { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
-.ef-sector-dock { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(600px,calc(100% - 24px)); display:flex; align-items:center; gap:8px; padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px)); z-index:20; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-bottom:0; box-shadow:0 -6px 28px #0000000d; }
+/* 2026-12-18：由底部浮条改为页尾普通连结卡，不再盖住内容 */
+.ef-sector-dock { position:static; width:100%; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:14px 16px; background:var(--surface); color:var(--ink); border:1px solid var(--border); box-shadow:none; }
 .ef-sector-dock>span { flex:1; text-align:left; font-size:var(--fs-4); font-weight:600; }
 .ef-sector-dock button { min-height:44px; padding:0 18px; border:1px solid var(--border); background:var(--panel); color:var(--ink); font:inherit; font-size:var(--fs-4); cursor:pointer; white-space:nowrap; }
 .ef-sector-dock button:disabled { opacity:.5; cursor:default; }

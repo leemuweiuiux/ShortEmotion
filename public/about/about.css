@@ -340,3 +340,6 @@ h3 { font-size: var(--fs-5); font-weight: 700; line-height: 1.4; }
 .recent-table thead th { color: var(--muted); font-size: var(--fs-2); font-weight: 500; }
 .recent-table a { color: inherit; }
 @media (min-width: 900px) { .tab-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 2026-12-18：阅读页内文 760；顶栏由 global-header.css 对齐 1200 外框 */
+@media (min-width: 768px) { .page { max-width: 808px; } }

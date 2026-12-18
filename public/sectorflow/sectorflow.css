@@ -10,7 +10,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-co
 
 /* Match the fixed fund navigation on the ETF detail page. */
 main { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
-.sf-etf-dock { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(600px,calc(100% - 24px)); box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px)); z-index:20; background:var(--surface,var(--card)); color:var(--ink); border:1px solid var(--border); border-bottom:0; box-shadow:0 -6px 28px #0000000d; }
+/* 2026-12-18：由底部浮条改为页尾普通连结卡，不再盖住内容 */
+.sf-etf-dock { position:static; width:100%; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:14px 16px; background:var(--surface,var(--card)); color:var(--ink); border:1px solid var(--border); box-shadow:none; }
 .sf-etf-dock>span { flex:1; min-width:0; text-align:left; font-size:var(--fs-4); font-weight:600; }
 .sf-etf-dock button { flex:none; min-height:44px; padding:0 18px; border:1px solid var(--border); background:var(--panel); color:var(--ink); font:inherit; font-size:var(--fs-4); cursor:pointer; white-space:nowrap; }
 .sf-etf-dock button:disabled { opacity:.5; cursor:default; }

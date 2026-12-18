@@ -18,3 +18,12 @@ body.has-se-primary-tabs { padding-bottom: calc(68px + env(safe-area-inset-botto
 :root[data-theme="dark"] .se-primary-tabs a[aria-current="page"] { color: #f0f4fa; }
 .se-primary-tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .se-primary-tabs a:focus-visible { outline-offset: -4px; }
+
+/* 2026-12-18：平板 Tab 内容与 1200 外框对齐；≥1024 改用顶栏导航，底部 Tab 隐藏 */
+@media (min-width: 768px) { .se-primary-tabs > div { max-width: 1200px; padding-inline: 24px; box-sizing: border-box; } }
+@media (min-width: 1024px) {
+  .se-primary-tabs { display: none; }
+  body.has-se-primary-tabs { padding-bottom: 0; }
+  html body.has-se-primary-tabs .se-cookie { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body.has-se-primary-tabs.wide-page > .app-shell > main { padding-bottom: 48px; }
+}
