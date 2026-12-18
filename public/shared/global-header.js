@@ -4,7 +4,9 @@ import { readAccount, readPoints, clearRequestCache } from '/shared/request.js?v
 const $ = (s, root=document) => root.querySelector(s);
 const features = [['/home','首页'],['/shortemotion/cn','短线情绪'],['/limitup','涨停情绪'],['/sectorflow','资金流向'],['/etfflow','宽基ETF'],['/qdiitrend','QDII 温度计'],['/technicalanalysis','个股分析'],['/kandian','看点'],['/watchlist','个股'],['/funds','市场'],['/themes','题材']];
 // 宽屏顶部导航与底部 Tab 同一套分区（2026-11-19；2026-12-02 改为 市场 → 题材 → 个股）：详情页高亮所属分区。
-const sections = [['/home','首页',['/shortemotion/cn','/kandian']],['/funds','市场',['/limitup','/etfflow','/qdiitrend','/gold','/macro','/activeetf']],['/themes','题材',['/sectorflow','/secondwave','/events']],['/watchlist','个股',['/technicalanalysis']]];
+const sections = [['/home','首页',['/shortemotion/cn','/kandian','/kandian/article']],['/funds','市场',['/limitup','/etfflow','/qdiitrend','/gold','/macro','/activeetf','/decision']],['/themes','题材',['/sectorflow','/secondwave','/events']],['/watchlist','个股',['/technicalanalysis']],['/account','我的',[]]];
+// 一级页面（底部 Tab 五项）：一律左上 Logo，不用返回箭头（2026-12-18，「我的」原来带返回箭头）
+const primaryPaths = ['/home','/funds','/themes','/watchlist','/account'];
 const labels = {...Object.fromEntries(features),"/qdiitrend":"美股 QDII 温度计","/activeetf":"主动ETF持仓","/about":"Market Emotion","/login":"Market Emotion","/short-emotion":"短线情绪","/kandian/article":"看点文章","/account":"个人中心","/account/signin":"每日签到","/account/points":"积分流水","/account/settings":"设置","/account/edit":"编辑个人信息","/account/invite":"邀请好友","/redeem":"领取积分","/account/redeem":"领取积分"};
 let state = { authenticated: false, enabled: true, signedToday: null, unlimited: false };
 let busy = false;
@@ -18,7 +20,8 @@ if (nav && !$('.global-header-space',nav)) {
   nav.classList.add('global-header');
   // Secondary/tertiary pages use the original in-header back control, not a logo.
   // Its explicit href preserves the intended parent (e.g. points -> settings -> account).
-  const back = $('.mr-back, .subnav-btn[aria-label="返回"]',nav);
+  let back = $('.mr-back, .subnav-btn[aria-label="返回"]',nav);
+  if (back && primaryPaths.includes(location.pathname.replace(/\/$/,''))) { back.remove(); back = null; }
   const secondary = Boolean(back);
   nav.classList.toggle('global-header-secondary', secondary);
   let logo = $('.nav-logo, .brand',nav);
@@ -52,7 +55,7 @@ if (nav && !$('.global-header-space',nav)) {
   // Keep article titles managed by the report detail page.
   const space=document.createElement('span');space.className='global-header-space';title.after(space);
   // Wide dashboard pages share the same navigation; secondary pages retain their back button.
-  if (document.body.classList.contains('wide-page') && !secondary && !$('.wide-nav-links',nav)) {
+  if ((document.body.classList.contains('wide-page') || primaryPaths.includes(path)) && !secondary && !$('.wide-nav-links',nav)) {
     const links=document.createElement('div');links.className='wide-nav-links';
     links.setAttribute('role','navigation');links.setAttribute('aria-label','主要功能');
     for (const [href,label,children] of sections) {
@@ -76,7 +79,8 @@ if (nav && !$('.global-header-space',nav)) {
   account.setAttribute('aria-label','个人中心');account.title='个人中心';
   // Secondary pages retain only their own actions (settings, save, share).
   // In particular /account must finish with its existing settings button.
-  if (showAccountActions) nav.append(signin,points,account);
+  // 顶栏右侧只放「签到＋积分」；页面自带的设置按钮（个人中心）放在最右
+  if (showAccountActions) { nav.append(signin,points); const settings=$('.subnav-btn[aria-label="设置"]',nav); if(settings) nav.append(settings); }
   if(ownsAccount && showAccountActions){
     account.addEventListener('click',()=>{
       if(!state.authenticated){location.assign('/login');return;}

@@ -21,7 +21,7 @@ nav.global-header .global-header-lang {margin:0 3px 0 0;font-size:var(--fs-1);}
 .global-header-menu a,.global-header-menu button {display:block;padding:12px 15px;background:transparent;border:0;text-align:left;color:var(--ink);font:inherit;font-size:var(--fs-3);text-decoration:none;cursor:pointer;}
 .global-header-menu a:hover,.global-header-menu button:hover{background:var(--panel);}
 .global-header-tip{position:fixed;z-index:1000;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:var(--surface);font-size:var(--fs-3);box-shadow:0 4px 16px #0002;}
-@media(max-width:480px){nav.global-header {gap:8px!important;padding-left:12px;padding-right:12px;}nav.global-header .global-header-title{font-size:var(--fs-6);}nav.global-header .global-header-signin{padding:6px 10px;font-size:var(--fs-2);}nav.global-header .global-header-signin svg{display:none;}nav.global-header .global-header-points{gap:2px;font-size:var(--fs-2);}nav.global-header .global-header-points svg{width:16px;height:16px;}nav.global-header .global-header-lang {font-size:var(--fs-1);}}
+@media(max-width:480px){nav.global-header {gap:8px!important;padding-left:16px;padding-right:16px;}nav.global-header .global-header-title{font-size:var(--fs-6);}nav.global-header .global-header-signin{padding:6px 10px;font-size:var(--fs-2);}nav.global-header .global-header-signin svg{display:none;}nav.global-header .global-header-points{gap:2px;font-size:var(--fs-2);}nav.global-header .global-header-points svg{width:16px;height:16px;}nav.global-header .global-header-lang {font-size:var(--fs-1);}}
 
 /* On secondary and tertiary routes, retain the existing back arrow inside the top bar. */
 nav.global-header .global-header-back {display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;margin:0!important;padding:0;color:var(--ink);text-decoration:none;}
@@ -34,3 +34,10 @@ nav.global-header.nav {position:sticky;top:0;z-index:10;}
 nav.global-header.subnav {position:fixed;inset:0 0 auto;z-index:10;height:calc(64px + env(safe-area-inset-top, 0px));padding-top:env(safe-area-inset-top, 0px);}
 nav.global-header .global-header-signin.is-signed {border-color:var(--border);background:var(--panel);color:var(--muted);}
 nav.global-header .global-header-signin:focus-visible {outline:2px solid var(--ink);outline-offset:3px;}
+
+/* 全站外框（2026-12-18）：≥768 顶栏铺满，内容对齐最宽 1200 的外框（两侧 24），与主内容、底部 Tab 左缘一致 */
+@media (min-width:768px){nav.global-header{max-width:none!important;width:100%;padding-left:max(24px,calc((100% - 1200px) / 2 + 24px))!important;padding-right:max(24px,calc((100% - 1200px) / 2 + 24px))!important;}}
+/* 导航（2026-12-18）：<1024 只用底部 Tab；≥1024 只用顶栏 5 项导航（含「我的」） */
+@media (max-width:1023px){nav.global-header .wide-nav-links{display:none!important;}}
+/* 顶栏右侧统一为「签到＋积分」，不再放头像按钮（账号入口：底部 Tab「我的」、桌面顶栏「我的」） */
+nav.global-header #account{display:none!important;}
