@@ -16,7 +16,53 @@ const signed = (value, digits = 2, unit = "%") => (ok(value) ? `${value > 0 ? "+
 const tone = (value) => (Number(value) > 0 ? "up-text" : Number(value) < 0 ? "down-text" : "");
 const short = (name) => String(name || "").replace(/指数$/, "");
 const shrinkOf = (item) => item.sShrink;
-const launchOf = (item) => (ok(item.launchAmt) ? item.launchAmt : ok(item.amtMax) ? Math.round(item.amtMax * 0.6 * 10) / 10 : null);
+const rules = "当日启动须同时满足五项条件。以含当天的近 35 个自然日成交额峰值为基数，当天成交额至少达到 60%，当天与上一交易日的平均成交额至少达到 55%。当日涨幅至少 2%，且比万得全A高至少 2 个百分点。前期缩量另算：剔除末两日后，从该段峰值日起，曾有连续五个交易日平均成交额不超过该峰值的 60%。";
+$("sw-rules").textContent = rules;
+
+const fields = [
+  ["day", "当日成交额", "亿"], ["pair", "近两日平均成交额", "亿"],
+  ["gain", "当日涨幅", "%"], ["excess", "相对万得全A涨幅差", " 个百分点"],
+  ["dry", "前期最低五日均额占峰值", "%"]
+];
+function verified(d) {
+  const e = d.evidence;
+  return e?.version === 1 && e.code === d.code && e.day === data.meta.tradeDate ? e : null;
+}
+function checksFor(d) {
+  const checks = verified(d)?.checks;
+  return fields.map(([key,label,unit]) => {
+    const check = checks?.[key];
+    if (!Number.isFinite(check?.value) || !Number.isFinite(check?.limit) || typeof check?.pass !== "boolean")
+      return {label, status:"缺少依据", text:"—"};
+    const digits = Math.abs(check.value - check.limit) < 0.01 ? 4 : 2;
+    const value = fmt(check.value,digits), limit = fmt(check.limit,digits);
+    const boundary = !check.pass && value === limit ? "（取整前未达）" : "";
+    return {label, status:check.pass ? "达标" : "未达标",
+      text:(key === "excess" ? "约 " : "") + value + unit + " / " + (key === "dry" ? "≤ " : "≥ ") + limit + unit + boundary};
+  });
+}
+function summary(d) {
+  if (!verified(d)?.checks) return "本期判定明细暂不可用，可查看通用规则。";
+  const rows=checksFor(d);
+  return ["未达标","缺少依据"].map(status=>{
+    const labels=rows.filter(r=>r.status===status).map(r=>r.label);
+    return labels.length ? status+"："+labels.join("、") : "";
+  }).filter(Boolean).join("；") || "五项已达标，最终分档以本期榜单为准。";
+}
+function evidenceMarkup(d) {
+  const e=verified(d);
+  const ruleBlock = '<details class="sw-rule"><summary>查看五项启动规则</summary><p>'+rules+'</p></details>';
+  let body = '<p class="sw-dnote">本期判定明细暂不可用，保留已发布分档。</p>';
+  const retained = d.band==="已启动" && d.launchDay>1;
+  if (retained && e?.hold) {
+    const h=e.hold;
+    body='<p class="sw-cond">'+esc(h.trigger)+' 触发，今天是第 '+esc(d.launchDay)+' 个交易日。收盘 '+fmt(h.close,4)+' 点，未低于启动前一日（'+esc(h.previous)+'）收盘 '+fmt(h.floor,4)+' 点。含启动日最多保留 3 个交易日。</p>';
+  } else if (!retained && e?.checks) {
+    body='<ul class="sw-checks">'+checksFor(d).map(r=>'<li><div><b>'+r.label+'</b><small>'+r.text+'</small></div><span data-result="'+r.status+'">'+r.status+'</span></li>').join("")+'</ul>';
+    if (!e.checks.excess) body+='<p class="sw-dnote">基准或涨幅数据不足，或数值接近门槛，无法核实实际超额。缺少基准时算法可能用自身涨幅代算。</p>';
+  }
+  return '<h3>'+(retained?'启动保留依据':'当日启动条件')+'</h3><p class="sw-dnote">'+esc(data.meta.tradeDate)+' 收盘后判定 · 近两日含当天和上一交易日</p>'+body+ruleBlock;
+}
 
 let data = null;
 const state = { band: "", q: "", sort: "band" };
@@ -151,14 +197,15 @@ function renderList() {
 }
 
 // ── 跟踪清单：待确认标的的启动条件 ──
-function trackMarkup() {
+function trackMarkup(forExport = false) {
   const list = candidates().filter((item) => item.band === "待确认").sort((a, b) => b.score - a.score);
   if (!list.length) return '<p class="empty">当前没有「待确认」的指数，等缩量到位后再看。</p>';
   return list.map((d) => `<article class="sw-titem">
       <div class="sw-titem-head"><b>${esc(short(d.name))}<small>${esc(d.code)}</small></b><span>缩量质量 ${fmt(shrinkOf(d))}</span></div>
       <p>量能水位 ${fmt(d.water * 100, 0)}%（峰值 ${fmt(d.amtMax)} 亿 · ${esc(d.peakDate)}）· 5日/前5日 ${fmt(d.trend, 2)} · 连缩 ${d.streak} 天</p>
       <p>抗跌度 ${signed(d.resilience)} · 距峰值回撤 ${signed(d.drawdown)} · 当日 ${signed(d.chg)} · 放量比 ${fmt(d.ignition, 2)}</p>
-      <p class="sw-cond">启动条件：成交额放大至 <b>${fmt(launchOf(d))} 亿</b> 以上、当日涨幅 <b>≥ +2%</b>，且次一交易日量能不回落</p>
+      <p class="sw-cond">${summary(d)}</p>
+      ${forExport ? "" : `<button type="button" class="sw-evidence" data-code="${esc(d.code)}" aria-label="查看${esc(d.name)}判定依据">查看判定依据 ›</button>`}
     </article>`).join("");
 }
 
@@ -190,6 +237,7 @@ function detailMarkup(d) {
   const line = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
   const net = (v) => (ok(v) ? `${signed(v, 2, "")} 亿` : "—");
   return `<dl class="sw-dcells">${cell("总分", fmt(d.score))}${cell("当日涨跌", signed(d.chg), tone(d.chg))}${cell("当日成交额", `${fmt(d.amt)} 亿`)}${cell("缩量质量", fmt(shrinkOf(d)))}${cell("抗跌度", signed(d.resilience), tone(d.resilience))}${cell("放量比", fmt(d.ignition, 2))}</dl>
+    ${evidenceMarkup(d)}
     <h3>近 ${(d.series || []).length} 个交易日 成交额 / 涨跌幅</h3>${detailChart(d)}
     <h3>明细</h3><div class="sw-calc">
       ${line("窗口峰值成交额", `${fmt(d.amtMax)} 亿（${esc(d.peakDate)}）`)}${line("最新成交额", `${fmt(d.amt)} 亿`)}${line("近 5 日平均成交额", `${fmt(d.amtAvg5)} 亿`)}
@@ -205,9 +253,23 @@ function detailMarkup(d) {
       ${line("总分", fmt(d.score))}
     </div>
     ${d.note ? `<h3>备注</h3><p class="sw-dnote">${esc(d.note)}</p>` : ""}
-    ${d.band === "待确认" ? `<p class="sw-cond">启动条件：成交额放大至 ${fmt(launchOf(d))} 亿以上、当日涨幅 ≥ +2% 并跑赢大盘，且次一交易日量能不回落</p>` : ""}`;
+`;
 }
-function openDetail(code) {
+let opener;
+$("sw-track").addEventListener("click", event => {
+  const button=event.target.closest("button[data-code]");
+  if (button) openDetail(button.dataset.code, button);
+});
+$("sw-sheet").addEventListener("keydown", event => {
+  if (event.key!=="Tab") return;
+  const targets=[...$("sw-sheet").querySelectorAll("button,summary")];
+  const current=targets.indexOf(document.activeElement);
+  event.preventDefault();
+  targets[current<0 ? (event.shiftKey ? targets.length-1 : 0) : (current+(event.shiftKey?-1:1)+targets.length)%targets.length].focus();
+});
+function openDetail(code, source = document.activeElement) {
+  if (!$("sw-sheet").hidden) return;
+  opener=source;
   const d = candidates().find((item) => item.code === code);
   if (!d) return;
   $("sw-sheet-title").textContent = `${short(d.name)} · ${d.band}`;
@@ -215,10 +277,15 @@ function openDetail(code) {
   $("sw-sheet-body").innerHTML = detailMarkup(d);
   $("sw-sheet").hidden = false;
   document.body.classList.add("sw-sheet-open");
+  $("sw-sheet").querySelector(".sw-sheet-panel").scrollTop=0;
+  $("sw-sheet-title").focus({preventScroll:true});
 }
 function closeDetail() {
+  if ($("sw-sheet").hidden) return;
   $("sw-sheet").hidden = true;
   document.body.classList.remove("sw-sheet-open");
+  opener?.focus({preventScroll:true});
+  opener=null;
 }
 
 // ── 顶部：日期、大盘基准、分档数字 ──
@@ -239,6 +306,9 @@ function kpiMarkup(asButtons = true) {
 function render() {
   const { meta, stats } = data;
   renderAsof($("sw-date"), swAsof(meta));
+  const stamp = new Date(meta.generatedAt);
+  const time = Number.isFinite(stamp.getTime()) ? stamp.toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false}) : "—";
+  $("sw-time").textContent = "行情 "+meta.tradeDate+" · 生成 "+time+"（北京）";
   $("sw-export").disabled = !candidates().length;
   $("sw-meta").textContent = `观察窗口约 ${meta.window} 个日历日（约 25 个交易日）· 共 ${stats.total} 个概念指数参与评分`;
   $("sw-bench").innerHTML = benchMarkup();
@@ -323,19 +393,40 @@ bubbleBox.addEventListener("click", (event) => {
 addEventListener("scroll", hideTip, { passive: true });
 $("sw-sheet").addEventListener("click", (event) => { if (event.target.closest("[data-close]")) closeDetail(); });
 
+let requestId=0;
+$("sw-retry").addEventListener("click",load);
 async function load() {
+  const id=++requestId;
+  $("sw-retry").hidden=true;
   try {
-    const response = await fetch("/api/second-wave", { credentials: "same-origin" });
+    const response = await fetch("/api/second-wave?resource=explain", { credentials:"same-origin", cache:"no-store",signal:AbortSignal.timeout(18000) });
     const payload = await response.json().catch(() => ({}));
-    if (response.status === 401 || payload.code === "login_required") return goLogin();
-    if (!response.ok) throw new Error(payload.error || "暂时无法读取");
-    data = payload;
+    if (id!==requestId) return;
+    if (response.status === 401 || payload.code === "login_required") {
+      clearBoard();
+      return goLogin();
+    }
+    if (!response.ok || !payload.meta || !Array.isArray(payload.indices))
+      throw new Error(payload.code==="not_ready" ? "本期尚未发布，请在收盘后查看" : "暂时无法读取，请重试");
+    closeDetail();
+    data=payload;
     render();
   } catch (error) {
-    $("sw-date").textContent = "—";
-    $("sw-list").innerHTML = `<li class="empty">${esc(error.message || "暂时无法读取")}</li>`;
+    if (id!==requestId) return;
+    clearBoard();
+    $("sw-date").textContent="—";
+    $("sw-time").textContent=error.name==="TimeoutError"?"读取超时，请重试":error.message;
+    $("sw-retry").hidden=false;
   }
 }
+function clearBoard() {
+  closeDetail();
+  data=null;
+  $("sw-export").disabled=true;
+  for (const key of ["time","meta","bench","kpis","note","bubble","list","filter","track","sheet-body","sheet-title","sheet-code","date","count"]) $("sw-"+key).textContent="";
+}
+window.addEventListener("pagehide",()=>{ ++requestId; clearBoard(); hideTip(); closeGallery(); });
+window.addEventListener("pageshow",event=>{if(event.persisted)load();});
 
 // ── 导出（长图直接分享/下载，小卡先预览）──
 // 长图：概览 + 气泡图 + 全部已启动与待确认 + 跟踪清单；小卡：概览一张、气泡图一张、已启动 / 待确认前 6 个各一张
@@ -358,7 +449,7 @@ function buildLong() {
     exportSection("今日概览", overviewMarkup()),
     exportSection("缩量质量 × 抗跌度", `<div class="sw-bubble">${bubbleSvg(items)}</div>`),
     exportSection("已启动与待确认", items.length ? listMarkup(items) : '<p class="empty">当前没有已启动 / 待确认的指数</p>'),
-    exportSection("跟踪清单", `<div class="sw-track">${trackMarkup()}</div>`),
+    exportSection("跟踪清单", `<p class="card-desc">收盘后判定 · 近两日含当天与上一交易日</p><div class="sw-track">${trackMarkup(true)}</div>`),
     footer()
   ];
 }
