@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=8">
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
-  <link rel="stylesheet" href="/second-wave/second-wave.css?v=6">
+  <link rel="stylesheet" href="/second-wave/second-wave.css?v=7">
 </head>
 <body class="wide-page wide-second-wave">
   <div class="app-shell">
@@ -46,6 +46,8 @@
         <div class="card-head"><h1 id="sw-title" class="card-title">题材二波形态</h1><div class="sw-head-actions"><span id="sw-date" class="pill ds-await"></span><div class="sw-share-wrap"><button id="sw-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">从热门概念指数里找「第一波放量后缩量、跌得比大盘少、再度放量」的题材。</p>
         <p id="sw-meta" class="sw-market"></p>
+        <div class="sw-asof"><span id="sw-time"></span><a href="#sw-track-title">跳到跟踪清单 ↓</a></div>
+        <button id="sw-retry" class="nav-btn" type="button" hidden>重新读取</button>
         <div id="sw-bench" class="sw-bench" aria-label="大盘基准"></div>
         <div id="sw-kpis" class="sw-kpis" role="group" aria-label="按分档筛选"></div>
         <p id="sw-note" class="sw-note" hidden></p>
@@ -71,17 +73,19 @@
         <ol id="sw-list" class="sw-list" aria-live="polite"><li class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></li></ol>
       </section>
       <section class="card" aria-labelledby="sw-track-title">
-        <div class="card-head"><h2 id="sw-track-title" class="card-title">跟踪清单</h2></div>
-        <p class="card-desc">每个待确认指数要放量到多少、涨多少，才算二波启动。</p>
+        <div class="card-head"><h2 id="sw-track-title" tabindex="-1" class="card-title">跟踪清单</h2></div>
+        <p class="card-desc">全部待确认指数，不受列表筛选影响。每个交易日收盘后判定，近两日指当天和上一交易日。</p>
         <div id="sw-track" class="sw-track"></div>
       </section>
       <section class="card ds-help-card">
         <details class="ds-help">
           <summary>怎么看</summary>
           <ul>
-            <li><b>已启动</b>：第一波之后先缩量，再度放量上涨并跑赢大盘；启动后保留 3 个交易日，跌回启动前的位置就移出。</li>
+            <li><b>已启动</b>：每个交易日收盘后判定。含启动日最多保留 3 个交易日，收盘低于启动前一日收盘价则不再沿用。已启动按总分最多保留 10 个。</li>
+            <li id="sw-rules"></li>
+            <li><b>数据说明</b>：缺少依据与未达标分开显示。判定依据按原始日线和同一期快照核对，显示数字可能经过四舍五入。</li>
             <li><b>待确认</b>：量能已明显冷却（大盘整体放量时按相对大盘判断）、走势比大盘抗跌，等待再度放量。</li>
-            <li><b>明细</b>：点任一指数，查看近 25 个交易日的成交额与涨跌幅。</li>
+            <li><b>明细</b>：从跟踪清单、指数列表或气泡图进入，查看近 25 个交易日的成交额与涨跌幅。</li>
           </ul>
         </details>
       </section>
@@ -90,12 +94,12 @@
   <div id="sw-sheet" class="sw-sheet" hidden>
     <div class="sw-sheet-bg" data-close></div>
     <section class="sw-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sw-sheet-title">
-      <div class="sw-sheet-head"><div><h2 id="sw-sheet-title">—</h2><small id="sw-sheet-code"></small></div><button class="nav-btn" type="button" data-close aria-label="关闭">×</button></div>
+      <div class="sw-sheet-head"><div><h2 id="sw-sheet-title" tabindex="-1">—</h2><small id="sw-sheet-code"></small></div><button class="nav-btn" type="button" data-close aria-label="关闭">×</button></div>
       <div id="sw-sheet-body" class="sw-sheet-body"></div>
     </section>
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=14"></script>
-  <script type="module" src="/second-wave/second-wave.js?v=7"></script>
+  <script type="module" src="/second-wave/second-wave.js?v=8"></script>
 </body>
 </html>
