@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>团队成员 · Market Emotion</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/short-emotion/logo.svg?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+<link rel="stylesheet" href="/shared/ds.css?v=4">
+<link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
+<style>
+:root[data-theme="dark"] .letter{color:#292e37}
+#member{padding:0}
+#member .card{padding:0}
+
+
+.nav{max-width:1360px;margin:auto;box-shadow:none}
+a{text-decoration:none}#back{font-size:14px;color:var(--muted);padding:12px 0}
+#member{height:calc(100dvh - 64px - env(safe-area-inset-top));max-width:1360px;margin:auto;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+#member::-webkit-scrollbar{display:none}
+.stage{height:100%;scroll-snap-align:start;scroll-snap-stop:always;touch-action:pan-y pinch-zoom;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.head,.bottom{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:var(--fs-7);font-weight:700;margin:0}
+.count{font:13px monospace;letter-spacing:.06em;color:var(--muted)}
+.count b{color:var(--ink);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.portrait{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;container-type:size}
+video{position:absolute;bottom:0;left:50%;translate:-50% 0;width:min(135cqw,94cqh);height:auto;aspect-ratio:1;mix-blend-mode:normal}
+.portrait video{left:49%}.letter{position:absolute;top:6%;text-align:center;width:100%;color:#eeeeee;font:900 min(37cqw,31cqh)/1 Arial,sans-serif;letter-spacing:-.07em;padding-right:.07em}
+.letter.long{font-size:min(31cqw,30cqh)}
+.bottom{border-top:1px solid var(--border);padding:22px 18px;position:relative}
+.name{font:700 clamp(38px,6vw,72px)/1 Arial;letter-spacing:-.045em}
+.eyebrow{font:600 11px Arial;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.progress{display:flex;gap:4px}.progress i{width:18px;height:3px;background:var(--border)}.progress i.current{background:#e6252b}
+@media(min-width:760px){.nav{padding-inline:32px}.stage{padding:24px 32px}.card{position:relative}.bottom{position:absolute;left:5%;bottom:8%;padding:0;border:0}.progress{display:none}h1{font-size:24px}.letter,.letter.long{top:12%;font-size:min(31cqw,56cqh)}}
+@media(max-height:550px){.stage{padding-block:6px;gap:4px}.bottom{padding:8px 14px}.name{font-size:24px}.eyebrow{display:none}}
+</style>
+<nav class="nav"><a href="/about" class="nav-logo" aria-label="关于 Market Emotion"><img src="/short-emotion/logo.svg?v=2" alt=""></a><div class="nav-title">Market Emotion</div><a id="back" href="/about">‹　关于我们</a></nav>
+<main id="member" tabindex="0" aria-label="团队成员"></main><template id="slide">
+<section class="stage">
+<div class="head"><h1>团队成员</h1><div class="count"></div></div>
+<div class="card"><div class="portrait"><div aria-hidden="true" class="letter"></div><video muted playsinline disablepictureinpicture preload="metadata" aria-label="成员出场"></video></div>
+<div class="bottom"><div class="title"><div class="eyebrow">MARKET EMOTION</div><div aria-live="polite" class="name"></div></div><div class="progress" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section></template>
+<script>
+const data=[{"id": "LFJ", "jpg": "/member/LFJ.jpg", "mp4": "/member/LFJ.mp4", "webm": "/member/LFJ.webm"}, {"id": "MWL", "jpg": "/member/MWL.jpg", "mp4": "/member/MWL.mp4", "webm": "/member/MWL.webm"}, {"id": "KOMI", "jpg": "/member/KOMI.jpg", "mp4": "/member/KOMI.mp4", "webm": "/member/KOMI.webm"}],$=s=>document.querySelector(s),feed=$('#member'),motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let active=-1;
+function go(i){feed.scrollTo({top:feed.clientHeight*i,behavior:motion?'smooth':'instant'})}
+const slides=data.map((d,i)=>{
+const stage=$('#slide').content.firstElementChild.cloneNode(true),v=stage.querySelector('video');
+stage.querySelector('.name').textContent=d.id;
+stage.querySelector('.count').innerHTML='<b>0'+(i+1)+'</b> / 03';
+stage.querySelector('.letter').textContent=d.id;
+if(i===2)stage.querySelector('.letter').classList.add('long');
+stage.querySelectorAll('.progress i')[i].classList.add('current');
+v.poster=d.jpg;v.setAttribute('aria-label',d.id+' 出场');v.src=v.canPlayType('video/mp4; codecs="avc1.64001F"')?d.mp4:d.webm;
+feed.append(stage);
+const heads=[
+['M124 116L118 95Q113 94 110 71L113 69C95 0 199 -12 188 69Q195 67 185 94L181 114','M125 117L121 90Q114 91 112 67L116 64C97 -15 205 -12 188 64Q195 60 188 86L179 113'],
+['M129 116L122 93Q119 88 117 73L119 71C102 -6 210 -3 191 71Q198 70 187 96L182 114','M131 116L124 93Q119 92 116 71L121 68C99 -11 211 -16 190 68Q199 66 188 92L182 114'],
+['M110 136Q88 88 105 46C129 -14 181 0 196 46Q218 86 198 131','M110 140Q84 83 110 32C126 -5 172 -12 193 39Q224 91 196 136']];
+const bodies=[
+[[237,142,250,158,257,229,263,300,255,300,240,300,221,300,221,300,86,300,86,300,52,300,40,300,39,245,46,162,70,142],
+[238,141,250,155,274,230,279,260,250,300,230,300,218,297,218,300,89,300,89,299,51,300,33,285,34,234,45,162,71,142],
+[237,140,250,155,278,226,290,268,246,292,232,294,218,298,220,300,84,300,84,294,33,272,22,264,31,221,57,152,71,140],
+[238,142,252,154,261,210,261,240,251,257,234,263,217,267,222,300,86,300,88,239,38,250,31,250,33,212,65,145,75,136],
+[237,141,250,157,251,207,248,236,234,255,225,258,217,260,221,300,88,300,92,244,65,244,48,236,57,194,63,144,79,135],
+[238,142,251,152,252,212,251,240,238,258,230,264,221,265,224,300,90,300,94,260,72,258,53,226,60,189,58,144,78,138]],
+[[240,146,253,162,264,253,266,287,264,300,240,300,221,300,222,300,89,300,88,300,45,300,44,298,45,252,55,160,74,142],
+[239,143,257,157,275,240,276,275,245,300,233,300,218,299,218,300,90,300,89,299,57,300,29,272,37,230,60,149,76,141],
+[238,144,250,155,283,239,289,266,243,295,229,299,219,299,220,300,84,300,85,296,37,273,20,262,31,223,55,152,77,141],
+[239,145,252,159,263,225,269,258,255,271,240,277,224,281,225,300,85,300,91,247,55,249,36,230,54,190,65,149,82,138],
+[236,143,257,158,253,218,250,241,243,252,234,255,223,259,225,300,89,300,94,241,76,239,62,212,66,170,69,140,88,135],
+[237,144,253,158,257,215,256,244,246,267,238,271,220,272,225,300,91,300,93,259,86,257,64,230,68,192,66,145,88,140]],
+[[239,149,253,166,252,250,254,279,254,300,233,300,219,300,218,300,95,300,92,300,61,300,54,300,58,256,61,155,79,145],
+[237,149,251,160,267,248,272,269,234,300,223,300,210,300,210,300,95,300,94,300,64,300,39,283,45,252,65,150,80,148],
+[237,151,249,161,270,250,277,279,254,291,238,295,215,297,216,300,98,300,98,298,52,290,31,273,41,250,62,160,80,148],
+[237,151,253,170,257,246,257,274,250,281,238,285,214,289,216,300,97,300,99,256,45,276,31,272,41,237,65,156,82,145],
+[237,150,250,163,249,230,246,260,237,269,227,272,211,275,217,300,98,300,101,262,76,255,64,225,71,185,69,143,89,142],
+[238,154,251,166,248,236,245,267,236,280,224,282,211,284,217,300,98,300,102,266,81,265,62,240,70,192,71,146,90,144]]
+];
+function clip(frame){
+ const unit=v.getBoundingClientRect().width/300;
+ const time=[6,24,33,36,39,53],f=Math.max(6,Math.min(53,frame)),a=Math.max(0,time.findIndex(t=>t>=f)-1),r=(f-time[a])/(time[a+1]-time[a]);
+ const b=bodies[i][a].map((x,k)=>x+(bodies[i][a+1][k]-x)*r);
+ let j=0,h=heads[i][1].match(/\d+|-\d+/g);
+ const top=heads[i][0].replace(/-?\d+/g,x=>+x+(+h[j++]-x)*Math.min(1,(f-6)/28));
+ if(f>=42){
+const end=[
+'M125 117L121 90Q114 91 112 67L116 64C99 -14 204 -14 188 64Q195 60 188 86L179 113Q184 127 210 132Q230 136 238 142Q251 151 251 189Q258 226 241 253Q237 261 220 264L224 300H90L94 260Q76 258 71 250Q54 227 60 186Q59 145 78 138Q87 136 102 134Q122 129 125 117Z',
+'M131 116L124 93Q119 92 116 71L121 68C102 -9 211 -16 190 68Q199 66 188 92L182 114Q187 128 213 136Q231 139 238 144Q254 156 254 192Q263 223 247 262Q244 271 220 272L225 300H91L93 258Q84 257 78 245Q63 224 68 190Q65 151 83 142Q93 138 111 135Q126 128 131 116Z',
+'M110 140Q84 83 110 32C126 -5 172 -12 193 39Q224 91 196 136Q205 142 227 146Q242 149 246 168Q252 191 248 210Q253 240 239 273Q236 282 211 283L217 300H98L102 265Q85 265 79 257Q62 234 70 189Q70 152 86 145Q93 142 110 140Z'][i];
+const scale=v.getBoundingClientRect().width/300;
+v.style.clipPath='path("'+end.replace(/-?\d+/g,x=>Number(x)*scale)+'")';return}
+const path=top+' Q'+(i===2?'222 143':'186 127')+' '+(b[0]-20)+' '+(b[1]-7)+' L'+b.slice(0,2)+' Q'+b.slice(2,6)+' Q'+b.slice(6,10)+' Q'+b.slice(10,14)+' L'+b.slice(14,16)+' L'+b.slice(16,18)+' L'+b.slice(18,20)+' L'+b.slice(20,22)+' Q'+b.slice(22,26)+' Q'+b.slice(26,30)+' Q'+(i===2?'86 143':'121 129')+' '+(i===2?'110 136':i===0?'124 116':'130 116')+' Z';
+ v.style.clipPath='path("'+path.replace(/-?\d+(?:\.\d+)?/g,x=>Number(x)*unit)+'")';
+}
+function tick(){clip(v.currentTime*30);if(!v.paused&&!v.ended)requestAnimationFrame(tick)}
+v.onplaying=tick;new ResizeObserver(()=>clip(v.currentTime?v.currentTime*30:53)).observe(v);
+
+return v
+});
+function sync(){
+if(!feed.clientHeight)return;
+const i=Math.max(0,Math.min(2,Math.round(feed.scrollTop/feed.clientHeight)));
+if(active===i)return;
+active=i;
+slides.forEach((v,j)=>{if(j!==i)v.pause();else if(motion){v.currentTime=0;v.play().catch(()=>{})}})
+}
+feed.addEventListener('scroll',sync);
+document.onkeydown=e=>{if(feed.hidden)return;const delta={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(delta){e.preventDefault();go(active+delta)}};
+sync();
+const scheme=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+ let pref;
+ try{pref=localStorage.getItem('twsvp_theme')}catch{}
+ const dark=pref==='dark'||(pref!=='light'&&scheme.matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#151922':'#ffffff';
+}
+scheme.addEventListener('change',applyTheme);
+window.addEventListener('storage',applyTheme);
+window.addEventListener('pageshow',applyTheme);
+</script></html>

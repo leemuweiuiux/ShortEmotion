@@ -111,6 +111,8 @@
     {"source": "/account/delete", "destination": "/account/delete/index.html"},
     {"source": "/account/delete/", "destination": "/account/delete/index.html"},
     {"source": "/about/", "destination": "/about/index.html"},
+    {"source": "/member", "destination": "/member/index.html"},
+    {"source": "/member/", "destination": "/member/index.html"},
     {"source": "/login", "destination": "/login/index.html"},
     {"source": "/login/", "destination": "/login/index.html"},
     {"source": "/account", "destination": "/account/index.html"},
