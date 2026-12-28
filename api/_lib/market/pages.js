@@ -91,9 +91,9 @@ function shell({ title, description, path, data, main, lang = "hans" }) {
     + `<link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="/kandian/market.css?v=1"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}">`
     + `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>`
     + data.map(jsonLd).join("")
-    + `</head><body class="wide-page wide-news"><div class="app-shell news-shell">`
+    + `<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script></head><body class="wide-page wide-news"><a class="se-skip" href="#se-main">跳到主要内容</a><div class="app-shell news-shell">`
     + `<nav class="nav news-nav" aria-label="网站导航"><a class="nav-logo" href="/about" aria-label="${SITE_NAME}"><img src="/short-emotion/logo.svg?v=2" alt="${SITE_NAME}" width="28" height="28"></a><div class="nav-title">市场数据</div></nav>`
-    + `<main class="news-main">${main}`
+    + `<main id="se-main" tabindex="-1" class="news-main">${main}`
     + `<aside class="news-cta"><div><b>看实时的短线情绪</b><p>情绪分、题材异动、涨停天梯与资金流向；免费注册，邮箱验证码登录。</p></div><div class="news-cta-links"><a class="news-cta-btn" href="/home">查看看板</a><a href="${lang === "hant" ? "/zh-hant/news" : "/news"}">每日看点</a></div></aside>`
     + `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer></main></div></body></html>`);
 }
@@ -171,7 +171,7 @@ export async function dayPage(store, { date, now = new Date(), lang = "hans" }) 
 }
 
 export function notFound() {
-  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>没有这一天的数据 · ${SITE_NAME}</title></head><body><p>没有这一天的数据。<a href="/market">查看每日数据</a></p></body></html>` };
+  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>没有这一天的数据 · ${SITE_NAME}</title><link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script></head><body><a class="se-skip" href="#se-main">跳到主要内容</a><main id="se-main" tabindex="-1"><h1>没有这一天的数据。</h1><p><a href="/market">查看每日数据</a></p></main></body></html>` };
 }
 
 /** 介绍页「近期数据」：最近 5 个交易日（JSON）。 */

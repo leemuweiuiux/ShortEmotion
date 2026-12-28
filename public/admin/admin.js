@@ -59,7 +59,7 @@ function confirmSheet(title, lines, confirmLabel) {
   return new Promise((resolve) => {
     const backdrop = document.createElement("div");
     backdrop.className = "sheet-backdrop";
-    backdrop.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><p class="sheet-title">${esc(title)}</p>${lines.length ? `<dl class="admin-confirm">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-value="yes">${esc(confirmLabel)}</button><button type="button" class="sheet-btn" data-value="no">取消</button></div></div>`;
+    backdrop.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="se-confirm-title"><p class="sheet-title" id="se-confirm-title">${esc(title)}</p>${lines.length ? `<dl class="admin-confirm">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-value="yes">${esc(confirmLabel)}</button><button type="button" class="sheet-btn" data-value="no">取消</button></div></div>`;
     const done = (value) => {
       document.removeEventListener("keydown", onKey);
       backdrop.remove();

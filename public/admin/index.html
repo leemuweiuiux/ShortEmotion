@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow">
   <title>管理后台 · Market Emotion</title>
@@ -30,13 +30,15 @@
   <link rel="stylesheet" href="/account/account.css?v=15">
   <link rel="stylesheet" href="/admin/admin.css?v=dash-2">
   <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="sub-page admin-page wide-account wide-admin">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <nav class="subnav">
-    <button id="menu-btn" class="subnav-btn" type="button" aria-label="功能菜单" aria-haspopup="true" aria-expanded="false" aria-controls="admin-menu">
+    <button id="menu-btn" class="subnav-btn" type="button" aria-label="功能菜单" aria-haspopup="dialog" aria-expanded="false" aria-controls="admin-menu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <div class="subnav-title"><small>管理后台</small><span id="page-title">总览</span></div>
+    <div class="subnav-title" role="heading" aria-level="1"><small>管理后台</small><span id="page-title">总览</span></div>
   </nav>
 
   <!-- 功能菜单：收在导航栏左侧 -->
@@ -67,7 +69,7 @@
     </div>
   </div>
 
-  <main class="sub-frame">
+  <main id="se-main" tabindex="-1" class="sub-frame">
     <!-- 1. 总览：只有统计数字，按主题分卡片 -->
     <div id="tab-overview" class="admin-panel">
       <div class="admin-toolbar">
@@ -178,8 +180,8 @@
       <section class="sub-card">
         <div class="section-title">手动登记</div>
         <form id="events-manual" class="ev-admin-actions">
-          <input id="events-keyword" class="se-input" maxlength="20" placeholder="题材名称，如 储能">
-          <input id="events-code" class="se-input" maxlength="16" placeholder="题材指数代码，如 884036.WI">
+          <input id="events-keyword" aria-label="题材名称" class="se-input" maxlength="20" placeholder="题材名称，如 储能">
+          <input id="events-code" aria-label="题材指数代码" class="se-input" maxlength="16" placeholder="题材指数代码，如 884036.WI">
           <button class="btn-primary" type="submit">登记跟踪</button>
         </form>
       </section>
@@ -423,7 +425,7 @@
       <form id="code-form" class="profile-form">
         <label class="field"><span>活动名称 <small>用户可见：显示在领取页、卡片与积分流水</small></span><input name="name" class="se-input" maxlength="60" required placeholder="例如：新功能体验奖励"></label>
         <div class="field"><span>每人积分（1–1000）</span>
-          <input name="amount" class="se-input" type="number" min="1" max="1000" step="1" required>
+          <input name="amount" aria-label="每人积分（1–1000）" class="se-input" type="number" min="1" max="1000" step="1" required>
           <div class="admin-chips" id="code-amounts"><button type="button" data-code-amount="20">20</button><button type="button" data-code-amount="50">50</button><button type="button" data-code-amount="100">100</button><button type="button" data-code-amount="200">200</button></div>
         </div>
         <label class="field"><span>兑换类型</span><select name="mode" class="se-input"><option value="limited">限制人数</option><option value="unlimited">不限人数</option><option value="targeted">定向人员</option></select></label>
@@ -436,10 +438,10 @@
             <button type="button" role="radio" aria-checked="true" data-code-style="short">随机短码（8 位）</button>
             <button type="button" role="radio" aria-checked="false" data-code-style="custom">自定义口令</button>
           </div>
-          <input name="customCode" class="se-input se-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6–16 位字母或数字，例如 LFJ2026" hidden>
+          <input name="customCode" aria-label="自定义口令（6–16 位字母或数字）" class="se-input se-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6–16 位字母或数字，例如 LFJ2026" hidden>
         </div>
         <div class="field"><span>截止时间 <small>北京时间</small></span>
-          <input name="expiresAt" type="datetime-local" class="se-input">
+          <input name="expiresAt" aria-label="截止时间（北京时间）" type="datetime-local" class="se-input">
           <div class="admin-chips" id="code-expiry"><button type="button" data-expiry="today">今天 23:59</button><button type="button" data-expiry="7">7 天</button><button type="button" data-expiry="30">30 天</button><button type="button" data-expiry="">长期有效</button></div>
         </div>
         <label class="field"><span>内部备注 <small>只在后台显示</small></span><textarea name="note" class="se-input" rows="2" maxlength="300"></textarea></label>
@@ -461,7 +463,7 @@
           <ul id="cc-rules" class="cc-rules"></ul>
           <div class="cc-code">
             <div class="cc-code-text"><span>兑换码</span><strong id="cc-code">—</strong><small>扫码直接领取</small></div>
-            <div id="cc-qr" class="cc-qr" aria-label="领取链接二维码"></div>
+            <div role="group" id="cc-qr" class="cc-qr" aria-label="领取链接二维码"></div>
           </div>
           <p class="cc-foot">lfjmwl.com · 仅用于研究与情绪观察，不构成投资建议</p>
         </div>

@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>市场 · Market Emotion</title>
@@ -41,23 +41,25 @@
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
   <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="wide-page wide-home">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell">
     <nav class="nav">
       <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
-      <div class="nav-title">市场</div>
+      <div class="nav-title" role="heading" aria-level="1">市场</div>
       <button id="account" class="nav-btn" type="button" aria-label="账号" title="账号" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </nav>
 
-    <main class="wide-home-grid">
+    <main id="se-main" tabindex="-1" class="wide-home-grid">
 
       <section id="limitup-card" class="card home-card home-limitup">
         <div class="card-head"><h2 class="card-title"><a href="/limitup">涨停情绪</a></h2><a class="home-more" href="/limitup" aria-label="查看更多涨停情绪">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="limitup-pill" class="pill ds-await"></span></div>
-        <div class="home-market" aria-label="涨停概况">
+        <div role="group" class="home-market" aria-label="涨停概况">
           <div><span>涨停</span><b id="limitup-up" class="up-text ds-await"></b></div>
           <div><span>跌停</span><b id="limitup-down" class="down-text ds-await"></b></div>
           <div><span>最高板</span><b id="limitup-max" class="ds-await"></b></div>
@@ -91,7 +93,7 @@
         <div class="card-head"><h2 id="home-decision-title" class="card-title"><a href="/decision">A股投资决策</a></h2><a class="home-more" href="/decision" aria-label="查看更多A股投资决策">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="decision-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">从宏观、情绪、资金到风险，四层决策链给出今天的仓位判断。</p>
-        <div class="home-market" aria-label="A股投资决策概况">
+        <div role="group" class="home-market" aria-label="A股投资决策概况">
           <div><span>综合分</span><b id="decision-home-score" class="ds-await"></b></div>
           <div><span>今日判断</span><b id="decision-home-stance" class="ds-await"></b></div>
         </div>
@@ -102,7 +104,7 @@
         <div class="card-head"><h2 id="home-macro-title" class="card-title"><a href="/macro">宏观流动性</a></h2><a class="home-more" href="/macro" aria-label="查看更多宏观流动性">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="macro-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">周期阶段、外部流动性与宏观仓位天花板。</p>
-        <div class="home-market" aria-label="宏观流动性概况">
+        <div role="group" class="home-market" aria-label="宏观流动性概况">
           <div><span>宏观健康分</span><b id="macro-home-overall" class="ds-await"></b></div>
           <div><span>美林时钟</span><b id="macro-home-domestic" class="ds-await"></b></div>
           <div><span>信用周期</span><b id="macro-home-cycle" class="ds-await"></b></div>
@@ -115,7 +117,7 @@
         <div class="card-head"><h2 id="home-gold-title" class="card-title"><a href="/gold">金价</a></h2><a class="home-more" href="/gold" aria-label="查看更多金价">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="gold-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">预测金价未来 1 周和 4 周会落在哪个范围。</p>
-        <div class="home-market" aria-label="金价概况">
+        <div role="group" class="home-market" aria-label="金价概况">
           <div><span id="gold-home-name">现货黄金</span><b id="gold-home-gold" class="ds-await"></b></div>
           <div><span>Au9999</span><b id="gold-home-au" class="ds-await"></b></div>
           <div><span>本周核心区</span><b id="gold-home-week" class="ds-await"></b></div>
@@ -132,7 +134,7 @@
         <div class="card-head"><h2 id="home-active-etf-title" class="card-title"><a href="/activeetf">主动ETF持仓</a></h2><a class="home-more" href="/activeetf" aria-label="查看更多主动ETF持仓">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="active-etf-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">主动 ETF 每天公布全部持仓，看基金经理们在买什么、卖什么。</p>
-        <div class="home-market" aria-label="主动ETF持仓概况">
+        <div role="group" class="home-market" aria-label="主动ETF持仓概况">
           <div><span>近5日都在买</span><ol id="active-etf-home-buying" class="home-etf-list ds-await"></ol></div>
           <div><span>近5日都在卖</span><ol id="active-etf-home-selling" class="home-etf-list ds-await"></ol></div>
         </div>

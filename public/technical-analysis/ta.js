@@ -546,6 +546,13 @@ function drawChart() {
   const hasChart = (current[chartMode === "intraday" ? "intraday" : "daily"] || []).length > 0;
   $("#ta-chart-empty").hidden = true;
   $("#ta-canvas").hidden = !hasChart;
+  const minute = chartMode === "intraday";
+  const values = (minute ? current.intraday || [] : (current.daily || []).slice(-60))
+    .map(item => minute ? item.p : item.c).filter(Number.isFinite);
+  const label = minute ? "当日分时价格" : "日K收盘价";
+  $("#ta-canvas").setAttribute("aria-label", values.length
+    ? `${label}，共 ${values.length} 个数据点，首值 ${fmt(values[0])}，末值 ${fmt(values.at(-1))}，最低 ${fmt(Math.min(...values))}，最高 ${fmt(Math.max(...values))}`
+    : label);
   $("#ta-legend").innerHTML = hasChart ? legendHtml(chartMode) : "";
   if (chartMode === "intraday") drawIntraday();
   else drawDaily();

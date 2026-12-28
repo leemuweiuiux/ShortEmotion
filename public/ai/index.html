@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>连接我的 AI · Market Emotion</title>
   <meta name="description" content="生成 Market Emotion MCP Key，把一段话贴给你的 AI Agent，就能在 Claude Code、Codex、Cursor 等工具里查看 A 股短线情绪分、历史趋势与每日看点。">
@@ -32,8 +32,10 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=7"></script>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body>
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <nav class="nav" data-account-actions="hidden">
     <a class="brand" href="/about" aria-label="Market Emotion 介绍">
       <img class="brand-logo" src="/short-emotion/logo.svg?v=2" alt="">
@@ -48,7 +50,7 @@
     </a>
   </nav>
 
-  <main class="page">
+  <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">连接</span><span class="hero-object">你的 AI</span></h1>
       <p class="hero-lead">把 Market Emotion 的短线情绪分、各个看板、个股分析与关注预测接进你自己的 AI Agent。生成一把 Key，复制一段话贴给 Agent，它会自己完成设置。</p>

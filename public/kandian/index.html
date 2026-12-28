@@ -14,11 +14,13 @@
 <link rel="stylesheet" href="/shared/like.css?v=2">  <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="wide-page wide-kandian">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell kd-shell">
-    <nav class="nav"><a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a><div class="nav-title">看点</div></nav>
-    <main>
+    <nav class="nav"><a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a><div class="nav-title" role="heading" aria-level="1">看点</div></nav>
+    <main id="se-main" tabindex="-1">
       <div class="kd-toolbar">
       <nav class="mr-tabs" aria-label="内容类型"><a href="/kandian?tab=reports" id="reports-tab">要闻</a><a href="/kandian?tab=views" id="views-tab">观点</a></nav>
       <div class="kd-filters"><select id="kd-filter" aria-label="观点筛选"><option value="all">最新</option><option value="bullish">看涨</option><option value="bearish">看跌</option><option value="mine">我的</option></select></div>

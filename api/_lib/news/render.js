@@ -144,7 +144,7 @@ const cta = `<aside class="news-cta"><div><b>看今天的实时短线情绪</b><
 const legal = `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer>`;
 
 function document_({ lang, headHtml, navHtml, main, reading = false }) {
-  const html = `<!doctype html><html lang="${htmlLang(lang)}">${headHtml}<body class="wide-page ${reading ? 'wide-article' : 'wide-news'}"><div class="app-shell news-shell">${navHtml}<main class="news-main">${main}</main></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="${ASSETS.headerJs}"></script></body></html>`;
+  const html = `<!doctype html><html lang="${htmlLang(lang)}">${headHtml.replace("</head>", '<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script></head>')}<body class="wide-page ${reading ? 'wide-article' : 'wide-news'}"><a class="se-skip" href="#se-main">跳到主要内容</a><div class="app-shell news-shell">${navHtml}<main id="se-main" tabindex="-1" class="news-main">${main}</main></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="${ASSETS.headerJs}"></script></body></html>`;
   return localize(lang, html);
 }
 

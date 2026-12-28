@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>Market Emotion · A股短线情绪、题材与资金看板</title>
   <meta name="description" content="查看 A 股短线情绪、近五个交易日的变化和每日看点。追踪题材与资金，分析自选股，回看市场判断。">
@@ -47,8 +47,10 @@
   <link rel="stylesheet" href="/shared/wide-layout.css?v=8">
   <link rel="stylesheet" href="/about/overview.css?v=1">
   <script defer src="/shared/usage.js?v=8"></script>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="wide-page wide-about">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
 <div class="app-shell">
   <nav class="nav" data-account-actions="hidden">
     <a class="nav-logo" href="/about" aria-label="Market Emotion 介绍"><img src="/short-emotion/logo.svg?v=2" alt=""></a>
@@ -59,7 +61,7 @@
     </a>
   </nav>
 
-  <main class="wide-home-grid about-grid">
+  <main id="se-main" tabindex="-1" class="wide-home-grid about-grid">
     <div data-site-banner="about" class="site-banner-slot"></div>
     <!-- 从邀请链接（/about?invite=SE…）进来时显示：谁邀请你、奖励 -->
     <div class="invite-banner" hidden>
@@ -94,9 +96,9 @@
       </a>
       <div class="recent-wrap" hidden>
         <div class="home-emotion-foot"><h3>近期短线情绪</h3><span class="home-time recent-note"></span></div>
-        <div class="trend" aria-label="按交易日查看情绪分"></div>
+        <div role="group" class="trend" aria-label="按交易日查看情绪分"></div>
       </div>
-      <div class="recent-status" role="status"><div class="ds-skel ds-skel-text" aria-label="近期数据"><i></i><i></i><i></i></div></div>
+      <div class="recent-status" role="status"><div role="group" class="ds-skel ds-skel-text" aria-label="近期数据"><i></i><i></i><i></i></div></div>
       <details class="ds-help dimensions">
         <summary>情绪分怎么看？<span class="live-posture pill pill-solid" hidden></span></summary>
         <p class="card-desc">分数从 0 到 100，越高代表短线情绪越热。结合近期分数的变化，可以看出市场在升温还是降温。</p>
@@ -117,7 +119,7 @@
         <a class="board-link" href="/news"><span class="home-more">全部看点<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
       <ul class="news-latest" hidden></ul>
-      <div class="news-status" role="status"><div class="ds-skel ds-skel-list" aria-label="每日看点"><i></i><i></i><i></i></div></div>
+      <div class="news-status" role="status"><div role="group" class="ds-skel ds-skel-list" aria-label="每日看点"><i></i><i></i><i></i></div></div>
       <p class="section-note">早报列出观察点，午评跟进盘面，收评回看哪些判断需要修正。</p>
     </section>
 

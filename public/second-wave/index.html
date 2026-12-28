@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>题材二波 · Market Emotion</title>
@@ -34,19 +34,21 @@
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=5">
   <link rel="stylesheet" href="/second-wave/second-wave.css?v=6">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="wide-page wide-second-wave">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell">
     <nav class="nav" aria-label="页面导航">
       <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
       <div class="nav-title">题材二波</div>
     </nav>
-    <main class="sw-page">
+    <main id="se-main" tabindex="-1" class="sw-page">
       <section class="card" aria-labelledby="sw-title">
         <div class="card-head"><h1 id="sw-title" class="card-title">题材二波形态</h1><div class="sw-head-actions"><span id="sw-date" class="pill ds-await"></span><div class="sw-share-wrap"><button id="sw-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">从热门概念指数里找「第一波放量后缩量、跌得比大盘少、再度放量」的题材。</p>
         <p id="sw-meta" class="sw-market"></p>
-        <div id="sw-bench" class="sw-bench" aria-label="大盘基准"></div>
+        <div role="group" id="sw-bench" class="sw-bench" aria-label="大盘基准"></div>
         <div id="sw-kpis" class="sw-kpis" role="group" aria-label="按分档筛选"></div>
         <p id="sw-note" class="sw-note" hidden></p>
       </section>

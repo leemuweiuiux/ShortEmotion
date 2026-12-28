@@ -36,7 +36,7 @@ describe("网址：介绍页、登录页与看板", () => {
     // 市场页卡片顺序（2026-12-10）：涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII；主动ETF持仓（2026-12-14，Exp）排最后
     expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["limitup-card", "etf-home-card", "global-linkage-card", "decision-card", "macro-card", "gold-card", "qdii-card", "active-etf-card"]);
     expect(market).not.toContain('id="sectorflow-card"');
-    expect(market).toContain('<div class="nav-title">市场</div>');
+    expect(market).toContain('<div class="nav-title" role="heading" aria-level="1">市场</div>');
   });
 
   it("左上角一律是 Logo：看板详情页的 Logo 回到所属一级页面，不用返回箭头（2026-12-11）", () => {
