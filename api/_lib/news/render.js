@@ -15,7 +15,7 @@ const LOGO = `${SITE}/apple-touch-icon.png`;
 export const ASSETS = {
   twsvp: "/short-emotion/twsvp.css?v=18",
   reports: "/kandian/reports.css?v=5",
-  news: "/kandian/news.css?v=1",
+  news: "/kandian/news.css?v=2",
   header: "/shared/global-header.css?v=4",
   headerJs: "/shared/global-header.js?v=13",
   wide: "/shared/wide-layout.css?v=2",
@@ -66,7 +66,7 @@ export async function snapshotFor(store, article) {
   const sorted = rows.filter((r) => r && r.quoteTime).sort((a, b) => String(a.quoteTime).localeCompare(String(b.quoteTime)));
   const cutoff = isNoon(article) ? String(article.quoteTime || "") : "";
   const picked = cutoff ? sorted.filter((r) => String(r.quoteTime) <= cutoff).at(-1) : sorted.at(-1);
-  return picked && Number.isFinite(Number(picked.score)) ? picked : null;
+  return picked && picked.score != null && picked.score !== "" && Number.isFinite(Number(picked.score)) ? picked : null;
 }
 
 const count = (value) => (value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("en-US"));
@@ -89,7 +89,32 @@ function snapshotBlock(snap) {
     ["涨停 / 跌停", `${count(snap.limitUp)} / ${count(snap.limitDown)}`],
     ["昨日涨停溢价", signedPct(snap.premium)]
   ];
-  return `<aside class="news-data" aria-label="当日短线情绪"><h2>当日短线情绪</h2><p class="news-data-lead">${esc(snapshotSentence(snap))}</p><dl>${cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl><p class="news-data-note">情绪分 0–100，由${DIMENSIONS}六个维度合成，越高越热。<a href="/about#steps">算法说明</a> · <a href="/shortemotion/cn">实时看板</a></p></aside>`;
+  return `<aside class="news-data" aria-label="当日短线情绪"><h2>当日短线情绪</h2><p class="news-data-lead">${esc(snapshotSentence(snap))}</p><dl>${cells.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl><p class="news-data-note">情绪分 0–100，由${DIMENSIONS}六个维度合成，越高越热。<a href="/about#steps">算法说明</a> · <a href="/shortemotion/cn">登录看实时看板</a></p></aside>`;
+}
+
+// 只链接公开市场页已收录且报告行情日期一致的数据，避免把早报发布日期或休市日
+// 当作行情日。与 /market 使用同一份公开日索引及路由规则；索引读不到时保留列表入口。
+async function articleMarketLink(store, article, snap, lang) {
+  const fallback = { href: `${prefix(lang)}/market`, date: null };
+  const day = String(article?.marketDate || "").replace(/\D/g, "");
+  const snapshotDay = String(snap?.tradingDate || snap?.quoteTime || "").replace(/\D/g, "").slice(0, 8);
+  if (!snap || !/^\d{8}$/.test(day) || snapshotDay !== day) return fallback;
+  try {
+    const { publicDays, marketPath } = await import("../market/pages.js");
+    const days = await publicDays(store);
+    if (!days.includes(day)) return fallback;
+    return { href: marketPath(day, lang), date: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}` };
+  } catch {
+    return fallback;
+  }
+}
+
+function articleJourney(market) {
+  const marketNote = market.date
+    ? `打开 ${market.date} 的公开市场数据，回看当日已发布的情绪时点（本文仍以标注的行情时间为准）。`
+    : "本文对应的公开单日数据暂未确认，可查看已发布的市场数据。";
+  // 固定站内链接：未登录由 middleware 保留完整 next；已登录直接打开股票池管理。
+  return `<aside class="news-cta news-article-actions" aria-label="继续使用 Market Emotion"><div><b>从市场复盘到个人关注</b><p>${esc(marketNote)} 免费注册或登录后，可建立自己的股票池。</p></div><div class="news-cta-links"><a id="article-public-market" class="news-cta-btn" href="${esc(market.href)}">${market.date ? "回看当日数据" : "查看每日市场数据"}（无需登录）</a><a href="/watchlist?manage=1">免费注册／登录 · 添加关注</a></div></aside>`;
 }
 
 // ── 页面外壳 ──
@@ -116,7 +141,7 @@ function nav(lang, alternates) {
   return `<nav class="nav news-nav" aria-label="网站导航"><a class="nav-logo" href="/about" aria-label="${SITE_NAME}"><img src="/short-emotion/logo.svg?v=2" alt="${SITE_NAME}" width="28" height="28"></a><div class="nav-title">每日看点</div></nav>`;
 }
 
-const cta = `<aside class="news-cta"><div><b>看今天的实时短线情绪</b><p>情绪分、题材异动、涨停天梯与资金流向；免费注册，邮箱验证码登录。</p></div><div class="news-cta-links"><a class="news-cta-btn" href="/shortemotion/cn">查看实时看板</a><a href="/about">了解 ${SITE_NAME}</a></div></aside>`;
+const cta = `<aside class="news-cta"><div><b>看今天的实时短线情绪</b><p>情绪分、题材异动、涨停天梯与资金流向；免费注册，邮箱验证码登录。</p></div><div class="news-cta-links"><a class="news-cta-btn" href="/shortemotion/cn">登录查看实时看板</a><a href="/about">了解 ${SITE_NAME}</a></div></aside>`;
 const legal = `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer>`;
 
 function document_({ lang, headHtml, navHtml, main, reading = false }) {
@@ -141,6 +166,7 @@ export async function articlePage(store, { id, lang = "hans", now = new Date() }
     throw error;
   }
   const [all, snap] = await Promise.all([listReports(store, now), snapshotFor(store, article)]);
+  const market = await articleMarketLink(store, article, snap, lang);
   const index = all.findIndex((a) => a.id === id);
   const newer = index > 0 ? all[index - 1] : null;
   const older = index >= 0 ? all[index + 1] || null : null;
@@ -171,7 +197,7 @@ export async function articlePage(store, { id, lang = "hans", now = new Date() }
     ? `<nav class="news-pager" aria-label="上一篇与下一篇">${older ? `<a rel="prev" href="${newsPath(lang, older.id)}"><small>上一篇</small><span>${esc(older.title)}</span></a>` : "<span></span>"}${newer ? `<a rel="next" href="${newsPath(lang, newer.id)}"><small>下一篇</small><span>${esc(newer.title)}</span></a>` : ""}</nav>`
     : "";
   const main = `<nav class="news-crumbs" aria-label="位置"><a href="/about">${SITE_NAME}</a><span aria-hidden="true">›</span><a href="${newsPath(lang)}">每日看点</a></nav>`
-    + `<article class="mr-article">${articleHtml(article, { afterLead: snapshotBlock(snap) })}</article>${pager}${cta}${legal}`;
+    + `<article class="mr-article">${articleHtml(article, { afterLead: snapshotBlock(snap) + articleJourney(market) })}</article>${pager}${cta}${legal}`;
   const body = document_({ lang, headHtml: head({ lang, title, description, path, alternates, og, data }), navHtml: nav(lang, alternates), main, reading: true });
   return { status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=600, stale-while-revalidate=86400", body };
 }
