@@ -4,11 +4,12 @@ import { updateNavPoints } from "/shared/nav-points.js?v=2";
 // 个股技术分析 /technicalanalysis
 // 输入六位代码或准确简称 → POST /api/technical-analysis（2026-11-19 起免费，每人每天 10 次；认不出股票或分析失败不占次数）。
 // 版面与图表沿用 lfjDashboard「个股技术分析助手」，改成本站的单列卡片样式；页面不标注数据来源。
-import { $, toast, goLogin, initAccountMenu, readAnalysisConfig, takePendingAnalysis, validQuery, renderRecent, readAnalysisResult } from "/shared/nav-account.js?v=4";
+import { $, toast, goLogin, initAccountMenu, readAnalysisConfig, takePendingAnalysis, validQuery, renderRecent, readAnalysisResult } from "/shared/nav-account.js?v=5";
 import { compositeCharts } from "./chart-export.js?v=1";
 import { asofLabel } from "/shared/local-time.js?v=2";
 
 import { initViewDrawer } from "./view-drawer.js?v=3";
+import { analysisEntry } from "./analysis-entry.js?v=1";
 
 const viewDrawer = initViewDrawer({ goLogin });
 
@@ -20,7 +21,9 @@ const hint = $("#ta-hint");
 
 let current = null;
 let chartMode = "intraday";
-let config = { configured: true, cost: 10, balance: null, unlimited: false };
+let config = { configured: false, cost: null, balance: null, unlimited: false };
+let configLoading = true;
+let viewNote = "";
 let busy = false;
 
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -34,19 +37,25 @@ const setText = (selector, value) => { const element = $(selector); if (element)
 const quotaText = (c) => `*免费分析，每天 ${c.dailyLimit} 次${c.used != null && Number.isFinite(Number(c.used)) ? `，今日剩余 ${Math.max(0, c.dailyLimit - Number(c.used))} 次` : ""}`;
 function renderButton() {
   viewDrawer.setBusy(busy);
-  runButton.textContent = busy ? "分析中…" : "开始分析";
+  runButton.textContent = busy ? "处理中…" : "开始分析";
   runButton.disabled = busy || !config.configured;
-  $("#ta-reanalyze").textContent = config.unlimited || config.free ? "更新数据" : `更新数据 · ${config.cost} 积分`;
+  const update = $("#ta-reanalyze");
+  update.disabled = busy || !config.configured;
+  update.textContent = config.unlimited || config.free || config.cost == null ? "更新数据" : `更新数据 · ${config.cost} 积分`;
 }
 
 function renderHint() {
-  hint.textContent = !config.configured ? "*个股分析暂未开通。" : config.unlimited ? "*不限额账号，分析不扣积分。" : config.free ? `${quotaText(config)}；当日分析过的股票直接查看。` : `*首次查询或跨日自动更新需要 ${config.cost} 积分，当日分析直接查看。`;
+  hint.textContent = configLoading ? "*正在确认分析额度…" : !config.configured ? "*个股分析暂不可用，请稍后重试。" : config.unlimited ? "*不限额账号，分析不扣积分；查看报告不扣次数。" : config.free ? `${quotaText(config)}；查看已有报告不占次数，更新请主动操作。` : `*首次分析或更新需要 ${config.cost} 积分；查看已有报告不扣积分。`;
+  const note = $("#ta-view-note");
+  note.textContent = viewNote;
+  note.hidden = !viewNote;
 }
 
 async function loadConfig() {
   try {
     config = { ...config, ...(await readAnalysisConfig()) };
   } catch {}
+  configLoading = false;
   renderButton();
   renderHint();
   renderRecent($("#ta-recent"), config.recent, (row) => openHistory(row.code, true));
@@ -59,31 +68,52 @@ function setUrl(params) {
   history.replaceState(null, "", url);
 }
 
-// 已取得查看权的股票：读取共用最新结果（不扣分），主动更新另扣积分。
+// 浏览已有报告是只读操作；分析仅由明确的用户操作触发。
+function clearReport() {
+  current = null;
+  $("#ta-result").hidden = true;
+  $("#ta-history-bar").hidden = true;
+  viewDrawer.setStock(null);
+  document.title = "个股分析 · Market Emotion";
+}
+
 async function openHistory(id, byCode = false) {
   if (busy) return;
   busy = true;
-  let refreshCode = null;
+  viewNote = "";
+  if (byCode && validQuery(id)) {
+    input.value = String(id).split(".")[0];
+    if (current?.code !== id) clearReport();
+  } else if (!byCode) {
+    clearReport();
+    input.value = "";
+  }
   renderButton();
+  renderHint();
   $("#ta-loading").hidden = false;
   try {
     const payload = await readAnalysisResult(id, byCode);
     current = payload.data;
-    render();
-    $("#ta-history-time").textContent = `${payload.needsRefresh ? "历史结果" : "最新结果"} · ${asofLabel({ at: payload.analyzedAt }) || "未返回更新时间"}`;
-    if (payload.needsRefresh) refreshCode = current.code;
+    render(false);
+    $("#ta-history-time").textContent = `${payload.needsRefresh ? "历史结果（可手动更新）" : "最新结果"} · ${asofLabel({ at: payload.analyzedAt }) || "未返回更新时间"}`;
     $("#ta-history-bar").hidden = false;
     input.value = String(current.code || "").split(".")[0];
     setUrl({ view: current.code });
   } catch (error) {
-    toast(error.message, true);
+    if (error.code === "analysis_required" && byCode) {
+      clearReport();
+      setUrl({ view: id });
+      viewNote = "暂无可查看的报告，点击「开始分析」生成。";
+    } else if (error.code !== "login_required") {
+      viewNote = error.message || "暂时无法读取分析记录，请稍后重试。";
+      toast(viewNote, true);
+    }
   } finally {
     busy = false;
     $("#ta-loading").hidden = true;
     renderButton();
+    renderHint();
   }
-  // POST rechecks freshness so another visitor's completed update can be reused.
-  if (refreshCode) await analyze(refreshCode);
 }
 
 $("#ta-reanalyze").addEventListener("click", () => {
@@ -100,9 +130,11 @@ async function analyze(query, refresh = false) {
     input.focus();
     return;
   }
-  if (busy) return;
+  if (busy || !config.configured) return;
+  viewNote = "";
   busy = true;
   renderButton();
+  renderHint();
   $("#ta-loading").hidden = false;
   try {
     const { response, payload } = await requestJSON("/api/technical-analysis", {
@@ -137,7 +169,7 @@ async function analyze(query, refresh = false) {
     $("#ta-history-bar").hidden = false;
     $("#ta-history-time").textContent = `最新结果 · ${asofLabel({ at: payload.analyzedAt }) || "未返回更新时间"}`;
     render();
-    setUrl({ q: current.code || q });
+    setUrl({ view: current.code || q });
     if (payload.recent) renderRecent($("#ta-recent"), payload.recent, (row) => openHistory(row.code, true));
     toast(payload.charged > 0 && Number.isFinite(Number(payload.balance)) ? `已完成分析，剩余 ${payload.balance} 积分` : payload.offHours ? "非交易时段，已显示最近收盘的分析" : payload.viewed ? "已显示最新结果" : "分析完成");
   } catch (error) {
@@ -166,7 +198,7 @@ function setLevel(selector, level) {
   element.className = `pill ${levelClass(level || "")}`;
 }
 
-function render() {
+function render(scroll = true) {
   const data = current;
   viewDrawer.setStock(data);
   viewDrawer.setBusy(busy);
@@ -291,7 +323,12 @@ function render() {
   calcRisk();
   renderModuleStatuses(data);
 
-  window.scrollTo({ top: $("#ta-result").offsetTop - 80, behavior: "smooth" });
+  if (scroll) {
+    const result = $("#ta-result");
+    const header = document.querySelector(".nav");
+    const top = result.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().height || 80) - 24;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
 }
 
 function renderModuleStatuses(data) {
@@ -795,24 +832,15 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape") { 
 // ── 启动 ──
 initAccountMenu();
 renderButton();
-const prefill = new URLSearchParams(location.search).get("q");
-if (prefill && validQuery(prefill)) input.value = prefill.trim(); // 进入指定股票时检查当日分析，过期则更新
-const pending = takePendingAnalysis(); // 从首页按「开始分析」过来：直接发起
-const viewCode = new URLSearchParams(location.search).get("view");
-const historyId = new URLSearchParams(location.search).get("id"); // 从「最近分析」过来：打开保存的结果
+renderHint();
+const entry = analysisEntry(location.search, takePendingAnalysis());
+if (entry.query) input.value = entry.query;
 await loadConfig();
-if (pending) {
-  input.value = pending;
-  analyze(pending);
-} else if (viewCode) {
-  openHistory(viewCode, true);
-} else if (historyId) {
-  openHistory(historyId);
-} else if (prefill && validQuery(prefill)) {
-  analyze(prefill);
-}
+if (entry.action === "analyze") analyze(entry.query);
+else if (entry.action === "view") openHistory(entry.code, true);
+else if (entry.action === "history") openHistory(entry.id);
 
 // Re-entering from browser history also checks today's shared report.
 window.addEventListener("pageshow", event => {
-  if (event.persisted && current?.code && !busy) analyze(current.code);
+  if (event.persisted && current?.code && !busy) openHistory(current.code, true);
 });

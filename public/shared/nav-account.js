@@ -156,6 +156,10 @@ export async function readAnalysisResult(id, byCode = false) {
   const response = await fetch(`/api/technical-analysis?action=result&${byCode ? "code" : "id"}=${encodeURIComponent(id)}`, { headers: { Accept: "application/json" }, credentials: "same-origin" });
   const payload = await response.json().catch(() => ({}));
   if (payload.code === "login_required") goLogin();
-  if (!response.ok) throw new Error(payload.error || "暂时无法读取分析记录");
+  if (!response.ok) {
+    const error = new Error(payload.error || "暂时无法读取分析记录");
+    error.code = payload.code;
+    throw error;
+  }
   return payload;
 }
