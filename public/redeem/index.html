@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>领取积分 · Market Emotion</title>
@@ -37,18 +37,20 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=5">
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=3">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="sub-page redeem-page wide-account wide-form">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <!-- 领取积分 /redeem（公开页，/account/redeem 也是这一页）：
        ?code= 带进来先公开预览（活动名称、积分、截止）；已登录一键领取，未登录「登录后领取」，登录回来自动领取（&claim=1）。 -->
   <nav class="subnav">
     <a id="back" class="subnav-btn" href="/home" aria-label="返回">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
-    <div class="subnav-title">领取积分</div>
+    <div class="subnav-title" role="heading" aria-level="1">领取积分</div>
   </nav>
 
-  <main class="sub-frame">
+  <main id="se-main" tabindex="-1" class="sub-frame">
     <section id="gift" class="sub-card gift-card" aria-live="polite" hidden>
       <div class="gift-brand">
         <img src="/short-emotion/logo.svg?v=2" alt="" width="28" height="28">

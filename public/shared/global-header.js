@@ -78,19 +78,30 @@ if (nav && !$('.global-header-space',nav)) {
   // In particular /account must finish with its existing settings button.
   if (showAccountActions) nav.append(signin,points,account);
   if(ownsAccount && showAccountActions){
+    account.setAttribute('aria-haspopup','menu');
+    account.setAttribute('aria-expanded','false');
+    const closeMenu=()=>{
+      nav.querySelector('.global-header-menu')?.remove();
+      account.setAttribute('aria-expanded','false');
+    };
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+    document.addEventListener('click',e=>{
+      if(!account.contains(e.target) && !e.target.closest('.global-header-menu'))closeMenu();
+    });
     account.addEventListener('click',()=>{
       if(!state.authenticated){location.assign('/login');return;}
-      const existing=$('.global-header-menu');if(existing){existing.remove();return;}
+      const existing=$('.global-header-menu');if(existing){closeMenu();return;}
       const menu=document.createElement('div');menu.className='global-header-menu';
+      menu.setAttribute('role','menu');
+      account.setAttribute('aria-expanded','true');
       menu.innerHTML='<a href="/account">个人中心</a><a href="/account/points">积分流水</a><button type="button">退出登录</button>';
       menu.querySelector('button').addEventListener('click',async()=>{
         clearRequestCache();
         await fetch('/api/auth?action=logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});
         location.replace('/about');
       });
+      for(const item of menu.children)item.setAttribute('role','menuitem');
       nav.append(menu);
-      const close=e=>{if(!menu.contains(e.target)&&e.target!==account){menu.remove();document.removeEventListener('click',close);}};
-      setTimeout(()=>document.addEventListener('click',close),0);
     });
   }
   function renderSignin(){

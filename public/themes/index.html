@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>题材 · Market Emotion</title>
@@ -41,18 +41,20 @@
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=7">
   <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="wide-page wide-home">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell">
     <nav class="nav">
       <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
-      <div class="nav-title">题材</div>
+      <div class="nav-title" role="heading" aria-level="1">题材</div>
       <button id="account" class="nav-btn" type="button" aria-label="账号" title="账号" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </nav>
 
-    <main class="wide-home-grid">
+    <main id="se-main" tabindex="-1" class="wide-home-grid">
       <section id="anomaly-card" class="card home-card home-anomaly">
         <div class="card-head"><h2 class="card-title"><a href="/shortemotion/cn#themes">当日题材异动</a></h2><a class="home-more" href="/shortemotion/cn#themes" aria-label="查看更多当日题材异动">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="anomaly-pill" class="pill ds-await"></span></div>
@@ -69,7 +71,7 @@
         <div class="card-head"><h2 id="home-sw-title" class="card-title"><a href="/secondwave">题材二波</a></h2><a class="home-more" href="/secondwave" aria-label="查看更多题材二波">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="sw-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数。</p>
-        <div class="home-market" aria-label="题材二波分档">
+        <div role="group" class="home-market" aria-label="题材二波分档">
           <div><span>已启动</span><b id="sw-home-started" class="up-text ds-await"></b></div>
           <div><span>待确认</span><b id="sw-home-watch" class="ds-await"></b></div>
         </div>
@@ -79,7 +81,7 @@
         <div class="card-head"><h2 id="home-ev-title" class="card-title"><a href="/events">事件进程</a></h2><a class="home-more" href="/events" aria-label="查看更多事件进程">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="home-card-body"><div class="home-card-meta"><span id="ev-home-pill" class="pill ds-await"></span></div>
         <p class="card-desc">重大会议、政策与产业链事件走到哪一步。</p>
-        <div class="home-market" aria-label="事件阶段">
+        <div role="group" class="home-market" aria-label="事件阶段">
           <div><span>发酵扩散</span><b id="ev-home-spread" class="up-text ds-await"></b></div>
           <div><span>催化落地</span><b id="ev-home-land" class="ds-await"></b></div>
           <div><span>预期形成</span><b id="ev-home-expect" class="ds-await"></b></div>

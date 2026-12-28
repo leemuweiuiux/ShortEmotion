@@ -1,0 +1,27 @@
+.se-skip {
+  position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top));
+  z-index: 2147483647; background: #fff; color: #102040;
+  padding: 12px 18px; font: 600 16px/1.4 system-ui, sans-serif;
+}
+.se-skip:not(:focus), .se-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  padding: 0; clip-path: inset(50%); white-space: nowrap;
+}
+.se-study { height: 100%; }
+html body :focus-visible {
+  outline: 3px solid #155adc !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px white !important;
+  scroll-margin-block: 96px;
+}
+@media (forced-colors: active) {
+  html body :focus-visible { outline-color: Highlight !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body, body *, body *::before, body *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

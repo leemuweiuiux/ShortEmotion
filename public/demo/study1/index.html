@@ -183,9 +183,11 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .reset:active, .cell:active { transform: scale(.97); }
 .reset:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 </style>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body>
-<main class="stage">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+<main id="se-main" tabindex="-1" class="stage"><h1 class="se-sr">点赞反馈 Demo</h1>
   <article class="card" id="card">
     <div class="p-head" aria-hidden="true"><div class="avatar"></div><div class="name"></div></div>
     <div class="media" aria-hidden="true"></div>
@@ -215,7 +217,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 </button>
 
 <div class="scrim" id="scrim"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<section class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
     <h2 id="sheetTitle">点赞反馈原型</h2>
@@ -353,6 +355,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   /* ── 条件菜单 ── */
   function openSheet() {
     document.body.classList.add('open');
+    sheet.removeAttribute('aria-hidden');
     menuBtn.setAttribute('aria-expanded', 'true');
     var sel = sheet.querySelector('.cell[aria-pressed="true"]');
     setTimeout(function () { if (sel) sel.focus({ preventScroll: true }); }, 30);
@@ -361,6 +364,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
     document.body.classList.remove('open');
     menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn.focus({ preventScroll: true });
+    sheet.setAttribute('aria-hidden', 'true');
   }
   menuBtn.addEventListener('click', openSheet);
   scrim.addEventListener('click', closeSheet);

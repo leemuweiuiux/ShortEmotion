@@ -259,7 +259,7 @@ $("sw-filter").addEventListener("click", (event) => { const button = pick(event)
 $("sw-search").addEventListener("input", (event) => { state.q = event.target.value; renderList(); });
 $("sw-sort").addEventListener("change", (event) => { state.sort = event.target.value; renderList(); });
 $("sw-list").addEventListener("click", (event) => { const item = event.target.closest(".sw-item"); if (item) openDetail(item.dataset.code); });
-$("sw-list").addEventListener("keydown", (event) => { if (event.key === "Enter") { const item = event.target.closest(".sw-item"); if (item) openDetail(item.dataset.code); } });
+$("sw-list").addEventListener("keydown", (event) => { if (["Enter", " "].includes(event.key) && event.target.matches(".sw-item")) { event.preventDefault(); openDetail(event.target.dataset.code); } });
 // ── 气泡图提示（2026-11-27）：点多、点小时按「离手指／鼠标最近的点」显示名称与得分；
 // 鼠标悬停显示、点击看详情；手指按住可左右滑动切换，松手时打开当前提示的那一个。
 const bubbleTip = Object.assign(document.createElement("div"), { className: "sw-tip", hidden: true });

@@ -1246,7 +1246,11 @@ function bindEvents() {
   }));
   $$(".tab-btn").forEach((button) => button.addEventListener("click", () => {
     setActiveTab(button.dataset.target);
-    document.getElementById(button.dataset.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const section = document.getElementById(button.dataset.target);
+    if (!section) return;
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   }));
   watchSections();
 }
@@ -1254,6 +1258,8 @@ function bindEvents() {
 function setActiveTab(target) {
   $$(".tab-btn").forEach((item) => {
     const active = item.dataset.target === target;
+    if (active) item.setAttribute("aria-current", "location");
+    else item.removeAttribute("aria-current");
     item.classList.toggle("active", active);
     // 手机上分栏可横向滚动：只调整分栏自身的横向位置，不触发页面滚动。
     const bar = item.parentElement;

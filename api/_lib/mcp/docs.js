@@ -93,7 +93,8 @@ export function docsPage({ head, nav }) {
 ${head}  <link rel="stylesheet" href="/ai/docs.css?v=2">
 </head>
 <body>
-${nav}  <main class="page">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+${nav}  <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">MCP</span><span class="hero-object">文档</span></h1>
       <p class="hero-lead">Market Emotion 的 MCP 服务说明。本页由工具注册表自动生成，与服务实际提供的工具一致（版本 ${escape(SERVER.version)}）。</p>
