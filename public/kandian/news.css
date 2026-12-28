@@ -47,6 +47,12 @@
 .news-cta-links a { color: var(--ink); font-size: var(--fs-4); }
 .news-cta-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface) !important; font-weight: 600; text-decoration: none; }
 
+/* 文章导读后的公开数据／个人关注入口：无浮层，适配窄屏与键盘。 */
+.news-article-actions { margin: 16px 0 0; padding: 14px 16px; gap: 10px; }
+.news-article-actions .news-cta-links { gap: 6px 16px; }
+.news-article-actions .news-cta-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.news-article-actions a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 @media (max-width: 480px) {
   .news-head, .news-cta { padding: 16px; }
   .news-list { padding: 0 16px; }

@@ -78,6 +78,61 @@ describe("每日看点：文章页", () => {
     expect(html).toContain("10月29日收盘，A股短线情绪分 41（满分 100），处于退潮阶段。");
   });
 
+  it("公开文章入口使用行情日而非早报发布日期，链接到可读单日数据，并保留登录后直接添加关注", async () => {
+    const a = article("20261228", "2026-12-27T23:20:00Z", { marketDate: "2026-12-25" });
+    await store.kvSet(articleKey(a.id), a);
+    await store.kvSet(INDEX, [a]);
+    await store.historyUpsert({
+      tradingDate: "20261225", capturedAt: "2026-12-25T07:00:03Z", quoteTime: "2026-12-25 15:00:03",
+      score: 58, scoreVersion: 5, phase: "修复", limitUp: 45, limitDown: 18
+    }, true);
+    const now = new Date("2026-12-28T00:00:00Z");
+    for (const [lang, marketHref] of [["hans", "/market/2026-12-25"], ["hant", "/market/2026-12-25"]]) {
+      const { status, body } = await renderNews(store, { id: a.id, lang }, now);
+      expect(status).toBe(200);
+      expect(body).toContain(`id="article-public-market" class="news-cta-btn" href="${marketHref}"`);
+      expect(body).not.toMatch(/href="(?:\/zh-hant)?\/market\/2026-12-28"/);
+      expect(body).toContain("2026-12-25");
+      expect(body).toContain('href="/watchlist?manage=1"');
+      const entry = body.indexOf('class="news-cta news-article-actions"');
+      expect(entry).toBeGreaterThan(body.indexOf('class="mr-lead"'));
+      expect(entry).toBeLessThan(body.indexOf("<section>"));
+      const data = await renderNews(store, { view: "market", date: "2026-12-25", lang }, now);
+      expect(data.status).toBe(200);
+      expect(data.body).toContain("58");
+    }
+  });
+
+  it("旧分数口径、缺失快照、公开索引异常均降级为免登录数据列表，不编造日期", async () => {
+    const old = (await page({ id: "20261030" })).body;
+    expect(old).toContain('id="article-public-market" class="news-cta-btn" href="/market"');
+    expect(old).toContain("本文对应的公开单日数据暂未确认");
+    const a = article("20261028", "2026-10-27T23:20:00Z");
+    await store.kvSet(articleKey(a.id), a);
+    await store.kvSet(INDEX, [a]);
+    const absent = (await page({ id: a.id, lang: "hant" })).body;
+    expect(absent).toContain('id="article-public-market" class="news-cta-btn" href="/market"');
+    expect(absent).not.toContain('class="news-data"');
+    await store.historyUpsert({
+      tradingDate: "20261028", capturedAt: "2026-10-28T07:00:03Z", quoteTime: "2026-10-28 15:00:03",
+      score: 44, scoreVersion: 5
+    }, true);
+    const brokenStore = { kvGet: store.kvGet.bind(store), historyForDate: store.historyForDate.bind(store), dailyHistory: async () => { throw new Error("offline"); } };
+    const out = await renderNews(brokenStore, { id: a.id }, NOW);
+    expect(out.status).toBe(200);
+    expect(out.body).toContain('id="article-public-market" class="news-cta-btn" href="/market"');
+    expect(out.body).toContain("本文对应的公开单日数据暂未确认");
+  });
+
+  it("空分数不是零分，已有真实零分仍然可显示", async () => {
+    const a = article("20261028", "2026-10-27T23:20:00Z");
+    const record = { tradingDate: "20261028", capturedAt: "2026-10-28T07:00:03Z", quoteTime: "2026-10-28 15:00:03", scoreVersion: 5 };
+    await store.historyUpsert({ ...record, score: null }, true);
+    expect(await snapshotFor(store, a)).toBeNull();
+    await store.historyUpsert({ ...record, score: 0 }, true);
+    expect((await snapshotFor(store, a)).score).toBe(0);
+  });
+
   it("结构化数据：NewsArticle 与面包屑", async () => {
     const [news, crumbs] = jsonLd((await page({ id: "20261030-noon" })).body);
     expect(news).toMatchObject({
@@ -236,6 +291,16 @@ describe("页面守门：公开的看点与样式", () => {
     expect((await visit("/kandian/article?id=20261030-noon")).headers.get("location")).toBe("/news/20261030-noon");
     expect((await visit("/kandian/article?id=bad")).headers.get("location")).toBe("/login?next=%2Fkandian%2Farticle%3Fid%3Dbad");
     expect((await visit("/kandian")).headers.get("location")).toBe("/login?next=%2Fkandian");
+  });
+
+  it("公开 CTA 不受登录守门限制，关注入口的站内返回地址可保留管理状态", async () => {
+    const { config } = await import("../middleware.js");
+    expect(config.matcher.some((pattern) => pattern.startsWith("/market") || pattern.startsWith("/news"))).toBe(false);
+    expect((await visit("/watchlist?manage=1")).headers.get("location")).toBe("/login?next=%2Fwatchlist%3Fmanage%3D1");
+    const { safeNext } = await import("../api/_lib/session.js");
+    expect(safeNext("/watchlist?manage=1")).toBe("/watchlist?manage=1");
+    expect(safeNext("//example.com/watchlist")).not.toBe("//example.com/watchlist");
+    expect(readFileSync(resolve(root, "public/watchlist/watchlist.js"), "utf8")).toContain('new URLSearchParams(location.search).has("manage")');
   });
 
   it("需登录目录下的样式与脚本不拦（公开页要用 /kandian/reports.css）", async () => {
