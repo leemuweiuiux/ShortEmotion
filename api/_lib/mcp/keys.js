@@ -41,7 +41,7 @@ export function rpcMethod(body) {
   return tool ? `${method}:${tool}` : method;
 }
 
-export const authorizeKey = (config, key, method) => rpc(config, null, "mcp_authorize", { p_key: key, p_method: method }, 4_000);
+export const authorizeKey = (config, key, method) => rpc(config, null, method.startsWith("tools/call:") ? "mcp_begin_tool" : "mcp_authorize", { p_key: key, p_method: method }, 4_000);
 
 export const listKeys = (config, token) => rpc(config, token, "mcp_keys_list");
 export const createKey = (config, token, name) => rpc(config, token, "mcp_key_create", { p_name: String(name || "").trim().slice(0, 20) || null });
@@ -61,3 +61,7 @@ export async function mcpRpc(config, name, args) {
   try { return await rpc(config, null, name, args, 8_000); }
   catch (error) { if (error.statusCode === 401) error.code = "invalid_key"; throw error; }
 }
+
+export const finishTool = (config, receipt, client, outcome) => rpc(config, null, "mcp_finish_tool", {
+  p_receipt: receipt, p_client: client, p_result: outcome
+}, 3000);

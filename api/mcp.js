@@ -4,7 +4,9 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createPublicMcp } from "./_lib/mcp/public-tools.js";
-import { authorizeKey, bearerKey, rpcMethod, MCP_KEYS_PATH } from "./_lib/mcp/keys.js";
+import { waitUntil } from "@vercel/functions";
+import { clientFamily, toolMonitor } from "./_lib/mcp/metrics.js";
+import { finishTool, authorizeKey, bearerKey, rpcMethod, MCP_KEYS_PATH } from "./_lib/mcp/keys.js";
 import { authConfig } from "./_lib/session.js";
 import { SITE } from "./_lib/news/render.js";
 
@@ -73,9 +75,19 @@ export default async function mcp(req, res, { authorize = authorizeKey, config =
     duplex: "half"
   };
   const authInfo = { token: key, clientId: `key:${auth.keyId}`, scopes: [], extra: { userId: auth.userId, keyId: auth.keyId, unlimited: Boolean(auth.unlimited) } };
-  const response = await handlers.get(site).fetch(new Request(`${origin}/mcp`, options), { authInfo });
-  res.statusCode = response.status;
-  for (const [name, value] of response.headers) res.setHeader(name, value);
-  if (!response.body) return res.end();
-  await pipeline(Readable.fromWeb(response.body), res);
+  const monitor = auth.receipt ? toolMonitor(body?.id) : null;
+  let outcome = "transport";
+  try {
+    const response = await handlers.get(site).fetch(new Request(`${origin}/mcp`, options), { authInfo });
+    res.statusCode = response.status;
+    for (const [name, value] of response.headers) res.setHeader(name, value);
+    if (!response.body) return res.end();
+    await pipeline(Readable.fromWeb(response.body), ...(monitor ? [monitor.stream] : []), res);
+    if (monitor && response.ok) outcome = monitor.result();
+  } finally {
+    if (monitor) {
+      waitUntil(finishTool(config, auth.receipt, clientFamily(req.headers["user-agent"]), outcome)
+        .catch(() => console.warn("MCP result recording unavailable")));
+    }
+  }
 }

@@ -50,6 +50,7 @@
         <a href="#users" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.9M15 3.1a3.5 3.5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>用户与渠道</a>
         <a href="#modules" data-tab="modules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>模块使用</a>
         <a href="#paths" data-tab="paths"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5c4 0 4 12 8 12h3M4 18h5c2 0 3-3 4-6M20 6h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>用户路径</a>
+        <a href="#mcp" data-tab="mcp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m5 4V5m5 11V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>MCP 使用分析</a>
         <a href="#points" data-tab="points"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 3 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>积分收支</a>
         <p class="admin-menu-group">系统</p>
         <a href="#health" data-tab="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>看板更新</a>
@@ -286,6 +287,15 @@
     </div>
 
     <!-- 数据：积分收支 -->
+    <div id="tab-mcp" class="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <select id="mc-days" aria-label="MCP 统计周期"><option value="7">近 7 日</option><option value="30" selected>近 30 日</option></select>
+        <span class="admin-muted">北京时间，含今天。仅统计鉴权通过的工具请求，排除管理员与不限额账号。</span>
+        <button type="button" class="admin-icon-btn" data-insights-refresh="mcp">刷新</button>
+      </div>
+      <div id="mc-body" class="admin-panel" aria-live="polite"></div>
+    </div>
+
     <div id="tab-points" class="admin-panel" hidden>
       <div class="admin-toolbar"><span class="admin-muted">近 30 天，排除管理员与不限额账号</span><button type="button" class="admin-icon-btn" data-insights-refresh="points" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>刷新</button></div>
       <section class="sub-card">
@@ -475,6 +485,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/short-emotion/vendor/qrcode-generator.js" defer></script>
   <script src="/short-emotion/vendor/html-to-image.js" defer></script>
-  <script type="module" src="/admin/admin.js?v=16"></script>
+  <script type="module" src="/admin/admin.js?v=17"></script>
 </body>
 </html>
