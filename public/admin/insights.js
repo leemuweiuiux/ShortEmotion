@@ -78,7 +78,54 @@ export function initInsights({ api, $, toast }) {
     $("#ipt-mcp").innerHTML = (data.mcp || []).map((m) => `<tr><td><code>${esc(m.method)}</code></td><td>${fmt(m.calls7)}</td><td>${fmt(m.calls)}</td><td>${fmt(m.users)}</td></tr>`).join("") || '<tr><td colspan="4" class="admin-empty">近 30 天还没有 MCP 调用</td></tr>';
   }
 
-  const LOADERS = { users, modules, paths, points };
+  let requestId = 0;
+  async function mcp() {
+    const id = ++requestId;
+    const panel = $("#mc-body");
+    panel.textContent = "正在读取 MCP 数据…";
+    let d;
+    try { d = await api("action=insights-mcp&days=" + $("#mc-days").value); }
+    catch (e) {
+      if (id !== requestId) return;
+      panel.textContent = "暂时无法读取，请点击刷新重试。";
+      throw e;
+    }
+    if (id !== requestId) return;
+
+    const rate = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
+    const card = (title,body,half=false) => `<section class="sub-card${half?" wide-admin-half":""}"><div class="section-title">${title}</div>${body}</section>`;
+    const note = s => `<p class="admin-muted">${s}</p>`;
+    const table = (names,rows,empty="暂无数据") => `<div class="admin-table-wrap"><table class="admin-table"><thead><tr>${names.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${
+      rows.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("") ||
+      `<tr><td class="admin-empty" colspan="${names.length}">${empty}</td></tr>`
+    }</tbody></table></div>`;
+    const stats = [
+      ["工具调用",fmt(d.calls)],["调用人数",fmt(d.users)],["人均调用",d.users?(d.calls/d.users).toFixed(1):"—"],
+      ["新建 Key",fmt(d.keys)],["首次创建人数",fmt(d.newUsers)],["新用户激活率",rate(d.activated,d.newUsers)],
+      ["调用成功率",rate(d.ok,d.known)],["净消耗积分",fmt(d.spent-d.refund)],["近 7 日回访率",rate(d.retained,d.prior)]
+    ];
+    const counts=[d.visits,...d.funnel];
+    const stages=["访问 AI 或 Key 页","首次创建 Key","首次调用","至少调用 2 次","至少 2 天调用","跨日且净消耗积分"];
+    const reasons={points:"积分不足",input:"参数错误",data:"数据不可用",rpc:"协议错误",transport:"服务或传输异常",tool:"其他工具错误"};
+    const breakdown=items=>(items||[]).map(x=>[reasons[x.label]||x.label,fmt(x.calls),fmt(x.users)]);
+    const chart=(rows,key,unit)=>`<div class="chart-box">${miniChart(rows.map(r=>({label:shortDay(r.day),value:r[key],tip:r.day+" · "+fmt(r[key])+unit})),{kind:key==="calls"?"bar":"line",unit})}</div>`;
+    const history=d.history||[];
+    panel.innerHTML = card("近 "+d.days+" 日概览 · "+esc(d.today),`<div class="admin-stats three">${stats.map(([a,b])=>`<div><span>${a}</span><strong>${b}</strong></div>`).join("")}</div>`+
+      note(`首次创建 Key 的 ${d.newUsers} 人中，${d.activated} 人已调用。扣除 ${d.spent} 分，退还 ${d.refund} 分。上一个 7 日有 ${d.prior} 人调用，其中 ${d.retained} 人在近 7 日回访。`))+
+      card("每日工具调用",chart(d.trend,"calls"," 次"),true)+card("每日调用人数",chart(d.trend,"users"," 人"),true)+
+      card("新用户转化",table(["步骤","人数","上一步转化率"],stages.map((s,i)=>[s,fmt(counts[i]),rate(counts[i],counts[i-1])]))+
+        note("仅跟踪区间内有登录访问记录、依次完成各步的用户。未记录访问的用户仍计入上方激活率。"))+
+      card("工具排行 · 前 100",table(["工具","调用","人数","已知结果","成功率"],(d.tools||[]).map(t=>[t.tool,fmt(t.calls),fmt(t.users),fmt(t.known),rate(t.ok,t.known)]),"所选期间暂无工具调用")+
+        note(`已确认 ${d.known} 次结果，成功 ${d.ok} 次。另有 ${d.calls-d.known} 次结果未知，不计入成功率。历史调用不补推结果。`))+
+      card("客户端来源",table(["客户端","调用","人数"],breakdown(d.clients))+note("按请求头识别，仅供参考。历史及无法识别的来源合并显示。"),true)+
+      card("失败原因",table(["原因","次数","人数"],breakdown(d.errors),d.known?"未记录到失败":"尚无可判定的结果"),true)+
+      card("每日归档 · 最多 90 日",chart(history,"calls"," 次")+
+        `<details><summary>查看每日明细</summary>${table(["日期","调用","人数","成功率","净消耗"],history.slice().reverse().map(h=>[h.day,h.calls,h.users,rate(h.successes,h.known),h.net_points]))}</details>`+
+        note("北京时间每日 00:15 汇总至前一日，仅保留汇总数字。"));
+  }
+
+
+  const LOADERS = { mcp, users, modules, paths, points };
   async function load(tab, force = false) {
     if (!LOADERS[tab] || (loaded[tab] && !force)) return;
     loaded[tab] = true;
@@ -86,6 +133,7 @@ export function initInsights({ api, $, toast }) {
     catch (error) { loaded[tab] = false; toast(error.message || "读取失败", true); }
   }
   document.querySelectorAll("[data-insights-refresh]").forEach((b) => b.addEventListener("click", () => load(b.dataset.insightsRefresh, true)));
+  $("#mc-days")?.addEventListener("change", () => load("mcp", true));
   $("#ip-days")?.addEventListener("change", () => load("paths", true));
   $("#ip-steps")?.addEventListener("change", () => load("paths", true));
   return { load };
