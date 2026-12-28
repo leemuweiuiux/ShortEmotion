@@ -34,7 +34,7 @@ h1{font-size:var(--fs-7);font-weight:700;margin:0}
 .card{background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .portrait{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;container-type:size}
 .portrait :is(canvas,img,.opening){position:absolute;bottom:0;left:50%;translate:-50% 0;width:min(135cqw,94cqh);height:auto;aspect-ratio:1;mix-blend-mode:normal}
-.portrait :is(canvas,img,.opening){left:49%}.opening{background-size:800% 400%;background-position:left top;background-repeat:no-repeat}.portrait [hidden]{display:none!important}.letter{position:absolute;top:6%;text-align:center;width:100%;color:#eeeeee;font:900 min(37cqw,31cqh)/1 Arial,sans-serif;letter-spacing:-.07em;padding-right:.07em}
+.portrait :is(canvas,img,.opening){left:49%}.opening{background-size:100% 100%;background-position:left top;background-repeat:no-repeat}.portrait [hidden]{display:none!important}.letter{position:absolute;top:6%;text-align:center;width:100%;color:#eeeeee;font:900 min(37cqw,31cqh)/1 Arial,sans-serif;letter-spacing:-.07em;padding-right:.07em}
 .letter.long{font-size:min(31cqw,30cqh)}
 .bottom{border-top:1px solid var(--border);padding:22px 18px;position:relative}
 .name{font:700 clamp(38px,6vw,72px)/1 Arial;letter-spacing:-.045em}
@@ -58,7 +58,7 @@ const slides=['LFJ','MWL','KOMI'].map((name,i)=>{
  const canvas=stage.querySelector('canvas'), poster=stage.querySelector('img');
  const ctx=canvas.getContext('2d');
  const opening=stage.querySelector('.opening');
- opening.style.backgroundImage='url(/member/'+name+'0.webp)';
+ opening.style.backgroundImage='url(/member/'+name+'-start.webp)';
  stage.querySelector('.name').textContent=name;
  stage.querySelector('.count').innerHTML='<b>0'+(i+1)+'</b> / 03';
  const letter=stage.querySelector('.letter');
@@ -68,43 +68,59 @@ const slides=['LFJ','MWL','KOMI'].map((name,i)=>{
  poster.src='/member/'+name+'2.webp';
  poster.alt=name;
  feed.append(stage);
- // The opening is tile 0 of the first strip. Only reveal the final pose after playback.
+ // The lightweight opening matches tile 0 of the first strip. Only reveal the final pose after playback.
  const finish=()=>{opening.hidden=true;canvas.hidden=true;poster.hidden=false};
+ let request, strips=[];
+ const release=()=>{
+   request?.abort();
+   request=null;
+   for(const image of strips)image?.close?.();
+   strips=[];
+ };
  const reset=()=>{
+   release();
    if(reduced.matches||!ctx){finish();return}
    canvas.hidden=true;poster.hidden=true;opening.hidden=false;
  };
  async function play(token){
    if(reduced.matches||!ctx)return;
    const current=()=>token===generation&&!document.hidden;
+   request=new AbortController();
+   const {signal}=request;
    const load=async part=>{
-     const image=new Image();
-     image.src='/member/'+name+part+'.webp';
-     await image.decode();
-     if(image.naturalWidth!==3328||image.naturalHeight!==1664)throw Error('Incomplete member animation');
-     return image;
+     const url='/member/'+name+'-60-'+part+'.webp';
+     let image;
+     if(typeof createImageBitmap==='function'){
+       const response=await fetch(url,{signal});
+       if(!response.ok)throw Error('Member frames unavailable');
+       image=await createImageBitmap(await response.blob());
+     }else{
+       image=new Image();
+       image.src=url;
+       await image.decode();
+     }
+     if(!current()||signal.aborted){image.close?.();return}
+     strips[part]=image;
+     if(image.width!==2912||image.height!==2080)throw Error('Incomplete member animation');
    };
-   // Decode both strips before the first frame. No network or layout reads during motion.
-   let strips;
-   try{strips=await Promise.all([load(0),load(1)])}
-   catch(error){if(current())finish();return}
+   // Decode all three strips before the first frame. No network or layout reads during motion.
+   try{await Promise.all([load(0),load(1),load(2)])}
+   catch(error){if(current()){release();finish()}return}
    if(!current())return;
    let elapsed=0,prev,frame=-1;
    function tick(now){
      if(!current())return;
      if(prev!==undefined)elapsed+=Math.min(now-prev,65);
      prev=now;
-     // Hold the lowered head briefly, ease out to eye contact, then keep the 30 fps arm motion.
-     const t=Math.max(0,elapsed-120);
-     const u=Math.min(1,t/420);
-     const next=t<420
-       ? Math.floor(25*(u+0.496*u*(1-u)+0.32*u*(1-u)*(1-u)))
-       : 25+Math.floor((t-420)*30/1000);
-     if(next>=64){finish();canvas.dataset.frame='64';return}
+     // The ease-out and arm timing are baked into the frames. Use the display clock,
+     // so 30/60/120 Hz displays all finish in the same time.
+     const next=Math.floor(Math.max(0,elapsed-120)*60/1000);
+     if(next>=104){release();finish();canvas.dataset.frame='104';return}
      if(frame!==next){
        frame=next;
        ctx.clearRect(0,0,416,416);
-       ctx.drawImage(strips[frame>>5],frame%8*416,((frame%32)>>3)*416,416,416,0,0,416,416);
+       const tile=frame%35;
+       ctx.drawImage(strips[Math.floor(frame/35)],(tile%7)*416,Math.floor(tile/7)*416,416,416,0,0,416,416);
        canvas.dataset.frame=String(frame);
        opening.hidden=true;canvas.hidden=false;poster.hidden=true;
      }
@@ -114,15 +130,20 @@ const slides=['LFJ','MWL','KOMI'].map((name,i)=>{
  }
  return {play,reset};
 });
+let pending;
 function sync(force=false){
  if(!feed.clientHeight)return;
  const i=Math.max(0,Math.min(2,Math.round(feed.scrollTop/feed.clientHeight)));
  if(!force&&active===i)return;
  generation++;
+ clearTimeout(pending);
  cancelAnimationFrame(raf);
  slides.forEach(s=>s.reset());
  active=i;
- if(!document.hidden)slides[i].play(generation);
+ if(!document.hidden){
+   const token=generation;
+   pending=setTimeout(()=>{if(token===generation)slides[i].play(token)},token===1?0:90);
+ }
 }
 feed.addEventListener('scroll',()=>sync(),{passive:true});
 new ResizeObserver(()=>sync()).observe(feed);
