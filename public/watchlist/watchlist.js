@@ -140,7 +140,7 @@ function stockRow(stock, forExport = false) {
   const name = escape(stock.name);
   const stockDate = stock.day && stock.day !== state.tradingDay ? " · " + escape(stock.day.slice(5)) : "";
   return `<tr>
-    <td>${forExport ? `<strong>${name}</strong>` : `<a href="/technicalanalysis?q=${encodeURIComponent(stock.code)}">${name}</a>`}
+    <td>${forExport ? `<strong>${name}</strong>` : `<a href="/technicalanalysis?view=${encodeURIComponent(stock.code)}">${name}</a>`}
       <small>${escape(stock.code)}${stockDate}</small>${sectorTags(stock)}</td>
     <td class="watch-number">${price(stock.close)}<small class="${tone(stock.change)}">${pct(stock.change)}</small></td>
     <td class="watch-number">${volume(stock.volume)}<small>${present(stock.volumeRatio) ? stock.volumeRatio.toFixed(2) + " 倍" : "—"}</small></td>
