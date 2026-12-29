@@ -25,13 +25,14 @@ function wind(server, tool, params) {
   if (tool === "get_index_kline") return reply(["TIME", "MATCH", "VOLUME"], DAYS.filter((d) => d <= today && d >= params.begin_date).map((d, i) => [d, 1000 + Math.sin(DAYS.indexOf(d) / 5) * 30, 100 + i]));
   if (tool === "get_stock_kline") return reply(["TIME", "MATCH", "NAME"], DAYS.filter((d) => d <= today && d >= params.begin_date).map((d) => [d, price(params.windcode, d), `名称${params.windcode.slice(0, 6)}`]));
   if (/每月的最后一个交易日市盈率PE$/.test(q)) {
+    // 与 2026-12-29 探针一致：只给到上月末，日期在「日期」栏
     const code = q.slice(0, 9), months = new Map();
-    for (const d of DAYS) if (d <= today) months.set(d.slice(0, 6), d);
+    for (const d of DAYS) if (d.slice(0, 6) < today.slice(0, 6)) months.set(d.slice(0, 6), d);
+    return reply(["Wind代码", "证券简称", "2024年12月29日至2026年12月29日每月的最后一个交易日市盈率PE", "日期"], [...months.values()].reverse().map((d) => [code, code, peOf(code, d), `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`]));
     return reply(["Wind代码", "每月的最后一个交易日市盈率PE", "每月的最后一个交易日市盈率PE时间"], [...months.values()].reverse().map((d) => [code, peOf(code, d), d]));
   }
   const codes = q.match(/\d{6}\.SH/g) || [];
-  if (/最新成交价和涨跌幅/.test(q)) return reply(["Wind代码", "最新成交价", "涨跌幅"], codes.map((code) => tamper?.(code, "price") || [code, price(code, today), percent(code, today)]));
-  if (/市盈率PE$/.test(q)) return reply(["Wind代码", `${today}市盈率PE`], codes.map((code) => tamper?.(code, "pe") || [code, peOf(code, today)]));
+  if (/最新成交价和涨跌幅/.test(q)) return reply(["Wind代码", "证券简称", "最新涨跌幅", "最新成交价", "日期"], codes.map((code) => tamper?.(code) || [code, code, percent(code, today), price(code, today), today]));
   throw new Error(`未预期的调用 ${tool} ${q}`);
 }
 
@@ -57,7 +58,7 @@ describe("个股历史缓存", { timeout: 20_000 }, () => {
     const first = await run("20261228", null);
     expect(first.calls).toBeGreaterThan(60);
     const next = await run("20261229", first.state);
-    expect(next.calls).toBe(3); // 指数日 K、成交价一批、PE 一批
+    expect(next.calls).toBe(2); // 指数日 K、成交价一批；PE 当月不再取
     const full = await run("20261229", { sample: first.state.sample });
     expect(full.calls).toBeGreaterThan(60);
     expect(next.stocks).toEqual(full.stocks);
@@ -68,25 +69,30 @@ describe("个股历史缓存", { timeout: 20_000 }, () => {
 
   it("批量结果对不上的股票单独重取，不采信错误数字", async () => {
     const first = await run("20261228", null);
-    tamper = (code, kind) => (code === CODES[0] ? (kind === "price" ? [code, 999, 1.2] : [code, 999]) : code === CODES[1] ? [code, null, null] : null);
+    const wrong = { [CODES[0]]: [CODES[0], "x", 1.2, 999, "20261229"], [CODES[1]]: [CODES[1], "x", null, null, "20261229"], [CODES[2]]: [CODES[2], "x", percent(CODES[2], "20261228"), price(CODES[2], "20261228"), "20261228"] };
+    tamper = (code) => wrong[code];
     const next = await run("20261229", first.state);
-    expect(countOf("get_stock_kline")).toBe(2);
-    expect(next.calls).toBe(3 + 2 + 2);
+    expect(countOf("get_stock_kline")).toBe(3);
+    expect(next.calls).toBe(2 + 3);
     tamper = null;
     const full = await run("20261229", { sample: first.state.sample });
     expect(next.stocks).toEqual(full.stocks);
     expect(next.valuation).toEqual(full.valuation);
   });
 
-  it("漏跑一天就整段重取；跨月会新增一个 PE 点", async () => {
+  it("漏跑一天就整段重取；跨月才重取 PE", async () => {
     const first = await run("20261225", null);
     const skipped = await run("20261229", first.state);
     expect(countOf("get_stock_kline")).toBe(30);
     expect(skipped.state.series.closes[CODES[0]].through).toBe("20261229");
     const november = await run("20261130", null);
     const december = await run("20261201", november.state);
-    expect(december.calls).toBe(3);
-    expect(december.state.series.ratios[CODES[0]].points[1][0]).toBe("20261130");
+    expect(countOf("get_stock_kline")).toBe(0);
+    expect(countOf("get_financial_data")).toBe(1 + 30); // 成交价一批、PE 每只一次
+    expect(november.state.series.ratios[CODES[0]].points[0][0].slice(0, 6)).toBe("202610");
+    expect(december.state.series.ratios[CODES[0]]).toMatchObject({ month: "202612" });
+    expect(december.state.series.ratios[CODES[0]].points[0][0]).toBe("20261130");
+    expect((await run("20261202", december.state)).calls).toBe(2);
     expect(december.valuation).toEqual((await run("20261201", { sample: november.state.sample })).valuation);
   });
 

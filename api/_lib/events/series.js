@@ -2,10 +2,10 @@
 //
 // 原来每次更新都逐只重取约 140 天日 K 与两年 PE（约 446 次 Wind 调用），实际新增的只有一天。现在：
 //   - 已补到最近交易日：直接用，不调用 Wind；
-//   - 只缺今天：一次问一批（最多 30 只）的最新成交价、涨跌幅与当日 PE；
-//   - 首次、漏跑、除权、财报后口径变化，或批量结果对不上：该股单独整段重取。
-// 批量结果是自然语言取数，可能被理解跑偏，所以逐只核对后才采信：
-//   成交价 ÷ 上一收盘 必须等于涨跌幅；今日 PE ÷ 昨日 PE 必须与涨跌幅相符。
+//   - 日 K 只缺今天：一次问一批（最多 30 只）的最新成交价与涨跌幅；
+//   - 首次、漏跑、除权，或批量结果对不上：该股单独整段重取；
+//   - PE 只到上月末，每只每月取一次。
+// 批量结果是自然语言取数，可能被理解跑偏，所以逐只核对后才采信：成交价 ÷ 上一收盘 必须等于涨跌幅。
 import { tables, objects } from "./wind.js";
 
 const VERSION = 1;
@@ -14,7 +14,6 @@ const KEEP_BARS = 110; // 约 140 个日历日内的交易日不超过 100 根
 const KEEP_POINTS = 30;
 const CLOSE_READY_MINUTE = 15 * 60 + 5;
 const PRICE_TOLERANCE = 0.002; // 涨跌幅只有两位小数，低价股按分取整误差最大约 0.2%
-const PE_TOLERANCE = 0.03;
 const FATAL = /CALL_LIMIT|额度(?:已)?(?:用完|耗尽|不足)|额度均已耗尽|配额|quota|余额不足|未授权|unauthorized|invalid.*token/i;
 
 const toNumber = (value) => (value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? null : Number(value));
@@ -26,7 +25,7 @@ function beijing(now) {
 }
 
 let closes = {}; // code -> { through, name, bars: [[日期, 收盘价]] }
-let ratios = {}; // code -> { through 或 month, points: [[日期, PE]] }，新的在前；有 month 表示 Wind 只给到上月末，当月内不变
+let ratios = {}; // code -> { month, points: [[日期, PE]] }，新的在前；month 是取数的月份
 
 export function loadSeriesCache(value) {
   const valid = value?.version === VERSION;
@@ -66,11 +65,6 @@ async function askBatch(call, question) {
     return []; // 批量失败时逐只重取，不影响结果
   }
 }
-/** 已存收盘价算出的当日涨跌（小数）；停牌或未补到当天时为 null。 */
-function dayChange(code, tradeDate) {
-  const [previous, last] = closes[code]?.bars.slice(-2) || [];
-  return last?.[0] === tradeDate && previous?.[1] ? last[1] / previous[1] - 1 : null;
-}
 const codeOf = (row) => String(row["Wind代码"] || "").toUpperCase();
 const columnValue = (row, pattern) => {
   const keys = Object.keys(row).filter((key) => pattern.test(key));
@@ -91,6 +85,7 @@ export async function advanceCloses(codes, { call, calendar }) {
       const price = columnValue(row, /最新成交价(?:\(元\))?$/);
       const percent = columnValue(row, /涨跌幅(?:\(%\)|%)?$/);
       if (!entry || entry.through === tradeDate || !(price > 0) || percent == null) continue;
+      if (row["日期"] && dayKey(row["日期"]) !== tradeDate) continue; // 停牌股会给更早的日期
       const change = percent / 100;
       const previous = entry.bars.at(-1)[1];
       if (Math.abs(price / previous - 1 - change) > PRICE_TOLERANCE + 0.005 / previous) continue;
@@ -119,48 +114,29 @@ export async function stockCloses(code, { call, calendar, begin, end }) {
   return { name, closes: bars.map(([, close]) => close) };
 }
 
-/** 只缺当天的股票：批量补上今日 PE；同月覆盖、跨月新增一点。须先补好收盘价，才有涨跌可核对。 */
-export async function advanceRatios(codes, { call, calendar }) {
-  const { tradeDate, prevDate, latestIsClose } = calendar;
-  if (!latestIsClose || !prevDate) return;
-  const due = codes.filter((code) => ratios[code]?.through === prevDate && ratios[code].points[0]?.[1] && dayChange(code, tradeDate) != null);
-  for (let i = 0; i < due.length; i += BATCH) {
-    const batch = due.slice(i, i + BATCH);
-    const rows = await askBatch(call, `${batch.join("、")}${tradeDate}市盈率PE`);
-    for (const row of rows) {
-      const code = codeOf(row);
-      const entry = batch.includes(code) ? ratios[code] : null;
-      const pe = columnValue(row, /市盈率PE$/);
-      if (!entry || entry.through === tradeDate || !pe) continue;
-      const [latest, ...older] = entry.points;
-      if (Math.abs(pe / latest[1] / (1 + dayChange(code, tradeDate)) - 1) > PE_TOLERANCE) continue;
-      const points = latest[0].slice(0, 6) === tradeDate.slice(0, 6) ? [[tradeDate, pe], ...older] : [[tradeDate, pe], ...entry.points];
-      ratios[code] = { ...entry, through: tradeDate, points };
-    }
-  }
-}
-
-/** 单只股票近两年每月末 PE（新到旧，当月为最近交易日）；取不到 PE 列时返回 null。 */
+const previousMonth = (day) => {
+  const [year, month] = [Number(day.slice(0, 4)), Number(day.slice(4, 6))];
+  return month === 1 ? `${year - 1}12` : `${year}${String(month - 1).padStart(2, "0")}`;
+};
+/**
+ * 单只股票近两年每月末 PE（新到旧）；取不到 PE 列时返回 null。
+ * Wind 只给到上月末（2026-12-29 探针：最新一点是 11 月底），当月内不变，所以每只每月只取一次。
+ */
 export async function stockRatios(code, { call, calendar, begin, end }) {
-  const { tradeDate, closed } = calendar;
+  const month = calendar.tradeDate?.slice(0, 6) || null;
   const cached = ratios[code];
-  const current = cached && tradeDate && (cached.through === tradeDate || (cached.month && cached.month === tradeDate.slice(0, 6)));
-  if (current) return cached.points.filter(([day]) => day >= begin).map(([, pe]) => pe);
+  if (month && cached?.month === month) return cached.points.filter(([day]) => day >= begin).map(([, pe]) => pe);
   const rows = tables(await call("analytics_data", "get_financial_data", {
     question: `${code}${begin}至${end}每月的最后一个交易日市盈率PE`
   })).flatMap(objects);
-  // 列名形如「2024年12月到2026年11月每月的最后一个交易日市盈率PE」，另有「…市盈率PE时间」列
+  // 栏位：「2024年12月29日至2026年12月29日每月的最后一个交易日市盈率PE」与「日期」（旧格式为「…市盈率PE时间」）
   const names = rows.length ? Object.keys(rows[0]) : [];
   const peKey = names.find((key) => /市盈率PE$/.test(key));
   if (!peKey) return null;
-  const timeKey = names.find((key) => /市盈率PE时间$/.test(key));
+  const timeKey = names.find((key) => key === "日期" || /市盈率PE时间$/.test(key));
   const points = rows.map((row) => [dayKey(timeKey && row[timeKey]), toNumber(row[peKey])]).filter(([, pe]) => pe != null);
-  if (closed) delete ratios[code];
-  // 日期齐全且新到旧才缓存；否则每次照旧整段重取
+  // 日期齐全、新到旧、且上月那一点已经出来，才当作这个月的定值存下；否则下次照旧重取
   const ordered = points.length && points.every(([day], i) => day && (!i || day < points[i - 1][0]));
-  if (ordered && closed) {
-    if (points[0][0] === tradeDate) ratios[code] = { through: tradeDate, points };
-    else if (points[0][0].slice(0, 6) < tradeDate.slice(0, 6)) ratios[code] = { month: tradeDate.slice(0, 6), points };
-  }
+  if (month && ordered && points[0][0].slice(0, 6) === previousMonth(month)) ratios[code] = { month, points };
   return points.map(([, pe]) => pe);
 }
