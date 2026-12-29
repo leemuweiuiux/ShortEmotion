@@ -9,7 +9,7 @@
 // 不落库；落库由 scripts/events/build.mjs 负责。
 import { windCall, tables, objects, localDate } from "./wind.js";
 import { PHASES, EVENT_TYPES, ALL_EVENTS, findEvent, VAR_DIRECTIONS, VAR_STATUS } from "./config.js";
-import { advanceCloses, advanceRatios, calendarOf, exportSeriesCache, loadSeriesCache, stockCloses, stockRatios } from "./series.js";
+import { advanceCloses, calendarOf, exportSeriesCache, loadSeriesCache, stockCloses, stockRatios } from "./series.js";
 import { scanThemeNews, scanThemes, discoverCandidates } from "./news.js";
 
 // 新闻自动发现的候选题材：不在已登记事件里，但有热度时作为「候选事件」提示
@@ -154,7 +154,7 @@ export async function fetchThemeValuation(indexCode, { day } = {}) {
   if (!codes.length) return { ok: false, reason: "成分股名单为空", indexCode, level: valuationLevel(null) };
   const sample = ranked.slice(0, VALUATION_SAMPLE);
 
-  // 3) 历史 PE 时序：存在 series.json，每天只批量补当天一点；缺的才逐只整段取。
+  // 3) 历史 PE 时序：存在 series.json，每只每月取一次（Wind 只给到上月末，当月内不变）。
   //    整段取必须逐只：多代码合并查询会被 Wind 100 行硬上限截断，且每行只返回一个 PE 值。
   const twoYearsAgo = isoDay(Date.now() - 730 * 86_400_000).replace(/-/g, "");
   const source = { call: windCallRetry, calendar: await calendarFor(indexCode, end) };
@@ -162,7 +162,6 @@ export async function fetchThemeValuation(indexCode, { day } = {}) {
   const latestPes = [];
   const failed = [];
   let quotaExhausted = false;
-  await advanceRatios(sample, source).catch(() => {}); // 额度耗尽时由下面逐只取时判断
 
   for (const code of sample) {
     try {
@@ -482,17 +481,15 @@ export async function fetchThemeStocks(indexCode, { day } = {}) {
 // ── 组装单个事件 ──────────────────────────────────────────────────────
 // 三个数据源互相独立：任一失败只降级该字段，不能让整张卡消失。
 export async function buildEvent(event, { day, today = isoDay(new Date()), withNews = true, withStocks = true } = {}) {
-  // 估值排在个股之后：当日 PE 要用刚补好的收盘价核对
-  const stocksReady = withStocks
-    ? fetchThemeStocks(event.indexCode, { day }).catch((error) => ({ ok: false, reason: String(error?.message || error), stocks: [] }))
-    : Promise.resolve(null);
   const [quote, valuation, news, stocks] = await Promise.all([
     fetchThemeQuote(event.indexCode, { day }).catch((error) => ({ ok: false, reason: String(error?.message || error), indexCode: event.indexCode })),
-    stocksReady.then(() => fetchThemeValuation(event.indexCode, { day })).catch((error) => ({ ok: false, reason: String(error?.message || error), indexCode: event.indexCode, level: valuationLevel(null) })),
+    fetchThemeValuation(event.indexCode, { day }).catch((error) => ({ ok: false, reason: String(error?.message || error), indexCode: event.indexCode, level: valuationLevel(null) })),
     withNews
       ? scanThemeNews(event.theme).catch((error) => ({ ok: false, reason: String(error?.message || error), heat: 0, sentences: [] }))
       : Promise.resolve(null),
-    stocksReady
+    withStocks
+      ? fetchThemeStocks(event.indexCode, { day }).catch((error) => ({ ok: false, reason: String(error?.message || error), stocks: [] }))
+      : Promise.resolve(null)
   ]);
 
   const phaseInfo = event.type === "meeting" || event.type === "policy"
