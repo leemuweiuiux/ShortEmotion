@@ -1,6 +1,6 @@
 // 设置 /account/settings（个人中心右上角进入）：外观、隐私与通知（产品更新邮件、使用统计）、积分流水、法律文件、退出登录、注销账号。
 import { $ } from "/account/common.js?v=11";
-import { installedAndroidVersion, isNewerVersion, readAndroidRelease } from "/download/android-release.js?v=1";
+import { installedAndroidVersion, isNewerVersion, needsReinstall, readAndroidRelease } from "/download/android-release.js?v=2";
 
 // 外观：浅色 / 深色 / 跟随系统。记在这台设备的浏览器（localStorage「twsvp_theme」，各页面打开时读取；没有设置 = 自适应）。
 const THEME_KEY = "twsvp_theme";
@@ -49,7 +49,9 @@ if (appVersion) {
         status.textContent = "当前已是最新版本";
         return;
       }
-      status.textContent = `发现新版本 v${release.version}，下载后可直接覆盖安装。`;
+      status.textContent = needsReinstall(appVersion)
+        ? `发现新版本 v${release.version}。请先下载新版，再卸载旧版，然后安装并重新登录。积分和历史记录不受影响。`
+        : `发现新版本 v${release.version}，下载后可直接覆盖安装。`;
       download.href = release.url;
       download.hidden = false;
     } catch {

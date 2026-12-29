@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { Window } from 'happy-dom';
-import { installedAndroidVersion, isNewerVersion, validRelease } from '../public/download/android-release.js';
+import { installedAndroidVersion, isNewerVersion, needsReinstall, validRelease } from '../public/download/android-release.js';
 const script = readFileSync(new URL('../android/app/src/main/assets/native.js', import.meta.url), 'utf8');
 describe('Android native web integration', () => {
   it('checks numeric version segments and only recognizes the native app user agent', () => {
@@ -11,6 +12,17 @@ describe('Android native web integration', () => {
     expect(isNewerVersion('1.0.10', '1.0.9')).toBe(true);
     expect(isNewerVersion('1.0.9', '1.0.9')).toBe(false);
     expect(isNewerVersion('1.0.9', '1.1.0')).toBe(false);
+  });
+  it('asks users on the old signature to reinstall and publishes a matching package', () => {
+    expect(needsReinstall('1.0.2')).toBe(true);
+    expect(needsReinstall('1.0.3')).toBe(false);
+    expect(needsReinstall('1.0.10')).toBe(false);
+    const dir = new URL('../public/download/android/', import.meta.url);
+    const release = JSON.parse(readFileSync(new URL('latest.json', dir), 'utf8'));
+    const apk = readFileSync(new URL(`shortemotion-${release.version}.apk`, dir));
+    expect(validRelease(release)).toBe(true);
+    expect(apk.length).toBe(release.bytes);
+    expect(createHash('sha256').update(apk).digest('hex')).toBe(release.sha256);
   });
   it('syncs the status bar to the header when the page theme changes', async () => {
     const win = new Window();

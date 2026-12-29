@@ -22,6 +22,12 @@ export function installedAndroidVersion(userAgent) {
   return /(?:^|\s)ShortEmotionAndroid\/(\d+\.\d+\.\d+)(?:-debug)?(?=\s|$)/.exec(userAgent)?.[1] ?? null;
 }
 
+// 1.0.3 起更换了签名，系统不允许直接覆盖更早的版本，必须先卸载。
+const NEW_SIGNATURE_SINCE = '1.0.3';
+export function needsReinstall(installed) {
+  return isNewerVersion(NEW_SIGNATURE_SINCE, installed);
+}
+
 export function isNewerVersion(latest, installed) {
   const current = installed.split('.').map(Number);
   const next = latest.split('.').map(Number);
