@@ -88,14 +88,14 @@ function shell({ title, description, path, data, main, lang = "hans" }) {
     + `<meta property="og:site_name" content="${SITE_NAME}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(path)}"><meta property="og:image" content="${OG_IMAGE}"><meta property="og:locale" content="${lang === "hant" ? "zh_TW" : "zh_CN"}">`
     + `<link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32"><link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">`
     + THEME_SCRIPT
-    + `<link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="/kandian/market.css?v=1"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}">`
+    + `<link rel="stylesheet" href="${ASSETS.ds}"><link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="/kandian/market.css?v=2"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}">`
     + `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>`
     + data.map(jsonLd).join("")
     + `<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script></head><body class="wide-page wide-news"><a class="se-skip" href="#se-main">跳到主要内容</a><div class="app-shell news-shell">`
     + `<nav class="nav news-nav" aria-label="网站导航"><a class="nav-logo" href="/about" aria-label="${SITE_NAME}"><img src="/short-emotion/logo.svg?v=2" alt="${SITE_NAME}" width="28" height="28"></a><div class="nav-title">市场数据</div></nav>`
     + `<main id="se-main" tabindex="-1" class="news-main">${main}`
     + `<aside class="news-cta"><div><b>看实时的短线情绪</b><p>情绪分、题材异动、涨停天梯与资金流向；免费注册，邮箱验证码登录。</p></div><div class="news-cta-links"><a class="news-cta-btn" href="/home">查看看板</a><a href="${lang === "hant" ? "/zh-hant/news" : "/news"}">每日看点</a></div></aside>`
-    + `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer></main></div></body></html>`);
+    + `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer></main></div><script type="module" src="${ASSETS.headerJs}"></script></body></html>`);
 }
 
 const crumbs = (lang, tail = []) => ({
@@ -123,8 +123,7 @@ export async function listPage(store, { page: requested = 1, lang = "hans" } = {
   }), crumbs(lang)];
   const pager = pages > 1 ? `<nav class="news-pager news-pages" aria-label="翻页">${current > 1 ? `<a rel="prev" href="${base}${current - 1 > 1 ? `?page=${current - 1}` : ""}"><small>较新</small><span>第 ${current - 1} 页</span></a>` : "<span></span>"}${current < pages ? `<a rel="next" href="${base}?page=${current + 1}"><small>较早</small><span>第 ${current + 1} 页</span></a>` : ""}</nav>` : "";
   const main = `<header class="news-head"><h1>A股短线情绪每日数据</h1><p>${esc(description)}情绪分由市场广度、极端反馈、连板梯队、赚钱效应、题材聚焦、成交环境六个维度合成，越高代表短线情绪越热。</p></header>`
-    + (records[0] ? `<p class="mk-lead">${esc(daySentence(records[0]))}</p>` : "")
-    + `<div class="mk-table-wrap"><table class="mk-table"><caption class="sr-only">每日短线情绪</caption><thead><tr><th scope="col">日期</th><th scope="col">情绪分</th><th scope="col">阶段</th><th scope="col">涨停 / 跌停</th><th scope="col">上涨 / 下跌</th><th scope="col">昨日涨停溢价</th></tr></thead><tbody>${rows || '<tr><td colspan="6">暂无数据</td></tr>'}</tbody></table></div>${pager}`;
+    + `<section class="mk-card" aria-label="每日短线情绪">${records[0] ? `<p class="mk-lead">${esc(daySentence(records[0]))}</p>` : ""}<div class="mk-table-wrap"><table class="mk-table"><caption class="sr-only">每日短线情绪</caption><thead><tr><th scope="col">日期</th><th scope="col">情绪分</th><th scope="col">阶段</th><th scope="col">涨停 / 跌停</th><th scope="col">上涨 / 下跌</th><th scope="col">昨日涨停溢价</th></tr></thead><tbody>${rows || '<tr><td colspan="6">暂无数据</td></tr>'}</tbody></table></div></section>${pager}`;
   return page(shell({ title, description: datasetDescription(description), path, data, main, lang }));
 }
 
@@ -161,17 +160,17 @@ export async function dayPage(store, { date, now = new Date(), lang = "hans" }) 
     isPartOf: { "@type": "Dataset", name: "A股短线情绪每日数据", url: abs(marketPath("", lang)) }
   }), crumbs(lang, [[iso(day), path]])];
   const main = `<header class="news-head"><p class="mk-kicker"><a href="${marketPath("", lang)}">市场数据</a></p><h1>${cn(day)} A股短线情绪</h1></header>`
-    + `<p class="mk-lead">${esc(sentence)}</p>`
-    + `<dl class="mk-cells">${cells.map(([k, v, note]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${note ? `<small>${esc(note)}</small>` : ""}</div>`).join("")}</dl>`
-    + (path_ ? `<section class="mk-section"><h2>当天情绪变化</h2><div class="mk-table-wrap"><table class="mk-table"><thead><tr><th scope="col">时点</th><th scope="col">情绪分</th><th scope="col">阶段</th><th scope="col">涨停 / 跌停</th></tr></thead><tbody>${path_}</tbody></table></div></section>` : "")
-    + (articles.length ? `<section class="mk-section"><h2>当天的每日看点</h2><ul class="mk-links">${articles.map((a) => `<li><a href="${lang === "hant" ? "/zh-hant" : ""}/news/${esc(a.id)}">${esc(a.title)}</a></li>`).join("")}</ul></section>` : "")
+    + `<section class="mk-card" aria-label="当日数据"><p class="mk-lead">${esc(sentence)}</p><dl class="mk-cells">${cells.map(([k, v, note]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${note ? `<small>${esc(note)}</small>` : ""}</div>`).join("")}</dl></section>`
+    + (path_ ? `<section class="mk-card"><h2>当天情绪变化</h2><div class="mk-table-wrap"><table class="mk-table"><thead><tr><th scope="col">时点</th><th scope="col">情绪分</th><th scope="col">阶段</th><th scope="col">涨停 / 跌停</th></tr></thead><tbody>${path_}</tbody></table></div></section>` : "")
+    + (articles.length ? `<section class="mk-card"><h2>当天的每日看点</h2><ul class="mk-links">${articles.map((a) => `<li><a href="${lang === "hant" ? "/zh-hant" : ""}/news/${esc(a.id)}">${esc(a.title)}</a></li>`).join("")}</ul></section>` : "")
     + `<p class="mk-note">情绪分由市场广度、极端反馈、连板梯队、赚钱效应、题材聚焦、成交环境六个维度合成（0–100），越高代表短线情绪越热；阶段结合分数与前几个交易日的变化方向判断。</p>`
     + `<nav class="news-pager" aria-label="前后交易日">${nextDay ? `<a rel="next" href="${marketPath(nextDay, lang)}"><small>后一交易日</small><span>${iso(nextDay)}</span></a>` : "<span></span>"}${prevDay ? `<a rel="prev" href="${marketPath(prevDay, lang)}"><small>前一交易日</small><span>${iso(prevDay)}</span></a>` : ""}</nav>`;
   return page(shell({ title, description: sentence, path, data, main, lang }), record.closed ? "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" : undefined);
 }
 
 export function notFound() {
-  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>没有这一天的数据 · ${SITE_NAME}</title><link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script></head><body><a class="se-skip" href="#se-main">跳到主要内容</a><main id="se-main" tabindex="-1"><h1>没有这一天的数据。</h1><p><a href="/market">查看每日数据</a></p></main></body></html>` };
+  const html = shell({ title: `没有这一天的数据 · ${SITE_NAME}`, description: "没有这一天的数据。", path: marketPath(), data: [], main: `<header class="news-head"><h1>没有这一天的数据</h1><p><a href="${marketPath()}">查看每日数据</a></p></header>` });
+  return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex">').replace(/<link rel="canonical"[^>]*>/, "") };
 }
 
 /** 介绍页「近期数据」：最近 5 个交易日（JSON）。 */

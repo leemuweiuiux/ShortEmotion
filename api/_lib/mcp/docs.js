@@ -90,11 +90,11 @@ export function docsPage({ head, nav }) {
   <title>MCP 文档 · Market Emotion</title>
   <meta name="description" content="${desc}">
   <link rel="canonical" href="${SERVER.docs}">
-${head}  <link rel="stylesheet" href="/ai/docs.css?v=2">
+${head}  <link rel="stylesheet" href="/ai/docs.css?v=3">
 </head>
-<body>
+<body class="wide-page wide-doc">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
-${nav}  <main id="se-main" tabindex="-1" class="page">
+${nav.replace('<div class="nav-title">连接我的 AI</div>', '<div class="nav-title">MCP 文档</div>')}  <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">MCP</span><span class="hero-object">文档</span></h1>
       <p class="hero-lead">Market Emotion 的 MCP 服务说明。本页由工具注册表自动生成，与服务实际提供的工具一致（版本 ${escape(SERVER.version)}）。</p>
