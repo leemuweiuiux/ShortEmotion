@@ -6,7 +6,7 @@ export const FEATURE_LABELS = {
   about: "产品介绍", home: "首页", login: "登录", shortemotion: "短线情绪", anomalies: "题材异动", technicalanalysis: "个股分析",
   sectorflow: "资金流向", etfflow: "宽基 ETF", qdii: "QDII 温度计", watchlist: "关注", redemption: "兑换码", limitup: "涨停情绪",
   kandian: "每日看点", article: "看点文章", account: "个人中心", signin: "签到", points: "积分流水", settings: "设置", profile: "个人资料",
-  invite: "邀请", legal: "协议与政策", market: "市场", themes: "题材", gold: "金价", events: "事件看板", secondwave: "题材二波",
+  invite: "邀请", legal: "协议与政策", market: "市场", themes: "题材", gold: "金价", events: "事件看板", secondwave: "题材二波", macro: "宏观流动性", decision: "A股投资决策", activeetf: "主动ETF持仓",
   marketdata: "每日市场数据", ai: "连接我的 AI", mcp: "MCP Key", buypoints: "积分充值", download: "下载 App", changelog: "更新日志"
 };
 const SOURCE_LABELS = { direct: "直接访问", invite: "邀请链接", redeem: "兑换码", qr: "分享图二维码", unknown: "未记录（渠道统计上线前）" };

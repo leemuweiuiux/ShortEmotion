@@ -3,7 +3,7 @@ import { waitUntil } from '@vercel/functions';
 import { authConfig, resolveSession, isSecureNodeRequest, parseCookies } from './session.js';
 
 // 与数据库 events_feature_check 一致（tests/usage-features.test.js 会核对两边与前端路由）。
-export const FEATURES = ['home','about','login','shortemotion','anomalies','technicalanalysis','sectorflow','etfflow','qdii','watchlist','redemption','limitup','kandian','article','account','signin','points','settings','profile','invite','legal','market','themes','gold','events','secondwave','marketdata','ai','mcp','buypoints','download','changelog'];
+export const FEATURES = ['home','about','login','shortemotion','anomalies','technicalanalysis','sectorflow','etfflow','qdii','watchlist','redemption','limitup','kandian','article','account','signin','points','settings','profile','invite','legal','market','themes','gold','events','secondwave','marketdata','ai','mcp','buypoints','download','changelog','macro','decision','activeetf'];
 // 用户在 Cookie 横幅选了「仅必要」：不记录任何统计（含服务器端操作事件）。
 export const analyticsDeclined = (cookieHeader) => parseCookies(cookieHeader).se_consent === 'necessary';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
