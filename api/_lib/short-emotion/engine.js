@@ -1596,8 +1596,15 @@ async function loadThemeAnomalies(force = false) {
   return anomalyInflight;
 }
 
-function latestQuoteTime(indexRow, themes) {
-  return [indexRow?.["交易时间"], ...themes.map((item) => item.tradeTime)].filter(Boolean).sort().at(-1) || null;
+// Wind 的交易时间有两种写法：「20261229 10:02:18」与「2026-12-29T10:02:18.000+08:00」。
+// 统一成前者再比较、保存；否则后一种会被当成「没有行情时间」，整次更新被丢弃。认不出的写法原样保留。
+export function normalizeQuoteTime(value) {
+  const text = String(value ?? "").trim();
+  const match = text.match(/^(\d{4})-?(\d{2})-?(\d{2})[T\s]+(\d{2}:\d{2})(:\d{2})?/);
+  return match ? `${match[1]}${match[2]}${match[3]} ${match[4]}${match[5] || ":00"}` : text || null;
+}
+export function latestQuoteTime(indexRow, themes) {
+  return [indexRow?.["交易时间"], ...themes.map((item) => item.tradeTime)].map(normalizeQuoteTime).filter(Boolean).sort().at(-1) || null;
 }
 
 function historyTradingMinute(item) {

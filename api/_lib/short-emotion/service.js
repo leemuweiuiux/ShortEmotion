@@ -60,7 +60,7 @@ const KEY = {
 const errorText = (error) => String(error?.message || error);
 const quoteDayOf = (snapshot) => String(snapshot?.quoteTime || "").replace(/\D/g, "").slice(0, 8);
 const quoteMinuteOf = (snapshot) => {
-  const match = String(snapshot?.quoteTime || "").match(/\s(\d{2}):(\d{2})/);
+  const match = String(snapshot?.quoteTime || "").match(/[T\s](\d{2}):(\d{2})/);
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 };
 const ALL_JOBS = { emotion: true, anomalies: true, limitup: true, news: true, cleanup: false };
@@ -199,7 +199,7 @@ export async function runScheduledRefresh({ force = false, now = new Date(), mar
       if (quoteDayOf(previous) === plan.day && previousMinute >= SCHEDULE.sessionStart &&
           (quoteDay !== plan.day || quoteMinuteOf(snapshot) == null || quoteMinuteOf(snapshot) < previousMinute)) {
         marketLive = false;
-        result.errors.push(`emotion: 行情时间回退或缺失，保留 ${previous.quoteTime} 快照`);
+        result.errors.push(`emotion: 行情时间回退或缺失（本次 ${snapshot.quoteTime || "无"}），保留 ${previous.quoteTime} 快照`);
       } else if (quoteDay === plan.day && SCHEDULE.sessionStart && quoteMinuteOf(snapshot) != null && quoteMinuteOf(snapshot) < SCHEDULE.sessionStart) {
         // 集合竞价（09:15–09:25）的行情：涨跌家数为 0、涨跌停是虚拟撮合价，不保存，保留上一份快照。
         marketLive = false;
