@@ -1,6 +1,5 @@
 /* 事件看板 /events（2026-12-01 自 lfjDashboard 事件看板20261130 移植，先上 Exp） */
 .ev-page { display: grid; gap: 10px; align-content: start; }
-@media (min-width: 768px) { .ev-page { max-width: 960px; margin-inline: auto; width: 100%; } }
 .ev-page [hidden] { display: none !important; }
 .ev-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .ev-share-wrap { position: relative; flex: none; }
@@ -26,9 +25,9 @@
     .ev-metric > small { display: block; color: var(--muted); font-size: var(--fs-2); line-height: 1.4; }
 
     /* 事件卡：进程轴为主视觉 */
-    .ev-list { display: grid; gap: 22px; }
+    .ev-list { display: grid; gap: 22px; margin-top: 12px; }
     .ev-group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
-    .ev-group-head h2 { margin: 0; font-size: var(--fs-6); font-weight: 700; letter-spacing: .2px; }
+    .ev-group-head h2 { margin: 0; font-size: var(--fs-4); font-weight: 600; }
     .ev-group-count {
       display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid var(--ink);
       color: var(--ink); font-family: "Manrope", sans-serif; font-size: var(--fs-2); font-weight: 700;
@@ -105,7 +104,7 @@
     /* 三个入口与卡片同级，直接展示在卡面上 */
     .ev-tabs { display: flex; gap: 8px; margin: 12px 0 0; }
     .ev-tab {
-      padding: 5px 12px; border: 1px solid var(--border); background: var(--panel);
+      padding: 5px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--panel);
       color: var(--muted); font-family: inherit; font-size: var(--fs-2); line-height: 1.5;
       cursor: pointer;
     }

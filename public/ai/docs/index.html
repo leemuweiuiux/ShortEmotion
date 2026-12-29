@@ -30,14 +30,15 @@
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=5">
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
   <script defer src="/shared/usage.js?v=7"></script>
 <link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
-  <link rel="stylesheet" href="/ai/docs.css?v=2">
+  <link rel="stylesheet" href="/ai/docs.css?v=3">
 </head>
-<body>
+<body class="wide-page wide-doc">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
-  <nav class="nav" data-account-actions="hidden">
+  <nav class="nav" aria-label="页面导航" data-account-actions="hidden">
     <a class="brand" href="/about" aria-label="Market Emotion 介绍">
       <img class="brand-logo" src="/short-emotion/logo.svg?v=2" alt="">
       <span class="brand-text">
@@ -45,9 +46,10 @@
         <small>看懂A股情绪与走势</small>
       </span>
     </a>
+    <div class="nav-title">MCP 文档</div>
     <a class="app-download-link" href="/download">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
-      <span>android 下载</span>
+      <span>Android 下载</span>
     </a>
   </nav>
   <main id="se-main" tabindex="-1" class="page">

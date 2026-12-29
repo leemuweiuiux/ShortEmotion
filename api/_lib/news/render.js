@@ -15,12 +15,13 @@ const SITE_NAME = "Market Emotion";
 const OG_IMAGE = `${SITE}/about/img/pulse-light.webp`;
 const LOGO = `${SITE}/apple-touch-icon.png`;
 export const ASSETS = {
-  twsvp: "/short-emotion/twsvp.css?v=18",
-  reports: "/kandian/reports.css?v=5",
-  news: "/kandian/news.css?v=2",
-  header: "/shared/global-header.css?v=4",
+  ds: "/shared/ds.css?v=4", // 设计系统变量（字级、间距、颜色）：必须最先载入，缺了它所有 var(--fs-*) 都会失效
+  twsvp: "/short-emotion/twsvp.css?v=21",
+  reports: "/kandian/reports.css?v=6",
+  news: "/kandian/news.css?v=3",
+  header: "/shared/global-header.css?v=6",
   headerJs: "/shared/global-header.js?v=13",
-  wide: "/shared/wide-layout.css?v=2",
+  wide: "/shared/wide-layout.css?v=9",
   usage: "/shared/usage.js?v=5"
 };
 // 与看板共用外观设置：深浅色跟随系统（或 twsvp_theme）
@@ -130,7 +131,7 @@ function head({ lang, title, description, path, og = {}, data = [] }) {
     + `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${OG_IMAGE}">`
     + `<link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32"><link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">`
     + THEME_SCRIPT
-    + `<link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}">`
+    + `<link rel="stylesheet" href="${ASSETS.ds}"><link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}">`
     + `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script defer src="${ASSETS.usage}"></script>`
     + data.map(jsonLd).join("")
     + `</head>`;
@@ -230,7 +231,7 @@ export async function listPage(store, { lang = "hans", page = 1, now = new Date(
 
 export function notFoundPage(lang = "hans") {
   const main = `<header class="news-head"><h1>文章不存在或尚未发布</h1><p><a href="${newsPath(lang)}">查看全部每日看点</a></p></header>${legal}`;
-  const headHtml = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>文章不存在 · ${SITE_NAME}</title>${THEME_SCRIPT}<link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"></head>`;
+  const headHtml = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>文章不存在 · ${SITE_NAME}</title>${THEME_SCRIPT}<link rel="stylesheet" href="${ASSETS.ds}"><link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}"></head>`;
   return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: document_({ lang, headHtml, navHtml: nav(lang), main }) };
 }
 

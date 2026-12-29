@@ -120,7 +120,8 @@
 .ae-export .ae-tiles, .ae-export .ae-group:first-child h3 { margin-top: 0; }
 
 @media (min-width: 768px) {
-  .ae-page { max-width: 960px; margin-inline: auto; width: 100%; }
   .ae-page .ae-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ae-page .ae-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .ae-page .ae-focus li:nth-child(2) { border-top: 0; }
   .ae-page .ae-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 }

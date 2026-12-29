@@ -117,7 +117,6 @@ em[data-tone] { font-style: normal; }
 }
 
 @media (min-width: 768px) {
-  .mc-page { max-width: 960px; margin-inline: auto; width: 100%; }
   .mc-page .mc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mc-page .mc-cards-cycle { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mc-page .mc-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }

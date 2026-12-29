@@ -11,7 +11,7 @@
 .sw-band[data-band="待确认"] { color: var(--ink); border-color: var(--ink); }
 .sw-band[data-band="退潮"] { color: var(--price-down); border-color: color-mix(in srgb, var(--price-down) 35%, transparent); }
 .sw-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.sw-filter button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
+.sw-filter button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
 .sw-filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .sw-list { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
 .sw-item { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border); min-width: 0; }
@@ -27,9 +27,6 @@
 .sw-bars { display: block; width: 100%; height: 28px; }
 .sw-item-note { color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .sw-more { justify-self: center; margin-top: 8px; }
-@media (min-width: 768px) {
-  .sw-page { max-width: 960px; margin-inline: auto; width: 100%; }
-}
 .sw-page [hidden] { display: none !important; }
 /* 标题右侧：日期 + 导出 */
 .sw-head-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -61,7 +58,7 @@
 .sw-kpis strong { font-family: "Manrope", sans-serif; font-size: var(--fs-8); font-weight: 700; line-height: 1; }
 .sw-kpis small { color: var(--muted); font-size: var(--fs-1); }
 .sw-bubble { margin-top: 10px; }
-.sw-bubble svg { display: block; width: 100%; height: auto; }
+.sw-bubble svg { display: block; width: 100%; max-width: 880px; height: auto; margin-inline: auto; } /* 图内文字随宽度放大，宽屏限宽 */
 .sw-bubble circle { cursor: pointer; touch-action: none; }
 /* 空白处仍可上下滚动页面；从气泡上按下时可左右／上下滑动切换提示 */
 .sw-bubble svg { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
