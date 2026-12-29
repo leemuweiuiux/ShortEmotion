@@ -7,7 +7,7 @@ const pad = (value) => String(value).padStart(2, "0");
 export const FEATURE_NAMES = {
   home: "首页", about: "产品介绍", login: "登录", shortemotion: "短线情绪", anomalies: "题材异动", technicalanalysis: "个股分析",
   sectorflow: "资金流向", etfflow: "宽基ETF", qdii: "QDII 温度计", watchlist: "关注", limitup: "涨停情绪", kandian: "每日看点",
-  article: "看点文章", market: "市场", themes: "题材", gold: "金价", events: "事件看板", secondwave: "题材二波", ai: "AI 介绍",
+  article: "看点文章", market: "市场", themes: "题材", gold: "金价", events: "事件看板", secondwave: "题材二波", macro: "宏观流动性", decision: "A股投资决策", activeetf: "主动ETF持仓", ai: "AI 介绍",
   mcp: "MCP", changelog: "更新日志", invite: "邀请", redemption: "兑换码", buypoints: "积分充值", signin: "签到", account: "个人中心"
 };
 export const SOURCE_NAMES = { qr: "分享图二维码", invite: "邀请链接", redeem: "兑换码", direct: "直接访问", unknown: "未记录" };
