@@ -64,7 +64,7 @@ export async function scanThemeNews(themeKeyword, { query, maxItems = 5 } = {}) 
   const searchTerm = query || themeKeyword;
   let items = [];
   try {
-    const payload = await windCall("financial_docs", "get_financial_news", { query: searchTerm });
+    const payload = await windCall("financial_docs", "get_financial_news", { query: searchTerm, top_k: maxItems });
     items = (payload?.data?.items || []).slice(0, maxItems);
   } catch (error) {
     return {
