@@ -6,11 +6,12 @@
 // 数据目录（events-data 分支）：
 //   snapshot.json 看板快照（含候选事件、错误，接口只把公开部分给页面）
 //   registry.json 后台登记的事件；cache.json 成分股名单与市值前 30（7 天）；history.json 每日各事件所处阶段（保留 120 天）
+//   series.json 个股日 K 与每月 PE（每天只补新的一天，见 api/_lib/events/series.js）
 // --skip-if-fresh：备援用；最近一次 16:20 主取当天 15:00 后已生成过就不再调用 Wind（备援拖到次日也算）。
 import { coveredByPrimary } from "../../api/_lib/backup-window.js";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { buildAllEvents, buildEvent, loadSampleCache, exportSampleCache, PHASES, EVENT_TYPES } from "../../api/_lib/events/engine.js";
+import { buildAllEvents, buildEvent, loadSampleCache, exportSampleCache, loadSeriesCache, exportStockSeries, PHASES, EVENT_TYPES } from "../../api/_lib/events/engine.js";
 import { localDate } from "../../api/_lib/events/wind.js";
 import { normalizeRegistry, registerEvent, unregisterEvent } from "../../api/_lib/events/registry.js";
 import { windCallStats } from "../../api/_lib/short-emotion/wind-client.js";
@@ -46,6 +47,7 @@ const op = flag("op");
 const registry = normalizeRegistry(await readJson("registry.json"));
 const snapshot = await readJson("snapshot.json");
 loadSampleCache(await readJson("cache.json"));
+loadSeriesCache(await readJson("series.json").catch(() => null)); // 缓存坏了就当没有，整段重取
 
 if (op === "unregister") {
   const result = unregisterEvent(registry, flag("id"));
@@ -66,6 +68,7 @@ if (op === "register") {
   logStats(`登记 ${result.event.title}`);
   await writeJson("registry.json", result.registry);
   await writeJson("cache.json", exportSampleCache());
+  await writeJson("series.json", exportStockSeries());
   const base = snapshot?.cards ? snapshot : { day: localDate(), generatedAt: new Date().toISOString(), cards: [], candidates: [], errors: [] };
   const cards = sortCards([...base.cards.filter((item) => item.id !== card.id), card]);
   const candidates = (base.candidates || []).filter((item) => item.keyword !== result.event.theme);
@@ -99,6 +102,7 @@ if (snapshot?.cards?.length && !board.cards.some((card) => card.quote?.ok)) {
 
 await writeJson("snapshot.json", { ...board, registered: registeredList(registry) });
 await writeJson("cache.json", exportSampleCache());
+await writeJson("series.json", exportStockSeries());
 const history = (await readJson("history.json")) || {};
 history[today] = Object.fromEntries(board.cards.map((card) => [card.id, card.phase.key]));
 const keep = Object.keys(history).sort().slice(-120);

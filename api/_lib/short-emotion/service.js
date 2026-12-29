@@ -10,13 +10,17 @@ import { loadPersistentCaches, savePersistentCaches } from "./persistent-cache.j
 // 每日 Wind 用量（调用次数与返回字节数，计费按返回数据量）：kv/wind-usage_YYYYMMDD.json，保留 30 天
 export const windUsageKey = (day) => `wind-usage:${day}`;
 export function mergeWindUsage(saved, stats, at) {
-  const usage = { runs: 0, calls: 0, bytes: 0, reused: 0, reusedBytes: 0, bytesByTool: {}, nearLimit: 0, ...(saved || {}) };
+  const usage = { runs: 0, calls: 0, bytes: 0, reused: 0, reusedBytes: 0, bytesByTool: {}, nearLimit: 0, failed: 0, failures: {}, overTarget: 0, ...(saved || {}) };
   usage.runs += 1;
   usage.calls += stats.total || 0;
   usage.bytes += stats.bytes || 0;
   usage.reused += stats.reused || 0;
   usage.reusedBytes += stats.reusedBytes || 0;
   usage.nearLimit += stats.nearLimit?.length || 0;
+  usage.failed += stats.failed || 0;
+  usage.overTarget += stats.overTarget || 0; // 单次超过 50KB 的次数
+  usage.failures = { ...usage.failures };
+  for (const [code, count] of Object.entries(stats.failures || {})) usage.failures[code] = (usage.failures[code] || 0) + count;
   usage.bytesByTool = { ...usage.bytesByTool };
   for (const [tool, bytes] of Object.entries(stats.bytesByTool || {})) usage.bytesByTool[tool] = (usage.bytesByTool[tool] || 0) + bytes;
   // 当日返回量最大的 10 次调用（跨轮合并）
