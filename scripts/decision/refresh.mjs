@@ -7,7 +7,7 @@
 //   日线：指数与行业各自缓存，每天用截面补当天一根，只在缓存缺日或新代码时用 get_index_kline 回填（首次约 29 次）。
 //   宏观不重复取：读 macro-data 分支的 series.json，与 /macro 同一份判断。
 // 某一组这次没取到：沿用上次的数据并记在 meta.failures。
-// --skip-if-fresh：备援用；同一交易日已有收盘后的完整结果时不再调用 Wind。盘中也能生成（meta.intraday），收盘后覆盖。
+// --skip-if-fresh：备援用；同一交易日已有收盘后的完整结果时不再调用 Wind（期权合约到期要手动换月，重取也补不回来，不算缺）。盘中也能生成（meta.intraday），收盘后覆盖。
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { callWindTool, windCallStats } from "../../api/_lib/short-emotion/wind-client.js";
@@ -133,6 +133,7 @@ const dataPath = join(dataDir, "data.json");
 const pagesPath = join(dataDir, "pages.json");
 const previous = (await readJson(dataPath)) || {};
 const failures = [];
+const OPTIONS_EXPIRED = "期权: 没有成交量（合约可能已到期，需换月）";
 const guard = async (name, fn) => { try { return await fn(); } catch (error) { failures.push(`${name}: ${String(error?.message || error).slice(0, 120)}`); return null; } };
 
 // ── 指数截面（也用来确定交易日）──
@@ -141,7 +142,7 @@ const tradeDate = day(idxRows.get("000001.SH")?.["最新交易日"]);
 if (!tradeDate) throw new Error("上证指数快照没有最新交易日");
 // 原版随时可刷新；这里盘中也能生成（记为盘中），收盘后的定时任务会用收盘数据覆盖
 const intraday = tradeDate === now.day && now.minute < 15 * 60 + 5;
-if (flags.includes("--skip-if-fresh") && previous.tradeDate === tradeDate && !previous.meta?.intraday && !previous.meta?.failures?.length) {
+if (flags.includes("--skip-if-fresh") && previous.tradeDate === tradeDate && !previous.meta?.intraday && !previous.meta?.failures?.some((item) => item !== OPTIONS_EXPIRED)) {
   console.log(`已有 ${tradeDate} 的完整结果，跳过取数`);
   process.exit(0);
 }
@@ -207,7 +208,7 @@ if (optRows) {
     };
     db.options = options;
     db.pcrMap = { "上证50ETF": pcr("上证50ETF"), "沪深300ETF": pcr("沪深300ETF") };
-  } else failures.push("期权: 没有成交量（合约可能已到期，需换月）");
+  } else failures.push(OPTIONS_EXPIRED);
 }
 
 // ── 日线缓存：指数（迷你图、温度）与行业（5/20/60 日收益）──
