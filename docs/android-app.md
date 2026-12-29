@@ -12,7 +12,12 @@ Native support: system back, double-back exit at root, system/keyboard insets, n
 
 Install Java 17 and Android SDK platform/build-tools 35. `cd android && ./gradlew :app:assembleDebug :app:lintDebug` produces a separate `.debug` package. Production requires `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` and `./gradlew :app:assembleRelease :app:lintRelease`. Never upload keys/passwords to this repository or the website.
 
-The first production signing key is backed up privately as `ShortEmotion_Android_Signing_Backup_PRIVATE.zip`. Future builds MUST restore the same key and increment versionCode. Protect the backup; it contains the key and password. Never regenerate a key for an existing application ID.
+Two signing keys have been used:
+
+- 1.0.0–1.0.2: the original key, lost. Certificate SHA-256 `299dcd971767749d6bdd23b1d1bed1b41fb118dc128b0eb8d6c91dba9a50c1a5`.
+- 1.0.3 onward: a new key created on 2026-12-29 (`market-emotion-release.p12`, alias `market-emotion`), kept privately by the owner. Certificate SHA-256 `a1dc5d262c5cfa395e17bdad5711f89539d2a878f3319be5afff56e3da4a47e9`.
+
+Android refuses to install 1.0.3+ over 1.0.2 or earlier, so those users must uninstall first; `needsReinstall` in `public/download/android-release.js` selects the matching in-app message. Future builds MUST use the current key and increment versionCode. Before publishing, check that `apksigner verify --print-certs` shows the current certificate.
 
 ## Distribution
 
