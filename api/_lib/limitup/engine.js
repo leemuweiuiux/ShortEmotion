@@ -84,7 +84,7 @@ const MAIN_SPLITS = [
 // 当天上一份快照已知家数会超过时，不先发那次大的，直接从更小的分段查起；各段仍按撞顶规则继续拆，名单不截断。
 const MAIN_PRESPLIT_COUNT = 95;
 const PREFIX_PRESPLIT_COUNT = 190;
-const DOWN_PRESPLIT_COUNT = 55; // 沪深跌停名单约为「跌停家数 × 0.7KB」
+const DOWN_PRESPLIT_COUNT = 45; // 沪深跌停名单约为「跌停家数 × 1KB」（12/30 实测 67 家 63KB，并撞 100 行上限）
 async function fetchLimitEventRows(day, { expectedCount = 0 } = {}) {
   const presplit = expectedCount >= MAIN_PRESPLIT_COUNT;
   const results = await Promise.all(SECTORS.map((sector) => presplit && sector.key === "主板"
@@ -254,13 +254,13 @@ async function fetchDownSector(day, sector, { isAggregate = false } = {}) {
   return { rows: [], capped: false, error: threw ? `${sector.key} ${lastError}` : null };
 }
 
-// expectedCount：当天上一份快照的跌停家数；countOf：全市场跌停家数（与本次同时取）。
+// expectedCount：当天上一份快照的跌停家数；countOf：全市场跌停家数（与本次同时取）。取较大者判断，尾盘跌停骤增时也能先分段。
 // 家数多时改查更小的分段，合计与全市场家数对得上才采用，否则退回原来的聚合 + 板块并集。
 async function fetchLimitDownRows(day, { expectedCount = 0, countOf = null } = {}) {
-  if (countOf && expectedCount >= DOWN_PRESPLIT_COUNT) {
+  const total = countOf ? await countOf().catch(() => null) : null;
+  if (countOf && Math.max(expectedCount || 0, total || 0) >= DOWN_PRESPLIT_COUNT) {
     const parts = await Promise.all([...MAIN_SPLITS, ...DOWN_SECTORS.slice(2)].map((sector) => fetchDownSector(day, sector)));
     const byCode = new Map(parts.flatMap((part) => part.rows).filter((row) => row["Wind代码"]).map((row) => [row["Wind代码"], row]));
-    const total = await countOf().catch(() => null);
     if (Number.isFinite(total) && total > 0 && byCode.size >= total - detailTolerance(total) && !parts.some((part) => part.capped || part.error)) {
       return { rows: [...byCode.values()], cappedSectors: [], errors: [], complete: true };
     }

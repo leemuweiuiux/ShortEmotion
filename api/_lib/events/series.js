@@ -4,7 +4,7 @@
 //   - 已补到最近交易日：直接用，不调用 Wind；
 //   - 日 K 只缺今天：一次问一批（最多 30 只）的最新成交价与涨跌幅；
 //   - 首次、漏跑、除权，或批量结果对不上：该股单独整段重取；
-//   - PE 只到上月末，每只每月取一次。
+//   - 每月 PE 每只每月取一次。
 // 批量结果是自然语言取数，可能被理解跑偏，所以逐只核对后才采信：成交价 ÷ 上一收盘 必须等于涨跌幅。
 import { tables, objects } from "./wind.js";
 
@@ -119,8 +119,23 @@ const previousMonth = (day) => {
   return month === 1 ? `${year - 1}12` : `${year}${String(month - 1).padStart(2, "0")}`;
 };
 /**
+ * 同一句问话 Wind 会给出不同栏位（2026-12-30 探针）：PE 列以「市盈率」「市盈率PE」或「市盈率PE_TTM」结尾（数值同为 TTM），
+ * 日期列叫「日期」「…时间」或「…每月的最后1交易日」，行序新旧不定，还可能多一列「上1交易日」的 PE。
+ * 所以日期列按内容认，再统一排成新到旧。
+ */
+export function parseRatios(rows) {
+  const names = rows.length ? Object.keys(rows[0]) : [];
+  const peKey = names.find((key) => /市盈率(?:PE)?(?:_?TTM)?$/i.test(key) && !/上(?:1|一)(?:个)?交易日/.test(key));
+  if (!peKey) return { points: [], dated: false };
+  const timeKey = names.find((key) => key !== peKey && rows.every((row) => dayKey(row[key])));
+  const points = rows.map((row) => [timeKey ? dayKey(row[timeKey]) : null, toNumber(row[peKey])]).filter(([, pe]) => pe != null);
+  if (!timeKey) return { points, dated: false };
+  const byDay = new Map(points.map((point) => [point[0], point])); // 同一天偶有重复行
+  return { points: [...byDay.values()].sort((a, b) => b[0].localeCompare(a[0])), dated: true };
+}
+/**
  * 单只股票近两年每月末 PE（新到旧）；取不到 PE 列时返回 null。
- * Wind 只给到上月末（2026-12-29 探针：最新一点是 11 月底），当月内不变，所以每只每月只取一次。
+ * 最新一点多半是上月末，少数是本月最近一天；每只每月只取一次。
  */
 export async function stockRatios(code, { call, calendar, begin, end }) {
   const month = calendar.tradeDate?.slice(0, 6) || null;
@@ -129,14 +144,12 @@ export async function stockRatios(code, { call, calendar, begin, end }) {
   const rows = tables(await call("analytics_data", "get_financial_data", {
     question: `${code}${begin}至${end}每月的最后一个交易日市盈率PE`
   })).flatMap(objects);
-  // 栏位：「2024年12月29日至2026年12月29日每月的最后一个交易日市盈率PE」与「日期」（旧格式为「…市盈率PE时间」）
-  const names = rows.length ? Object.keys(rows[0]) : [];
-  const peKey = names.find((key) => /市盈率PE$/.test(key));
-  if (!peKey) return null;
-  const timeKey = names.find((key) => key === "日期" || /市盈率PE时间$/.test(key));
-  const points = rows.map((row) => [dayKey(timeKey && row[timeKey]), toNumber(row[peKey])]).filter(([, pe]) => pe != null);
-  // 日期齐全、新到旧、且上月那一点已经出来，才当作这个月的定值存下；否则下次照旧重取
-  const ordered = points.length && points.every(([day], i) => day && (!i || day < points[i - 1][0]));
-  if (month && ordered && points[0][0].slice(0, 6) === previousMonth(month)) ratios[code] = { month, points };
+  const { points, dated } = parseRatios(rows);
+  if (!points.length) {
+    if (rows.length) console.log(`[events] ${code} 的每月 PE 栏位未识别：${Object.keys(rows[0]).join("、")}`);
+    return null;
+  }
+  // 日期齐全、且最新一点在上月或本月，才当作这个月的定值存下；否则下次照旧重取
+  if (month && dated && [month, previousMonth(month)].includes(points[0][0].slice(0, 6))) ratios[code] = { month, points };
   return points.map(([, pe]) => pe);
 }
