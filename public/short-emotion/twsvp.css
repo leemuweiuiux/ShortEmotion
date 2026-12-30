@@ -437,6 +437,7 @@ main {
   -webkit-line-clamp: 3;
 }
 .news-item span { display: block; margin-top: 6px; color: var(--muted); font-size: var(--fs-2); }
+.news-link { display: inline-flex; align-items: center; min-height: 32px; margin-top: 4px; color: var(--ink); font-size: var(--fs-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* 情绪路径 */
 .segmented { display: flex; gap: 8px; margin-top: 12px; }

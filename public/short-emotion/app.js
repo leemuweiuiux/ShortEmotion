@@ -5,6 +5,7 @@ import {loadImageExporter} from '/shared/export-loader.js?v=2';
 import { localTimeLabel, asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { updateNavPoints } from "/shared/nav-points.js?v=2";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
+import { foldList, unfoldForExport } from "/shared/fold-list.js?v=1";
 import { prepareTimelineForExport } from "./export-svg.js?v=2";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -514,6 +515,8 @@ function renderTimeline() {
 
 // ── 全球联动：A股核心个股 vs 海外核心个股（按讨论热度排序，相关性仅作参考）──
 let globalLinkage = null;
+const GL_PREVIEW = 4; // 每个市场先显示排在最前的 4 个主题
+const glExpanded = new Set();
 
 // Wind 简称常带英文全称，如「SK海力士(SK HYNIX)」，页面上只留中文名
 const glName = (value) => String(value || "").replace(/[(（][^)）]*[)）]/g, "").trim() || String(value || "—");
@@ -603,7 +606,7 @@ function renderGlobalLinkage() {
   root.innerHTML = shown.map((group) => `
     <div class="gl-group" data-market="${escapeHtml(group.market)}">
       <div class="gl-group-head"><h3>${escapeHtml(group.label)}</h3><span class="pill">${group.themes.reduce((sum, theme) => sum + theme.pairs.length, 0)} 组</span></div>
-      <div class="gl-list">
+      <div id="gl-list-${escapeHtml(group.market)}" class="gl-list fold-list">
         ${group.themes.map((theme) => {
           const side = group.market === "KR" ? "韩股" : "美股";
           // 同一主题内去重：A股按代码去重，海外按代码去重，不新增股票。
@@ -627,6 +630,12 @@ function renderGlobalLinkage() {
         }).join("")}
       </div>
     </div>`).join("");
+  shown.forEach((group) => foldList(document.getElementById(`gl-list-${group.market}`), {
+    limit: GL_PREVIEW,
+    noun: `${group.label}主题`,
+    expanded: glExpanded.has(group.market),
+    onToggle: (open) => { if (open) glExpanded.add(group.market); else glExpanded.delete(group.market); }
+  }));
 
   if (note) note.textContent = glNoteText();
 }
@@ -701,13 +710,19 @@ async function loadEmotion(force = false) {
   }
 }
 
+/** 原文链接：只接受 http(s) 地址。 */
+function newsLink(item) {
+  if (!/^https?:\/\//i.test(String(item.url || ""))) return "";
+  return `<a class="news-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="查看原文：${escapeHtml(plain(item.title, "市场消息"))}（在新窗口打开）">查看原文</a>`;
+}
+
 async function loadNews() {
   $("#news-list").innerHTML = '<div class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i><i></i></div>';
   try {
     const payload = await api("news");
     const items = payload.items || [];
     renderAsof($("#news-asof"), { at: payload.asOf }, { fallback: "待更新" });
-    $("#news-list").innerHTML = items.length ? items.slice(0, 5).map((item) => `<article class="news-item"><b>${escapeHtml(plain(item.title, "市场消息"))}</b><span>${escapeHtml(item.date || "")}${Number(item.relevance) > 0 ? ` · 相关度 ${Number(item.relevance).toFixed(2)}` : ""}</span><p>${escapeHtml(String(item.content || "").slice(0, 170))}${String(item.content || "").length > 170 ? "…" : ""}</p></article>`).join("") : '<div class="empty">暂无相关消息，更新后会在这里显示。</div>';
+    $("#news-list").innerHTML = items.length ? items.slice(0, 5).map((item) => `<article class="news-item"><b>${escapeHtml(plain(item.title, "市场消息"))}</b><span>${escapeHtml(item.date || "")}${Number(item.relevance) > 0 ? ` · 相关度 ${Number(item.relevance).toFixed(2)}` : ""}</span><p>${escapeHtml(String(item.content || "").slice(0, 170))}${String(item.content || "").length > 170 ? "…" : ""}</p>${newsLink(item)}</article>`).join("") : '<div class="empty">暂无相关消息，更新后会在这里显示。</div>';
   } catch (error) {
     $("#news-list").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
     toast(error.message, true);
@@ -731,7 +746,8 @@ function cloneForExport(node, { openDetails = true } = {}) {
   clone.removeAttribute("id");
   clone.querySelectorAll("[id]").forEach((item) => item.removeAttribute("id"));
   prepareTimelineForExport(node, clone);
-  clone.querySelectorAll("button").forEach((item) => item.remove());
+  clone.querySelectorAll("button, .news-link").forEach((item) => item.remove());
+  unfoldForExport(clone);
   clone.querySelectorAll("details").forEach((item) => { if (openDetails) item.open = true; else item.remove(); });
   clone.querySelectorAll(".news-list").forEach((item) => { item.style.maxHeight = "none"; item.style.overflow = "visible"; });
   return clone;

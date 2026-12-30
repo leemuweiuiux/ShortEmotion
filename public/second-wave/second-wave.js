@@ -5,6 +5,7 @@ import { goLogin, toast } from "/shared/nav-account.js?v=4";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
+import { foldList } from "/shared/fold-list.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -20,6 +21,9 @@ const launchOf = (item) => (ok(item.launchAmt) ? item.launchAmt : ok(item.amtMax
 
 let data = null;
 const state = { band: "", q: "", sort: "band" };
+const PREVIEW = 6; // 指数列表与跟踪清单先显示 6 个，其余点开
+const expanded = { list: false, track: false };
+const fold = (id, key, noun) => foldList($(id), { limit: PREVIEW, noun, expanded: expanded[key], onToggle: (open) => { expanded[key] = open; } });
 
 // 颜色直接写进 SVG：导出截图时 SVG 里的 CSS 变量不会被解析
 const swAsof = (meta = {}) => ({ at: meta.generatedAt, day: meta.tradeDate, closed: true });
@@ -148,6 +152,7 @@ function renderList() {
   $("sw-filter").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.band === state.band)));
   $("sw-kpis").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.band === state.band)));
   $("sw-list").innerHTML = items.length ? items.map(row).join("") : '<li class="empty">没有符合条件的指数</li>';
+  fold("sw-list", "list", "指数");
 }
 
 // ── 跟踪清单：待确认标的的启动条件 ──
@@ -250,6 +255,7 @@ function render() {
   const counts = { 已启动: stats.started, 待确认: stats.watch };
   $("sw-filter").innerHTML = [["", `全部<span>${(counts.已启动 || 0) + (counts.待确认 || 0)}</span>`], ...BANDS.map((name) => [name, `${name}<span>${counts[name] ?? 0}</span>`])].map(([value, label]) => `<button type="button" data-band="${value}">${label}</button>`).join("");
   $("sw-track").innerHTML = trackMarkup();
+  fold("sw-track", "track", "待确认指数");
   renderList();
 }
 
