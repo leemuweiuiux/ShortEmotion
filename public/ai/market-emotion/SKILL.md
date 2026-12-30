@@ -1,9 +1,11 @@
 ---
 name: market-emotion
-description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
+description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件、宏观、决策、主动 ETF 等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取结果，并显示成与网站看板同样式的卡片；也用于为用户接入 Market Emotion。
 ---
 
 # Market Emotion
+
+版本 1.3.0（2026-12-30）：调用后显示看板卡片，新增宏观、决策、主动ETF持仓。
 
 Market Emotion 提供 A 股短线情绪、各个看板、个股分析、关注与每日预测、每日看点。内容与网站看板一致，不提供看板以外的原始行情数据。
 
@@ -34,13 +36,64 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 
 ## 工具与价格
 
-工具会随网站看板持续增加，**以 MCP 服务实时返回的为准**，不要依赖本文件或记忆里的清单：
+工具会随网站看板持续增加，**以 MCP 服务实时返回的为准**，本文件的对照表只帮你选工具：
 
 - 计费规则：读取已发布的结果免费；深度分析（例如个股分析）与主动触发数据更新收费。
 - 用 `tools/list` 查看全部工具；每个工具的说明里写明用途与价格。完整的参数与回传格式见 https://www.lfjmwl.com/ai/docs （机器可读版：https://www.lfjmwl.com/ai/tools.json ）。
 - 用 `get_account` 查看剩余积分、今天的调用次数与完整价格表。
 - 收费工具先扣积分，查询失败或没有结果自动退回；结果中的 `points` 是本次扣分与剩余积分。
 - 加入或移除关注等会修改数据的工具，调用前先向用户确认。
+
+## 看板卡片
+
+每次调用看板、情绪、个股分析或关注工具后，都要让用户看到对应的看板卡片，再用一两句话说重点。卡片的版型、颜色与文案和网站看板一致，**不要自己另外设计图表或表格来代替**。
+
+1. **支持 MCP 卡片的客户端**（例如 Claude、ChatGPT）：工具结果会自动显示成卡片，不需要额外操作。
+2. **只看某一部分**：用户只问看板里的一块（例如「涨停天梯」「周期判断」「金价预测」）时，用 `widget` 参数只取那个小组件，卡片也只显示那一块。可用的值写在各工具的参数说明里。
+3. **不支持卡片、但可以执行命令并给用户看网页或文件**：把工具回传的 `structuredContent` 原样存成 `data.json`，用官方模板生成网页，再给用户看。不要改模板的样式，也不要改数据：
+
+   ```bash
+   curl -s https://www.lfjmwl.com/ai/market-emotion/card-template.txt -o card-template.txt
+   python3 - get_limit_up_emotion <<'PY'
+   import sys
+   html = open("card-template.txt", encoding="utf-8").read()
+   data = open("data.json", encoding="utf-8").read().replace("<", "\\u003c")
+   open("card.html", "w", encoding="utf-8").write(html.replace("__CARD_TOOL__", sys.argv[1]).replace("__CARD_DATA__", data))
+   PY
+   ```
+
+   `get_limit_up_emotion` 换成实际调用的工具名。数据里不要放 Key。
+4. **以上都做不到，或模板下载失败**：用文字回答，按卡片的顺序列出重点数字。
+
+### 看板与小组件对照
+
+先按用户问的内容选工具，再决定要不要加 `widget`。整个看板都要看时省略 `widget`。工具不在 `tools/list` 里就告诉用户该看板暂时查不到，不要用别的数据代替。
+
+| 看板 | 工具 | `widget` 的值 |
+| --- | --- | --- |
+| 我的积分 | `get_account` | — |
+| A股短线情绪 | `get_market_sentiment` | `score` 短线情绪、`dimensions` 各维度分 |
+| 短线情绪历史 | `get_market_sentiment_history` | — |
+| 每日看点 | `get_daily_brief` | — |
+| 涨停情绪 | `get_limit_up_emotion` | `overview` 情绪总览、`conclusions` 今日亮点、`ladder` 涨停天梯、`promotion` 晋级率、`themes` 概念题材聚合、`premium` 昨日涨停溢价 |
+| 题材异动 | `get_theme_anomalies` | `strength` 当日题材异动、`stocks` 个股分层 |
+| 资金流向 | `get_sector_flows` | `today` 主力资金流向、`acceleration` 增速、`sum5d` 近 5 日、`sum20d` 近 20 日 |
+| 宽基ETF | `get_etf_flows` | `total` 资金概览、`groups` 各类宽基、`daily` 每日净流入 |
+| 全球联动 | `get_global_linkage` | `us` 中美联动、`kr` 中韩联动 |
+| QDII 温度计 | `get_qdii_thermometer` | `current` 美股 QDII 温度计、`win_rates` 信号胜率 |
+| 金价看板 | `get_gold_outlook` | `price` 金价看板、`forecast` 走势与预测、`scenarios` 因子敏感度、`factors` 影响因素 |
+| 题材二波 | `get_second_wave` | `counts` 题材二波形态、`candidates` 指数列表 |
+| 事件看板 | `get_events` | `overview` 事件进程、`news` 要点、`watch` 跟踪信号、`chain` 产业链拆解、`stocks` 个股地图 |
+| 宏观看板 | `get_macro_outlook` | `verdict` 宏观流动性、`cycles` 周期判断、`indicators` 经济指标 |
+| 决策看板 | `get_decision_board` | `verdict` 综合结论、`layers` 决策链条 |
+| 主动ETF持仓 | `get_active_etf` | `buying` 近5日买入、`selling` 近5日卖出、`industries` 风格动向、`tracking` 信号事后表现 |
+| 个股分析 | `analyze_stock` | `verdict` 结论、`levels` 关键价位、`scenarios` 情景、`dims` 评分 |
+| 我的关注 | `get_watchlist` | — |
+| 关注股每日预测 | `get_watchlist_forecast` | — |
+
+例如：「今天谁是最高板」用 `get_limit_up_emotion` 加 `widget: "ladder"`；「现在处在什么经济周期」用 `get_macro_outlook` 加 `widget: "cycles"`。`analyze_stock` 收费，用户明确要分析个股时才调用；同一只股票看其他小组件时，用已经拿到的结果，不要重复调用。
+
+卡片显示后不要把里面的数字再逐项重复一遍。
 
 ## 保持最新
 
