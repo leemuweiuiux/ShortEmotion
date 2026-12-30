@@ -2,7 +2,7 @@
   "server": {
     "name": "market-emotion",
     "title": "Market Emotion",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "endpoint": "https://www.lfjmwl.com/mcp",
     "transport": "streamable-http",
     "docs": "https://www.lfjmwl.com/ai/docs",
@@ -160,6 +160,10 @@
               },
               "additionalProperties": {}
             }
+          },
+          "pageUrl": {
+            "type": "string",
+            "description": "网页版链接：登录并已连接 MCP 的用户可打开"
           }
         },
         "required": [
@@ -6682,6 +6686,11 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.5.0",
+      "date": "2026-12-30",
+      "notes": "build_dashboard 回传网页版链接 pageUrl，登录并已连接 MCP 的用户可以打开；单独查询看板时，结果附 nextStep，提醒组装成看板页面。"
+    },
     {
       "version": "1.4.0",
       "date": "2026-12-30",

@@ -5,5 +5,6 @@ main { max-width: 1360px; margin: 0 auto; padding: var(--sp-4); }
 .acts { display: flex; gap: var(--sp-2); margin-left: auto; } .acts button { min-height: 32px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
 .board { min-width: 0; margin-bottom: var(--sp-4); padding: var(--card-pad); border: 1px solid var(--border); background: var(--surface); } .board h2 { font-size: var(--fs-5); margin: 0; } .board section h2 { font-size: var(--fs-4); margin: var(--sp-4) 0 var(--sp-3); }
 .cols > div { min-width: 0; } .cols.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
+.next { margin-top: var(--sp-3); } .next a { font-weight: var(--fw-medium); }
 main > footer { margin-top: 0; }
 @media print { .acts { display: none; } .board { break-inside: avoid; } }

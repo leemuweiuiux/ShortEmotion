@@ -4,6 +4,7 @@
 //                      设计 Demo 子网域 demo.lfjmwl.com 的 / → /study1（点赞反馈刺激展示页；/study2 是 Study 2 实验流程，见 vercel.json 的 demo 改写）
 //   /login            已登录 → 直接去 next（默认 /home）
 //   /account/...       个人页面（及编辑个人信息、积分流水），需登录（未登录 → /login?next=原网址）
+//   /board            AI 工具生成的看板页面网页版（api/board.js），需登录
 //   /admin/...         管理后台：只给管理员名单里的人（数据库 admin_me 检查）；未登录或不是管理员 → 与不存在的网址一样（404）
 //   /home、/technicalanalysis、/sectorflow、/limitup、/shortemotion/...
 //                      未登录 → /login?next=原网址；凭证过期时顺手换新 cookie（滚动 90 天）；
@@ -18,7 +19,7 @@ import { isAdmin } from "./api/_lib/admin.js";
 import { authConfig, resolveSession, safeNext, isSecureRequest, seenCookieFor, recordActivity } from "./api/_lib/session.js";
 
 export const config = {
-  matcher: ["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/gold", "/gold/", "/macro", "/macro/", "/decision", "/decision/", "/decision/:path*", "/activeetf", "/activeetf/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/oauth/authorize", "/oauth/authorize/", "/shortemotion/:path*", "/admin", "/admin/:path*"]
+  matcher: ["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/gold", "/gold/", "/macro", "/macro/", "/decision", "/decision/", "/decision/:path*", "/activeetf", "/activeetf/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/oauth/authorize", "/oauth/authorize/", "/board", "/board/", "/shortemotion/:path*", "/admin", "/admin/:path*"]
 };
 
 const STATIC_ASSET = /\.(?:css|js|mjs|svg|png|jpe?g|webp|gif|ico|woff2?)$/i;
