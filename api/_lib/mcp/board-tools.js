@@ -59,7 +59,7 @@ export const BOARD_SPECS = {
       return {
         tradingDate: iso(summary.tradingDate), asOf: summary.quoteTime,
         metrics: summary.metrics, previous: summary.previous ? { ...summary.previous, tradingDate: iso(summary.previous.tradingDate) } : null,
-        dataPending: pending ? "部分明细待补齐，天梯与晋级相关指标暂不提供" : null,
+        dataPending: pending ? "部分明细暂缺，天梯与晋级相关指标暂不提供" : null,
         conclusions: (board.highlights || []).map(({ tone, title, detail }) => ({ tone, title, detail })),
         promotion: pending ? null : (board.promotion?.tiers || []).map(({ label, baseCount, promotedCount, rate }) => ({ label, baseCount, promotedCount, rate: round(rate, 4) })),
         premium: board.premium ? { medianPct: round(board.premium.median), upRatio: round(board.premium.upRatio, 4), sampleSize: board.premium.sampleSize ?? null } : null,
@@ -270,7 +270,7 @@ export const BOARD_SPECS = {
       const missing = [...new Set((data.meta?.failures || []).map((item) => String(item).split(/[:：]/)[0].trim()).filter(Boolean))];
       return {
         tradeDate: data.meta?.tradeDate || null, asOf: data.meta?.generatedAt || null, live: Boolean(data.meta?.intraday),
-        dataPending: missing.length ? `部分数据待补齐：${missing.join("、")}` : null,
+        dataPending: missing.length ? `部分数据暂缺：${missing.join("、")}` : null,
         verdict: { score: score ?? null, level: level || null, title: title || null },
         layers: (layers || []).map((layer) => ({ name: layer.name, level: layer.level || null, verdict: plain(layer.verdict) }))
       };
@@ -319,7 +319,7 @@ const linkSide = { code: str("代码"), name: str("名称"), dayPct: num("日涨
 export const BOARD_OUTPUTS = {
   get_limit_up_emotion: obj({
     tradingDate: str("交易日"), asOf: common.asOf, metrics: any("涨停、跌停、最高连板、晋级率等核心指标"), previous: any("上一交易日的同一组指标"),
-    dataPending: str("部分明细待补齐时的说明（此时天梯与晋级相关指标不提供）"),
+    dataPending: str("部分明细暂缺时的说明（此时天梯与晋级相关指标不提供）"),
     conclusions: list({ tone: str("正面 / 中性 / 负面"), title: str("结论"), detail: str("说明") }, "看板结论"),
     promotion: list({ label: str("晋级档位"), baseCount: int("昨日家数"), promotedCount: int("今日晋级家数"), rate: num("晋级率（0–1）") }, "各级晋级"),
     premium: obj({ medianPct: num("昨日涨停今日涨幅中位数（%）"), upRatio: num("上涨比例（0–1）"), sampleSize: int("样本数") }, "昨日涨停溢价"),
@@ -387,7 +387,7 @@ export const BOARD_OUTPUTS = {
     ...common
   }),
   get_decision_board: obj({
-    tradeDate: str("交易日"), asOf: common.asOf, live: bool("是否为盘中数据"), dataPending: str("部分数据待补齐时的说明"),
+    tradeDate: str("交易日"), asOf: common.asOf, live: bool("是否为盘中数据"), dataPending: str("部分数据暂缺时的说明"),
     verdict: obj({ score: int("综合分（0–100）"), level: str("ok / warn / danger"), title: str("结论") }, "综合结论"),
     layers: list({ name: str("环境层 / 情绪层 / 执行层 / 仓位层"), level: str("ok / warn / danger"), verdict: str("判断") }, "四层判断"),
     ...common

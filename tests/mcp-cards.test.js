@@ -42,6 +42,10 @@ describe("看板卡片", () => {
     }
   });
 
+  it("卡片文案遵守网站用语：不出现快照、口径、样本等内部用语", () => {
+    expect(cardHtml("get_events").match(/快照|口径|样本|补齐|取数|置信度|正在读取|正在加载/)).toBeNull();
+  });
+
   it("卡片不引用任何外部资源", () => {
     const html = cardHtml("get_events");
     expect(html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)=/i);

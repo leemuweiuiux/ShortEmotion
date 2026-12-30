@@ -718,7 +718,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "部分明细待补齐时的说明（此时天梯与晋级相关指标不提供）"
+                "description": "部分明细暂缺时的说明（此时天梯与晋级相关指标不提供）"
               },
               {
                 "type": "null"
@@ -4566,7 +4566,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "部分数据待补齐时的说明"
+                "description": "部分数据暂缺时的说明"
               },
               {
                 "type": "null"
