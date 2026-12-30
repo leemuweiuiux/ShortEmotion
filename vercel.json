@@ -8,6 +8,7 @@
       "maxDuration": 60
     },
     "api/mcp.js": { "maxDuration": 60 },
+    "api/board.js": { "maxDuration": 60 },
     "api/admin.js": { "maxDuration": 60 },
     "api/technical-analysis.js": {
       "maxDuration": 60
@@ -42,6 +43,7 @@
     {"source": "/shortemotion/hk/", "destination": "/shortemotion/cn", "permanent": false}
   ],
   "headers": [
+    {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]},
     {"source": "/oauth/authorize/:path*", "headers": [{"key": "X-Frame-Options", "value": "DENY"}, {"key": "Content-Security-Policy", "value": "frame-ancestors 'none'"}, {"key": "Referrer-Policy", "value": "no-referrer"}]},
     {"source": "/download/android/:file(.*\\.apk)", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment"}, {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
     {"source": "/download/android/latest.json", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
@@ -57,6 +59,8 @@
     {"source": "/oauth/token", "destination": "/api/auth?action=mcp-oauth&step=token"},
     {"source": "/oauth/authorize", "destination": "/oauth/authorize/index.html"},
     {"source": "/oauth/authorize/", "destination": "/oauth/authorize/index.html"},
+    {"source": "/board", "destination": "/api/board"},
+    {"source": "/board/", "destination": "/api/board"},
     {"source": "/ai/docs", "destination": "/ai/docs/index.html"},
     {"source": "/ai/docs/", "destination": "/ai/docs/index.html"},
     {"source": "/ai", "destination": "/ai/index.html"},
@@ -169,8 +173,5 @@
     {"source": "/limitup/", "destination": "/limitup/index.html"},
     {"source": "/shortemotion/cn", "destination": "/short-emotion/index.html"},
     {"source": "/shortemotion/cn/", "destination": "/short-emotion/index.html"}
-  ],
-  "headers": [
-    {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}
   ]
 }
