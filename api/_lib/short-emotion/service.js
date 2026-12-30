@@ -1,6 +1,7 @@
 // Orchestration for 短线情绪工作台 (A股):
 //   runScheduledRefresh — the only code path that calls Wind (GitHub Actions cron / manual trigger)
 //   readResource        — what page visitors get: stored snapshots, never a Wind call
+import { dedupeNews } from "./news-dedupe.js";
 import * as cnEngine from "./engine.js";
 import { normalizeAnomalies } from "./role-policy.js";
 import { resetWindCallStats, windCallStats } from "./wind-client.js";
@@ -380,7 +381,7 @@ export async function readResource(resource, market = "cn", { fresh = false } = 
   }
   if (resource === "news") {
     const entry = await store.kvGet(KEY.news);
-    return { items: entry?.value?.items || [], asOf: entry?.value?.asOf || null, ...meta(entry) };
+    return { items: dedupeNews(entry?.value?.items), asOf: entry?.value?.asOf || null, ...meta(entry) };
   }
   if (resource === "history") {
     const latest = await store.kvGet(KEY.emotion);

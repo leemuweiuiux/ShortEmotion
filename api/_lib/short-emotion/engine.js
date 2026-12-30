@@ -8,6 +8,7 @@
 //   * the Edge + PowerShell PNG exporter is dropped (the page exports in-browser);
 //   * per-day caches (concept membership, limit-up history, previous trading date)
 //     can be exported/imported so cron runs on cold instances don't refetch them.
+import { dedupeNews } from "./news-dedupe.js";
 import { callWindTool } from "./wind-client.js";
 import { conceptCache, loadStockProfileText, closeLimitListCache, marketKlineCache } from "./persistent-cache.js";
 import { fetchMainBoardByPrefix } from "./limit-split.js";
@@ -1775,7 +1776,7 @@ async function loadNews() {
   const items = payload?.data?.items || payload?.data?.data?.items || [];
   // 卡片只放 5 条：当日的排前面
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  return [...items.filter((item) => String(item?.date || "").startsWith(today)), ...items.filter((item) => !String(item?.date || "").startsWith(today))].slice(0, 5);
+  return dedupeNews([...items.filter((item) => String(item?.date || "").startsWith(today)), ...items.filter((item) => !String(item?.date || "").startsWith(today))]).slice(0, 5);
 }
 
 function historyRecord(snapshot) {

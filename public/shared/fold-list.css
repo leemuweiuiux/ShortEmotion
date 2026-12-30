@@ -1,0 +1,8 @@
+/* 长列表的「展开其余 N 个 / 收起」（配合 fold-list.js） */
+.fold-list > [hidden] { display: none !important; }
+.fold-more {
+  display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--fs-3); font-weight: var(--fw-semibold); cursor: pointer;
+}
+.fold-more:hover { border-color: var(--ink); }
