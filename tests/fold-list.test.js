@@ -59,6 +59,10 @@ describe("事件催化去重", () => {
     expect(dedupeNews([vendor, other, open])).toEqual([open, other]);
     expect(dedupeNews([open, other, vendor])).toEqual([open, other]);
   });
+  it("数据供应商网站的链接不给出，新闻本身保留", () => {
+    const items = dedupeNews([{ title: "早报", url: "https://news.windin.com/ns/findsnap.php?id=1" }, { title: "观点", url: "https://window.com.cn/a" }]);
+    expect(items).toEqual([{ title: "早报" }, { title: "观点", url: "https://window.com.cn/a" }]);
+  });
   it("没有标题时比对内容；空数据不报错", () => {
     expect(dedupeNews([{ content: "甲" }, { content: "甲" }, { content: "乙" }])).toHaveLength(2);
     expect(dedupeNews(undefined)).toEqual([]);

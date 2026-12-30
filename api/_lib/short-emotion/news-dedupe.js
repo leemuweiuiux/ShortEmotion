@@ -3,7 +3,7 @@ const keyOf = (item) => {
   const title = String(item?.title || "").replace(/\s+/g, "");
   return title || String(item?.content || "").replace(/\s+/g, "").slice(0, 80);
 };
-// 行情商自己的页面不一定能直接打开；重复时优先留公开来源那条
+// 页面不标注数据供应商，所以供应商自己网站的链接不给出；重复时优先留有公开链接的那条
 const isVendorLink = (url) => /^https?:\/\/[^/]*\b(?:wind\.com\.cn|windin\.com)(?:[:/]|$)/i.test(String(url || ""));
 const hasPublicLink = (item) => /^https?:\/\//i.test(String(item?.url || "")) && !isVendorLink(item.url);
 
@@ -14,5 +14,9 @@ export function dedupeNews(items) {
     const existing = kept.get(key);
     if (!existing || (!hasPublicLink(existing) && hasPublicLink(item))) kept.set(key, item);
   });
-  return [...kept.values()];
+  return [...kept.values()].map((item) => {
+    if (!isVendorLink(item?.url)) return item;
+    const { url, ...rest } = item;
+    return rest;
+  });
 }
