@@ -362,6 +362,13 @@ const EMPTY_ANOMALIES = {
 
 export class NotReadyError extends Error {}
 
+/** 上一交易日最后一笔情绪记录（短线打法用来确认转强）。 */
+export async function readPreviousClose(tradingDate, market = "cn", { fresh = false } = {}) {
+  const store = getStore(normalizeMarket(market), { fresh });
+  const day = (await store.dailyHistory()).map((item) => item.tradingDate).filter((item) => item < tradingDate).sort().at(-1);
+  return day ? (await store.historyForDate(day)).at(-1) || null : null;
+}
+
 /** Stored data for page visitors. Never calls Wind. */
 export async function readResource(resource, market = "cn", { fresh = false } = {}) {
   market = normalizeMarket(market);

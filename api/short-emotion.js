@@ -17,10 +17,27 @@ import { withUsage } from "./_lib/usage.js";
 //      需要登录：扣 10 积分解锁当日题材异动，12 小时内有效（有效期内再调用不扣分）。
 // 题材异动（resource=anomalies）未解锁时只返回题材数量，不返回内容。
 // 未登录时返回 401 login_required（登录判断见 _lib/session.js）；积分不足返回 402 insufficient_points。
-import { readResource, NotReadyError, normalizeMarket } from "./_lib/short-emotion/service.js";
+import { readResource, readPreviousClose, NotReadyError, normalizeMarket } from "./_lib/short-emotion/service.js";
+import { tacticOf } from "./_lib/short-emotion/tactic.js";
+import { readDecision } from "./_lib/decision/handler.js";
 import { requestRefresh, latestRefreshRun, githubToken, MIN_INTERVAL_MS } from "./_lib/short-emotion/github.js";
 import { requireSession, authConfig, parseCookies, isSecureNodeRequest } from "./_lib/session.js";
 import { POINTS, FREE_VIEWING, FREE_REFRESH, pointsStatus, pointsUnlockAnomalies, pointsChargeRefresh, pointsRefundRefresh, InsufficientPointsError } from "./_lib/points.js";
+
+/** 附上短线打法。决策总览或历史暂时读不到时照常返回情绪数据。 */
+async function withTactic(payload, market) {
+  try {
+    const [decision, previous] = await Promise.all([
+      readDecision().catch(() => null),
+      readPreviousClose(payload.tradingDate, market).catch(() => null)
+    ]);
+    const today = { tradingDate: payload.tradingDate, phase: payload.regime?.phase, premium: payload.profit?.premium };
+    return { ...payload, tactic: tacticOf({ today, previous, decision }) };
+  } catch (error) {
+    console.error("短线打法计算失败", error);
+    return payload;
+  }
+}
 
 function shanghaiParts(date) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date).map((part) => [part.type, part.value]));
@@ -293,7 +310,8 @@ async function handler(req, res) {
 
   const fresh = req.query?.fresh === "1";
   try {
-    const payload = await readResource(resource, market, { fresh });
+    let payload = await readResource(resource, market, { fresh });
+    if (resource === "emotion") payload = await withTactic(payload, market);
     res.setHeader("Cache-Control", resource === "status" || fresh ? "no-store" : "private, no-cache");
     res.status(200).json(resource === 'anomalies' && req.query?.preview === '1' ? previewAnomalies(payload) : payload);
   } catch (error) {

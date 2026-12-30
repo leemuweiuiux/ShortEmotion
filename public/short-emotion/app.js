@@ -186,8 +186,17 @@ function renderPulse() {
     主升: "围绕主线核心参与扩散与分歧回流",
     高潮: "去弱留强，防范次日一致转分歧"
   };
-  setText("#action-title", titles[data.regime.phase] || "等待市场结构进一步确认");
-  $("#action-copy").hidden = true; // 分数、姿态与六个维度已在上一张卡显示
+  const tactic = data.tactic; // 由服务端给出；读不到时退回阶段提示
+  setText("#action-title", tactic ? `短线打法：${tactic.name}` : titles[data.regime.phase] || "等待市场结构进一步确认");
+  setText("#action-copy", tactic?.copy || "");
+  $("#action-copy").hidden = !tactic;
+  $("#action-reason").hidden = !tactic;
+  setText("#action-reason", tactic?.reason || "");
+  $("#action-position").hidden = !tactic?.position;
+  if (tactic?.position) {
+    setText("#position-range", tactic.position.range);
+    setText("#position-date", tactic.position.date.slice(5));
+  }
   setText("#confirm-signal", data.score >= 57 ? "核心强势延续、后排不出现批量掉队" : "跌停与大跌收缩、昨日强势股溢价转正");
   setText("#risk-signal", data.score >= 70 ? "炸板上升、昨日涨停溢价快速转负" : "跌停扩散、高位股负反馈加剧");
   const names = dimensionNames;
@@ -746,7 +755,7 @@ function cloneForExport(node, { openDetails = true } = {}) {
   clone.removeAttribute("id");
   clone.querySelectorAll("[id]").forEach((item) => item.removeAttribute("id"));
   prepareTimelineForExport(node, clone);
-  clone.querySelectorAll("button, .news-link").forEach((item) => item.remove());
+  clone.querySelectorAll("button, .news-link[target]").forEach((item) => item.remove());
   unfoldForExport(clone);
   clone.querySelectorAll("details").forEach((item) => { if (openDetails) item.open = true; else item.remove(); });
   clone.querySelectorAll(".news-list").forEach((item) => { item.style.maxHeight = "none"; item.style.overflow = "visible"; });

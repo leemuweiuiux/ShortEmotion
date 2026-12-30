@@ -50,25 +50,20 @@ export default async function render(B, document, window) {
   const sorted = [...dims].sort((a, b) => a.v - b.v);
   const weakest = sorted[0], strongest = sorted[sorted.length - 1];
 
-  // 仓位映射（温度 → 仓位），并结合"位置/真跌"修正
-  let pos, posN;
-  if (temp >= 78) { pos = '7-8 成'; posN = 75; }
-  else if (temp >= 62) { pos = '6-7 成'; posN = 65; }
-  else if (temp >= 48) { pos = '5 成'; posN = 50; }
-  else if (temp >= 34) { pos = '3-4 成'; posN = 35; }
-  else { pos = '1-2 成'; posN = 15; }
-  // 深回撤修正：位置冷但若已深跌，仓位不必太低（历史反弹胜率高）
+  // 总仓位以总览为准；这里只说明温度偏多还是偏空，并结合"位置/真跌"提示
+  const pos = B.position;
+  // 位置冷但若已深跌，不必过度悲观（历史反弹胜率高）
   let posAdj = '';
-  if (dd >= 10 && posN < 50) { posAdj = '回撤已超10%，历史上此位置反弹胜率高达 88%+，可逐步加至 4-5 成，无需空仓'; }
+  if (dd >= 10 && temp < 42) { posAdj = '回撤已超10%，历史上此位置反弹胜率高达 88%+，不宜在此时恐慌减仓'; }
   else if (dd > 3 && dd < 10 && temp < 45) { posAdj = '中等回撤+低温，分批左侧建仓优于一次性抄底'; }
   else if (temp > 70 && dd < 2) { posAdj = '高位高温，谨慎追高，宜兑现部分浮盈、降低波动暴露'; }
-  else { posAdj = '按温度分执行仓位，不逆势加杠杆'; }
+  else { posAdj = '顺着温度调整节奏，不逆势加杠杆'; }
 
   const lvC = (l) => l === 'ok' ? 'var(--ok)' : l === 'danger' ? 'var(--danger)' : 'var(--warn)';
   const verdictMap = {
-    ok: ['市场温度偏热，赚钱效应扩散；风格：' + (styleDiff >= 0 ? '小盘活跃' : '大盘稳健'), `可积极，建议仓位 <b>${pos}</b>，顺势持有但设好止盈`, 'ok'],
-    warn: ['市场温度中性，量能与广度背离；' + weakest.k + '最弱', `建议仓位 <b>${pos}</b>，结构为王，聚焦${styleDiff >= 0 ? '中小盘成长' : '大盘价值'}`, 'warn'],
-    danger: ['市场偏冷，' + weakest.k + '维度拖累明显', `防守仓位 <b>${pos}</b>，控制回撤第一，等广度回暖再加`, 'danger'],
+    ok: ['市场温度偏热，赚钱效应扩散；风格：' + (styleDiff >= 0 ? '小盘活跃' : '大盘稳健'), `温度偏多，顺势持有但设好止盈；总仓位以总览为准（<b>${pos}</b>）`, 'ok'],
+    warn: ['市场温度中性，量能与广度背离；' + weakest.k + '最弱', `温度中性，结构为王，聚焦${styleDiff >= 0 ? '中小盘成长' : '大盘价值'}；总仓位以总览为准（<b>${pos}</b>）`, 'warn'],
+    danger: ['市场偏冷，' + weakest.k + '维度拖累明显', `温度偏空，控制回撤第一，等广度回暖再加；总仓位以总览为准（<b>${pos}</b>）`, 'danger'],
   }[level];
 
   /* ---------- 顶部卡片（分两组：市场全景 + 温度分解） ---------- */
@@ -245,24 +240,24 @@ export default async function render(B, document, window) {
     ${B.howto('<b>风格判断决定"买大还是买小、买强还是买弱"，这是温度的下一步。</b>今日' + (smallStrong ? '<b>小盘（中证1000）强于大盘（沪深300），资金偏向弹性与题材</b>，适合中小盘成长' : '<b>大盘（沪深300）强于小盘，资金偏防守与确定性</b>，适合大盘价值/红利') + '。更关键的是行业层面：<b>A股的行业动量是"反转"的——追近20日最强行业，后续相对基准胜率仅 ' + indTop.h5.win + '%、超额 ' + indTop.h5.avgExcess + '%；而买最弱行业胜率 ' + indBot.h5.win + '%、超额 +' + indBot.h5.avgExcess + '%</b>。<b>结论：别追已经涨透的热门，去低位布局超跌的方向，这比追涨有效得多。</b><br><br><b>拥挤度是温度的"体温计之外的心率"：</b>高换手 + 高量比 = 关注度爆棚，但换手过高往往是主力派发或游资博弈，短期波动极大。真正的机会是<b>"换手温和放大 + 股价稳步上行"</b>，而非极端高换手——那是拥挤风险，不是机会。')}
   `);
 
-  /* ---------- 模块6：温度-仓位决策矩阵 ---------- */
+  /* ---------- 模块6：温度-节奏对照 ---------- */
   const bands = [
-    { r: '≥ 78 过热', act: '减仓兑现', p: '3-5 成', lo: 78 },
-    { r: '62-78 偏热', act: '顺势持有/止盈', p: '6-7 成', lo: 62 },
-    { r: '48-62 中性', act: '结构为王', p: '5 成', lo: 48 },
-    { r: '34-48 偏冷', act: '控仓等待', p: '3-4 成', lo: 34 },
-    { r: '< 34 冰点', act: '分批低吸', p: '1-2 成起', lo: 0 },
+    { r: '≥ 78 过热', act: '减仓兑现', p: '偏谨慎', lo: 78 },
+    { r: '62-78 偏热', act: '顺势持有/止盈', p: '偏多', lo: 62 },
+    { r: '42-62 中性', act: '结构为王', p: '中性', lo: 42 },
+    { r: '34-42 偏冷', act: '控仓等待', p: '偏空', lo: 34 },
+    { r: '< 34 冰点', act: '分批低吸', p: '偏空，留意修复', lo: 0 },
   ];
   const curBand = bands.find(b => temp >= b.lo);
-  const mod6 = B.module(6, '温度 → 仓位决策矩阵', '决策表 · 纪律', 'short', `
+  const mod6 = B.module(6, '温度 → 节奏对照', '决策表 · 纪律', 'short', `
     <table class="mtx">
-      <tr><th>温度区间</th><th>市场状态</th><th>仓位建议</th><th>核心动作</th></tr>
+      <tr><th>温度区间</th><th>市场状态</th><th>对仓位的影响</th><th>核心动作</th></tr>
       ${bands.map(b => `<tr class="${b === curBand ? 'on' : ''}"><td>${b.r}</td><td>${b === curBand ? '← 当前位置' : ''}</td><td>${b.p}</td><td>${b.act}</td></tr>`).join('')}
     </table>
     <div style="margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.7">
-      <b>怎么用这张表：</b>温度只解决"该几成仓"（β），不解决"买什么"（α）。<b style="color:var(--ink)">温度 + 位置 一起看才准确</b>：温度低但位置也深回撤→是黄金坑，仓位可以比表格高一档；温度高但位置在顶部→要警惕，仓位应比表格低一档。
+      <b>怎么用这张表：</b>温度只提示加减仓的方向，总仓位以总览为准，也不解决"买什么"。<b style="color:var(--ink)">温度 + 位置 一起看才准确</b>：温度低但位置也深回撤→是黄金坑，可以比表格更积极；温度高但位置在顶部→要警惕，应比表格更谨慎。
     </div>
-    ${B.howto('<b>仓位纪律比选股更重要——绝大多数亏损来自"该轻仓时重仓、该重仓时轻仓"。</b>这张矩阵的意义是给你一条"不用临场纠结"的规则：温度进哪个区间，就执行对应仓位，不要因为一两天的涨跌随意推翻。<b>把温度当成"刹车和油门"，而不是"方向盘"</b>——方向由①宏观定、结构由④轮动定，温度只管速度（仓位轻重）。')}
+    ${B.howto('<b>仓位纪律比选股更重要——绝大多数亏损来自"该轻仓时重仓、该重仓时轻仓"。</b>这张矩阵的意义是给你一条"不用临场纠结"的规则：温度进哪个区间，就按对应的节奏加减，不要因为一两天的涨跌随意推翻。<b>把温度当成"刹车和油门"，而不是"方向盘"</b>——方向由①宏观定、结构由④轮动定，温度只管速度（仓位轻重）。')}
   `);
 
   /* ---------- 模块7：决策合成 ---------- */
@@ -270,26 +265,26 @@ export default async function render(B, document, window) {
     <div style="display:flex;align-items:center;gap:22px;padding:4px 0 14px">
       <div style="text-align:center"><div style="font-size:48px;font-weight:800;color:${lvC(level)};line-height:1">${temp}</div><div style="font-size:11px;color:var(--sub);margin-top:4px">温度分</div></div>
       <div style="flex:1">
-        <div style="font-size:13px;color:var(--sub);margin-bottom:6px">建议总仓位</div>
+        <div style="font-size:13px;color:var(--sub);margin-bottom:6px">总仓位（以总览为准）</div>
         <div style="font-size:26px;font-weight:800;color:var(--gold)">${pos}</div>
         <div style="font-size:12px;color:var(--sub2);margin-top:6px">${posAdj}</div>
       </div>
     </div>
     <div class="grid3" style="margin-bottom:12px">
-      <div class="card" style="padding:11px 13px"><div class="k">仓位（β）</div><div class="v" style="font-size:15px">${pos}</div><div class="sub">温度${temp} · ${curBand.r}</div></div>
+      <div class="card" style="padding:11px 13px"><div class="k">温度信号</div><div class="v" style="font-size:15px">${curBand.p}</div><div class="sub">温度${temp} · ${curBand.r}</div></div>
       <div class="card" style="padding:11px 13px"><div class="k">风格（大小）</div><div class="v" style="font-size:15px">${smallStrong ? '偏小盘' : '偏大盘'}</div><div class="sub">${smallStrong ? '中证1000 > 沪深300' : '沪深300 > 中证1000'}</div></div>
       <div class="card" style="padding:11px 13px"><div class="k">行业打法</div><div class="v" style="font-size:15px">${indBot.h5.avgExcess > 0 ? '抄超跌' : '追强势'}</div><div class="sub">${indBot.h5.avgExcess > 0 ? '最弱行业后续有超额' : '动量占优'}</div></div>
     </div>
-    ${B.howto('<b>把前面所有分析收敛成三句话：</b>①<b>仓位</b>——温度 ' + temp + ' 对应 <b>' + pos + '</b>，' + (posAdj || '按纪律执行') + '；②<b>风格</b>——今日' + (smallStrong ? '小盘占优，优先中小盘成长' : '大盘占优，优先大盘价值/红利') + '；③<b>打法</b>——A股行业动量是反转的，' + (indBot.h5.avgExcess > 0 ? '<b>抄超跌比追热门更有效</b>' : '<b>当前动量占优</b>') + '。<b>温度看板只解决"多少仓位、什么风格、怎么打"，具体买哪只要结合④轮动和⑤个股。</b>')}
+    ${B.howto('<b>把前面所有分析收敛成三句话：</b>①<b>仓位</b>——温度 ' + temp + '，信号<b>' + curBand.p + '</b>，总仓位以总览的 <b>' + pos + '</b> 为准；' + (posAdj || '按纪律执行') + '；②<b>风格</b>——今日' + (smallStrong ? '小盘占优，优先中小盘成长' : '大盘占优，优先大盘价值/红利') + '；③<b>打法</b>——A股行业动量是反转的，' + (indBot.h5.avgExcess > 0 ? '<b>抄超跌比追热门更有效</b>' : '<b>当前动量占优</b>') + '。<b>温度看板只解决"加还是减、什么风格、怎么打"，具体买哪只要结合④轮动和⑤个股。</b>')}
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>
-    <div class="ri"><span class="s" style="color:var(--gold)">与①宏观</span><span class="d">①给中期仓位天花板，本页给当日实际仓位，<b>取两者较低值最稳妥</b>——宏观5-6成、温度也5成，则按5成执行。</span></div>
+    <div class="ri"><span class="s" style="color:var(--gold)">与①宏观</span><span class="d">①看中期环境，本页看当日节奏，<b>总仓位以总览为准</b>。</span></div>
     <div class="ri"><span class="s" style="color:var(--gold)">与⑥情绪</span><span class="d">本页广度维极端（普跌>70%）若叠加⑥情绪冰点，是<b>底部共振买点</b>；反之广度极热+情绪亢奋=风险区。</span></div>
     <div class="ri"><span class="s" style="color:var(--gold)">与④轮动</span><span class="d">本页给出"风格大小盘"方向，④给出"具体行业"。<b>本页定买大买小，④定买哪个行业。</b></span></div>
   </div>`;
 
-  const html = B.pagehead(2, '市场温度与仓位', '今天该几成仓？哪个维度在拖后腿？钱该往大还是小、强还是弱切？')
+  const html = B.pagehead(2, '市场温度与节奏', '今天该加还是该减？哪个维度在拖后腿？钱该往大还是小、强还是弱切？')
     + B.verdict(verdictMap[2], verdictMap[0], verdictMap[1], temp, '市场温度 / 100')
     + `<div style="font-size:12px;color:var(--sub);margin:0 0 8px 2px;font-weight:600">市场全景</div>`
     + `<div class="cards" style="margin-bottom:14px">${cardsOverview}</div>`
