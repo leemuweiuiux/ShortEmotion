@@ -45,6 +45,7 @@ export const authorizeKey = (config, key, method) => rpc(config, null, method.st
 
 export const listKeys = (config, token) => rpc(config, token, "mcp_keys_list");
 export const createKey = (config, token, name) => rpc(config, token, "mcp_key_create", { p_name: String(name || "").trim().slice(0, 20) || null });
+export const approveOauth = (config, token, args) => rpc(config, token, "mcp_oauth_approve", args);
 export async function revokeKey(config, token, id) {
   const keyId = Number(id);
   if (!Number.isSafeInteger(keyId) || keyId <= 0) throw Object.assign(new Error("找不到这把 Key"), { code: "not_found", statusCode: 404 });
