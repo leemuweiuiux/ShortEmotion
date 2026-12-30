@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>连接 Market Emotion</title>
+  <link rel="icon" href="/short-emotion/favicon-32.png?v=2" type="image/png" sizes="32x32">
+  <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // 与介绍页、看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/about/about.css?v=15">
+  <link rel="stylesheet" href="/shared/form.css?v=2">
+  <link rel="stylesheet" href="/account/account.css?v=17">
+  <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=6">
+  <script defer src="/shared/usage.js?v=7"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
+  <link rel="stylesheet" href="/account/mcp.css?v=4">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+</head>
+<body class="sub-page wide-account wide-form">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+  <nav class="subnav">
+    <div class="subnav-title" role="heading" aria-level="1">连接 Market Emotion</div>
+  </nav>
+
+  <main id="se-main" tabindex="-1" class="sub-frame">
+    <section class="sub-card" aria-labelledby="connect-title">
+      <h2 class="section-title" id="connect-title" aria-live="polite">连接你的 AI 工具</h2>
+      <div id="connect" hidden>
+        <ul class="mcp-prices">
+          <li><span>登录账号</span><b id="connect-email"></b></li>
+          <li><span>完成后返回</span><b id="connect-host"></b></li>
+        </ul>
+        <p id="connect-local" class="mcp-warn" hidden>这次连接会返回你电脑上的程序。请确认是你自己刚刚发起的，否则请取消。</p>
+        <p class="mcp-note">同意后，它可以用你的账号：</p>
+        <ul class="mcp-scope">
+          <li>读取短线情绪、各个看板与每日看点</li>
+          <li>查看、加入、移除你的关注，查看每日预测</li>
+          <li>查看积分；个股分析每次扣 2 或 10 积分</li>
+        </ul>
+        <p class="mcp-note">它看不到你的邮箱和电话。你可以随时到「我的 › MCP 接入」撤销。</p>
+        <form id="connect-form" class="mcp-form" novalidate>
+          <div id="verify" class="mcp-form" hidden>
+            <p id="verify-hint" class="mcp-note">为确认是你本人操作，连接前需要验证一次邮箱。</p>
+            <button id="send-code" class="btn-secondary" type="button">发送验证码</button>
+            <label id="code-field" class="field" hidden><span>验证码</span>
+              <input id="code" class="se-input se-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="邮件里的验证码" aria-describedby="connect-error">
+            </label>
+          </div>
+          <div class="mcp-actions">
+            <button id="deny" class="btn-secondary" type="button">取消</button>
+            <button id="approve" class="btn-primary" type="submit">同意并连接</button>
+          </div>
+        </form>
+      </div>
+      <p id="connect-error" class="mcp-error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/oauth/authorize/authorize.js?v=1"></script>
+  <script type="module" src="/shared/global-header.js?v=13"></script>
+</body>
+</html>

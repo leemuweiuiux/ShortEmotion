@@ -57,6 +57,9 @@ function send(res, status, body, setCookies = []) {
 async function handler(req, res) {
   const action = String(req.query?.action || "");
   if (action === "ecpay-sandbox") return sandboxCheckout(req, res);
+  if (action === "mcp-oauth" && ["resource", "server", "register", "token"].includes(req.query.step)) {
+    return (await import("./_lib/mcp/oauth.js")).oauthEndpoint(req, res, authConfig(), req.query.step);
+  }
   if (action === "watchlist") return (await import("./_lib/watchlist/service.js")).watchlistHandler(req, res);
   const config = authConfig();
   const secure = isSecureNodeRequest(req);
@@ -258,6 +261,38 @@ async function handler(req, res) {
 
   // MCP Key：GET mcp-keys 列表；POST mcp-otp 向自己的邮箱发验证码；POST mcp-key-create { token?, name } 生成（10 分钟内要验证过邮箱）；
   // POST mcp-key-revoke { id } 撤销。规则在数据库里（20261204090000_mcp_keys.sql）。
+  // 登录授权的同意页面：POST mcp-oauth-check { request } 检查请求；POST mcp-oauth-approve { request, token?, deny? } 同意或拒绝，返回要跳转的网址。
+  if (["mcp-oauth-check", "mcp-oauth-approve"].includes(action) && req.method === "POST") {
+    if (!config) return send(res, 404, { error: "登录未开启", code: "auth_disabled" });
+    if (!sameOrigin(req)) return send(res, 403, { error: "来源不允许", code: "forbidden" });
+    try {
+      const session = await resolveSession(req.headers?.cookie, { config, secure, clearOnFailure: false });
+      if (!session.user) return send(res, 401, { error: "请先登录", code: "login_required" }, session.setCookies);
+      if (!session.accessToken) return send(res, 503, { error: "登录服务暂时不可用，请稍后再试", code: "auth_unavailable" }, session.setCookies);
+      const oauth = await import("./_lib/mcp/oauth.js");
+      const body = readJson(req.body), origin = oauth.originOf(req);
+      const request = oauth.checkRequest(body.request || {}, origin);
+      if (action === "mcp-oauth-check") return send(res, 200, { client: request.name, host: request.host, local: request.local, email: session.user.email }, session.setCookies);
+      if (body.deny === true) return send(res, 200, { redirect: oauth.redirectTo(request, origin, { error: "access_denied" }) }, session.setCookies);
+      let { accessToken, setCookies } = session;
+      if (body.token != null) {
+        const token = cleanToken(body.token), email = cleanEmail(session.user.email);
+        if (!token || !email) return send(res, 400, { error: "请输入邮件里的完整验证码", code: "validation_failed" }, setCookies);
+        const fresh = await verifyOtp(config, email, token);
+        accessToken = fresh.accessToken;
+        setCookies = sessionCookies(fresh, { secure });
+      }
+      try {
+        const code = await oauth.approve(config, accessToken, request);
+        return send(res, 200, { redirect: oauth.redirectTo(request, origin, { code }) }, setCookies);
+      } catch (error) {
+        return send(res, error.statusCode || 503, { error: error.message, code: error.code || "mcp_unavailable" }, setCookies);
+      }
+    } catch (error) {
+      return send(res, error.statusCode || 503, { error: error.message, code: error.oauth || error.code || "mcp_unavailable" });
+    }
+  }
+
   if ((action === "mcp-keys" && req.method === "GET") || (["mcp-otp", "mcp-key-create", "mcp-key-revoke"].includes(action) && req.method === "POST")) {
     if (!config) return send(res, 404, { error: "登录未开启", code: "auth_disabled" });
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "来源不允许", code: "forbidden" });

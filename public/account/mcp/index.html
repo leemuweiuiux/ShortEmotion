@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="/shared/global-header.css?v=6">
   <script defer src="/shared/usage.js?v=7"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
-  <link rel="stylesheet" href="/account/mcp.css?v=3">
+  <link rel="stylesheet" href="/account/mcp.css?v=4">
 <link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body class="sub-page wide-account wide-form">
@@ -49,10 +49,11 @@
   <main id="se-main" tabindex="-1" class="sub-frame">
     <section class="sub-card" aria-labelledby="keys-title">
       <div class="card-row">
-        <div class="section-title" id="keys-title">我的 Key</div>
+        <div class="section-title" id="keys-title">我的 Key 与连接</div>
         <a class="row-link" href="/ai/docs">MCP 文档 ›</a>
       </div>
       <ul id="keys" class="mcp-keys" aria-live="polite"><li class="ds-skel ds-skel-list" role="status" aria-label="加载中"><i></i><i></i></li></ul>
+      <p class="mcp-note">在 ChatGPT 或 Claude 里添加自定义连接器，地址填 <code>https://www.lfjmwl.com/mcp</code>，登录并同意即可，不需要 Key。</p>
       <a id="new-key" class="btn-primary mcp-wide" href="/account/mcp/new" hidden>生成新的 Key</a>
       <p id="key-limit" class="mcp-note" hidden>已达 3 把上限，请先撤销不用的 Key。</p>
     </section>
@@ -70,7 +71,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/account/mcp.js?v=2"></script>
+  <script type="module" src="/account/mcp.js?v=3"></script>
   <script type="module" src="/shared/global-header.js?v=13"></script>
 </body>
 </html>

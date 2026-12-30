@@ -12,6 +12,10 @@ Market Emotion 提供 A 股短线情绪、各个看板、个股分析、关注�
 - MCP 地址：`https://www.lfjmwl.com/mcp`（测试站 `https://exp.lfjmwl.com/mcp`，以用户给的地址为准）
 - 认证：请求头 `Authorization: Bearer <MCP Key>`。Key 以 `me_` 开头，由用户在 https://www.lfjmwl.com/account/mcp 生成。
 
+## 不用 Key 的接入方式（ChatGPT、Claude 网页版与手机版）
+
+请用户在连接器设置里添加自定义连接器，地址填 `<MCP 地址>`，按提示登录 Market Emotion 并同意即可。连接可随时到 https://www.lfjmwl.com/account/mcp 撤销。不要请用户把 Key 贴进对话。
+
 ## 接入步骤（用户把 Key 交给你时）
 
 Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他文档，不要提交到代码仓库，回复中不要显示完整 Key。
@@ -129,7 +133,7 @@ curl -s https://www.lfjmwl.com/mcp \
 
 ## 出错时
 
-- `401`：Key 缺失、无效或已撤销。请用户到 https://www.lfjmwl.com/account/mcp 重新生成；不要请用户把验证码或 Cookie 贴进对话。
+- `401`：Key 或登录授权缺失、无效或已撤销。用登录授权接入的，请用户重新连接；用 Key 接入的，请用户到 https://www.lfjmwl.com/account/mcp 重新生成；不要请用户把验证码或 Cookie 贴进对话。
 - `quota_exhausted`：今天的个股分析额度已用完，明天再试。
 - `insufficient_points`：积分不足，请用户到个人中心签到或兑换积分；不要反复重试。
 - `429`：调用太频繁（每把 Key 每分钟 30 次、每人每天 1000 次），稍后再试。
