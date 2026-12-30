@@ -26,9 +26,9 @@ export const strs = (description) => z.array(z.string()).describe(description);
 
 /** 每个看板结果都会带上的字段。 */
 export const common = {
-  asOf: str("数据生成时间（北京时间）"),
+  asOf: str("更新时间（北京时间）"),
   timezone: str("时区"),
-  sourceUrl: str("网站上对应的看板页面"),
+  sourceUrl: str("看板网址"),
   points: obj({ charged: int("本次扣的积分"), balance: int("扣分后的剩余积分") }, "本次扣分（只有收费工具才有）")
 };
 

@@ -148,22 +148,25 @@ export function pickWidget(tool, data, id) {
   return { ...kept, ...(widget.pick ? widget.pick(data) : {}), widget: id };
 }
 
-const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#E6252B"/><g fill="none" stroke="#fff" stroke-width="10"><path d="M18,9 V50 H28"/><path d="M29,14 H41 A6,6 0 0 1 47,20 V35 A15,15 0 0 1 32,50"/></g></svg>`;
+export const NOTICE = "仅用于研究与情绪观察，不构成投资建议。";
+export const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#E6252B"/><g fill="none" stroke="#fff" stroke-width="10"><path d="M18,9 V50 H28"/><path d="M29,14 H41 A6,6 0 0 1 47,20 V35 A15,15 0 0 1 32,50"/></g></svg>`;
 
-/** 整张卡片的内容。 */
-export function renderCard(tool, data) {
+/** 整张卡片的内容。prefix 有值时是看板页面里的一块：标题降一级（只放一个小组件时以小组件为标题）、id 加前缀，品牌标志与免责说明由页面统一显示。 */
+export function renderCard(tool, data, { prefix = "" } = {}) {
   const card = CARDS[tool];
   if (!card) return empty("这个工具没有卡片");
   const widgets = visibleWidgets(tool, data), single = widgets.length === 1;
   const day = data.tradingDate || data.tradeDate || data.tradingDay || data.month, at = clock(data.asOf || data.analyzedAt);
   const state = data.snapshotType === "close" ? "收盘" : data.snapshotType === "intraday" || data.live === true || data.intradaySnapshot === true ? "盘中" : "";
-  const title = tool === "analyze_stock" && data.name ? `${data.name} · ${card.title}` : card.title;
+  const alone = prefix && single && card.widgets.length > 1 && widgets[0].title !== card.title;
+  const title = alone ? widgets[0].title : tool === "analyze_stock" && data.name ? `${data.name} · ${card.title}` : card.title;
   const quote = tool === "analyze_stock" && isNum(data.price) ? `<p class="quote"><b>${fmt(data.price)}</b> ${delta(data.pct)} <small>${text(data.code)}</small></p>` : "";
   const body = (widget) => widget.render(data) || empty();
-  const content = single ? `<section>${card.widgets.length > 1 && widgets[0].title !== card.title ? `<h2>${esc(widgets[0].title)}</h2>` : ""}${body(widgets[0])}</section>`
+  const content = single ? `<section>${!prefix && card.widgets.length > 1 && widgets[0].title !== card.title ? `<h2>${esc(widgets[0].title)}</h2>` : ""}${body(widgets[0])}</section>`
     : card.stack ? widgets.map((widget) => `<section><h2>${esc(widget.title)}</h2>${body(widget)}</section>`).join("")
-    : `<div class="tabs" role="tablist" aria-label="${esc(card.title)}小组件">${widgets.map((widget, i) => `<button type="button" role="tab" id="tab-${widget.id}" aria-controls="panel-${widget.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(widget.title)}</button>`).join("")}</div>${
-      widgets.map((widget, i) => `<section role="tabpanel" id="panel-${widget.id}" aria-labelledby="tab-${widget.id}" tabindex="0"${i ? " hidden" : ""}>${body(widget)}</section>`).join("")}`;
+    : `<div class="tabs" role="tablist" aria-label="${esc(card.title)}小组件">${widgets.map((widget, i) => `<button type="button" role="tab" id="${prefix}tab-${widget.id}" aria-controls="${prefix}panel-${widget.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(widget.title)}</button>`).join("")}</div>${
+      widgets.map((widget, i) => `<section role="tabpanel" id="${prefix}panel-${widget.id}" aria-labelledby="${prefix}tab-${widget.id}" tabindex="0"${i ? " hidden" : ""}>${body(widget)}</section>`).join("")}`;
   const stamp = at ? `${state ? `${state === "收盘" ? "已收盘" : state} · ` : "更新 "}${at.slice(5)}` : state;
-  return `<header><div class="bar">${LOGO}<h1 id="card-title">${esc(title)}</h1>${stamp ? `<span class="chip stamp">${esc(stamp)}</span>` : ""}</div>${day || card.note ? `<p class="hint">${[day && `${esc(day)}（北京时间）`, card.note && esc(card.note)].filter(Boolean).join(" · ")}</p>` : ""}${quote}${data.dataPending ? `<p class="pending">${esc(data.dataPending)}</p>` : ""}</header>${content}<footer>${data.sourceUrl ? link(data.sourceUrl, "在 Market Emotion 查看") : ""}<span>仅用于研究与情绪观察，不构成投资建议。</span></footer>`;
+  const inner = prefix ? content.replace(/<h([23])/g, (tag, level) => content.includes("<h2") ? `${tag} aria-level="${Number(level) + 1}"` : tag) : content;
+  return `<header><div class="bar">${prefix ? `<h2 id="${prefix}title">${esc(title)}</h2>` : `${LOGO}<h1 id="card-title">${esc(title)}</h1>`}${stamp ? `<span class="chip stamp">${esc(stamp)}</span>` : ""}</div>${alone || day || card.note ? `<p class="hint">${[alone && esc(tool === "analyze_stock" && data.name ? `${data.name} · ${card.title}` : card.title), day && `${esc(day)}（北京时间）`, card.note && esc(card.note)].filter(Boolean).join(" · ")}</p>` : ""}${quote}${data.dataPending ? `<p class="pending">${esc(data.dataPending)}</p>` : ""}</header>${inner}<footer>${data.sourceUrl ? link(data.sourceUrl, "在 Market Emotion 查看") : ""}${prefix ? "" : `<span>${NOTICE}</span>`}</footer>`;
 }

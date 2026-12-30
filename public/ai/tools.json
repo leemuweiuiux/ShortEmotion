@@ -2,7 +2,7 @@
   "server": {
     "name": "market-emotion",
     "title": "Market Emotion",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "endpoint": "https://www.lfjmwl.com/mcp",
     "transport": "streamable-http",
     "docs": "https://www.lfjmwl.com/ai/docs",
@@ -45,6 +45,131 @@
   },
   "tools": [
     {
+      "name": "build_dashboard",
+      "title": "生成看板页面",
+      "category": "市场",
+      "access": "published",
+      "scope": "own",
+      "writes": false,
+      "card": null,
+      "price": 0,
+      "priceText": "免费。",
+      "description": "按用户的需求，把多个看板或小组件组装成一个看板页面（HTML）并显示。回答看板类问题时优先用它，一次取齐，不必先逐个查询；按重要性排序，先放直接回答问题的。不含个股分析。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "description": "页面标题，概括用户的需求，例如：今日短线情绪与涨停"
+          },
+          "panels": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "description": "1–8 个，写工具名或 工具名:widget，例如 get_limit_up_emotion:ladder。只取需要的小组件，整个看板才省略 widget"
+          }
+        },
+        "required": [
+          "title",
+          "panels"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "panels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "工具名"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "data": {
+                  "anyOf": [
+                    {
+                      "description": "与单独调用该工具相同"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": {}
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "panel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "没有放进页面的看板"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "名称"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "原因"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "title",
+          "panels"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    {
       "name": "get_account",
       "title": "我的积分",
       "category": "账户",
@@ -61,7 +186,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "查看当前 MCP Key 所属账户的剩余积分、是否不限额、今天的 MCP 调用次数与各工具价格。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -152,7 +277,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取 A 股短线情绪分（0–100）、情绪阶段与各维度分；传入 tradingDate 可读取该交易日发布的结果。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -326,7 +451,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取最近最多 10 个交易日的情绪分与阶段（新到旧），并标明是否为收盘结果。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -454,7 +579,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -482,7 +607,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取已发布的每日看点（早报、午间、收评）标题与摘要，最多 3 篇；传入 tradingDate 只看该交易日。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -599,7 +724,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -647,7 +772,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取最新的涨停情绪看板：涨停/跌停家数、最高连板、晋级率与各级晋级、昨日涨停溢价、题材强弱、看板结论与连板天梯。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -687,7 +812,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -1069,7 +1194,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -1107,7 +1232,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取最新的题材异动：资金正在攻击的题材（最多 10 个）、强度分与状态，以及每个题材的个股分层（点火、核心、跟风、候选）。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1143,7 +1268,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -1498,7 +1623,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -1544,7 +1669,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取行业与概念板块的主力资金流向（单位亿元）：今日净流入前十与流出前五、相对 5 日均值的增速榜，以及近 5 日、20 日累计流入前十。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1582,7 +1707,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -2189,7 +2314,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -2231,7 +2356,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取宽基 ETF（沪深300、中证500、中证1000 等）的资金净流入（单位亿元）：最新一日、近 5 日与近 20 日合计，按指数分组。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2268,7 +2393,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -2573,7 +2698,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -2611,7 +2736,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取海外市场与 A 股的联动配对（中美、中韩）：按近 30 个交易日新闻热度排序的题材与个股配对、两边的日涨跌与周涨跌、产业关系说明。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2647,7 +2772,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -2909,7 +3034,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -2947,7 +3072,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取纳指、标普 QDII 限购松紧的温度：当前等级（过热、偏热、正常、布局、进场）与持续天数，以及各等级信号在 T+5/10/20/60 的历史胜率。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2972,7 +3097,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -3144,7 +3269,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -3190,7 +3315,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取金价看板：现货黄金与沪金最新价、4 周与 1 周预测范围（核心区约一半、可能区约 8 成落在里面）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3228,7 +3353,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -3510,7 +3635,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -3548,7 +3673,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取题材二波看板：第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数，各档数量，以及已启动与待确认的指数清单。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3584,7 +3709,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -3779,7 +3904,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -3829,7 +3954,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取已登记的事件（会议、政策、技术突破、产业链）：所处阶段与判断理由、相关指数表现与估值水平、观察指标、产业链变量、相关个股，以及即将开始的事件。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3868,7 +3993,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -4079,7 +4204,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -4121,7 +4246,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取宏观流动性看板：宏观评分与仓位上限、库存／信用／美林时钟／美联储／康波五个周期所处的阶段，以及 PMI、剪刀差、社融、PPI、国债收益率、美元指数六项指标。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4158,7 +4283,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -4470,7 +4595,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -4508,7 +4633,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取 A 股决策看板的结论：综合分与应对方式，以及环境、情绪、执行、仓位四层各自的判断。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4544,7 +4669,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -4685,7 +4810,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -4731,7 +4856,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取主动 ETF 持仓看板：近 5 日基金买入与卖出较多的个股、不同风格基金的行业增减，以及跟踪信号发出后的表现。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4769,7 +4894,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -5367,7 +5492,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -5393,7 +5518,7 @@
       "writes": false,
       "card": null,
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "把 A 股名称或代码转成标准代码（例如 贵州茅台 → 600519.SH）。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5764,7 +5889,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "数据生成时间（北京时间）"
+                "description": "更新时间（北京时间）"
               },
               {
                 "type": "null"
@@ -5786,7 +5911,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -5856,7 +5981,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "查看关注列表（最多 10 只）与每只股票最近一日的收盘价、涨跌幅。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5954,7 +6079,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -5974,7 +6099,7 @@
       "writes": true,
       "card": null,
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "把一只 A 股加入关注列表（最多 10 只，已在列表中视为成功）。加入后会出现在每日预测里。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6053,7 +6178,7 @@
       "writes": true,
       "card": null,
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "把一只股票从关注列表移除。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6117,7 +6242,7 @@
         ]
       },
       "price": 0,
-      "priceText": "免费（读取已发布的结果）。",
+      "priceText": "免费。",
       "description": "读取关注列表的每日预测：最近交易日各挑一只看涨、看跌，附命中结果、涨跌幅与是否跑赢大盘。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6492,7 +6617,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "网站上对应的看板页面"
+                "description": "看板网址"
               },
               {
                 "type": "null"
@@ -6557,6 +6682,11 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-30",
+      "notes": "新增 build_dashboard：按需求把多个看板或小组件组装成一个看板页面，可在支持卡片的客户端里直接显示；Skill 新增看板页面模板。"
+    },
     {
       "version": "1.3.0",
       "date": "2026-12-30",

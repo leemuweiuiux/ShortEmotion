@@ -3,7 +3,8 @@
 import { esc } from "./ui.js";
 import { CARDS, renderCard, safeUrl } from "./widgets.js";
 
-export function start(window) {
+/** view：看板页面（page.js）换成自己的标题与画法；省略时显示单张卡片。 */
+export function start(window, view = null) {
   const { document } = window, root = document.documentElement, main = document.querySelector("main"), tool = root.dataset.tool;
   const host = window.parent !== window ? window.parent : null;
   const waiting = new Map();
@@ -18,18 +19,18 @@ export function start(window) {
   follow();
   system?.addEventListener?.("change", follow);
 
-  const message = (value) => { main.innerHTML = `<h1 id="card-title">${esc(CARDS[tool]?.title || "Market Emotion")}</h1><p class="empty" role="status">${esc(value)}</p>`; };
+  const message = (value) => { main.innerHTML = `<h1 id="card-title">${esc(view?.title || CARDS[tool]?.title || "Market Emotion")}</h1><p class="empty" role="status">${esc(value)}</p>`; };
   function show(result) {
     let data = result?.structuredContent;
     if (!data) { try { data = JSON.parse(result?.content?.find((item) => item.type === "text")?.text); } catch { data = null; } }
     main.removeAttribute("aria-busy");
     if (result?.isError || !data || typeof data !== "object") return message(data?.message || "暂时没有可显示的数据。");
-    try { main.innerHTML = renderCard(tool, data); } catch { message("这份数据暂时无法显示成卡片，请看文字回答。"); }
+    try { main.innerHTML = view ? view.render(data) : renderCard(tool, data); view?.shown(main); } catch { message("这份数据暂时无法显示成卡片，请看文字回答。"); }
   }
 
-  const tabs = () => [...main.querySelectorAll('[role="tab"]')];
+  const tabs = (tab) => [...tab.parentElement.querySelectorAll('[role="tab"]')];
   function select(tab) {
-    for (const item of tabs()) {
+    for (const item of tabs(tab)) {
       const on = item === tab;
       item.setAttribute("aria-selected", String(on));
       item.tabIndex = on ? 0 : -1;
@@ -44,13 +45,15 @@ export function start(window) {
   });
   main.addEventListener("keydown", (event) => {
     if (event.target.getAttribute("role") !== "tab") return;
-    const all = tabs(), at = all.indexOf(event.target);
+    const all = tabs(event.target), at = all.indexOf(event.target);
     const to = { ArrowRight: (at + 1) % all.length, ArrowLeft: (at - 1 + all.length) % all.length, Home: 0, End: all.length - 1 }[event.key];
     if (to === undefined) return;
     event.preventDefault();
     select(all[to]);
     all[to].focus();
   });
+
+  if (view) window.addEventListener("resize", () => view.shown(main));
 
   const inline = document.getElementById("card-data")?.textContent.trim();
   if (inline) {
@@ -75,9 +78,10 @@ export function start(window) {
     else if (data.id !== undefined) send(data.method === "ping" || data.method === "ui/resource-teardown" ? { id: data.id, result: {} } : { id: data.id, error: { code: -32601, message: "Method not found" } });
   });
 
-  ask("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "market-emotion-card", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] } }).then((result) => {
+  ask("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "market-emotion-card", version: "1.0.0" }, appCapabilities: { availableDisplayModes: view?.modes || ["inline"] } }).then((result) => {
     theme(result?.hostContext?.theme);
     canOpen = Boolean(result?.hostCapabilities?.openLinks);
+    view?.connected({ ask, can: result?.hostCapabilities || {}, modes: result?.hostContext?.availableDisplayModes || [] }, main);
     send({ method: "ui/notifications/initialized", params: {} });
     let last = 0;
     const report = () => {

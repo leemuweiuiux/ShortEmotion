@@ -1,11 +1,11 @@
 ---
 name: market-emotion
-description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件、宏观、决策、主动 ETF 等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取结果，并显示成与网站看板同样式的卡片；也用于为用户接入 Market Emotion。
+description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件、宏观、决策、主动 ETF 等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取结果，自动按需求组装成与网站同样式的看板页面；有合适的看板时必须使用 Market Emotion 的看板与小组件，不自行画图；也用于为用户接入 Market Emotion。
 ---
 
 # Market Emotion
 
-版本 1.3.0（2026-12-30）：调用后显示看板卡片，新增宏观、决策、主动ETF持仓。
+版本 1.4.0（2026-12-30）：取得结果后自动按需求组装看板页面；有合适的看板时必须使用我们的看板与小组件。
 
 Market Emotion 提供 A 股短线情绪、各个看板、个股分析、关注与每日预测、每日看点。内容与网站看板一致，不提供看板以外的原始行情数据。
 
@@ -48,30 +48,79 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 - 收费工具先扣积分，查询失败或没有结果自动退回；结果中的 `points` 是本次扣分与剩余积分。
 - 加入或移除关注等会修改数据的工具，调用前先向用户确认。
 
-## 看板卡片
+## 优先使用我们的看板与小组件
 
-每次调用看板、情绪、个股分析或关注工具后，都要让用户看到对应的看板卡片，再用一两句话说重点。卡片的版型、颜色与文案和网站看板一致，**不要自己另外设计图表或表格来代替**。
+**只要有合适的看板或小组件，就必须用它来呈现，不要自己另外设计图表、表格、卡片或网页来代替。** 每次回答按这个顺序做：
 
-1. **支持 MCP 卡片的客户端**（例如 Claude、ChatGPT）：工具结果会自动显示成卡片，不需要额外操作。
-2. **只看某一部分**：用户只问看板里的一块（例如「涨停天梯」「周期判断」「金价预测」）时，用 `widget` 参数只取那个小组件，卡片也只显示那一块。可用的值写在各工具的参数说明里。
-3. **不支持卡片、但可以执行命令并给用户看网页或文件**：把工具回传的 `structuredContent` 原样存成 `data.json`，用官方模板生成网页，再给用户看。不要改模板的样式，也不要改数据：
+1. 把用户的需求拆成几个问题，逐个到下面的对照表里找看板或小组件。用户没说看板名称也要找，例如「现在能不能追高」对应短线情绪、涨停天梯、晋级率和昨日涨停溢价。
+2. 找到了：用它们生成看板页面（见下一节），文字只说重点与判断。
+3. 只找到一部分：找到的部分照样用看板，其余用文字补充，不要为了统一而全部改成自己画的。
+4. 对照表和 `tools/list` 里都没有合适的：才可以自己整理。要告诉用户这部分不是 Market Emotion 的看板，注明数据来源，并且不要使用 Market Emotion 的名称、标志或样式。
 
-   ```bash
-   curl -s https://www.lfjmwl.com/ai/market-emotion/card-template.txt -o card-template.txt
-   python3 - get_limit_up_emotion <<'PY'
-   import sys
-   html = open("card-template.txt", encoding="utf-8").read()
-   data = open("data.json", encoding="utf-8").read().replace("<", "\\u003c")
-   open("card.html", "w", encoding="utf-8").write(html.replace("__CARD_TOOL__", sys.argv[1]).replace("__CARD_DATA__", data))
-   PY
-   ```
+用户明确要求别的呈现方式（例如只要一句话、只要表格）时，照用户说的做。
 
-   `get_limit_up_emotion` 换成实际调用的工具名。数据里不要放 Key。
-4. **以上都做不到，或模板下载失败**：用文字回答，按卡片的顺序列出重点数字。
+## 看板页面：取得结果后自动生成
+
+回答看板类问题时，**不用等用户要求**，自动把相关的看板和小组件组装成一个看板页面，再用一两句话说重点。
+
+### 1. 按需求挑选
+
+- 放 1–8 项，第一项直接回答用户的问题，后面放能解释或佐证它的内容。通常 3–6 项就够，不要为了凑数加入无关的看板。
+- 只取需要的小组件，写成 `工具名:widget`；用户要看整个看板时才只写工具名。
+- 标题用一句短语概括需求，例如「今日短线情绪与涨停」，不超过 30 个字。
+
+| 用户的需求 | `panels` |
+| --- | --- |
+| 今天短线情绪怎么样、能不能做 | `get_market_sentiment`、`get_limit_up_emotion:overview`、`get_limit_up_emotion:ladder`、`get_limit_up_emotion:promotion`、`get_limit_up_emotion:premium` |
+| 资金去了哪里 | `get_sector_flows:today`、`get_sector_flows:sum5d`、`get_etf_flows:groups`、`get_active_etf:buying` |
+| 今天炒什么题材 | `get_theme_anomalies:strength`、`get_limit_up_emotion:themes`、`get_second_wave:candidates`、`get_events:overview` |
+| 宏观环境与仓位 | `get_macro_outlook:verdict`、`get_macro_outlook:cycles`、`get_decision_board` |
+| 今天谁是最高板 | `get_limit_up_emotion:ladder` |
+
+### 2. 生成页面
+
+**可以调用 MCP 工具时**：直接调用 `build_dashboard`，不必先逐个查询。支持卡片的客户端（例如 Claude、ChatGPT）会自动显示页面；客户端允许时，页面右上角可以保存成 HTML 文件或全屏查看。
+
+```json
+{ "title": "今日短线情绪与涨停", "panels": ["get_market_sentiment", "get_limit_up_emotion:ladder", "get_limit_up_emotion:promotion"] }
+```
+
+结果里的 `skipped` 是没有放进页面的看板与原因，要告诉用户。
+
+**客户端不显示卡片、但可以执行命令并给用户看网页或文件时**：用官方模板生成 HTML 文件，再给用户看。有环境变量 `MARKET_EMOTION_KEY` 时直接取数，不需要抄写数据：
+
+```bash
+cat > request.json <<'JSON'
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"build_dashboard","arguments":{"title":"今日短线情绪与涨停","panels":["get_market_sentiment","get_limit_up_emotion:ladder"]}}}
+JSON
+curl -s https://www.lfjmwl.com/mcp -H "Authorization: Bearer $MARKET_EMOTION_KEY" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d @request.json -o result.txt
+curl -s https://www.lfjmwl.com/ai/market-emotion/board-template.txt -o board-template.txt
+python3 - <<'PY'
+import json, re
+raw = open("result.txt", encoding="utf-8").read()
+result = json.loads(raw if raw.startswith("{") else re.search(r"^data: (.+)$", raw, re.M).group(1))["result"]
+data = result["structuredContent"]
+if result.get("isError"): raise SystemExit(data["message"])
+html = open("board-template.txt", encoding="utf-8").read()
+open("board.html", "w", encoding="utf-8").write(html.replace("__CARD_DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
+PY
+```
+
+没有这个环境变量时，把 `build_dashboard` 回传的 `structuredContent` 原样存成 `data.json`，再用同一个模板替换 `__CARD_DATA__`。不要改模板的样式，也不要改数据；数据里不要放 Key。
+
+**以上都做不到，或模板下载失败**：用文字回答，按页面的顺序列出重点数字。
+
+### 3. 个股分析
+
+`analyze_stock` 收费，不能放进 `build_dashboard`，单独调用后会显示自己的卡片。用官方模板生成文件时，可以把已经拿到的结果加进 `panels`：`{"tool": "analyze_stock", "data": <structuredContent>}`，不要为了生成页面重复调用。
+
+## 单张看板卡片
+
+只需要一个看板，或 `tools/list` 里没有 `build_dashboard` 时，直接调用对应工具，结果会显示成与网站看板同样式的卡片。只看某一部分时用 `widget` 参数。需要单张卡片的 HTML 时，模板是 https://www.lfjmwl.com/ai/market-emotion/card-template.txt ，把 `__CARD_TOOL__` 换成工具名、`__CARD_DATA__` 换成 `structuredContent`（`<` 写成 `\u003c`）。
 
 ### 看板与小组件对照
 
-先按用户问的内容选工具，再决定要不要加 `widget`。整个看板都要看时省略 `widget`。工具不在 `tools/list` 里就告诉用户该看板暂时查不到，不要用别的数据代替。
+整个看板都要看时省略 `widget`。工具不在 `tools/list` 里就告诉用户该看板暂时查不到，不要用别的数据代替。
 
 | 看板 | 工具 | `widget` 的值 |
 | --- | --- | --- |
@@ -97,7 +146,7 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 
 例如：「今天谁是最高板」用 `get_limit_up_emotion` 加 `widget: "ladder"`；「现在处在什么经济周期」用 `get_macro_outlook` 加 `widget: "cycles"`。`analyze_stock` 收费，用户明确要分析个股时才调用；同一只股票看其他小组件时，用已经拿到的结果，不要重复调用。
 
-卡片显示后不要把里面的数字再逐项重复一遍。
+页面或卡片显示后，不要把里面的数字再逐项重复一遍。
 
 ## 保持最新
 
