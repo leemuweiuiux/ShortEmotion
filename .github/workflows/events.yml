@@ -34,7 +34,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: events-data
@@ -55,39 +55,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Load last published data
-        run: |
-          branch=$(git ls-remote --heads origin "refs/heads/$DATA_BRANCH")
-          if [ -n "$branch" ]; then
-            git fetch --depth=1 origin "$DATA_BRANCH"
-            git worktree add --detach "$DATA_DIR" FETCH_HEAD
-          else
-            mkdir -p "$DATA_DIR"
-            git -C "$DATA_DIR" init -q
-          fi
-      - name: Fetch and build
+      - name: Probe
         env:
           WIND_API_KEY: ${{ secrets.WIND_API_KEY }}
-          OP: ${{ inputs.op }}
-          KEYWORD: ${{ inputs.keyword }}
-          INDEX_CODE: ${{ inputs.index_code }}
-          EVENT_ID: ${{ inputs.id }}
-          SKIP: ${{ (github.event_name == 'schedule' || inputs.slot == 'backup') && '--skip-if-fresh' || '' }}
-        run: |
-          case "$OP" in
-            register) node scripts/events/refresh.mjs "$DATA_DIR" --op=register "--keyword=$KEYWORD" "--index-code=$INDEX_CODE" ;;
-            unregister) node scripts/events/refresh.mjs "$DATA_DIR" --op=unregister "--id=$EVENT_ID" ;;
-            *) node scripts/events/refresh.mjs "$DATA_DIR" $SKIP ;;
-          esac
-      - name: Publish data
-        run: |
-          cd "$DATA_DIR"
-          [ -f snapshot.json ] || exit 0
-          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
-          git add snapshot.json vercel.json
-          for file in registry.json cache.json history.json series.json; do [ -f "$file" ] && git add "$file"; done
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update events board data"
-          data_commit=$(git rev-parse HEAD)
-          git -C "$GITHUB_WORKSPACE" fetch "$DATA_DIR" "$data_commit"
-          git -C "$GITHUB_WORKSPACE" push origin "FETCH_HEAD:refs/heads/$DATA_BRANCH"
+          WIND_MAX_CALLS: "20"
+        run: node scripts/events/probe.mjs
