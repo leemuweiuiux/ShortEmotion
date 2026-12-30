@@ -77,4 +77,13 @@ describe("看板卡片", () => {
     expect(track).toContain("记录中（4）");
     expect(track).not.toContain("100%");
   });
+
+  it("Skill 的对照表与卡片一致", () => {
+    const skill = fs.readFileSync("public/ai/market-emotion/SKILL.md", "utf8");
+    for (const [tool, card] of Object.entries(CARDS)) {
+      const row = skill.split("\n").find((line) => line.startsWith(`| ${card.title} | \`${tool}\` |`));
+      expect(row, tool).toBeTruthy();
+      expect(card.widgets.length > 1 ? [...row.split("|")[3].matchAll(/`(\w+)`/g)].map((match) => match[1]) : [], tool).toEqual(card.widgets.length > 1 ? card.widgets.map((widget) => widget.id) : []);
+    }
+  });
 });
