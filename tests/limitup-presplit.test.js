@@ -55,11 +55,19 @@ describe("名单先分段", () => {
     expect(board.dataQuality.detail).toMatchObject({ returned: 270, total: 270 });
   });
   it("家数不多或没有当天快照：照原来的查法", async () => {
+    scenario.down = scenario.downSplit = scenario.down.slice(0, 20);
+    scenario.downCount = 20;
     await loadLimitUpBoard(DAY, { previousBoard: previous(60, 20) });
     expect(asked(main) && asked(downAll)).toBe(true);
     calls.length = 0;
     await loadLimitUpBoard(DAY, { previousBoard: { ...previous(200, 90), tradingDate: "20261228" } });
     expect(asked(main) && asked(downAll)).toBe(true);
+  });
+  it("尾盘跌停骤增：上一份快照家数不多，也按本次家数先分段", async () => {
+    const board = await loadLimitUpBoard(DAY, { previousBoard: previous(60, 20) });
+    expect(asked(downAll)).toBe(false);
+    expect(board.summary.limitDownCount).toBe(70);
+    expect(board.dataQuality.limitDownComplete).toBe(true);
   });
   it("跌停分段合计对得上才采用；对不上退回聚合查询", async () => {
     let board = await loadLimitUpBoard(DAY, { previousBoard: previous(60, 70) });
