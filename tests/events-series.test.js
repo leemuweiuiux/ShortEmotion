@@ -2,7 +2,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/_lib/short-emotion/wind-client.js", () => ({ callWindTool: vi.fn() }));
 import { callWindTool } from "../api/_lib/short-emotion/wind-client.js";
-import { calendarOf } from "../api/_lib/events/series.js";
+import { calendarOf, loadSeriesCache, exportSeriesCache, parseRatios, stockRatios } from "../api/_lib/events/series.js";
 
 const CODES = Array.from({ length: 30 }, (_, i) => `${600000 + i}.SH`);
 const compact = (date) => date.toISOString().slice(0, 10).replaceAll("-", "");
@@ -29,7 +29,6 @@ function wind(server, tool, params) {
     const code = q.slice(0, 9), months = new Map();
     for (const d of DAYS) if (d.slice(0, 6) < today.slice(0, 6)) months.set(d.slice(0, 6), d);
     return reply(["Wind代码", "证券简称", "2024年12月29日至2026年12月29日每月的最后一个交易日市盈率PE", "日期"], [...months.values()].reverse().map((d) => [code, code, peOf(code, d), `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`]));
-    return reply(["Wind代码", "每月的最后一个交易日市盈率PE", "每月的最后一个交易日市盈率PE时间"], [...months.values()].reverse().map((d) => [code, peOf(code, d), d]));
   }
   const codes = q.match(/\d{6}\.SH/g) || [];
   if (/最新成交价和涨跌幅/.test(q)) return reply(["Wind代码", "证券简称", "最新涨跌幅", "最新成交价", "日期"], codes.map((code) => tamper?.(code) || [code, code, percent(code, today), price(code, today), today]));
@@ -94,6 +93,24 @@ describe("个股历史缓存", { timeout: 20_000 }, () => {
     expect(december.state.series.ratios[CODES[0]].points[0][0]).toBe("20261130");
     expect((await run("20261202", december.state)).calls).toBe(2);
     expect(december.valuation).toEqual((await run("20261201", { sample: november.state.sample })).valuation);
+  });
+
+  it("每月 PE：2026-12-30 探针见到的四种栏位都能认，并按新到旧存下", async () => {
+    const shapes = {
+      "000333.SZ": [["Wind代码", "证券简称", "2024年12月到2026年12月每月最后一个交易日的市盈率PE_TTM", "2024年12月到2026年12月每月最后一个交易日的市盈率PE_TTM时间", "年份", "月份"], [["000333.SZ", "x", 14.9, "2026-11-30", 2026, 11], ["000333.SZ", "x", 15.1, "2026-10-29", 2026, 10]]],
+      "002594.SZ": [["Wind代码", "证券简称", "2024年12月30日至2026年12月30日每月最后1交易日市盈率PE_TTM", "日期"], [["002594.SZ", "x", 22.5, "2026-12-30"], ["002594.SZ", "x", 21.9, "2026-11-27"]]],
+      "000001.SZ": [["Wind代码", "证券简称", "每月的最后1交易日的市盈率PE_TTM", "每月的最后1交易日", "日期序号", "每月的上1交易日的市盈率PE_TTM"], [["000001.SZ", "x", 5.15, "2026-11-02", 23, 5.26], ["000001.SZ", "x", 5.43, "2026-12-01", 24, 5.15]]],
+      "300308.SZ": [["Wind代码", "证券简称", "每月最后一个交易日市盈率PE", "日期"], [["300308.SZ", "x", 16.7, "2026-12-30"], ["300308.SZ", "x", 23.5, "2026-11-27"]]]
+    };
+    const call = vi.fn(async (server, tool, { question }) => reply(...shapes[question.slice(0, 9)]));
+    const source = { call, calendar: { tradeDate: "20261230" }, begin: "20241230", end: "20261230" };
+    loadSeriesCache(null);
+    const expected = { "000333.SZ": [14.9, 15.1], "002594.SZ": [22.5, 21.9], "000001.SZ": [5.43, 5.15], "300308.SZ": [16.7, 23.5] };
+    for (const code of Object.keys(shapes)) expect(await stockRatios(code, source)).toEqual(expected[code]);
+    expect(Object.keys(exportSeriesCache().ratios)).toHaveLength(4);
+    for (const code of Object.keys(shapes)) expect(await stockRatios(code, { ...source, calendar: { tradeDate: "20261231" } })).toEqual(expected[code]);
+    expect(call).toHaveBeenCalledTimes(4);
+    expect(parseRatios([{ 证券简称: "x", 收盘价: 3 }]).points).toEqual([]);
   });
 
   it("盘中价格不当收盘价保存", () => {
