@@ -28,7 +28,7 @@ export function buildCardTemplate(root) {
 <style>${slim(minifyCss(`${tokens}\n${read("api/_lib/mcp/cards/card.css")}`))}</style>
 </head>
 <body>
-<main aria-labelledby="card-title" aria-busy="true"><h1 id="card-title">Market Emotion</h1><p class="empty" role="status">正在读取数据…</p></main>
+<main aria-labelledby="card-title" aria-busy="true"><h1 id="card-title">Market Emotion</h1><p class="empty" role="status">加载中</p></main>
 <script type="application/json" id="card-data">__CARD_DATA__</script>
 <script>${script}</script>
 </body>
