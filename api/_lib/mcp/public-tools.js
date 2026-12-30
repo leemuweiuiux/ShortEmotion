@@ -11,6 +11,8 @@ import { authConfig } from "../session.js";
 import { accountKey, chargeKey, refundKey } from "./keys.js";
 import { defaultReaders } from "./board-tools.js";
 import { defaultStockServices } from "./stock-tools.js";
+import { hasCard, toolMeta, cardResource, pickWidget } from "./cards/index.js";
+import { wireSchema } from "./schema.js";
 import { TOOLS, SERVER, PRICES, annotations, priceText } from "./registry.js";
 
 export { PRICES };
@@ -22,8 +24,9 @@ const unavailable = (message, code = "data_unavailable") => ({
 });
 const toolOutput = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
 
-const INSTRUCTIONS = "Market Emotion 提供 A 股短线情绪、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件）、个股分析、关注与每日预测、每日看点。内容与网站看板一致，不提供看板以外的原始行情数据。"
+const INSTRUCTIONS = "Market Emotion 提供 A 股短线情绪、各看板（涨停情绪、题材异动、资金流向、宽基 ETF、全球联动、QDII 温度计、金价、题材二波、事件、宏观、决策、主动 ETF）、个股分析、关注与每日预测、每日看点。内容与网站看板一致，不提供看板以外的原始行情数据。"
   + "计费：读取已发布的结果免费；深度分析与主动触发数据更新收费（见各工具说明），余额不足返回 insufficient_points，可用 get_account 查询余额与价格表。"
+  + "支持卡片的客户端会自动把结果显示为卡片：用户只问看板的某一部分时用 widget 参数只取那个小组件；卡片显示后只需说重点与判断，不要把卡片里的数字再列一遍。"
   + "回答时注明 asOf 与 sourceUrl；只有 snapshotType 为 close 时才可称为收盘结果。工具会随网站看板增加，以 tools/list 为准；加入或移除关注前先向用户确认。"
   + `文档：${SERVER.docs}；接入说明：${SERVER.skill}`;
 
@@ -43,12 +46,17 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
     const server = new McpServer({ name: SERVER.name, title: SERVER.title, version: SERVER.version, websiteUrl: `${site}/ai` }, { instructions: INSTRUCTIONS });
 
     for (const tool of tools) {
+      if (hasCard(tool.name)) {
+        const card = cardResource(tool.name);
+        server.registerResource(card.name, card.uri, card.config, card.read);
+      }
       server.registerTool(tool.name, {
         title: tool.title,
         description: `${tool.description}${priceText(tool)}`,
-        inputSchema: z.strictObject(tool.input),
-        outputSchema: tool.output,
-        annotations: annotations(tool)
+        inputSchema: wireSchema(z.strictObject(tool.input)),
+        outputSchema: wireSchema(tool.output),
+        annotations: annotations(tool),
+        ...(hasCard(tool.name) ? { _meta: toolMeta(tool.name) } : {})
       }, async (input) => {
         if (tool.scope === "own" && !key) return unavailable("需要 MCP Key。", "key_required");
         const charges = [];
@@ -85,6 +93,10 @@ export function createPublicMcp({ site = SITE, store = () => getStore("cn"), rea
         if (result.isError) {
           await refundAll();
           return result;
+        }
+        if (input?.widget) {
+          const part = pickWidget(tool.name, result.structuredContent, input.widget);
+          result = { ...result, structuredContent: part, content: [{ type: "text", text: JSON.stringify(part) }] };
         }
         if (charges.length) {
           const last = charges.at(-1);

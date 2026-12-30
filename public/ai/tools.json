@@ -2,7 +2,7 @@
   "server": {
     "name": "market-emotion",
     "title": "Market Emotion",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "endpoint": "https://www.lfjmwl.com/mcp",
     "transport": "streamable-http",
     "docs": "https://www.lfjmwl.com/ai/docs",
@@ -51,6 +51,15 @@
       "access": "published",
       "scope": "own",
       "writes": false,
+      "card": {
+        "title": "我的积分",
+        "widgets": [
+          {
+            "id": "balance",
+            "title": "积分"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "查看当前 MCP Key 所属账户的剩余积分、是否不限额、今天的 MCP 调用次数与各工具价格。",
@@ -129,6 +138,19 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "A股短线情绪",
+        "widgets": [
+          {
+            "id": "score",
+            "title": "短线情绪"
+          },
+          {
+            "id": "dimensions",
+            "title": "各维度分"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取 A 股短线情绪分（0–100）、情绪阶段与各维度分；传入 tradingDate 可读取该交易日发布的结果。",
@@ -141,6 +163,14 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "widget": {
+            "description": "只看一个小组件：score=短线情绪；dimensions=各维度分。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "score",
+              "dimensions"
+            ]
           }
         },
         "additionalProperties": false
@@ -226,6 +256,28 @@
               }
             ]
           },
+          "posture": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "当前姿态"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "阶段说明"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "dimensions": {
             "anyOf": [
               {
@@ -240,11 +292,17 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
               }
+            ]
+          },
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -258,6 +316,15 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "短线情绪历史",
+        "widgets": [
+          {
+            "id": "trend",
+            "title": "走势"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取最近最多 10 个交易日的情绪分与阶段（新到旧），并标明是否为收盘结果。",
@@ -376,7 +443,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -405,6 +472,15 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "每日看点",
+        "widgets": [
+          {
+            "id": "articles",
+            "title": "看点"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取已发布的每日看点（早报、午间、收评）标题与摘要，最多 3 篇；传入 tradingDate 只看该交易日。",
@@ -512,7 +588,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -541,13 +617,55 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "涨停情绪",
+        "widgets": [
+          {
+            "id": "overview",
+            "title": "情绪总览"
+          },
+          {
+            "id": "conclusions",
+            "title": "今日亮点"
+          },
+          {
+            "id": "ladder",
+            "title": "涨停天梯"
+          },
+          {
+            "id": "promotion",
+            "title": "晋级率"
+          },
+          {
+            "id": "themes",
+            "title": "概念题材聚合"
+          },
+          {
+            "id": "premium",
+            "title": "昨日涨停溢价"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取最新的涨停情绪看板：涨停/跌停家数、最高连板、晋级率与各级晋级、昨日涨停溢价、题材强弱、看板结论与连板天梯。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：overview=情绪总览；conclusions=今日亮点；ladder=涨停天梯；promotion=晋级率；themes=概念题材聚合；premium=昨日涨停溢价。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "overview",
+              "conclusions",
+              "ladder",
+              "promotion",
+              "themes",
+              "premium"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -940,7 +1058,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -958,40 +1076,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -1005,13 +1093,35 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "题材异动",
+        "widgets": [
+          {
+            "id": "strength",
+            "title": "当日题材异动"
+          },
+          {
+            "id": "stocks",
+            "title": "个股分层"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取最新的题材异动：资金正在攻击的题材（最多 10 个）、强度分与状态，以及每个题材的个股分层（点火、核心、跟风、候选）。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：strength=当日题材异动；stocks=个股分层。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "strength",
+              "stocks"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -1377,7 +1487,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -1395,40 +1505,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -1442,13 +1522,45 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "资金流向",
+        "widgets": [
+          {
+            "id": "today",
+            "title": "主力资金流向"
+          },
+          {
+            "id": "acceleration",
+            "title": "增速"
+          },
+          {
+            "id": "sum5d",
+            "title": "近 5 日"
+          },
+          {
+            "id": "sum20d",
+            "title": "近 20 日"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取行业与概念板块的主力资金流向（单位亿元）：今日净流入前十与流出前五、相对 5 日均值的增速榜，以及近 5 日、20 日累计流入前十。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：today=主力资金流向；acceleration=增速；sum5d=近 5 日；sum20d=近 20 日。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "today",
+              "acceleration",
+              "sum5d",
+              "sum20d"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -1493,6 +1605,44 @@
               {
                 "type": "string",
                 "description": "单位"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "times": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "时间点"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lines": {
+                    "anyOf": [
+                      {
+                        "description": "流入前六与流出前四板块在各时间点的累计净流入（亿元）"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "当日累计净流入走势"
               },
               {
                 "type": "null"
@@ -2028,7 +2178,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -2046,40 +2196,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -2093,13 +2213,40 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "宽基ETF",
+        "widgets": [
+          {
+            "id": "total",
+            "title": "资金概览"
+          },
+          {
+            "id": "groups",
+            "title": "各类宽基"
+          },
+          {
+            "id": "daily",
+            "title": "每日净流入"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取宽基 ETF（沪深300、中证500、中证1000 等）的资金净流入（单位亿元）：最新一日、近 5 日与近 20 日合计，按指数分组。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：total=资金概览；groups=各类宽基；daily=每日净流入。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "total",
+              "groups",
+              "daily"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -2198,6 +2345,39 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "vsDayPct": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "最新一日较前一日（%）"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "vsWeekPct": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "较近一周均值（%）"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "vsMonthPct": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "较近一月均值（%）"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": {},
@@ -2269,6 +2449,39 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "vsDayPct": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "最新一日较前一日（%）"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vsWeekPct": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "较近一周均值（%）"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vsMonthPct": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "较近一月均值（%）"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "additionalProperties": {}
@@ -2280,11 +2493,76 @@
               }
             ]
           },
+          "daily": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "names": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "各列名称"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "rows": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "交易日"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "values": {
+                              "anyOf": [
+                                {
+                                  "description": "各列当日净流入（亿元），顺序同 names"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": {}
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "近 10 个交易日每日净流入"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "timezone": {
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -2302,40 +2580,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -2349,13 +2597,35 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "全球联动",
+        "widgets": [
+          {
+            "id": "us",
+            "title": "中美联动"
+          },
+          {
+            "id": "kr",
+            "title": "中韩联动"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取海外市场与 A 股的联动配对（中美、中韩）：按近 30 个交易日新闻热度排序的题材与个股配对、两边的日涨跌与周涨跌、产业关系说明。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：us=中美联动；kr=中韩联动。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "us",
+              "kr"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -2628,7 +2898,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -2646,40 +2916,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -2693,13 +2933,35 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "QDII 温度计",
+        "widgets": [
+          {
+            "id": "current",
+            "title": "美股 QDII 温度计"
+          },
+          {
+            "id": "win_rates",
+            "title": "信号胜率"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取纳指、标普 QDII 限购松紧的温度：当前等级（过热、偏热、正常、布局、进场）与持续天数，以及各等级信号在 T+5/10/20/60 的历史胜率。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：current=美股 QDII 温度计；win_rates=信号胜率。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "current",
+              "win_rates"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -2871,7 +3133,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -2889,40 +3151,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -2936,13 +3168,45 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "金价看板",
+        "widgets": [
+          {
+            "id": "price",
+            "title": "金价看板"
+          },
+          {
+            "id": "forecast",
+            "title": "走势与预测"
+          },
+          {
+            "id": "scenarios",
+            "title": "因子敏感度"
+          },
+          {
+            "id": "factors",
+            "title": "影响因素"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取金价看板：现货黄金与沪金最新价、4 周与 1 周预测范围（核心区约一半、可能区约 8 成落在里面）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：price=金价看板；forecast=走势与预测；scenarios=因子敏感度；factors=影响因素。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "price",
+              "forecast",
+              "scenarios",
+              "factors"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -2976,6 +3240,16 @@
               {
                 "type": "number",
                 "description": "预测周期（周）"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chart": {
+            "anyOf": [
+              {
+                "description": "金价走势图：近 60 个交易日收盘价与 4 周预测范围"
               },
               {
                 "type": "null"
@@ -3225,7 +3499,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -3243,40 +3517,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -3290,13 +3534,35 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "题材二波",
+        "widgets": [
+          {
+            "id": "counts",
+            "title": "题材二波形态"
+          },
+          {
+            "id": "candidates",
+            "title": "指数列表"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取题材二波看板：第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数，各档数量，以及已启动与待确认的指数清单。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：counts=题材二波形态；candidates=指数列表。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "counts",
+              "candidates"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -3502,7 +3768,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -3520,40 +3786,10 @@
               }
             ]
           },
-          "points": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "charged": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "本次扣的积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "balance": {
-                    "anyOf": [
-                      {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
-              },
-              {
-                "type": "null"
-              }
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -3567,13 +3803,50 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": {
+        "title": "事件看板",
+        "widgets": [
+          {
+            "id": "overview",
+            "title": "事件进程"
+          },
+          {
+            "id": "news",
+            "title": "要点"
+          },
+          {
+            "id": "watch",
+            "title": "跟踪信号"
+          },
+          {
+            "id": "chain",
+            "title": "产业链拆解"
+          },
+          {
+            "id": "stocks",
+            "title": "个股地图"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取已登记的事件（会议、政策、技术突破、产业链）：所处阶段与判断理由、相关指数表现与估值水平、观察指标、产业链变量、相关个股，以及即将开始的事件。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：overview=事件进程；news=要点；watch=跟踪信号；chain=产业链拆解；stocks=个股地图。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "overview",
+              "news",
+              "watch",
+              "chain",
+              "stocks"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -3795,7 +4068,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -3813,27 +4086,139 @@
               }
             ]
           },
-          "points": {
+          "widget": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "get_macro_outlook",
+      "title": "宏观看板",
+      "category": "市场",
+      "access": "published",
+      "scope": "public",
+      "writes": false,
+      "card": {
+        "title": "宏观看板",
+        "widgets": [
+          {
+            "id": "verdict",
+            "title": "宏观流动性"
+          },
+          {
+            "id": "cycles",
+            "title": "周期判断"
+          },
+          {
+            "id": "indicators",
+            "title": "经济指标"
+          }
+        ]
+      },
+      "price": 0,
+      "priceText": "免费（读取已发布的结果）。",
+      "description": "读取宏观流动性看板：宏观评分与仓位上限、库存／信用／美林时钟／美联储／康波五个周期所处的阶段，以及 PMI、剪刀差、社融、PPI、国债收益率、美元指数六项指标。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：verdict=宏观流动性；cycles=周期判断；indicators=经济指标。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "verdict",
+              "cycles",
+              "indicators"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "数据月份"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "数据生成时间（北京时间）"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
             "anyOf": [
               {
                 "type": "object",
                 "properties": {
-                  "charged": {
+                  "score": {
                     "anyOf": [
                       {
                         "type": "number",
-                        "description": "本次扣的积分"
+                        "description": "宏观评分（0–100）"
                       },
                       {
                         "type": "null"
                       }
                     ]
                   },
-                  "balance": {
+                  "level": {
                     "anyOf": [
                       {
-                        "type": "number",
-                        "description": "扣分后的剩余积分"
+                        "type": "string",
+                        "description": "ok=偏松；warn=中性；danger=偏紧"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "结论"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "action": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "应对方式"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ceiling": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "仓位上限"
                       },
                       {
                         "type": "null"
@@ -3842,11 +4227,1157 @@
                   }
                 },
                 "additionalProperties": {},
-                "description": "本次扣分（只有收费工具才有）"
+                "description": "总结论"
               },
               {
                 "type": "null"
               }
+            ]
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "周期"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "horizon": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "周期长度"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stage": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "当前阶段"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tone": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "ok / warn / danger"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "说明"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "stages": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "阶段"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "current": {
+                                "anyOf": [
+                                  {
+                                    "type": "boolean",
+                                    "description": "是否为当前阶段"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": {}
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "五个周期"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicators": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "指标"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "最新值"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "单位"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tone": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "ok / warn / danger"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "说明与前值"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trend": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "month": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "月份"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "description": "数值"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          "description": "最近走势，最多 24 期"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "六项指标"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "时区"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "网站上对应的看板页面"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "widget": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "get_decision_board",
+      "title": "决策看板",
+      "category": "市场",
+      "access": "published",
+      "scope": "public",
+      "writes": false,
+      "card": {
+        "title": "决策看板",
+        "widgets": [
+          {
+            "id": "verdict",
+            "title": "综合结论"
+          },
+          {
+            "id": "layers",
+            "title": "决策链条"
+          }
+        ]
+      },
+      "price": 0,
+      "priceText": "免费（读取已发布的结果）。",
+      "description": "读取 A 股决策看板的结论：综合分与应对方式，以及环境、情绪、执行、仓位四层各自的判断。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：verdict=综合结论；layers=决策链条。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "verdict",
+              "layers"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tradeDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "交易日"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "数据生成时间（北京时间）"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "description": "是否为盘中数据"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataPending": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "部分数据待补齐时的说明"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "综合分（0–100）"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "level": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "ok / warn / danger"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "结论"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "综合结论"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layers": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "环境层 / 情绪层 / 执行层 / 仓位层"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "level": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "ok / warn / danger"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "verdict": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "判断"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "四层判断"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "时区"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "网站上对应的看板页面"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "widget": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "get_active_etf",
+      "title": "主动 ETF 持仓",
+      "category": "市场",
+      "access": "published",
+      "scope": "public",
+      "writes": false,
+      "card": {
+        "title": "主动ETF持仓",
+        "widgets": [
+          {
+            "id": "buying",
+            "title": "近5日买入"
+          },
+          {
+            "id": "selling",
+            "title": "近5日卖出"
+          },
+          {
+            "id": "industries",
+            "title": "风格动向"
+          },
+          {
+            "id": "tracking",
+            "title": "信号事后表现"
+          }
+        ]
+      },
+      "price": 0,
+      "priceText": "免费（读取已发布的结果）。",
+      "description": "读取主动 ETF 持仓看板：近 5 日基金买入与卖出较多的个股、不同风格基金的行业增减，以及跟踪信号发出后的表现。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "widget": {
+            "description": "只看一个小组件：buying=近5日买入；selling=近5日卖出；industries=风格动向；tracking=信号事后表现。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "buying",
+              "selling",
+              "industries",
+              "tracking"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "tradeDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "持仓日期"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "数据生成时间（北京时间）"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "funds": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "跟踪的基金数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "quant": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "其中量化基金数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "names": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "基金名称"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "activeToday": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "今日调仓的基金数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "开始日期"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "to": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "结束日期"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "近 5 日的起止日期"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buying": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "代码"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "名称"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "industry": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "行业"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fundCount": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "买入的主动选股基金数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quantCount": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "另有几只量化基金"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "days": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "累计天数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "streak": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "最长连续天数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "change": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "幅度"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "relPct": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "相对大盘（%）"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "building": {
+                      "anyOf": [
+                        {
+                          "type": "boolean",
+                          "description": "是否疑似建仓"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "各基金的动作，顺序同 funds.names：buy / sell / hold / none"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "近 5 日买入，最多 8 只"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selling": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "代码"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "名称"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "industry": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "行业"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fundCount": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "卖出的主动选股基金数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "quantCount": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "另有几只量化基金"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "days": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "累计天数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "streak": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "最长连续天数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "change": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "幅度"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "relPct": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "相对大盘（%）"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "building": {
+                      "anyOf": [
+                        {
+                          "type": "boolean",
+                          "description": "是否疑似建仓"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "各基金的动作，顺序同 funds.names：buy / sell / hold / none"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "近 5 日卖出，最多 8 只"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "industryFlows": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "style": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "基金风格"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fundCount": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "基金数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "up": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "增持行业"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "down": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "减持行业"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "不同风格的行业增减"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tracking": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "signal": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "信号"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logged": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "记录次数"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "t5": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "samples": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "样本数"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hitRate": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "命中率（0–1）：买入类看跑赢大盘，卖出类看跑输大盘"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "avgPct": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "平均超额收益（%）"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "t20": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "samples": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "样本数"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "hitRate": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "命中率（0–1）：买入类看跑赢大盘，卖出类看跑输大盘"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "avgPct": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "description": "平均超额收益（%）"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "信号发出后的表现"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "时区"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "网站上对应的看板页面"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "widget": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -3860,6 +5391,7 @@
       "access": "published",
       "scope": "public",
       "writes": false,
+      "card": null,
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "把 A 股名称或代码转成标准代码（例如 贵州茅台 → 600519.SH）。",
@@ -3916,6 +5448,27 @@
       "access": "deep",
       "scope": "own",
       "writes": false,
+      "card": {
+        "title": "个股分析",
+        "widgets": [
+          {
+            "id": "verdict",
+            "title": "结论"
+          },
+          {
+            "id": "levels",
+            "title": "关键价位"
+          },
+          {
+            "id": "scenarios",
+            "title": "情景"
+          },
+          {
+            "id": "dims",
+            "title": "评分"
+          }
+        ]
+      },
       "price": {
         "reuse": 2,
         "fresh": 10
@@ -3931,6 +5484,16 @@
             "minLength": 2,
             "maxLength": 30,
             "description": "股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）"
+          },
+          "widget": {
+            "description": "只看一个小组件：verdict=结论；levels=关键价位；scenarios=情景；dims=评分。省略则返回整个看板。",
+            "type": "string",
+            "enum": [
+              "verdict",
+              "levels",
+              "scenarios",
+              "dims"
+            ]
           }
         },
         "required": [
@@ -4212,7 +5775,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -4265,6 +5828,12 @@
                 "type": "null"
               }
             ]
+          },
+          "widget": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": {}
@@ -4277,6 +5846,15 @@
       "access": "published",
       "scope": "own",
       "writes": false,
+      "card": {
+        "title": "我的关注",
+        "widgets": [
+          {
+            "id": "stocks",
+            "title": "关注股票"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "查看关注列表（最多 10 只）与每只股票最近一日的收盘价、涨跌幅。",
@@ -4394,6 +5972,7 @@
       "access": "published",
       "scope": "own",
       "writes": true,
+      "card": null,
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "把一只 A 股加入关注列表（最多 10 只，已在列表中视为成功）。加入后会出现在每日预测里。",
@@ -4472,6 +6051,7 @@
       "access": "published",
       "scope": "own",
       "writes": true,
+      "card": null,
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "把一只股票从关注列表移除。",
@@ -4527,6 +6107,15 @@
       "access": "published",
       "scope": "own",
       "writes": false,
+      "card": {
+        "title": "关注股每日预测",
+        "widgets": [
+          {
+            "id": "days",
+            "title": "每日预测"
+          }
+        ]
+      },
       "price": 0,
       "priceText": "免费（读取已发布的结果）。",
       "description": "读取关注列表的每日预测：最近交易日各挑一只看涨、看跌，附命中结果、涨跌幅与是否跑赢大盘。",
@@ -4892,7 +6481,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "时区，固定为 Asia/Shanghai"
+                "description": "时区"
               },
               {
                 "type": "null"
@@ -4968,6 +6557,11 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-30",
+      "notes": "查询结果可在支持 MCP Apps 的客户端里显示为卡片；看板工具新增 widget 参数，可只看一个小组件；新增宏观、决策、主动 ETF 三个看板。"
+    },
     {
       "version": "1.2.0",
       "date": "2026-12-05",

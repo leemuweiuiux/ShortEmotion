@@ -55,7 +55,7 @@
   <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">MCP</span><span class="hero-object">文档</span></h1>
-      <p class="hero-lead">Market Emotion 的 MCP 服务说明。本页由工具注册表自动生成，与服务实际提供的工具一致（版本 1.2.0）。</p>
+      <p class="hero-lead">Market Emotion 的 MCP 服务说明。本页由工具注册表自动生成，与服务实际提供的工具一致（版本 1.3.0）。</p>
       <div class="board-links"><a class="board-link" href="/account/mcp">生成 Key</a><a class="board-link" href="/ai/tools.json">tools.json</a><a class="board-link" href="/ai/server.json">server.json</a><a class="board-link" href="/ai/market-emotion/SKILL.md">Skill</a></div>
     </header>
 
@@ -65,6 +65,7 @@
         <li><b>地址</b><span><code>https://www.lfjmwl.com/mcp</code>（Streamable HTTP）</span></li>
         <li><b>认证</b><span>请求头 <code>Authorization: Bearer &lt;MCP Key&gt;</code>，Key 以 <code>me_</code> 开头，登录后在 <a href="/account/mcp">我的 › MCP 接入</a> 生成，可随时撤销</span></li>
         <li><b>限制</b><span>每人最多 3 把 Key；每把 Key 每分钟 30 次、每人每天 1000 次</span></li>
+        <li><b>卡片</b><span>支持 MCP Apps 的客户端会把结果显示为卡片；其他客户端照常收到文字与 JSON。看板工具可用 <code>widget</code> 参数只看一个小组件</span></li>
         <li><b>内容</b><span>与网站看板一致：我们的分析结果与看板展示的数据，不提供看板以外的原始行情数据</span></li>
       </ul>
     </section>
@@ -82,7 +83,7 @@
     </section>
 
     <nav class="doc-toc" aria-label="工具目录">
-      <div><b>市场</b><a href="#get_market_sentiment">A 股短线情绪分</a><a href="#get_market_sentiment_history">A 股短线情绪历史</a><a href="#get_limit_up_emotion">涨停情绪</a><a href="#get_etf_flows">宽基 ETF 资金</a><a href="#get_global_linkage">全球联动</a><a href="#get_qdii_thermometer">QDII 温度计</a><a href="#get_gold_outlook">金价看板</a></div>
+      <div><b>市场</b><a href="#get_market_sentiment">A 股短线情绪分</a><a href="#get_market_sentiment_history">A 股短线情绪历史</a><a href="#get_limit_up_emotion">涨停情绪</a><a href="#get_etf_flows">宽基 ETF 资金</a><a href="#get_global_linkage">全球联动</a><a href="#get_qdii_thermometer">QDII 温度计</a><a href="#get_gold_outlook">金价看板</a><a href="#get_macro_outlook">宏观看板</a><a href="#get_decision_board">决策看板</a><a href="#get_active_etf">主动 ETF 持仓</a></div>
       <div><b>题材</b><a href="#get_theme_anomalies">题材异动</a><a href="#get_sector_flows">资金流向</a><a href="#get_second_wave">题材二波</a><a href="#get_events">事件看板</a></div>
       <div><b>个股</b><a href="#resolve_stock">股票名称转代码</a><a href="#analyze_stock">个股分析</a></div>
       <div><b>关注</b><a href="#get_watchlist">我的关注</a><a href="#add_to_watchlist">加入关注</a><a href="#remove_from_watchlist">移除关注</a><a href="#get_watchlist_forecast">关注股每日预测</a></div>
@@ -97,10 +98,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取 A 股短线情绪分（0–100）、情绪阶段与各维度分；传入 tradingDate 可读取该交易日发布的结果。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：短线情绪、各维度分</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td data-label="必填">否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td data-label="必填">否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：score=短线情绪；dimensions=各维度分。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据时间（北京时间）</td></tr><tr><td><code>snapshotType</code></td><td>字符串</td><td>close=收盘结果；intraday=盘中；last_available=最近可用；latest_published=最近一次发布（不代表已收盘）</td></tr><tr><td><code>score</code></td><td>数字</td><td>短线情绪分（0–100）</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>情绪阶段</td></tr><tr><td><code>scoreVersion</code></td><td>数字</td><td>评分版本</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的页面</td></tr><tr><td><code>dimensions</code></td><td>任意</td><td>各维度分（维度 → 分数）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据时间（北京时间）</td></tr><tr><td><code>snapshotType</code></td><td>字符串</td><td>close=收盘结果；intraday=盘中；last_available=最近可用；latest_published=最近一次发布（不代表已收盘）</td></tr><tr><td><code>score</code></td><td>数字</td><td>短线情绪分（0–100）</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>情绪阶段</td></tr><tr><td><code>scoreVersion</code></td><td>数字</td><td>评分版本</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的页面</td></tr><tr><td><code>posture</code></td><td>字符串</td><td>当前姿态</td></tr><tr><td><code>summary</code></td><td>字符串</td><td>阶段说明</td></tr><tr><td><code>dimensions</code></td><td>任意</td><td>各维度分（维度 → 分数）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_market_sentiment&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_market_sentiment_history">
@@ -108,10 +110,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取最近最多 10 个交易日的情绪分与阶段（新到旧），并标明是否为收盘结果。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：走势</p>
         <h4>参数</h4>
         <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>limit</code></td><td>整数</td><td data-label="必填">否</td><td>交易日数量，默认 5，最多 10。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>新到旧的每日结果</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>新到旧的每日结果</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_market_sentiment_history&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_limit_up_emotion">
@@ -119,10 +122,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取最新的涨停情绪看板：涨停/跌停家数、最高连板、晋级率与各级晋级、昨日涨停溢价、题材强弱、看板结论与连板天梯。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：情绪总览、今日亮点、涨停天梯、晋级率、概念题材聚合、昨日涨停溢价</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：overview=情绪总览；conclusions=今日亮点；ladder=涨停天梯；promotion=晋级率；themes=概念题材聚合；premium=昨日涨停溢价。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>metrics</code></td><td>任意</td><td>涨停、跌停、最高连板、晋级率等核心指标</td></tr><tr><td><code>previous</code></td><td>任意</td><td>上一交易日的同一组指标</td></tr><tr><td><code>dataPending</code></td><td>字符串</td><td>部分明细待补齐时的说明（此时天梯与晋级相关指标不提供）</td></tr><tr><td><code>conclusions</code></td><td>对象[]</td><td>看板结论</td></tr><tr><td><code>promotion</code></td><td>对象[]</td><td>各级晋级</td></tr><tr><td><code>premium</code></td><td>对象</td><td>昨日涨停溢价</td></tr><tr><td><code>themes</code></td><td>对象[]</td><td>题材强弱（前 10）</td></tr><tr><td><code>ladder</code></td><td>对象[]</td><td>连板天梯</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>metrics</code></td><td>任意</td><td>涨停、跌停、最高连板、晋级率等核心指标</td></tr><tr><td><code>previous</code></td><td>任意</td><td>上一交易日的同一组指标</td></tr><tr><td><code>dataPending</code></td><td>字符串</td><td>部分明细待补齐时的说明（此时天梯与晋级相关指标不提供）</td></tr><tr><td><code>conclusions</code></td><td>对象[]</td><td>看板结论</td></tr><tr><td><code>promotion</code></td><td>对象[]</td><td>各级晋级</td></tr><tr><td><code>premium</code></td><td>对象</td><td>昨日涨停溢价</td></tr><tr><td><code>themes</code></td><td>对象[]</td><td>题材强弱（前 10）</td></tr><tr><td><code>ladder</code></td><td>对象[]</td><td>连板天梯</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_limit_up_emotion&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_etf_flows">
@@ -130,10 +134,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取宽基 ETF（沪深300、中证500、中证1000 等）的资金净流入（单位亿元）：最新一日、近 5 日与近 20 日合计，按指数分组。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：资金概览、各类宽基、每日净流入</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：total=资金概览；groups=各类宽基；daily=每日净流入。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>unit</code></td><td>字符串</td><td>单位</td></tr><tr><td><code>total</code></td><td>对象</td><td>全部宽基合计</td></tr><tr><td><code>groups</code></td><td>对象[]</td><td>按指数分组</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>unit</code></td><td>字符串</td><td>单位</td></tr><tr><td><code>total</code></td><td>对象</td><td>全部宽基合计</td></tr><tr><td><code>groups</code></td><td>对象[]</td><td>按指数分组</td></tr><tr><td><code>daily</code></td><td>对象</td><td>近 10 个交易日每日净流入</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_etf_flows&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_global_linkage">
@@ -141,10 +146,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取海外市场与 A 股的联动配对（中美、中韩）：按近 30 个交易日新闻热度排序的题材与个股配对、两边的日涨跌与周涨跌、产业关系说明。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：中美联动、中韩联动</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：us=中美联动；kr=中韩联动。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>groups</code></td><td>对象[]</td><td>中美、中韩配对</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>groups</code></td><td>对象[]</td><td>中美、中韩配对</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_global_linkage&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_qdii_thermometer">
@@ -152,10 +158,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取纳指、标普 QDII 限购松紧的温度：当前等级（过热、偏热、正常、布局、进场）与持续天数，以及各等级信号在 T+5/10/20/60 的历史胜率。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：美股 QDII 温度计、信号胜率</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：current=美股 QDII 温度计；win_rates=信号胜率。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>indexThrough</code></td><td>字符串</td><td>指数数据截至</td></tr><tr><td><code>current</code></td><td>对象</td><td>当前温度</td></tr><tr><td><code>levels</code></td><td>对象[]</td><td>各等级历史胜率</td></tr><tr><td><code>baseline</code></td><td>任意</td><td>各指数平时的下跌 / 上涨比例，作为胜率参照</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>indexThrough</code></td><td>字符串</td><td>指数数据截至</td></tr><tr><td><code>current</code></td><td>对象</td><td>当前温度</td></tr><tr><td><code>levels</code></td><td>对象[]</td><td>各等级历史胜率</td></tr><tr><td><code>baseline</code></td><td>任意</td><td>各指数平时的下跌 / 上涨比例，作为胜率参照</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_qdii_thermometer&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_gold_outlook">
@@ -163,11 +170,48 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取金价看板：现货黄金与沪金最新价、4 周与 1 周预测范围（核心区约一半、可能区约 8 成落在里面）与偏移、本期涨跌中利率与美元能解释多少、利率与美元变化的情景，以及内外盘价差。只预测范围，不预测方向。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：金价看板、走势与预测、因子敏感度、影响因素</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：price=金价看板；forecast=走势与预测；scenarios=因子敏感度；factors=影响因素。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>horizonWeeks</code></td><td>数字</td><td>预测周期（周）</td></tr><tr><td><code>price</code></td><td>任意</td><td>现货黄金与沪金最新价</td></tr><tr><td><code>forecast4w</code></td><td>任意</td><td>当期 4 周预测范围：核心区 core（约一半）、可能区 low/high（约 8 成），现在是否在核心区 inCore / 可能区 status，本期涨跌与利率美元的解释</td></tr><tr><td><code>forecast1w</code></td><td>任意</td><td>本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移</td></tr><tr><td><code>record1w</code></td><td>对象</td><td>1 周预测的实际记录</td></tr><tr><td><code>scenarios</code></td><td>任意</td><td>美元或实际利率变化时金价大约怎么变</td></tr><tr><td><code>factors</code></td><td>对象[]</td><td>主要因子</td></tr><tr><td><code>premium</code></td><td>对象</td><td>内外盘价差</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>horizonWeeks</code></td><td>数字</td><td>预测周期（周）</td></tr><tr><td><code>chart</code></td><td>任意</td><td>金价走势图：近 60 个交易日收盘价与 4 周预测范围</td></tr><tr><td><code>price</code></td><td>任意</td><td>现货黄金与沪金最新价</td></tr><tr><td><code>forecast4w</code></td><td>任意</td><td>当期 4 周预测范围：核心区 core（约一半）、可能区 low/high（约 8 成），现在是否在核心区 inCore / 可能区 status，本期涨跌与利率美元的解释</td></tr><tr><td><code>forecast1w</code></td><td>任意</td><td>本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移</td></tr><tr><td><code>record1w</code></td><td>对象</td><td>1 周预测的实际记录</td></tr><tr><td><code>scenarios</code></td><td>任意</td><td>美元或实际利率变化时金价大约怎么变</td></tr><tr><td><code>factors</code></td><td>对象[]</td><td>主要因子</td></tr><tr><td><code>premium</code></td><td>对象</td><td>内外盘价差</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_gold_outlook&quot;,&quot;arguments&quot;:{}}}</pre></details>
+      </article>
+      <article class="doc-tool" id="get_macro_outlook">
+        <h3><code>get_macro_outlook</code><span>宏观看板</span></h3>
+        <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
+        <p>读取宏观流动性看板：宏观评分与仓位上限、库存／信用／美林时钟／美联储／康波五个周期所处的阶段，以及 PMI、剪刀差、社融、PPI、国债收益率、美元指数六项指标。</p>
+        <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：宏观流动性、周期判断、经济指标</p>
+        <h4>参数</h4>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：verdict=宏观流动性；cycles=周期判断；indicators=经济指标。省略则返回整个看板。</td></tr></tbody></table>
+        <h4>回传</h4>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>month</code></td><td>字符串</td><td>数据月份</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>verdict</code></td><td>对象</td><td>总结论</td></tr><tr><td><code>cycles</code></td><td>对象[]</td><td>五个周期</td></tr><tr><td><code>indicators</code></td><td>对象[]</td><td>六项指标</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
+        <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_macro_outlook&quot;,&quot;arguments&quot;:{}}}</pre></details>
+      </article>
+      <article class="doc-tool" id="get_decision_board">
+        <h3><code>get_decision_board</code><span>决策看板</span></h3>
+        <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
+        <p>读取 A 股决策看板的结论：综合分与应对方式，以及环境、情绪、执行、仓位四层各自的判断。</p>
+        <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：综合结论、决策链条</p>
+        <h4>参数</h4>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：verdict=综合结论；layers=决策链条。省略则返回整个看板。</td></tr></tbody></table>
+        <h4>回传</h4>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>live</code></td><td>布尔</td><td>是否为盘中数据</td></tr><tr><td><code>dataPending</code></td><td>字符串</td><td>部分数据待补齐时的说明</td></tr><tr><td><code>verdict</code></td><td>对象</td><td>综合结论</td></tr><tr><td><code>layers</code></td><td>对象[]</td><td>四层判断</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
+        <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_decision_board&quot;,&quot;arguments&quot;:{}}}</pre></details>
+      </article>
+      <article class="doc-tool" id="get_active_etf">
+        <h3><code>get_active_etf</code><span>主动 ETF 持仓</span></h3>
+        <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
+        <p>读取主动 ETF 持仓看板：近 5 日基金买入与卖出较多的个股、不同风格基金的行业增减，以及跟踪信号发出后的表现。</p>
+        <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：近5日买入、近5日卖出、风格动向、信号事后表现</p>
+        <h4>参数</h4>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：buying=近5日买入；selling=近5日卖出；industries=风格动向；tracking=信号事后表现。省略则返回整个看板。</td></tr></tbody></table>
+        <h4>回传</h4>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>持仓日期</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>funds</code></td><td>对象</td><td></td></tr><tr><td><code>period</code></td><td>对象</td><td>近 5 日的起止日期</td></tr><tr><td><code>buying</code></td><td>对象[]</td><td>近 5 日买入，最多 8 只</td></tr><tr><td><code>selling</code></td><td>对象[]</td><td>近 5 日卖出，最多 8 只</td></tr><tr><td><code>industryFlows</code></td><td>对象[]</td><td>不同风格的行业增减</td></tr><tr><td><code>tracking</code></td><td>对象[]</td><td>信号发出后的表现</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
+        <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_active_etf&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
     </section>
     <section class="doc-section" id="tools-题材">
@@ -177,10 +221,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取最新的题材异动：资金正在攻击的题材（最多 10 个）、强度分与状态，以及每个题材的个股分层（点火、核心、跟风、候选）。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：当日题材异动、个股分层</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：strength=当日题材异动；stocks=个股分层。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>themeCount</code></td><td>数字</td><td>异动题材数</td></tr><tr><td><code>themes</code></td><td>对象[]</td><td>最多 10 个题材</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>themeCount</code></td><td>数字</td><td>异动题材数</td></tr><tr><td><code>themes</code></td><td>对象[]</td><td>最多 10 个题材</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_theme_anomalies&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_sector_flows">
@@ -188,10 +233,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取行业与概念板块的主力资金流向（单位亿元）：今日净流入前十与流出前五、相对 5 日均值的增速榜，以及近 5 日、20 日累计流入前十。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：主力资金流向、增速、近 5 日、近 20 日</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：today=主力资金流向；acceleration=增速；sum5d=近 5 日；sum20d=近 20 日。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>live</code></td><td>布尔</td><td>是否为盘中数据</td></tr><tr><td><code>unit</code></td><td>字符串</td><td>单位</td></tr><tr><td><code>acceleration</code></td><td>对象[]</td><td>增速榜（今日相对 5 日均值）</td></tr><tr><td><code>inflowToday</code></td><td>对象[]</td><td>今日净流入前十</td></tr><tr><td><code>outflowToday</code></td><td>对象[]</td><td>今日净流出前五</td></tr><tr><td><code>inflow5d</code></td><td>对象[]</td><td>近 5 日累计前十</td></tr><tr><td><code>inflow20d</code></td><td>对象[]</td><td>近 20 日累计前十</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>live</code></td><td>布尔</td><td>是否为盘中数据</td></tr><tr><td><code>unit</code></td><td>字符串</td><td>单位</td></tr><tr><td><code>trend</code></td><td>对象</td><td>当日累计净流入走势</td></tr><tr><td><code>acceleration</code></td><td>对象[]</td><td>增速榜（今日相对 5 日均值）</td></tr><tr><td><code>inflowToday</code></td><td>对象[]</td><td>今日净流入前十</td></tr><tr><td><code>outflowToday</code></td><td>对象[]</td><td>今日净流出前五</td></tr><tr><td><code>inflow5d</code></td><td>对象[]</td><td>近 5 日累计前十</td></tr><tr><td><code>inflow20d</code></td><td>对象[]</td><td>近 20 日累计前十</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_sector_flows&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_second_wave">
@@ -199,10 +245,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取题材二波看板：第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数，各档数量，以及已启动与待确认的指数清单。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：题材二波形态、指数列表</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：counts=题材二波形态；candidates=指数列表。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>counts</code></td><td>对象</td><td></td></tr><tr><td><code>candidates</code></td><td>对象[]</td><td>已启动与待确认，最多 15 个</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradeDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>counts</code></td><td>对象</td><td></td></tr><tr><td><code>candidates</code></td><td>对象[]</td><td>已启动与待确认，最多 15 个</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_second_wave&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
       <article class="doc-tool" id="get_events">
@@ -210,10 +257,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取已登记的事件（会议、政策、技术突破、产业链）：所处阶段与判断理由、相关指数表现与估值水平、观察指标、产业链变量、相关个股，以及即将开始的事件。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：事件进程、要点、跟踪信号、产业链拆解、个股地图</p>
         <h4>参数</h4>
-        <p class="doc-muted">无参数</p>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：overview=事件进程；news=要点；watch=跟踪信号；chain=产业链拆解；stocks=个股地图。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>upcoming</code></td><td>任意</td><td>即将开始的事件</td></tr><tr><td><code>events</code></td><td>对象[]</td><td>已登记的事件</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td>交易日</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>upcoming</code></td><td>任意</td><td>即将开始的事件</td></tr><tr><td><code>events</code></td><td>对象[]</td><td>已登记的事件</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_events&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
     </section>
@@ -224,6 +272,7 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>把 A 股名称或代码转成标准代码（例如 贵州茅台 → 600519.SH）。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        
         <h4>参数</h4>
         <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
         <h4>回传</h4>
@@ -235,10 +284,11 @@
         <div class="doc-badges"><span class="doc-badge paid">深度分析</span><span class="doc-badge">本人数据</span></div>
         <p>分析任意一只 A 股：趋势结构、胜率与赔率、关键价位、短线与波段判断、历史同类量价结构与事件驱动，与网站个股分析一致。重新分析约需 20–40 秒。</p>
         <p class="doc-price">今天已有有效报告时直接沿用，扣 2 积分；否则重新分析，扣 10 积分，并占用每人每天 10 次的分析额度（与网站共用）。失败自动退回。</p>
+        <p>卡片：结论、关键价位、情景、评分</p>
         <h4>参数</h4>
-        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr><tr><td><code>widget</code></td><td>字符串</td><td data-label="必填">否</td><td>只看一个小组件：verdict=结论；levels=关键价位；scenarios=情景；dims=评分。省略则返回整个看板。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>代码</td></tr><tr><td><code>name</code></td><td>字符串</td><td>名称</td></tr><tr><td><code>price</code></td><td>数字</td><td>现价</td></tr><tr><td><code>pct</code></td><td>数字</td><td>涨跌幅（%）</td></tr><tr><td><code>score</code></td><td>数字</td><td>胜率评分</td></tr><tr><td><code>opportunityScore</code></td><td>数字</td><td>机会评分</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>所处阶段</td></tr><tr><td><code>headline</code></td><td>字符串</td><td>一句话结论</td></tr><tr><td><code>summary</code></td><td>字符串</td><td>量价解读</td></tr><tr><td><code>shortText</code></td><td>字符串</td><td>短线判断</td></tr><tr><td><code>shortGrade</code></td><td>字符串</td><td>短线评级</td></tr><tr><td><code>swingText</code></td><td>字符串</td><td>波段判断（2–8 周）</td></tr><tr><td><code>swingGrade</code></td><td>字符串</td><td>波段评级</td></tr><tr><td><code>finalDecision</code></td><td>任意</td><td>综合决策：动作、胜率与赔率</td></tr><tr><td><code>buyValue</code></td><td>任意</td><td>赔率与买入价值</td></tr><tr><td><code>levels</code></td><td>任意</td><td>关键价位（压力、支撑）</td></tr><tr><td><code>scenarios</code></td><td>任意</td><td>偏强、震荡、偏弱情景</td></tr><tr><td><code>dims</code></td><td>任意</td><td>各维度得分</td></tr><tr><td><code>history</code></td><td>任意</td><td>历史同类量价结构的后续表现</td></tr><tr><td><code>surge</code></td><td>任意</td><td>近期涨停与事件驱动</td></tr><tr><td><code>indicators</code></td><td>任意</td><td>均线、MACD、布林等指标值</td></tr><tr><td><code>limits</code></td><td>任意</td><td>分析的局限说明</td></tr><tr><td><code>analyzedAt</code></td><td>字符串</td><td>报告生成时间</td></tr><tr><td><code>reused</code></td><td>布尔</td><td>是否沿用当日已有报告</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td>代码</td></tr><tr><td><code>name</code></td><td>字符串</td><td>名称</td></tr><tr><td><code>price</code></td><td>数字</td><td>现价</td></tr><tr><td><code>pct</code></td><td>数字</td><td>涨跌幅（%）</td></tr><tr><td><code>score</code></td><td>数字</td><td>胜率评分</td></tr><tr><td><code>opportunityScore</code></td><td>数字</td><td>机会评分</td></tr><tr><td><code>phase</code></td><td>字符串</td><td>所处阶段</td></tr><tr><td><code>headline</code></td><td>字符串</td><td>一句话结论</td></tr><tr><td><code>summary</code></td><td>字符串</td><td>量价解读</td></tr><tr><td><code>shortText</code></td><td>字符串</td><td>短线判断</td></tr><tr><td><code>shortGrade</code></td><td>字符串</td><td>短线评级</td></tr><tr><td><code>swingText</code></td><td>字符串</td><td>波段判断（2–8 周）</td></tr><tr><td><code>swingGrade</code></td><td>字符串</td><td>波段评级</td></tr><tr><td><code>finalDecision</code></td><td>任意</td><td>综合决策：动作、胜率与赔率</td></tr><tr><td><code>buyValue</code></td><td>任意</td><td>赔率与买入价值</td></tr><tr><td><code>levels</code></td><td>任意</td><td>关键价位（压力、支撑）</td></tr><tr><td><code>scenarios</code></td><td>任意</td><td>偏强、震荡、偏弱情景</td></tr><tr><td><code>dims</code></td><td>任意</td><td>各维度得分</td></tr><tr><td><code>history</code></td><td>任意</td><td>历史同类量价结构的后续表现</td></tr><tr><td><code>surge</code></td><td>任意</td><td>近期涨停与事件驱动</td></tr><tr><td><code>indicators</code></td><td>任意</td><td>均线、MACD、布林等指标值</td></tr><tr><td><code>limits</code></td><td>任意</td><td>分析的局限说明</td></tr><tr><td><code>analyzedAt</code></td><td>字符串</td><td>报告生成时间</td></tr><tr><td><code>reused</code></td><td>布尔</td><td>是否沿用当日已有报告</td></tr><tr><td><code>asOf</code></td><td>字符串</td><td>数据生成时间（北京时间）</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr><tr><td><code>points</code></td><td>对象</td><td>本次扣分（只有收费工具才有）</td></tr><tr><td><code>widget</code></td><td>字符串</td><td></td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;analyze_stock&quot;,&quot;arguments&quot;:{&quot;query&quot;:&quot;贵州茅台&quot;}}}</pre></details>
       </article>
     </section>
@@ -249,6 +299,7 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">本人数据</span></div>
         <p>查看关注列表（最多 10 只）与每只股票最近一日的收盘价、涨跌幅。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：关注股票</p>
         <h4>参数</h4>
         <p class="doc-muted">无参数</p>
         <h4>回传</h4>
@@ -260,6 +311,7 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">本人数据</span><span class="doc-badge write">会修改数据</span></div>
         <p>把一只 A 股加入关注列表（最多 10 只，已在列表中视为成功）。加入后会出现在每日预测里。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        
         <h4>参数</h4>
         <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>query</code></td><td>字符串</td><td data-label="必填">是</td><td>股票代码（例如 600519 或 600519.SH）或完整名称（例如 贵州茅台）</td></tr></tbody></table>
         <h4>回传</h4>
@@ -271,6 +323,7 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">本人数据</span><span class="doc-badge write">会删除数据</span></div>
         <p>把一只股票从关注列表移除。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        
         <h4>参数</h4>
         <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>code</code></td><td>字符串</td><td data-label="必填">是</td><td>标准代码，例如 600519.SH（可先用 get_watchlist 查看）</td></tr></tbody></table>
         <h4>回传</h4>
@@ -282,10 +335,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">本人数据</span></div>
         <p>读取关注列表的每日预测：最近交易日各挑一只看涨、看跌，附命中结果、涨跌幅与是否跑赢大盘。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：每日预测</p>
         <h4>参数</h4>
         <p class="doc-muted">无参数</p>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDay</code></td><td>字符串</td><td>最近的预测日</td></tr><tr><td><code>stocks</code></td><td>对象[]</td><td>关注列表</td></tr><tr><td><code>days</code></td><td>对象[]</td><td>最近交易日的预测，新到旧</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDay</code></td><td>字符串</td><td>最近的预测日</td></tr><tr><td><code>stocks</code></td><td>对象[]</td><td>关注列表</td></tr><tr><td><code>days</code></td><td>对象[]</td><td>最近交易日的预测，新到旧</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_watchlist_forecast&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
     </section>
@@ -296,10 +350,11 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">公共结果</span></div>
         <p>读取已发布的每日看点（早报、午间、收评）标题与摘要，最多 3 篇；传入 tradingDate 只看该交易日。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：看点</p>
         <h4>参数</h4>
         <table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>tradingDate</code></td><td>字符串</td><td data-label="必填">否</td><td>交易日，格式 YYYY-MM-DD。省略时使用最近一次发布的结果。</td></tr></tbody></table>
         <h4>回传</h4>
-        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>最多 3 篇，新到旧</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区，固定为 Asia/Shanghai</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
+        <table class="doc-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td>对象[]</td><td>最多 3 篇，新到旧</td></tr><tr><td><code>timezone</code></td><td>字符串</td><td>时区</td></tr><tr><td><code>sourceUrl</code></td><td>字符串</td><td>网站上对应的看板页面</td></tr></tbody></table>
         <details class="doc-example"><summary>调用示例</summary><pre>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;get_daily_brief&quot;,&quot;arguments&quot;:{}}}</pre></details>
       </article>
     </section>
@@ -310,6 +365,7 @@
         <div class="doc-badges"><span class="doc-badge free">读取已发布结果</span><span class="doc-badge">本人数据</span></div>
         <p>查看当前 MCP Key 所属账户的剩余积分、是否不限额、今天的 MCP 调用次数与各工具价格。</p>
         <p class="doc-price">免费（读取已发布的结果）。</p>
+        <p>卡片：积分</p>
         <h4>参数</h4>
         <p class="doc-muted">无参数</p>
         <h4>回传</h4>
@@ -337,6 +393,7 @@
     <section class="doc-section" id="changelog">
       <h2>更新日志</h2>
       <ul class="source-list">
+        <li><b>1.3.0 · 2026-12-30</b><span>查询结果可在支持 MCP Apps 的客户端里显示为卡片；看板工具新增 widget 参数，可只看一个小组件；新增宏观、决策、主动 ETF 三个看板。</span></li>
         <li><b>1.2.0 · 2026-12-05</b><span>计费改为：读取已发布结果免费，深度分析与触发更新收费；每个工具提供回传格式（outputSchema）；新增文档页、tools.json 与 server.json。</span></li>
         <li><b>1.1.0 · 2026-12-04</b><span>新增 9 个看板工具与个股工具（个股分析、关注列表、每日预测）。</span></li>
         <li><b>1.0.0 · 2026-12-04</b><span>MCP 必须带个人 Key；情绪分、情绪历史、每日看点、我的积分。</span></li>

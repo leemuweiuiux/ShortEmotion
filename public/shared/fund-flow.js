@@ -33,7 +33,7 @@ export function selectFlowLines(lines, { metric = 'amount', period = 'today', co
   return [...ranked.filter((line) => line.rank >= 0).slice(0, compact ? 3 : 6), ...ranked.filter((line) => line.rank < 0).slice(-(compact ? 3 : 4))];
 }
 const minute = (label) => { const [h, m] = String(label).split(':').map(Number); return h * 60 + m; };
-const progress = (m) => Math.max(0, Math.min(120, m - 570)) + Math.max(0, Math.min(120, m - 780));
+export const flowProgress = (m) => Math.max(0, Math.min(120, m - 570)) + Math.max(0, Math.min(120, m - 780));
 
 // 单调三次插值：经过真实采样点，转折处切线归零，避免曲线超调制造极值。
 export function flowCurvePath(points) {
@@ -116,7 +116,7 @@ export function flowChartSvg({ chosen, keys, period, metric, focusCode = '', wid
   const { lo, hi, ticks: yTicks } = flowTicks(values);
   const y = (v) => top + (hi - Number(v)) / (hi - lo) * (height - top - bottom);
   const keyOf = (p) => period === 'today' ? p.label : p.date;
-  const x = (key) => left + (period === 'today' ? progress(minute(key)) / 240 : keys.length > 1 ? keys.indexOf(key) / (keys.length - 1) : .5) * (width - left - right);
+  const x = (key) => left + (period === 'today' ? flowProgress(minute(key)) / 240 : keys.length > 1 ? keys.indexOf(key) / (keys.length - 1) : .5) * (width - left - right);
   const svg = [];
   for (const v of yTicks) svg.push(`${v === 0 ? '' : `<line ${paint('grid')} x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}"/>`}<text ${paint('axis')} x="${left - 7}" y="${y(v) + look.axis * .4}" text-anchor="end">${v < 0 ? `−${-v}` : v}</text>`);
   svg.push(`<line ${paint('zero')} x1="${left}" x2="${width - right}" y1="${y(0)}" y2="${y(0)}"/>`);

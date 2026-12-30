@@ -1,6 +1,6 @@
 ---
 name: market-emotion
-description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取并引用结果；也用于为用户接入 Market Emotion。
+description: 当用户询问 A 股市场情绪、看板（涨停、题材、资金、ETF、QDII、金价、事件、宏观、决策、主动 ETF 等）、个股分析、关注与每日预测或每日看点时，通过 Market Emotion MCP 读取结果，并显示成与网站看板同样式的卡片；也用于为用户接入 Market Emotion。
 ---
 
 # Market Emotion
@@ -41,6 +41,29 @@ Key 只保存在 MCP 设置或环境变量里：不要写进本文件或其他�
 - 用 `get_account` 查看剩余积分、今天的调用次数与完整价格表。
 - 收费工具先扣积分，查询失败或没有结果自动退回；结果中的 `points` 是本次扣分与剩余积分。
 - 加入或移除关注等会修改数据的工具，调用前先向用户确认。
+
+## 看板卡片
+
+每次调用看板、情绪、个股分析或关注工具后，都要让用户看到对应的看板卡片，再用一两句话说重点。卡片的版型、颜色与文案和网站看板一致，**不要自己另外设计图表或表格来代替**。
+
+1. **支持 MCP 卡片的客户端**（例如 Claude、ChatGPT）：工具结果会自动显示成卡片，不需要额外操作。
+2. **只看某一部分**：用户只问看板里的一块（例如「涨停天梯」「周期判断」「金价预测」）时，用 `widget` 参数只取那个小组件，卡片也只显示那一块。可用的值写在各工具的参数说明里。
+3. **不支持卡片、但可以执行命令并给用户看网页或文件**：把工具回传的 `structuredContent` 原样存成 `data.json`，用官方模板生成网页，再给用户看。不要改模板的样式，也不要改数据：
+
+   ```bash
+   curl -s https://www.lfjmwl.com/ai/market-emotion/card-template.txt -o card-template.txt
+   python3 - get_limit_up_emotion <<'PY'
+   import sys
+   html = open("card-template.txt", encoding="utf-8").read()
+   data = open("data.json", encoding="utf-8").read().replace("<", "\\u003c")
+   open("card.html", "w", encoding="utf-8").write(html.replace("__CARD_TOOL__", sys.argv[1]).replace("__CARD_DATA__", data))
+   PY
+   ```
+
+   `get_limit_up_emotion` 换成实际调用的工具名。数据里不要放 Key。
+4. **以上都做不到**：用文字回答，按卡片的顺序列出重点数字。
+
+卡片显示后不要把里面的数字再逐项重复一遍。
 
 ## 保持最新
 

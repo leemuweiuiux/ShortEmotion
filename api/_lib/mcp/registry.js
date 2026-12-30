@@ -7,12 +7,14 @@
 import { MARKET_TOOLS } from "./market-tools.js";
 import { BOARD_TOOLS, boardEntries } from "./board-tools.js";
 import { STOCK_TOOLS, ANALYSIS_COST } from "./stock-tools.js";
+import { CARDS, hasCard, widgetInput } from "./cards/index.js";
+import { z } from "zod";
 
 export const SERVER = {
   name: "market-emotion",
   registryName: "com.lfjmwl/market-emotion",
   title: "Market Emotion",
-  version: "1.2.0",
+  version: "1.3.0",
   endpoint: "https://www.lfjmwl.com/mcp",
   testEndpoint: "https://exp.lfjmwl.com/mcp",
   website: "https://www.lfjmwl.com/ai",
@@ -50,6 +52,7 @@ export const ERRORS = [
 ];
 
 export const CHANGELOG = [
+  { version: "1.3.0", date: "2026-12-30", notes: "查询结果可在支持 MCP Apps 的客户端里显示为卡片；看板工具新增 widget 参数，可只看一个小组件；新增宏观、决策、主动 ETF 三个看板。" },
   { version: "1.2.0", date: "2026-12-05", notes: "计费改为：读取已发布结果免费，深度分析与触发更新收费；每个工具提供回传格式（outputSchema）；新增文档页、tools.json 与 server.json。" },
   { version: "1.1.0", date: "2026-12-04", notes: "新增 9 个看板工具与个股工具（个股分析、关注列表、每日预测）。" },
   { version: "1.0.0", date: "2026-12-04", notes: "MCP 必须带个人 Key；情绪分、情绪历史、每日看点、我的积分。" }
@@ -76,8 +79,11 @@ const ORDER = ["get_account", "get_market_sentiment", "get_market_sentiment_hist
 const definitions = { ...MARKET_TOOLS, ...boardEntries(), ...STOCK_TOOLS };
 
 export const TOOLS = ORDER.map((name) => {
-  const meta = META[name];
-  return { name, ...definitions[name], ...meta, price: meta.price ?? 0, writes: Boolean(meta.writes), destructive: Boolean(meta.destructive) };
+  const meta = META[name], definition = definitions[name], widgets = widgetInput(name);
+  const output = !ACCESS[meta.access].paid && definition.output.shape.points ? definition.output.omit({ points: true }) : definition.output; // 免费工具不会扣分
+  return { name, ...definition, ...meta, card: hasCard(name) ? { title: CARDS[name].title, widgets: CARDS[name].widgets.map(({ id, title }) => ({ id, title })) } : null,
+    input: { ...definition.input, ...widgets },
+    output: widgets.widget ? output.extend({ widget: z.string().nullable().optional() }) : output, price: meta.price ?? 0, writes: Boolean(meta.writes), destructive: Boolean(meta.destructive) };
 });
 
 /** 价格说明（附在工具说明后面）。 */

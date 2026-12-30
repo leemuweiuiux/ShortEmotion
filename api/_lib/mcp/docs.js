@@ -10,7 +10,7 @@ function schemaOf(tool) {
 }
 
 function typeLabel(schema = {}) {
-  const types = (schema.anyOf || [schema]).map((item) => item.type === "array" ? `${typeLabel(item.items)}[]` : item.type).filter((type) => type && type !== "null");
+  const types = (schema.anyOf || [schema]).map((item) => Array.isArray(item.type) ? { ...item, type: item.type.find((type) => type !== "null") } : item).map((item) => item.type === "array" ? `${typeLabel(item.items)}[]` : item.type).filter((type) => type && type !== "null");
   if (!types.length) return "任意";
   return { string: "字符串", number: "数字", integer: "整数", boolean: "布尔", object: "对象" }[types[0]] || types[0].replace("string[]", "字符串[]").replace("object[]", "对象[]").replace("number[]", "数字[]");
 }
@@ -33,7 +33,7 @@ export function toolsCatalog() {
     tools: TOOLS.map((tool) => {
       const schema = schemaOf(tool);
       return { name: tool.name, title: tool.title, category: tool.category, access: tool.access, scope: tool.scope, writes: tool.writes,
-        price: tool.price, priceText: priceText(tool), description: tool.description, inputSchema: schema.input, outputSchema: schema.output };
+        card: tool.card, price: tool.price, priceText: priceText(tool), description: tool.description, inputSchema: schema.input, outputSchema: schema.output };
     }),
     errors: ERRORS,
     changelog: CHANGELOG
@@ -69,6 +69,7 @@ function toolSection(tool) {
         <div class="doc-badges">${badge(ACCESS[tool.access].label, ACCESS[tool.access].paid ? "paid" : "free")}${badge(tool.scope === "own" ? "本人数据" : "公共结果")}${tool.writes ? badge(tool.destructive ? "会删除数据" : "会修改数据", "write") : ""}</div>
         <p>${escape(tool.description)}</p>
         <p class="doc-price">${escape(priceText(tool))}</p>
+        ${tool.card ? `<p>卡片：${tool.card.widgets.map((widget) => escape(widget.title)).join("、")}</p>` : ""}
         <h4>参数</h4>
         ${params.length ? `<table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody>${params.map((p) => `<tr><td><code>${escape(p.name)}</code></td><td>${escape(p.type)}</td><td data-label="必填">${p.required ? "是" : "否"}</td><td>${escape(p.description)}</td></tr>`).join("")}</tbody></table>` : "<p class=\"doc-muted\">无参数</p>"}
         <h4>回传</h4>
@@ -107,6 +108,7 @@ ${nav.replace('<div class="nav-title">连接我的 AI</div>', '<div class="nav-t
         <li><b>地址</b><span><code>${escape(SERVER.endpoint)}</code>（Streamable HTTP）</span></li>
         <li><b>认证</b><span>请求头 <code>Authorization: Bearer &lt;MCP Key&gt;</code>，Key 以 <code>me_</code> 开头，登录后在 <a href="/account/mcp">我的 › MCP 接入</a> 生成，可随时撤销</span></li>
         <li><b>限制</b><span>每人最多 ${LIMITS.keysPerUser} 把 Key；每把 Key 每分钟 ${LIMITS.perKeyPerMinute} 次、每人每天 ${LIMITS.perUserPerDay} 次</span></li>
+        <li><b>卡片</b><span>支持 MCP Apps 的客户端会把结果显示为卡片；其他客户端照常收到文字与 JSON。看板工具可用 <code>widget</code> 参数只看一个小组件</span></li>
         <li><b>内容</b><span>与网站看板一致：我们的分析结果与看板展示的数据，不提供看板以外的原始行情数据</span></li>
       </ul>
     </section>

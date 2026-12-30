@@ -14,9 +14,12 @@ import { buildDashboard as buildEtf } from "../etf-flow/metrics.js";
 import { readSecondWave } from "../second-wave/handler.js";
 import { candidatesOf } from "../second-wave/compute.js";
 import { readEvents, publicEvents, summarizeEvents } from "../events/handler.js";
+import { readMacro } from "../macro/handler.js";
+import { readDecision } from "../decision/handler.js";
+import { readActiveEtf } from "../active-etf/handler.js";
 
 export const BOARD_TOOLS = ["get_limit_up_emotion", "get_theme_anomalies", "get_sector_flows", "get_etf_flows", "get_global_linkage",
-  "get_qdii_thermometer", "get_gold_outlook", "get_second_wave", "get_events"];
+  "get_qdii_thermometer", "get_gold_outlook", "get_second_wave", "get_events", "get_macro_outlook", "get_decision_board", "get_active_etf"];
 
 export const defaultReaders = {
   limitup: () => readLimitUp(getStore("cn"), "full"),
@@ -27,13 +30,19 @@ export const defaultReaders = {
   qdii: () => readQdii(),
   gold: () => readGold(),
   secondWave: () => readSecondWave(),
-  events: () => readEvents()
+  events: () => readEvents(),
+  macro: () => readMacro(),
+  decision: () => readDecision(),
+  activeEtf: () => readActiveEtf()
 };
 
 const timezone = "Asia/Shanghai";
 const round = (value, digits = 2) => value == null || !Number.isFinite(Number(value)) ? null : Number(Number(value).toFixed(digits));
 const iso = (day) => /^\d{8}$/.test(String(day || "")) ? `${String(day).slice(0, 4)}-${String(day).slice(4, 6)}-${String(day).slice(6)}` : day || null;
 const stock = (item) => item ? { code: item.code || null, name: item.name || null, ...(item.changePct != null ? { changePct: round(item.changePct) } : {}) } : null;
+const plain = (html) => html == null ? null : String(html).replace(/<\/?[a-z][^>]*>/gi, "");
+const isNumber = (value) => value !== null && value !== undefined && Number.isFinite(Number(value));
+const signed = (value) => `${Number(value) > 0 ? "+" : ""}${value}`;
 const sum = (points = [], count) => round(points.slice(-count).reduce((total, point) => total + (Number(point.amount) || 0), 0));
 
 /** 每个看板工具：读取 → 只取页面展示的内容。返回 null 表示暂无数据。 */
@@ -92,7 +101,10 @@ export const BOARD_SPECS = {
       if (!data?.ready || !data.rows) return null;
       const row = ({ code, name, today, avg5, vsAvg, n5, n20, streak }) => ({ code, name, today: round(today), avg5: round(avg5), vsAvg5: round(vsAvg), sum5d: round(n5), sum20d: round(n20), streak: streak ?? null });
       const by = (key, desc = true) => [...data.rows].filter((item) => Number.isFinite(Number(item[key]))).sort((a, b) => desc ? b[key] - a[key] : a[key] - b[key]);
+      const lines = [...by("today").slice(0, 6), ...by("today", false).slice(0, 4).reverse()];
+      const series = data.intraday?.series || {};
       return {
+        trend: data.intraday?.times?.length ? { times: data.intraday.times, lines: lines.filter(({ code }) => series[code]).map(({ code, name }) => ({ code, name, values: series[code].map((value) => round(value)) })) } : null,
         tradingDate: iso(data.rank?.day || data.close?.day), asOf: data.quoteTime || data.close?.quoteTime || null, live: Boolean(data.live), unit: "亿元",
         acceleration: (data.rank?.top || []).slice(0, 5).map(row),
         inflowToday: by("today").slice(0, 10).map(row),
@@ -110,8 +122,11 @@ export const BOARD_SPECS = {
     read: "etf",
     build(data) {
       if (!data?.ready) return null;
-      const group = (item) => ({ name: item.name, fundCount: item.fundCount ?? null, latest: sum(item.points, 1), sum5d: sum(item.points, 5), sum20d: sum(item.points, 20) });
-      return { tradingDate: iso(data.date), asOf: data.updatedAt || null, unit: data.unit || "亿元", total: group(data.total), groups: (data.series || []).map(group) };
+      const group = (item) => ({ name: item.name, fundCount: item.fundCount ?? null, latest: sum(item.points, 1), sum5d: sum(item.points, 5), sum20d: sum(item.points, 20),
+        vsDayPct: round(item.comparison?.day?.pct, 1), vsWeekPct: round(item.comparison?.week?.pct, 1), vsMonthPct: round(item.comparison?.month?.pct, 1) });
+      const days = (data.total?.points || []).slice(-10).map((point) => point.date).reverse(), amount = (item, day) => round(item.points?.find((point) => point.date === day)?.amount);
+      const daily = { names: ["合计", ...(data.series || []).map((item) => item.name)], rows: days.map((day) => ({ day: iso(day), values: [data.total, ...(data.series || [])].map((item) => amount(item, day)) })) };
+      return { daily, tradingDate: iso(data.date), asOf: data.updatedAt || null, unit: data.unit || "亿元", total: group(data.total), groups: (data.series || []).map(group) };
     }
   },
 
@@ -176,6 +191,7 @@ export const BOARD_SPECS = {
       const s = summarizeGold(snapshot);
       return {
         tradeDate: s.price.gold?.day || snapshot.meta.tradeDate || null, asOf: snapshot.meta.generatedAt || null, horizonWeeks: snapshot.meta.horizonWeeks ?? 4,
+        chart: snapshot.outlook ? { history: (snapshot.outlook.daily || []).slice(-60).map(({ d, c }) => [d, round(c, 1)]), forecast: snapshot.outlook.month?.fan || [] } : null,
         price: s.price, forecast4w: s.month, forecast1w: s.week, record1w: s.record, scenarios: s.scenarios,
         factors: (snapshot.factors || []).map(({ name, unit, value, change4w, changeUnit, impact4w, direction }) => ({ name, unit, value, change4w, changeUnit, impact4wPct: impact4w, direction })),
         premium: s.premium ? { date: s.premium.d, au9999: s.premium.au, spotInCny: round(s.premium.comexCny), premiumPct: round(s.premium.total, 3) } : null
@@ -222,16 +238,81 @@ export const BOARD_SPECS = {
         }))
       };
     }
+  },
+
+  get_macro_outlook: {
+    title: "宏观看板",
+    path: "/macro",
+    description: "读取宏观流动性看板：宏观评分与仓位上限、库存／信用／美林时钟／美联储／康波五个周期所处的阶段，以及 PMI、剪刀差、社融、PPI、国债收益率、美元指数六项指标。",
+    read: "macro",
+    build(data) {
+      if (!data?.verdict) return null;
+      const { score, level, title, action, ceiling } = data.verdict;
+      return {
+        month: data.meta?.month ? `${String(data.meta.month).slice(0, 4)}-${String(data.meta.month).slice(4, 6)}` : null, asOf: data.meta?.generatedAt || null,
+        verdict: { score: score ?? null, level: level || null, title: plain(title), action: plain(action), ceiling: ceiling || null },
+        cycles: (data.cycleCards || []).map((card) => ({ name: card.name, horizon: card.horizon || null, stage: card.value, tone: card.tone || null, note: plain(card.sub),
+          stages: (card.stages || card.quad || []).map(({ t, on }) => ({ name: t, current: Boolean(on) })) })),
+        indicators: (data.econCards || []).map((card) => ({ name: card.name, value: card.value, unit: card.unit || null, tone: card.tone || null, note: plain(card.sub),
+          trend: (card.spark || []).slice(-24).map(({ m, v }) => ({ month: `${String(m).slice(0, 4)}-${String(m).slice(4, 6)}`, value: v })) }))
+      };
+    }
+  },
+
+  get_decision_board: {
+    title: "决策看板",
+    path: "/decision",
+    description: "读取 A 股决策看板的结论：综合分与应对方式，以及环境、情绪、执行、仓位四层各自的判断。",
+    read: "decision",
+    build(data) {
+      if (!data?.summary) return null;
+      const { score, level, title, layers } = data.summary;
+      const missing = [...new Set((data.meta?.failures || []).map((item) => String(item).split(/[:：]/)[0].trim()).filter(Boolean))];
+      return {
+        tradeDate: data.meta?.tradeDate || null, asOf: data.meta?.generatedAt || null, live: Boolean(data.meta?.intraday),
+        dataPending: missing.length ? `部分数据待补齐：${missing.join("、")}` : null,
+        verdict: { score: score ?? null, level: level || null, title: title || null },
+        layers: (layers || []).map((layer) => ({ name: layer.name, level: layer.level || null, verdict: plain(layer.verdict) }))
+      };
+    }
+  },
+
+  get_active_etf: {
+    title: "主动 ETF 持仓",
+    path: "/activeetf",
+    description: "读取主动 ETF 持仓看板：近 5 日基金买入与卖出较多的个股、不同风格基金的行业增减，以及跟踪信号发出后的表现。",
+    read: "activeEtf",
+    build(data) {
+      if (!data?.meta || !data.funds) return null;
+      const d5 = data.buying?.d5;
+      // 与看板同一口径：主动选股的基金与量化基金分开数；各基金的动作按看板的基金顺序排列。
+      const styles = { 红利: 0, 价值: 1, 均衡: 2, 成长: 3 }, quant = (fund) => fund.method === "量化";
+      const order = [...data.funds].sort((a, b) => quant(a) - quant(b) || (styles[a.style] ?? 9) - (styles[b.style] ?? 9) || a.code.localeCompare(b.code));
+      const held = new Map((data.holdings || []).map((item) => [item.code, item.funds || []]));
+      const change = (item, side) => isNumber(item.size) ? `${signed(item.size.toFixed(2))} 个百分点`
+        : side === "up" && item.built && item.subjective === 1 ? "新建仓" : side === "down" && item.exited && item.subjective === 1 ? "清仓" : isNumber(item.shares) ? `持股 ${signed((item.shares * 100).toFixed(0))}%` : null;
+      const pick = (items, side) => (items || []).slice(0, 8).map((item) => ({ code: item.code, name: item.name, industry: item.industry || null, fundCount: item.subjective ?? 0, quantCount: (item.funds?.length ?? 0) - (item.subjective ?? 0), days: item.days ?? null, streak: item.streak ?? null, change: change(item, side), relPct: isNumber(item.rel) ? round(item.rel * 100, 1) : null, building: Boolean(item.building),
+        actions: order.map(({ code }) => item.funds?.includes(code) ? (side === "up" ? "buy" : "sell") : item.opposite?.includes(code) ? (side === "up" ? "sell" : "buy") : held.get(item.code)?.includes(code) ? "hold" : "none") }));
+      const result = (item) => item?.n ? { samples: item.n, hitRate: round(item.hit, 4), avgPct: round(item.avg * 100) } : null;
+      return {
+        tradeDate: iso(data.meta.latest), asOf: data.meta.generatedAt || null,
+        funds: { total: data.funds.length, quant: data.funds.filter(quant).length, names: order.map((fund) => fund.name), activeToday: data.periods?.find((period) => period.key === "d1")?.active ?? 0 },
+        period: d5 ? { from: iso(d5.from), to: iso(d5.to) } : null,
+        buying: pick(d5?.up, "up"), selling: pick(d5?.down, "down"),
+        industryFlows: (data.flows?.rows || []).map(({ key, funds, up, down }) => ({ style: key, fundCount: funds, up: up || [], down: down || [] })),
+        tracking: (data.tracking || []).map(({ group, logged, t5, t20 }) => ({ signal: { build: "疑似建仓", buy: "多只基金买入", sell: "多只基金卖出" }[group] || group, logged, t5: result(t5), t20: result(t20) }))
+      };
+    }
   }
 };
 
 const CATEGORY = {
-  get_limit_up_emotion: "市场", get_etf_flows: "市场", get_global_linkage: "市场", get_qdii_thermometer: "市场", get_gold_outlook: "市场",
+  get_limit_up_emotion: "市场", get_etf_flows: "市场", get_global_linkage: "市场", get_qdii_thermometer: "市场", get_gold_outlook: "市场", get_macro_outlook: "市场", get_decision_board: "市场", get_active_etf: "市场",
   get_theme_anomalies: "题材", get_sector_flows: "题材", get_second_wave: "题材", get_events: "题材"
 };
 
 const flowRow = { code: str("板块代码"), name: str("板块名称"), today: num("今日主力净流入（亿元）"), avg5: num("近 5 日日均（亿元）"), vsAvg5: num("今日相对 5 日均值（亿元）"), sum5d: num("近 5 日累计（亿元）"), sum20d: num("近 20 日累计（亿元）"), streak: int("连续流入（正）或流出（负）天数") };
-const etfGroup = { name: str("指数分组"), fundCount: int("基金数量"), latest: num("最新一日净流入（亿元）"), sum5d: num("近 5 日合计（亿元）"), sum20d: num("近 20 日合计（亿元）") };
+const etfGroup = { name: str("指数分组"), fundCount: int("基金数量"), latest: num("最新一日净流入（亿元）"), sum5d: num("近 5 日合计（亿元）"), sum20d: num("近 20 日合计（亿元）"), vsDayPct: num("最新一日较前一日（%）"), vsWeekPct: num("较近一周均值（%）"), vsMonthPct: num("较近一月均值（%）") };
 const linkSide = { code: str("代码"), name: str("名称"), dayPct: num("日涨跌（%）"), weekPct: num("周涨跌（%）") };
 
 /** 各看板回传格式（宽松：字段可缺、可为 null）。 */
@@ -258,10 +339,11 @@ export const BOARD_OUTPUTS = {
   }),
   get_sector_flows: obj({
     tradingDate: str("交易日"), asOf: common.asOf, live: bool("是否为盘中数据"), unit: str("单位"),
+    trend: obj({ times: strs("时间点"), lines: any("流入前六与流出前四板块在各时间点的累计净流入（亿元）") }, "当日累计净流入走势"),
     acceleration: list(flowRow, "增速榜（今日相对 5 日均值）"), inflowToday: list(flowRow, "今日净流入前十"), outflowToday: list(flowRow, "今日净流出前五"),
     inflow5d: list(flowRow, "近 5 日累计前十"), inflow20d: list(flowRow, "近 20 日累计前十"), ...common
   }),
-  get_etf_flows: obj({ tradingDate: str("交易日"), asOf: common.asOf, unit: str("单位"), total: obj(etfGroup, "全部宽基合计"), groups: list(etfGroup, "按指数分组"), ...common }),
+  get_etf_flows: obj({ tradingDate: str("交易日"), asOf: common.asOf, unit: str("单位"), total: obj(etfGroup, "全部宽基合计"), groups: list(etfGroup, "按指数分组"), daily: obj({ names: strs("各列名称"), rows: list({ day: str("交易日"), values: any("各列当日净流入（亿元），顺序同 names") }) }, "近 10 个交易日每日净流入"), ...common }),
   get_global_linkage: obj({
     tradingDate: str("交易日"), asOf: common.asOf,
     groups: list({ market: str("海外市场"), label: str("名称"), themes: list({ theme: str("题材"), pairs: list({ aShare: obj(linkSide), overseas: obj(linkSide), relation: str("产业关系"), heat: num("近 30 个交易日新闻热度"), syncRate: num("同向率（0–1）"), lagDays: int("领先或滞后天数") }) }) }, "中美、中韩配对"),
@@ -275,7 +357,7 @@ export const BOARD_OUTPUTS = {
   }),
   get_gold_outlook: obj({
     tradeDate: str("交易日"), asOf: common.asOf, horizonWeeks: int("预测周期（周）"),
-    price: any("现货黄金与沪金最新价"), forecast4w: any("当期 4 周预测范围：核心区 core（约一半）、可能区 low/high（约 8 成），现在是否在核心区 inCore / 可能区 status，本期涨跌与利率美元的解释"),
+    chart: any("金价走势图：近 60 个交易日收盘价与 4 周预测范围"), price: any("现货黄金与沪金最新价"), forecast4w: any("当期 4 周预测范围：核心区 core（约一半）、可能区 low/high（约 8 成），现在是否在核心区 inCore / 可能区 status，本期涨跌与利率美元的解释"),
     forecast1w: any("本周预测范围：核心区（约一半）、可能区（约 8 成），以及现价相对预测中线的偏移"),
     record1w: obj({ weeks: int("已到期周数"), inCore: int("落在核心区的周数"), inBand: int("落在可能区的周数") }, "1 周预测的实际记录"),
     scenarios: any("美元或实际利率变化时金价大约怎么变"),
@@ -295,6 +377,27 @@ export const BOARD_OUTPUTS = {
       phase: any("所处阶段、判断理由与置信度"), indexPerformance: any("相关指数的日、5 日、20 日表现与均线位置"), valuation: any("估值水平"),
       newsHeat: num("新闻热度"), keyPoints: strs("要点"), watch: any("观察指标"), chain: any("产业链变量"), stocks: any("相关个股")
     }, "已登记的事件"),
+    ...common
+  }),
+  get_macro_outlook: obj({
+    month: str("数据月份"), asOf: common.asOf,
+    verdict: obj({ score: int("宏观评分（0–100）"), level: str("ok=偏松；warn=中性；danger=偏紧"), title: str("结论"), action: str("应对方式"), ceiling: str("仓位上限") }, "总结论"),
+    cycles: list({ name: str("周期"), horizon: str("周期长度"), stage: str("当前阶段"), tone: str("ok / warn / danger"), note: str("说明"), stages: list({ name: str("阶段"), current: bool("是否为当前阶段") }) }, "五个周期"),
+    indicators: list({ name: str("指标"), value: str("最新值"), unit: str("单位"), tone: str("ok / warn / danger"), note: str("说明与前值"), trend: list({ month: str("月份"), value: num("数值") }, "最近走势，最多 24 期") }, "六项指标"),
+    ...common
+  }),
+  get_decision_board: obj({
+    tradeDate: str("交易日"), asOf: common.asOf, live: bool("是否为盘中数据"), dataPending: str("部分数据待补齐时的说明"),
+    verdict: obj({ score: int("综合分（0–100）"), level: str("ok / warn / danger"), title: str("结论") }, "综合结论"),
+    layers: list({ name: str("环境层 / 情绪层 / 执行层 / 仓位层"), level: str("ok / warn / danger"), verdict: str("判断") }, "四层判断"),
+    ...common
+  }),
+  get_active_etf: obj({
+    tradeDate: str("持仓日期"), asOf: common.asOf, funds: obj({ total: int("跟踪的基金数"), quant: int("其中量化基金数"), names: strs("基金名称"), activeToday: int("今日调仓的基金数") }), period: obj({ from: str("开始日期"), to: str("结束日期") }, "近 5 日的起止日期"),
+    buying: list({ code: str("代码"), name: str("名称"), industry: str("行业"), fundCount: int("买入的主动选股基金数"), quantCount: int("另有几只量化基金"), days: int("累计天数"), streak: int("最长连续天数"), change: str("幅度"), relPct: num("相对大盘（%）"), building: bool("是否疑似建仓"), actions: strs("各基金的动作，顺序同 funds.names：buy / sell / hold / none") }, "近 5 日买入，最多 8 只"),
+    selling: list({ code: str("代码"), name: str("名称"), industry: str("行业"), fundCount: int("卖出的主动选股基金数"), quantCount: int("另有几只量化基金"), days: int("累计天数"), streak: int("最长连续天数"), change: str("幅度"), relPct: num("相对大盘（%）"), building: bool("是否疑似建仓"), actions: strs("各基金的动作，顺序同 funds.names：buy / sell / hold / none") }, "近 5 日卖出，最多 8 只"),
+    industryFlows: list({ style: str("基金风格"), fundCount: int("基金数"), up: strs("增持行业"), down: strs("减持行业") }, "不同风格的行业增减"),
+    tracking: list({ signal: str("信号"), logged: int("记录次数"), t5: obj({ samples: int("样本数"), hitRate: num("命中率（0–1）：买入类看跑赢大盘，卖出类看跑输大盘"), avgPct: num("平均超额收益（%）") }), t20: obj({ samples: int("样本数"), hitRate: num("命中率（0–1）：买入类看跑赢大盘，卖出类看跑输大盘"), avgPct: num("平均超额收益（%）") }) }, "信号发出后的表现"),
     ...common
   })
 };
