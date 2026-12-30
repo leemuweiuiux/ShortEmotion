@@ -23,6 +23,18 @@ const forecast = (title, data, band) => !data ? "" : `${heading(title)}${kpis([
 const bet = (pick) => !pick || pick.status === "none" ? "未挑选" : `${named(pick.name, pick.code)}`;
 const betResult = (pick) => !pick || pick.status === "none" ? DASH : `${({ hit: "命中", miss: "未命中", pending: "待验证" })[pick.status] || text(pick.status)}${isNum(pick.returnPct) ? ` ${delta(pick.returnPct)}` : ""}`;
 
+// 与 /limitup 页面的 renderLadder 相同：断板提示、每档条形（最短 2%）、最高一档首个封板的标为龙头
+const boards = (label) => String(label).replace("连板", "板");
+const ladder = (d) => {
+  const tiers = arr(d.ladder), max = Math.max(...tiers.map((tier) => tier.count || 0), 1), broken = d.brokenStreaks;
+  if (!tiers.length) return empty();
+  return `<p class="hint">${isNum(d.ladderDepth) ? `${text(boards(tiers[0].label))} · 深度 ${d.ladderDepth}/${tiers.length}。` : ""}同档内按首次封板时间排列。</p>${
+    broken ? `<div class="broken"><p><span aria-hidden="true">⚠</span> 断板 ${text(broken.label)} ${fmt(broken.brokenCount, 0)}/${fmt(broken.totalCount, 0)} 家未晋级，${text(broken.outcome)}</p><div class="stocks">${arr(broken.stocks).map((s) => stockTag(s.name || s.code, esc(s.concept || ""), { code: s.name ? s.code : "" })).join("")}</div></div>` : ""}<ol class="ladder">${
+    tiers.map((tier, i) => { const stocks = arr(tier.stocks), more = tier.count - stocks.length;
+      return `<li><b class="tier">${text(boards(tier.label))}</b><div><p class="bar"><i class="track" aria-hidden="true"><i style="width:${Math.max(2, Math.round(tier.count / max * 100))}%"></i></i><b>${fmt(tier.count, 0)}<small>家</small></b></p><div class="stocks">${
+        stocks.map((s, k) => stockTag(s.name, esc(s.concept || ""), { lead: !i && !k, time: s.sealTime })).join("")}${more > 0 ? `<span class="more">其余 ${more} 只</span>` : ""}</div></div></li>`; }).join("")}</ol>`;
+};
+
 export const CARDS = {
   get_account: { title: "我的积分", widgets: [
     { id: "balance", title: "积分", keys: ["balance", "unlimited", "mcpCallsToday"], render: (d) => kpis([["剩余积分", d.unlimited ? "不限额" : fmt(d.balance, 0)], ["今日调用", `${fmt(d.mcpCallsToday, 0)} 次`]]) }
@@ -47,7 +59,7 @@ export const CARDS = {
         ["最高板", isNum(p.maxStreak) && m.maxStreak !== p.maxStreak ? `<span class="${m.maxStreak > p.maxStreak ? "up" : "down"}">${fmt(m.maxStreak, 0)}板 ${m.maxStreak > p.maxStreak ? "↑" : "↓"}</span>` : `${fmt(m.maxStreak, 0)}板`, isNum(p.maxStreak) ? `上日 ${p.maxStreak}板` : ""], ["涨跌停差", isNum(m.limitUpCount) && isNum(m.limitDownCount) ? delta(m.limitUpCount - m.limitDownCount, "", 0) : DASH, `涨停 ${fmt(m.limitUpCount, 0)} · 跌停 ${fmt(m.limitDownCount, 0)}`]]);
     } },
     { id: "conclusions", title: "今日亮点", keys: ["conclusions"], render: (d) => notes(arr(d.conclusions)) },
-    { id: "ladder", title: "涨停天梯", keys: ["ladder"], render: (d) => { const tiers = arr(d.ladder), max = Math.max(...tiers.map((tier) => tier.count || 0), 1); return tiers.length ? `<ol class="ladder">${tiers.map((tier, i) => `<li><b class="tier">${text(String(tier.label).replace("连板", "板"))}</b><div><p class="bar"><i class="track" aria-hidden="true"><i style="width:${(tier.count / max * 100).toFixed(1)}%"></i></i><b>${fmt(tier.count, 0)}<small>家</small></b></p><div class="stocks">${arr(tier.stocks).map((s) => stockTag(s.name, s.concept ? esc(s.concept) : "", i === 0)).join("")}${tier.count > arr(tier.stocks).length ? `<span class="more">另有 ${tier.count - arr(tier.stocks).length} 只</span>` : ""}</div></div></li>`).join("")}</ol>` : empty(); } },
+    { id: "ladder", title: "涨停天梯", keys: ["ladder", "ladderDepth", "brokenStreaks"], render: ladder },
     { id: "promotion", title: "晋级率", keys: ["promotion"], render: (d) => { const tiers = arr(d.promotion), base = tiers.reduce((n, t) => n + (t.baseCount || 0), 0), done = tiers.reduce((n, t) => n + (t.promotedCount || 0), 0); return tiers.length ? `<p class="total"><b>${base ? `${(done / base * 100).toFixed(1)}%` : DASH}</b> <span>${done} / ${base} 家昨日涨停今日继续封板</span></p><ul class="promo">${[...tiers].reverse().map((t) => `<li><b>${text(t.label)}</b><i class="track" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, (t.rate || 0) * 100))}%"></i></i><span><b>${isNum(t.rate) ? `${(t.rate * 100).toFixed(1)}%` : DASH}</b> <small>${fmt(t.promotedCount, 0)}/${fmt(t.baseCount, 0)}</small></span></li>`).join("")}</ul><p class="hint">昨天涨停的股票，今天继续涨停的比例。</p>` : empty(); } },
     { id: "themes", title: "概念题材聚合", keys: ["themes"], render: (d) => rows(arr(d.themes).map((t) => ({ title: `${text(t.name)} ${chip(t.status, "warn")}`, note: `最高 ${fmt(t.maxUpStreak, 0)} 板 · 炸板 ${fmt(t.brokenCount, 0)} · 跌停 ${fmt(t.downCount, 0)}`, value: `${fmt(t.upCount, 0)}<small>家涨停</small>` }))) },
     { id: "premium", title: "昨日涨停溢价", keys: ["premium"], render: ({ premium: p }) => p ? kpis([["涨幅中位数", delta(p.medianPct)], ["上涨比例", ratio(p.upRatio)], ["统计家数", `${fmt(p.sampleSize, 0)} 家`]]) : empty() }

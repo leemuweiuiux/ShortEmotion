@@ -45,6 +45,12 @@ const isNumber = (value) => value !== null && value !== undefined && Number.isFi
 const signed = (value) => `${Number(value) > 0 ? "+" : ""}${value}`;
 const sum = (points = [], count) => round(points.slice(-count).reduce((total, point) => total + (Number(point.amount) || 0), 0));
 
+/** 天梯与 /limitup 页面相同：板高降序，同档按首次封板时间排列；首板最多 12 只，其余档位最多 24 只，另有总数 count。 */
+const streakText = (streak) => Number(streak) >= 2 ? `${Number(streak)}板` : "首板";
+const ladderOf = (board) => compactLadder(board, Infinity).sort((a, b) => b.streak - a.streak).map(({ streak, label, count, stocks }) => ({ label, count,
+  stocks: stocks.sort((a, b) => String(a.sealTime || "99").localeCompare(String(b.sealTime || "99"))).slice(0, streak === 1 ? 12 : 24)
+    .map(({ code, name, concept, sealTime }) => ({ code, name, concept, sealTime: sealTime ? String(sealTime).slice(0, 5) : null })) }));
+
 /** 每个看板工具：读取 → 只取页面展示的内容。返回 null 表示暂无数据。 */
 export const BOARD_SPECS = {
   get_limit_up_emotion: {
@@ -55,7 +61,7 @@ export const BOARD_SPECS = {
     build(board) {
       if (!board) return null;
       const summary = summarizeLimitUp(board, board.previous, { unlocked: true });
-      const pending = summary.pending?.ladder || summary.pending?.relay;
+      const pending = summary.pending?.ladder || summary.pending?.relay, broken = board.brokenStreaks;
       return {
         tradingDate: iso(summary.tradingDate), asOf: summary.quoteTime,
         metrics: summary.metrics, previous: summary.previous ? { ...summary.previous, tradingDate: iso(summary.previous.tradingDate) } : null,
@@ -64,7 +70,11 @@ export const BOARD_SPECS = {
         promotion: pending ? null : (board.promotion?.tiers || []).map(({ label, baseCount, promotedCount, rate }) => ({ label, baseCount, promotedCount, rate: round(rate, 4) })),
         premium: board.premium ? { medianPct: round(board.premium.median), upRatio: round(board.premium.upRatio, 4), sampleSize: board.premium.sampleSize ?? null } : null,
         themes: (board.themeStrength || []).slice(0, 10).map(({ name, upCount, downCount, maxUpStreak, brokenCount, status }) => ({ name, upCount, downCount, maxUpStreak, brokenCount, status })),
-        ladder: pending ? null : compactLadder(board, 6).map(({ label, count, stocks }) => ({ label, count, stocks: (stocks || []).map(({ code, name, concept }) => ({ code, name, concept: concept || null })) }))
+        ladder: pending ? null : ladderOf(board),
+        ladderDepth: pending ? null : summary.metrics.ladderDepth,
+        brokenStreaks: pending || !(broken?.brokenCount > 0) ? null : { label: streakText(broken.streak), brokenCount: broken.brokenCount, totalCount: broken.totalCount,
+          outcome: `高度${(summary.metrics.maxStreak || 0) < broken.streak ? "回落" : "止步"}于 ${streakText(summary.metrics.maxStreak)}`,
+          stocks: (broken.broken || []).slice(0, 12).map((item) => typeof item === "string" ? { code: item, name: null, concept: null } : { code: item.code, name: item.name || null, concept: item.concept || null }) }
       };
     }
   },
@@ -324,7 +334,9 @@ export const BOARD_OUTPUTS = {
     promotion: list({ label: str("晋级档位"), baseCount: int("昨日家数"), promotedCount: int("今日晋级家数"), rate: num("晋级率（0–1）") }, "各级晋级"),
     premium: obj({ medianPct: num("昨日涨停今日涨幅中位数（%）"), upRatio: num("上涨比例（0–1）"), sampleSize: int("样本数") }, "昨日涨停溢价"),
     themes: list({ name: str("题材"), upCount: int("涨停家数"), downCount: int("跌停家数"), maxUpStreak: int("最高连板"), brokenCount: int("炸板家数"), status: str("强弱判断") }, "题材强弱（前 10）"),
-    ladder: list({ label: str("连板档位"), count: int("家数"), stocks: list({ code: str("代码"), name: str("名称"), concept: str("所属题材") }) }, "连板天梯"),
+    ladder: list({ label: str("连板档位"), count: int("家数"), stocks: list({ code: str("代码"), name: str("名称"), concept: str("所属题材"), sealTime: str("首次封板时间") }) }, "连板天梯：同档按封板时间排列"),
+    ladderDepth: int("梯队深度"),
+    brokenStreaks: obj({ label: str("昨日最高板"), brokenCount: int("未晋级家数"), totalCount: int("昨日家数"), outcome: str("今日高度"), stocks: any("断板个股") }, "断板"),
     ...common
   }),
   get_theme_anomalies: obj({

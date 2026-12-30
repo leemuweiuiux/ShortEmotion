@@ -43,6 +43,8 @@ export function compact(node) {
   if (anyOf?.length === 2 && anyOf[1].type === "null" && Object.keys(anyOf[1]).length === 1 && typeof anyOf[0].type === "string") {
     return compact({ ...rest, ...anyOf[0], type: [anyOf[0].type, "null"] });
   }
+  // 不限类型的字段本来就可以是 null，不必再写一次
+  if (anyOf?.length === 2 && anyOf[1].type === "null" && Object.keys(anyOf[0]).every((key) => key === "description")) return { ...rest, ...anyOf[0] };
   const out = Object.fromEntries(Object.entries(node).map(([key, value]) => [key, key === "properties" ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, compact(item)])) : compact(value)]));
   if (out.additionalProperties && typeof out.additionalProperties === "object" && !Object.keys(out.additionalProperties).length) delete out.additionalProperties;
   return out;

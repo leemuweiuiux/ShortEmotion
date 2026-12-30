@@ -93,7 +93,7 @@ export const verdictBar = (score, label, title, detail, tone) => `<div class="ve
 export const rows = (items) => items.length ? `<ol class="rank">${items.map(({ title, note, value, extra }) => `<li><div><b>${title}</b>${note ? `<small>${note}</small>` : ""}${extra || ""}</div><strong>${value}</strong></li>`).join("")}</ol>` : empty();
 
 /** 个股标签：名称 | 说明，描边方框。 */
-export const stockTag = (name, note, lead = false) => `<span class="stock${lead ? " lead" : ""}">${text(name)}${note ? `<i>${note}</i>` : ""}</span>`;
+export const stockTag = (name, note, { lead = false, time = "", code = "" } = {}) => `<span class="stock${lead ? " lead" : ""}">${text(name)}${lead ? ' <b class="up">龙头</b>' : ""}${note ? `<i>${note}</i>` : ""}${time ? `<time>${esc(time)}</time>` : ""}${code ? `<s>${esc(code)}</s>` : ""}</span>`;
 
 /** 当日资金曲线：配色、刻度、曲线画法与看板共用 public/shared/fund-flow.js。lines = [{ code, name, values }]。 */
 export function multiLine(times, lines, label) {

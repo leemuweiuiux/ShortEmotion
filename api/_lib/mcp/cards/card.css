@@ -59,7 +59,8 @@ tbody tr:last-child > * { border-bottom: 0; }
 .rows .row { display: grid; grid-template-columns: 76px 1fr; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); font-size: var(--fs-3); }
 .rows .row:last-child { border-bottom: 0; } .rows dt { font-weight: var(--fw-medium); } .rows dt small { display: block; }
 .tag { display: inline-block; margin: 0 var(--sp-3) var(--sp-1) 0; }
-.stocks { display: flex; flex-wrap: wrap; gap: 6px; } .stock { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1px solid var(--border); font-size: var(--fs-2); font-weight: 600; } .stock.lead { border-color: var(--ink); }
+.stocks { display: flex; flex-wrap: wrap; gap: 6px; } .stock { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1px solid var(--border); font-size: var(--fs-2); font-weight: 600; } .stock.lead { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } .stock b { margin-left: 4px; } .stock :is(time, s) { margin-left: 6px; color: var(--muted); font-weight: 400; }
+.broken { margin: var(--sp-2) 0; padding: 9px 11px; border-left: 2px solid var(--price-down); background: var(--panel); } .broken p { margin-bottom: 6px; font-size: var(--fs-2); font-weight: 600; } .broken .stock { background: var(--surface); }
 .stock i { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--border); color: var(--muted); font-style: normal; font-weight: 400; } .more { align-self: center; font-size: var(--fs-2); color: var(--muted); }
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
 .steps li { padding: 2px 0; white-space: nowrap; background: var(--surface); color: var(--muted); text-align: center; font-size: var(--fs-2); } .steps .on { background: var(--ink); color: var(--surface); font-weight: 600; }
@@ -78,7 +79,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: va
 .phase { font-size: var(--fs-8); font-weight: 700; line-height: 1.4; } .phase .chip { vertical-align: middle; } .phase .hint { font-size: var(--fs-3); }
 .dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); } .dims span { font-size: var(--fs-2); color: var(--muted); } .dims .track { display: block; height: 4px; margin: 6px 0; } .dims b { font-weight: 600; }
 /* 涨停天梯、晋级率 */
-.ladder li { display: grid; grid-template-columns: 48px 1fr; gap: var(--sp-2); padding: 10px 0; border-bottom: 1px solid var(--border); } .ladder li:last-child { border-bottom: 0; } .tier { font-size: var(--fs-5); font-weight: 700; }
+.ladder li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); } .ladder li:last-child { border-bottom: 0; } .tier { font-size: var(--fs-6); font-weight: 700; line-height: 1.1; text-align: right; }
 .ladder .bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--sp-3); margin-bottom: 6px; font-size: var(--fs-3); } .ladder .track { height: 5px; } .ladder .track i, .promo .track i { background: var(--price-up); }
 .total { margin-bottom: var(--sp-2); font-size: var(--fs-2); color: var(--muted); } .total b { font-size: var(--fs-8); font-weight: 700; color: var(--ink); }
 .promo li { display: grid; grid-template-columns: 40px 1fr 88px; align-items: center; gap: var(--sp-3); padding: 4px 0; font-size: var(--fs-2); } .promo li > span { text-align: right; } .promo + .hint { margin-top: var(--sp-2); }

@@ -15,7 +15,7 @@ export const SERVER = {
   name: "market-emotion",
   registryName: "com.lfjmwl/market-emotion",
   title: "Market Emotion",
-  version: "1.5.0",
+  version: "1.5.1",
   endpoint: "https://www.lfjmwl.com/mcp",
   testEndpoint: "https://exp.lfjmwl.com/mcp",
   website: "https://www.lfjmwl.com/ai",
@@ -53,6 +53,7 @@ export const ERRORS = [
 ];
 
 export const CHANGELOG = [
+  { version: "1.5.1", date: "2026-12-30", notes: "涨停天梯卡片与网站对齐：补上封板时间、龙头标记与断板提示，首板显示前 12 只。" },
   { version: "1.5.0", date: "2026-12-30", notes: "build_dashboard 回传网页版链接 pageUrl，登录并已连接 MCP 的用户可以打开；单独查询看板时，结果附 nextStep，提醒组装成看板页面。" },
   { version: "1.4.0", date: "2026-12-30", notes: "新增 build_dashboard：按需求把多个看板或小组件组装成一个看板页面，可在支持卡片的客户端里直接显示；Skill 新增看板页面模板。" },
   { version: "1.3.0", date: "2026-12-30", notes: "查询结果可在支持 MCP Apps 的客户端里显示为卡片；看板工具新增 widget 参数，可只看一个小组件；新增宏观、决策、主动 ETF 三个看板。" },

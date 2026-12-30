@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { BOARD_SPECS } from "../api/_lib/mcp/board-tools.js";
 import { describe, expect, it } from "vitest";
 import { createPublicMcp } from "../api/_lib/mcp/public-tools.js";
 import { cardFiles } from "../api/_lib/mcp/cards/build.js";
@@ -72,6 +73,22 @@ describe("看板卡片", () => {
     expect(safeUrl("https://www.lfjmwl.com.evil.com/")).toBeNull();
     expect(safeUrl("https://www.lfjmwl.com/gold")).toBe("https://www.lfjmwl.com/gold");
     expect(cardHtml("get_events", { title: "</script><script>alert(1)</script>" })).not.toContain("</script><script>alert(1)");
+  });
+
+  it("涨停天梯与网站相同：断板提示、封板时间、龙头，首板最多 12 只并注明其余家数", () => {
+    const stocks = Array.from({ length: 15 }, (_, i) => ({ code: `0000${i + 10}.SZ`, name: `股${i}`, sealTime: `10:${59 - i}:00` }));
+    const board = { tradingDate: "20261230", stocks: [...stocks, { code: "A", name: "晚", sealTime: "13:00:00" }, { code: "B", name: "早", sealTime: "09:25:03", primaryConcept: "地产" }], summary: { maxStreak: 3, ladderDepth: 2 },
+      ladder: [{ streak: 1, label: "首板", count: 15, stocks: stocks.map((s) => s.code) }, { streak: 3, label: "3连板", count: 2, stocks: ["A", "B"] }],
+      brokenStreaks: { streak: 4, brokenCount: 1, totalCount: 1, broken: [{ code: "002212.SZ", name: "天融信", concept: "算力" }] } };
+    const data = BOARD_SPECS.get_limit_up_emotion.build(board);
+    expect(data.ladder[0].stocks.map((s) => s.name)).toEqual(["早", "晚"]);
+    expect(data.ladder[1].stocks).toHaveLength(12);
+    expect(data.ladder[1].stocks[0]).toMatchObject({ name: "股14", sealTime: "10:45" });
+    const html = CARDS.get_limit_up_emotion.widgets.find((widget) => widget.id === "ladder").render(data);
+    expect(html).toContain("断板 4板 1/1 家未晋级，高度回落于 3板");
+    expect(html.match(/龙头/g)).toHaveLength(1);
+    expect(html).toContain("其余 3 只");
+    expect(BOARD_SPECS.get_limit_up_emotion.build({ ...board, brokenStreaks: null }).brokenStreaks).toBeNull();
   });
 
   it("没有数据时每张卡片都能显示，不出现 undefined 或 NaN", () => {

@@ -2,7 +2,7 @@
   "server": {
     "name": "market-emotion",
     "title": "Market Emotion",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "endpoint": "https://www.lfjmwl.com/mcp",
     "transport": "streamable-http",
     "docs": "https://www.lfjmwl.com/ai/docs",
@@ -1163,6 +1163,17 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "sealTime": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "首次封板时间"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "additionalProperties": {}
@@ -1176,7 +1187,86 @@
                   },
                   "additionalProperties": {}
                 },
-                "description": "连板天梯"
+                "description": "连板天梯：同档按封板时间排列"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ladderDepth": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "梯队深度"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brokenStreaks": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "昨日最高板"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "brokenCount": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "未晋级家数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "totalCount": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "description": "昨日家数"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outcome": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "今日高度"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stocks": {
+                    "anyOf": [
+                      {
+                        "description": "断板个股"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "断板"
               },
               {
                 "type": "null"
@@ -6686,6 +6776,11 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.5.1",
+      "date": "2026-12-30",
+      "notes": "涨停天梯卡片与网站对齐：补上封板时间、龙头标记与断板提示，首板显示前 12 只。"
+    },
     {
       "version": "1.5.0",
       "date": "2026-12-30",

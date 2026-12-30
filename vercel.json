@@ -44,7 +44,7 @@
   ],
   "headers": [
     {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]},
-    {"source": "/oauth/authorize/:path*", "headers": [{"key": "X-Frame-Options", "value": "DENY"}, {"key": "Content-Security-Policy", "value": "frame-ancestors 'none'"}, {"key": "Referrer-Policy", "value": "no-referrer"}]},
+    {"source": "/oauth/authorize(.*)", "headers": [{"key": "X-Frame-Options", "value": "DENY"}, {"key": "Content-Security-Policy", "value": "frame-ancestors 'none'"}, {"key": "Referrer-Policy", "value": "no-referrer"}]},
     {"source": "/download/android/:file(.*\\.apk)", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment"}, {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
     {"source": "/download/android/latest.json", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
   ],
