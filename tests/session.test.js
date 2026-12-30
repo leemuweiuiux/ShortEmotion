@@ -11,8 +11,11 @@ vi.mock("../api/_lib/short-emotion/service.js", () => ({
   readResource: vi.fn(async (resource, market) => ({
     market, resource, score: 62, regime: { phase: "分歧", posture: "轻仓试错", summary: "阶段说明", detail: "完整内容" },
     quoteTime: "20261014 14:30", endOfDay: false, dimensions: { breadth: 70.4, limits: 55, extra: 1 }
-  }))
+  })),
+  readPreviousClose: vi.fn(async () => null)
 }));
+const { readDecision } = vi.hoisted(() => ({ readDecision: vi.fn(async () => null) }));
+vi.mock("../api/_lib/decision/handler.js", async (importOriginal) => ({ ...(await importOriginal()), readDecision }));
 
 const session = await import("../api/_lib/session.js");
 const { default: middleware, config: middlewareConfig } = await import("../middleware.js");
@@ -305,6 +308,12 @@ describe("数据接口 /api/short-emotion", () => {
     expect(res.statusCode).toBe(200);
     expect(res.body.regime.detail).toBe("完整内容");
     expect(res.headers["cache-control"]).toBe("private, no-cache");
+    expect(res.body.tactic.name).toBe("低吸");
+    // 决策数据读不到时，情绪数据照常返回
+    readDecision.mockRejectedValueOnce(new Error("down"));
+    const down = await call(dataApi, { query: { market: "cn", resource: "emotion" }, cookie: loggedIn() });
+    expect(down.statusCode).toBe(200);
+    expect(down.body.tactic.position).toBeNull();
   });
 
   it("刷新需要登录", async () => {

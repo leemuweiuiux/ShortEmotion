@@ -21,6 +21,9 @@ export function createKit(db) {
   const done = new Promise((resolve) => { resolveHtml = resolve; });
   const B = {
     summary: null,
+    /** 总仓位以总览为准；分页自己只给偏多／中性／偏空。 */
+    position: db.position?.range || "见总览",
+    signal(level) { return { ok: "偏多", warn: "中性", danger: "偏空" }[level] || "中性"; },
     done,
     async load() { return db; },
     fmtPct(v, sign = true) { if (v === null || v === undefined || Number.isNaN(v)) return "—"; return (sign && v > 0 ? "+" : "") + Number(v).toFixed(2) + "%"; },

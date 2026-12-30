@@ -265,7 +265,7 @@ db.meta = { failures, intraday };
 const pages = {};
 let summary = null;
 for (const [key, page] of Object.entries(PAGES)) {
-  const result = await guard(`页面 ${key}`, () => renderPage(page.render, db));
+  const result = await guard(`页面 ${key}`, () => renderPage(page.render, { ...db, position: summary?.position })); // 总览最先渲染，其余各页引用它的总仓位
   if (result) { pages[key] = result.html; if (key === "overview") summary = result.summary; }
 }
 if (!pages.overview) throw new Error(`总览页渲染失败，未发布\n${failures.join("\n")}`);
