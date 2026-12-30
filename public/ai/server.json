@@ -3,7 +3,7 @@
   "name": "com.lfjmwl/market-emotion",
   "title": "Market Emotion",
   "description": "A 股短线情绪、市场与题材看板、个股分析、关注与每日预测",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "websiteUrl": "https://www.lfjmwl.com/ai",
   "remotes": [
     {
