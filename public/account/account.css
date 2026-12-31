@@ -25,7 +25,7 @@ body.sub-page { background: var(--bg); }
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -83,7 +83,7 @@ body.sub-page { background: var(--bg); }
   z-index: 50;
   max-width: calc(100vw - 48px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-3);
@@ -133,12 +133,12 @@ body.sub-page { background: var(--bg); }
 .info-list dd.empty { color: var(--muted); }
 
 /* 二级页右上角「保存」 */
-.subnav-save { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface); font: inherit; font-size: var(--fs-4); font-weight: 600; cursor: pointer; }
+.subnav-save { padding: 6px 14px; border: 0; border-radius: 0; background: var(--ink); color: var(--surface); font: inherit; font-size: var(--fs-4); font-weight: 600; cursor: pointer; }
 .subnav-save:disabled { opacity: .5; cursor: default; }
 
 /* 页面内选择框（返回时「是否保存修改？」） */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; padding: 16px; background: rgba(15, 20, 25, .45); }
-.sheet { width: min(100%, 420px); padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 20, 25, .18); margin-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet { width: min(100%, 420px); padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 0; box-shadow: 0 12px 32px rgba(15, 20, 25, .18); margin-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-title { margin: 0 0 14px; font-size: var(--fs-5); font-weight: 600; text-align: center; }
 .sheet-actions { display: grid; gap: 8px; }
 .sheet-btn { min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-4); cursor: pointer; }
@@ -199,7 +199,7 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 .ic-reward { margin: 0; color: var(--muted); font-size: var(--fs-4); line-height: 1.6; }
 .ic-reward em { color: var(--heat, var(--price-up)); font-family: "Manrope", sans-serif; font-size: var(--fs-6); font-style: normal; font-weight: 700; }
 .ic-features { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ic-features li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); font-size: var(--fs-2); line-height: 1.5; white-space: nowrap; }
+.ic-features li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); font-size: var(--fs-2); line-height: 1.5; white-space: nowrap; }
 .ic-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--border); }
 .ic-code-text { display: grid; gap: 4px; min-width: 0; }
 .ic-code-text span { color: var(--muted); font-size: var(--fs-2); }
@@ -217,7 +217,7 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 .invite-stats div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
 .invite-stats span { color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .invite-stats strong { font-family: "Manrope", sans-serif; font-size: var(--fs-7); font-weight: 700; font-variant-numeric: tabular-nums; }
-.friend-status { flex: none; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
+.friend-status { flex: none; padding: 2px 10px; border: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .friend-status.done { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .invite-rules { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 

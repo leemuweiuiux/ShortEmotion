@@ -65,10 +65,10 @@
   --sp-8: 32px;
   --card-pad: 16px;
   --card-pad-compact: 12px;
-  /* 圆角：卡片 16，卡片内小块 10，按钮与标签全圆 */
-  --radius-card: 16px;
-  --radius-sm: 10px;
-  --radius-pill: 999px;
+  /* 全站直角：卡片、小块、按钮、标签都是 0；只有分数环、圆点、滑块用 50% */
+  --radius-card: 0px;
+  --radius-sm: 0px;
+  --radius-pill: 0px;
   /* 骨架 */
   --skeleton: #e8ecf3;
   --skeleton-hi: rgb(255 255 255 / 70%);

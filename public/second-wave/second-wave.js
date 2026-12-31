@@ -224,7 +224,7 @@ function detailChart(d) {
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="近 ${s.length} 个交易日成交额与涨跌幅">`;
   s.forEach((x, i) => {
     const h = x.amt / maxAmt * (H - pad.t - pad.b - 18);
-    g += `<rect x="${pad.l + i * bw + 1}" y="${H - pad.b - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="${x.d === d.peakDate ? colors.gold : colors.muted}" fill-opacity="${x.d === d.peakDate ? 1 : 0.4}" rx="1"><title>${esc(x.d)} ${fmt(x.amt)} 亿</title></rect>`;
+    g += `<rect x="${pad.l + i * bw + 1}" y="${H - pad.b - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="${x.d === d.peakDate ? colors.gold : colors.muted}" fill-opacity="${x.d === d.peakDate ? 1 : 0.4}"><title>${esc(x.d)} ${fmt(x.amt)} 亿</title></rect>`;
   });
   const px = (i) => pad.l + i * bw + bw / 2;
   const py = (v) => H - pad.b - 18 - ((v - minC) / (maxC - minC || 1)) * (H - pad.t - pad.b - 30);
