@@ -25,7 +25,7 @@
   --green-soft: #ddf5ea; --green-text: #0a6b48;
   --blue-soft: #e4edff; --blue-text: #1f55c0;
   --violet-soft: #efe8ff; --violet-text: #6440b5;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%), 0 8px 24px rgb(16 24 40 / 5%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 4%); --shadow-hero: 0 2px 6px rgb(16 24 40 / 5%), 0 16px 36px rgb(16 24 40 / 9%);
   --gold: #d9a32b;
   /* 图表序列色（按顺序取用，第 1 色留给重点线） */
   --chart-1: #e4491f;
@@ -101,7 +101,7 @@
   --green-soft: #12332a; --green-text: #5fdcab;
   --blue-soft: #1a2c50; --blue-text: #94b9ff;
   --violet-soft: #2b2247; --violet-text: #c3abff;
-  --shadow-card: none;
+  --shadow-card: none; --shadow-hero: none;
 }
 
 /* ── Atom：骨架（加载占位，形状与真实内容一致） ─────────────
