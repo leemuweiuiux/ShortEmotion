@@ -424,13 +424,13 @@ window.addEventListener("resize", () => {
 let exporting = false;
 const goldAsof = () => updatedLabel();
 const footer = () => exportFooter({ title: "Market Emotion · 金价", line: "预测金价未来 1 周与 4 周会落在哪个范围，每天对照实际走势", note: "仅供研究，不构成投资建议。" });
-function exportSection(title, markup) {
+function exportSection(title, markup, tone = "") {
   const section = document.createElement("section");
-  section.className = "card";
+  section.className = `card${tone}`;
   section.innerHTML = (title ? `<h2 class="card-title">${esc(title)}</h2>` : "") + markup;
   return section;
 }
-const exportOverview = () => exportSection("今日概览", overviewMarkup());
+const exportOverview = () => exportSection("今日概览", overviewMarkup(), " tone-hero");
 const exportTrend = () => exportSection("走势与预测", `<div class="gd-chart">${trendChart(EXPORT_WIDTH)}</div><div class="gd-legend"><span><i class="gd-l-price"></i>${esc(goldName())}</span><span><i class="gd-l-core"></i>4 周核心区</span><span><i class="gd-l-band"></i>4 周可能区</span></div>`);
 const exportTrack = () => exportSection("近期趋势对照", `<div class="gd-track">${trackMarkup(EXPORT_WIDTH)}</div>`);
 const exportSens = () => {

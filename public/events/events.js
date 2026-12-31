@@ -131,9 +131,19 @@ function groupMarkup(group, cards, options) {
   return `<div class="ev-group" data-group="${group.key}"><div class="ev-group-head"><h2>${group.title}<span class="ev-group-count">${cards.length}</span></h2><p>${group.desc}</p></div><div class="ev-group-list">${cards.map((card) => cardMarkup(card, options)).join("")}</div></div>`;
 }
 
+// 结论区：先说正在发酵的事件；没有时说最近要到来的一件
+function renderLead() {
+  const cards = data.cards || [];
+  const coming = cards.filter((card) => card.phase?.daysToStart > 0).sort((a, b) => a.phase.daysToStart - b.phase.daysToStart)[0];
+  const card = cards.find((item) => item.phase?.label === "发酵扩散") || coming;
+  $("ev-lead").hidden = !card;
+  if (card) $("ev-lead").innerHTML = `<span>${esc(card === coming ? "下一件" : "正在发酵")}</span><h2 class="tone-title">${esc(card.title)}</h2><p>${esc([card.phase?.label, timeDistance(card), card.theme].filter(Boolean).join(" · "))}</p>`;
+}
+
 function render() {
   renderAsof($("ev-date"), evAsof());
   $("ev-summary").innerHTML = summaryMarkup();
+  renderLead();
   const cards = data.cards || [];
   $("ev-export").disabled = !cards.length;
   $("ev-list").innerHTML = cards.length
@@ -174,9 +184,9 @@ async function load() {
 let exporting = false;
 const CARD_LIMIT = 6;
 const footer = () => exportFooter({ title: "Market Emotion · 事件看板", line: "重大会议、政策与产业链事件的进程跟踪", note: "仅供研究，不构成投资建议。" });
-function exportSection(title, markup) {
+function exportSection(title, markup, tone = "") {
   const section = document.createElement("section");
-  section.className = "card";
+  section.className = `card${tone}`;
   section.innerHTML = (title ? `<h2 class="card-title">${esc(title)}</h2>` : "") + markup;
   return section;
 }
@@ -190,7 +200,7 @@ function buildLong() {
   const cards = data.cards || [];
   return [
     exportHeader("事件看板", `${asofLabel(evAsof())} · ${cards.length} 个事件`),
-    exportSection("今日概览", overviewMarkup()),
+    exportSection("今日概览", overviewMarkup(), " tone-hero"),
     ...GROUPS.map((group) => {
       const list = cards.filter(group.match);
       return list.length ? exportSection(group.title, `<div class="ev-group-list">${list.map((card) => cardMarkup(card, { expanded: true })).join("")}</div>`) : null;
@@ -200,7 +210,7 @@ function buildLong() {
 }
 function buildCards() {
   return [
-    { title: "今日概览", section: exportSection("", overviewMarkup()) },
+    { title: "今日概览", section: exportSection("", overviewMarkup(), " tone-hero") },
     ...exportCards().map((card) => ({ title: card.title, section: exportSection("", cardMarkup(card, { expanded: true })) }))
   ];
 }

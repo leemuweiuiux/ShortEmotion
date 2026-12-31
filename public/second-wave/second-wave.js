@@ -439,9 +439,9 @@ window.addEventListener("pageshow",event=>{if(event.persisted)load();});
 let exporting = false;
 const CARD_LIMIT = 6;
 const footer = () => exportFooter({ title: "Market Emotion · 题材二波", line: "第一波放量后缩量、比大盘抗跌、等待再度放量的概念指数", note: "仅供研究，不构成投资建议。" });
-function exportSection(title, markup) {
+function exportSection(title, markup, tone = "") {
   const section = document.createElement("section");
-  section.className = "card";
+  section.className = `card${tone}`;
   section.innerHTML = (title ? `<h2 class="card-title">${esc(title)}</h2>` : "") + markup;
   return section;
 }
@@ -452,7 +452,7 @@ function buildLong() {
   const items = sorted();
   return [
     exportHeader("题材二波", `${asofLabel(swAsof(data.meta))} · ${data.stats.total} 个概念指数`),
-    exportSection("今日概览", overviewMarkup()),
+    exportSection("今日概览", overviewMarkup(), " tone-hero"),
     exportSection("缩量质量 × 抗跌度", `<div class="sw-bubble">${bubbleSvg(items)}</div>`),
     exportSection("已启动与待确认", items.length ? listMarkup(items) : '<p class="empty">当前没有已启动 / 待确认的指数</p>'),
     exportSection("跟踪清单", `<p class="card-desc">收盘后判定 · 近两日含当天与上一交易日</p><div class="sw-track">${trackMarkup(true)}</div>`),
@@ -460,7 +460,7 @@ function buildLong() {
   ];
 }
 function buildCards() {
-  const cards = [{ title: "今日概览", section: exportSection("", overviewMarkup()) }];
+  const cards = [{ title: "今日概览", section: exportSection("", overviewMarkup(), " tone-hero") }];
   if (candidates().length) cards.push({ title: "缩量质量×抗跌度", section: exportSection("", `<div class="sw-bubble">${bubbleSvg(sorted())}</div>`) });
   for (const item of sorted().slice(0, CARD_LIMIT)) cards.push({ title: short(item.name), section: exportSection("", listMarkup([item])) });
   return cards;

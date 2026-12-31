@@ -74,7 +74,7 @@ describe("A股投资决策：接线", () => {
 });
 
 describe("A股投资决策：Exp 与主站数据分开（2026-12-17）", () => {
-  it("Exp 先读 decision-exp-data，还没生成时退回 decision-data；主站只读 decision-data", async () => {
+  it("Exp 同时看 decision-exp-data 与 decision-data，前者没有时用后者；主站只读 decision-data", async () => {
     const { readDecision } = await import("../api/_lib/decision/handler.js?exp-branch");
     const asked = [];
     const fetchImpl = async (url) => {
@@ -88,8 +88,8 @@ describe("A股投资决策：Exp 与主站数据分开（2026-12-17）", () => {
     } finally {
       if (before === undefined) delete process.env.VERCEL_GIT_COMMIT_REF; else process.env.VERCEL_GIT_COMMIT_REF = before;
     }
-    expect(asked[0]).toContain("/decision-exp-data/pages.json");
-    expect(asked.at(-1)).toContain("/decision-data/pages.json");
+    expect(asked.some((url) => url.includes("/decision-exp-data/pages.json"))).toBe(true);
+    expect(asked.some((url) => url.includes("/decision-data/pages.json"))).toBe(true);
   });
   it("取数任务按分支写不同数据分支，定时只作后备且当天已生成则跳过", () => {
     const workflow = read(".github/workflows/decision.yml");

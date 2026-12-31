@@ -33,8 +33,8 @@ describe("网址：介绍页、登录页与看板", () => {
     const market = readFileSync(resolve(root, "public/funds/index.html"), "utf8");
     for (const id of ["anomaly-card", "sectorflow-card", "secondwave-card", "events-card"]) expect(themes).toContain(`id="${id}"`);
     for (const id of ["limitup-card", "gold-card"]) expect(themes).not.toContain(`id="${id}"`);
-    // 市场页卡片顺序（2026-12-10）：涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII；主动ETF持仓（2026-12-14，Exp）排最后
-    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["limitup-card", "etf-home-card", "global-linkage-card", "decision-card", "macro-card", "gold-card", "qdii-card", "active-etf-card"]);
+    // 市场页卡片顺序（2026-12-10）：决策结论（2026-12-31 提到最前）→ 涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII；主动ETF持仓（2026-12-14，Exp）排最后
+    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["decision-card", "limitup-card", "etf-home-card", "global-linkage-card", "macro-card", "gold-card", "qdii-card", "active-etf-card"]);
     expect(market).not.toContain('id="sectorflow-card"');
     expect(market).toContain('<div class="nav-title" role="heading" aria-level="1">市场</div>');
   });

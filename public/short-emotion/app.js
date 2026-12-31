@@ -1,3 +1,4 @@
+import { renderPicks } from "/shared/tactic-picks.js?v=1";
 import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
@@ -172,8 +173,8 @@ function renderPulse() {
   setText("#score", data.score);
   setText("#phase", data.regime.phase);
   setText("#posture", `姿态 · ${data.regime.posture}`);
+  $("#posture").hidden = Boolean(data.tactic); // 有打法时以打法为准，不并列两个说法
   setText("#summary", data.regime.summary);
-  setText("#phase-badge", data.regime.phase);
   $("#score-ring").style.setProperty("--score", data.score);
   const titles = {
     冰點: "先观察风险释放，不急于左侧抢修复",
@@ -187,6 +188,7 @@ function renderPulse() {
     高潮: "去弱留强，防范次日一致转分歧"
   };
   const tactic = data.tactic; // 由服务端给出；读不到时退回阶段提示
+  renderPicks($("#action-picks"), tactic);
   setText("#action-title", tactic ? `短线打法：${tactic.name}` : titles[data.regime.phase] || "等待市场结构进一步确认");
   setText("#action-copy", tactic?.copy || "");
   $("#action-copy").hidden = !tactic;
@@ -812,8 +814,7 @@ function exportCardSources() {
   const title = (node, fallback) => node?.querySelector(".card-title")?.textContent?.trim() || fallback;
   const sources = [];
   const add = (node, name, options) => { if (node && node.offsetParent !== null) sources.push({ node, name: title(node, name), ...options }); };
-  add($(".pulse-card"), "情绪温度");
-  add($(".signal-card"), "交易姿态");
+  add($(".pulse-card"), "情绪与打法");
   const metrics = $(".metric-strip");
   if (metrics) sources.push({ node: metrics, name: "核心指标" });
   $$("#breadth .card").forEach((card) => add(card, "广度"));

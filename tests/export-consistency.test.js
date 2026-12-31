@@ -30,7 +30,7 @@ describe("导出交互全站一致", () => {
     for (const page of ["watchlist/index.html", "qdii/index.html"]) {
       const html = read(page);
       expect(html, page).toContain('aria-haspopup="menu"');
-      expect(html, page).toContain('root.style.setProperty("--price-up", "#76BB40")');
+      expect(html, page).toContain('root.dataset.price = "green_up"');
       expect(html, page).toContain("fonts.googleapis.com/css2?family=Manrope");
     }
   });

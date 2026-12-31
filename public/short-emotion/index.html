@@ -18,16 +18,15 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/shared/fold-list.css?v=1">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -35,6 +34,7 @@
   <script defer src="/shared/usage.js?v=8"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
 <link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-emotion">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -68,18 +68,22 @@
       </div>
 
       <section id="overview" class="section">
-        <article class="card pulse-card">
-          <div class="card-head"><h2 id="pulse-title" class="card-title">A股短线情绪</h2><span id="posture" class="pill pill-solid ds-quiet"></span></div>
-          <div class="pulse-main">
-            <div id="score-ring" class="score-ring"><div><strong id="score" class="ds-quiet"></strong><small>/ 100</small></div></div>
-            <div class="phase-copy"><span>情绪阶段</span><h3 id="phase" class="ds-quiet"></h3><p id="summary" class="ds-quiet"></p></div>
+        <article class="card pulse-card tone-hero">
+          <div class="card-head"><h2 id="pulse-title" class="card-title">A股短线情绪</h2><span id="posture" class="pill ds-quiet"></span></div>
+          <div class="tone-split">
+            <div class="pulse-main">
+              <div id="score-ring" class="score-ring"><div><strong id="score" class="ds-quiet"></strong><small>/ 100</small></div></div>
+              <div class="phase-copy"><span>情绪阶段</span><h3 id="phase" class="ds-quiet"></h3><p id="summary" class="ds-quiet"></p></div>
+            </div>
+            <div class="signal-copy">
+              <h3 id="action-title" class="ds-await"></h3>
+              <ul id="action-picks" class="tone-picks" aria-labelledby="action-title" hidden></ul>
+              <p id="action-copy" class="ds-await"></p>
+              <p id="action-reason" hidden></p>
+              <p id="action-position" class="tone-position" hidden><span>总仓位</span> <b id="position-range"></b> <small>以<a class="news-link" href="/decision">决策总览</a>为准（<span id="position-date"></span>）</small></p>
+            </div>
           </div>
           <div id="dimension-bars" class="dimension-bars"></div>
-        </article>
-
-        <article class="card signal-card">
-          <div class="card-head"><h2 class="card-title">操作建议</h2><span id="phase-badge" class="pill ds-await"></span></div>
-          <div class="signal-copy"><strong id="action-title" class="ds-await"></strong><p id="action-copy" class="ds-await"></p><p id="action-reason" hidden></p><p id="action-position" hidden>总仓位 <b id="position-range"></b>，以<a class="news-link" href="/decision">决策总览</a>为准（<span id="position-date"></span>）。</p></div>
           <div class="guardrails">
             <div><span>确认信号</span><b id="confirm-signal">广度与溢价同步修复</b></div>
             <div><span>失效信号</span><b id="risk-signal">高位负反馈继续扩散</b></div>
@@ -178,7 +182,7 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/short-emotion/app.js?v=66"></script>
+  <script type="module" src="/short-emotion/app.js?v=67"></script>
 
 
   <script type="module" src="/shared/nav-points.js?v=4"></script>

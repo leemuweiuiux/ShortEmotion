@@ -6,7 +6,7 @@
   --surface: #ffffff;
   --panel: #f3f3f3;
   --ink: #121417;
-  --muted: #6b7280;
+  --muted: #5f6672;
   --border: #e0e0e0;
   --heat: #ff4015;
   --nav-height: 64px;
@@ -18,7 +18,7 @@
   --surface: #151922;
   --panel: #1b202c;
   --ink: #f5f7fb;
-  --muted: #9aa3b2;
+  --muted: #a3acba;
   --border: #2a3140;
   color-scheme: dark;
 }

@@ -6,15 +6,11 @@
   --card: #ffffff;
   --panel: #f3f3f3;
   --ink: #121417;
-  --muted: #6b7280;
   --border: #e0e0e0;
   --accent: #121417;
   --accent-soft: #f0f0f0;
   --positive: #167a3d;
   --negative: #b42318;
-  --price-up: #ff4015;
-  --price-down: #76bb40;
-  --warn: #c98a12;
   --radius-card: 0px;
   --nav-height: 64px;
   --tabs-height: 45px;
@@ -26,7 +22,6 @@
   --card: #151922;
   --panel: #1b202c;
   --ink: #f5f7fb;
-  --muted: #9aa3b2;
   --border: #2a3140;
   --accent: #f5f7fb;
   --accent-soft: #1f2532;
@@ -271,9 +266,9 @@ main {
 .breadth-numbers .down strong { color: var(--price-down); }
 .breadth-track { display: flex; height: 8px; overflow: hidden; background: var(--panel); }
 .breadth-track i { min-width: 1px; }
-#breadth-up { background: var(--price-up); }
-#breadth-flat { background: var(--border); }
-#breadth-down { background: var(--price-down); }
+.breadth-track i:nth-child(1) { background: var(--price-up); }
+.breadth-track i:nth-child(2) { background: var(--border); }
+.breadth-track i:nth-child(3) { background: var(--price-down); }
 .readout { margin-top: 10px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 
 .extreme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 12px; }

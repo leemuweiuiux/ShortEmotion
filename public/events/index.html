@@ -19,15 +19,14 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=8">
@@ -35,6 +34,7 @@
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
   <link rel="stylesheet" href="/events/events.css?v=4">
 <link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-events">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -44,9 +44,10 @@
       <div class="nav-title">事件进程</div>
     </nav>
     <main id="se-main" tabindex="-1" class="ev-page">
-      <section class="card" aria-labelledby="ev-title">
+      <section class="card tone-hero" aria-labelledby="ev-title">
         <div class="card-head"><h1 id="ev-title" class="card-title">事件看板</h1><div class="ev-head-actions"><span id="ev-date" class="pill ds-await"></span><div class="ev-share-wrap"><button id="ev-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">跟踪重大会议、政策与产业链事件走到哪一步：预期形成、催化落地、发酵扩散、兑现或证伪。</p>
+        <div id="ev-lead" class="tone-lead" hidden></div>
         <div role="group" id="ev-summary" class="ev-summary" aria-label="各阶段事件数"></div>
       </section>
       <section class="card" aria-labelledby="ev-list-title">
@@ -70,6 +71,6 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="/shared/global-header.js?v=14"></script>
-  <script type="module" src="/events/events.js?v=2"></script>
+  <script type="module" src="/events/events.js?v=3"></script>
 </body>
 </html>

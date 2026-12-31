@@ -19,16 +19,15 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
       root.dataset.lang = "hans"; // 仅提供简体
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
   <link rel="stylesheet" href="/technical-analysis/ta.css?v=16">
   <link rel="stylesheet" href="/shared/form.css?v=2">
   <link rel="stylesheet" href="/shared/fund-flow.css?v=5">
@@ -42,6 +41,7 @@
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
   <link rel="stylesheet" href="/shared/primary-tabs.css?v=6">
 <link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-home">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -55,6 +55,20 @@
     </nav>
 
     <main id="se-main" tabindex="-1" class="wide-home-grid">
+
+      <section id="decision-card" class="card home-card home-decision tone-hero" aria-labelledby="home-decision-title">
+        <div class="card-head"><h2 id="home-decision-title" class="card-title"><a href="/decision">A股投资决策</a></h2><a class="home-more" href="/decision" aria-label="查看更多A股投资决策">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="home-card-body tone-conclusion">
+          <b id="decision-home-stance" class="tone-title ds-await"></b>
+          <div class="tone-figures">
+            <div><span>总仓位</span><b id="decision-home-position" class="ds-await"></b></div>
+            <div><span>综合分</span><b id="decision-home-score" class="ds-await"></b></div>
+          </div>
+          <ul id="decision-home-layers" class="tone-layers" aria-label="四层决策链"></ul>
+          <p id="decision-home-note" class="card-desc" hidden></p>
+          <span id="decision-home-pill" class="home-time ds-await"></span>
+        </div>
+      </section>
 
       <section id="limitup-card" class="card home-card home-limitup">
         <div class="card-head"><h2 class="card-title"><a href="/limitup">涨停情绪</a></h2><a class="home-more" href="/limitup" aria-label="查看更多涨停情绪">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
@@ -87,17 +101,6 @@
           </div>
           <time id="home-linkage-date" class="home-time" hidden></time>
         </div>
-      </section>
-
-      <section id="decision-card" class="card home-card home-decision" aria-labelledby="home-decision-title">
-        <div class="card-head"><h2 id="home-decision-title" class="card-title"><a href="/decision">A股投资决策</a></h2><a class="home-more" href="/decision" aria-label="查看更多A股投资决策">查看更多<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-        <div class="home-card-body"><div class="home-card-meta"><span id="decision-home-pill" class="pill ds-await"></span></div>
-        <p class="card-desc">从宏观、情绪、资金到风险，四层决策链给出今天的仓位判断。</p>
-        <div role="group" class="home-market" aria-label="A股投资决策概况">
-          <div><span>综合分</span><b id="decision-home-score" class="ds-await"></b></div>
-          <div><span>今日判断</span><b id="decision-home-stance" class="ds-await"></b></div>
-        </div>
-        <p id="decision-home-note" class="card-desc"></p></div>
       </section>
 
       <section id="macro-card" class="card home-card home-macro" aria-labelledby="home-macro-title">
@@ -146,7 +149,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/home/home.js?v=48"></script>
+  <script type="module" src="/home/home.js?v=49"></script>
   <script type="module" src="/qdii/home-card.js?v=17"></script>
   <script type="module" src="/shared/nav-points.js?v=4"></script>
   <script type="module" src="/shared/global-header.js?v=14"></script>

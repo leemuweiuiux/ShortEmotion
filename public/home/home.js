@@ -1,3 +1,4 @@
+import { renderPicks } from "/shared/tactic-picks.js?v=1";
 import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
@@ -76,6 +77,21 @@ function renderDimensions(dimensions = {}) {
 }
 renderDimensions();
 
+function renderTactic(tactic) {
+  const box = $("#emotion-tactic");
+  if (!box) return;
+  box.hidden = !tactic;
+  $("#emotion-posture").parentElement.hidden = Boolean(tactic); // 有打法时以打法为准，不并列两个说法
+  if (!tactic) return;
+  $("#emotion-tactic-title").textContent = `短线打法：${tactic.name}`;
+  renderPicks($("#emotion-picks"), tactic);
+  const position = $("#emotion-position");
+  position.hidden = !tactic.position;
+  if (!tactic.position) return;
+  position.querySelector("b").textContent = tactic.position.range;
+  position.querySelector("small").textContent = `以决策总览为准（${tactic.position.date.slice(5)}）`;
+}
+
 async function loadEmotion() {
   try {
     const { response, payload } = await request("/api/short-emotion?market=cn&resource=emotion");
@@ -85,7 +101,10 @@ async function loadEmotion() {
     $("#emotion-ring").style.setProperty("--score", Number.isFinite(score) ? score : 0);
     $("#emotion-phase").textContent = payload.regime?.phase || "—";
     $("#emotion-posture").textContent = payload.regime?.posture ? `姿态 · ${payload.regime.posture}` : "—";
+    // 有打法结论时不再另写姿态，避免同一屏出现两种说法
+    $("#emotion-posture").hidden = Boolean(payload.tactic);
     $("#emotion-copy").textContent = payload.regime?.summary || "";
+    renderTactic(payload.tactic);
     renderAsof($("#emotion-time"), { at: payload.storedAt || payload.capturedAt || payload.quoteTime, closed: Boolean(payload.endOfDay || payload.offSession || /\s(1[5-9]|2\d):\d{2}/.test(String(payload.quoteTime || ""))), partial: payload.partial });
     renderDimensions(payload.dimensions);
     const market = payload.market || {};
@@ -491,14 +510,16 @@ async function loadDecision() {
     const s = payload.summary || {};
     $("#decision-home-score").textContent = Number.isFinite(Number(s.score)) ? `${s.score}` : "—";
     $("#decision-home-stance").textContent = s.title || "—";
+    $("#decision-home-position").textContent = s.position?.range || "—";
     const word = { ok: "偏暖", warn: "中性", danger: "偏弱" };
-    $("#decision-home-note").textContent = (s.layers || []).map((x) => `${x.name.replace("层", "")}${word[x.level] || "—"}`).join(" · ");
+    $("#decision-home-layers").innerHTML = (s.layers || []).map((x) => `<li data-level="${esc(x.level)}"><span>${esc(x.name.replace("层", ""))}</span><b>${word[x.level] || "—"}</b></li>`).join("");
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#decision-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
   } catch (error) {
     $("#decision-home-pill").textContent = "—";
-    for (const id of ["#decision-home-score", "#decision-home-stance"]) $(id).textContent = "—";
+    for (const id of ["#decision-home-score", "#decision-home-stance", "#decision-home-position"]) $(id).textContent = "—";
+    $("#decision-home-note").hidden = false;
     $("#decision-home-note").textContent = error.message || "暂时无法读取决策看板";
   }
 }

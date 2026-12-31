@@ -145,16 +145,25 @@ function renderSummary(data) {
 }
 
 // 今日亮点：把「主线 / 负反馈 / 冰点 / 高位断板」压成几句话，页面先给结论
+// 结论区第一行：当天最重要的一条亮点，其余在「今日亮点」逐条列出
+function renderLead(item) {
+  const lead = $("#lu-lead");
+  lead.hidden = !item;
+  lead.innerHTML = item ? `<h2 class="tone-title">${esc(item.title || "")}</h2><p>${esc(item.detail || "")}</p>` : "";
+}
+
 function renderHighlights(data) {
   const highlights = Array.isArray(data.highlights) ? data.highlights : [];
   setText("#highlight-pill", highlights.length ? `${highlights.length} 条结论` : "无信号");
   const container = $("#highlights");
+  renderLead(null);
   if (!highlights.length) {
     container.innerHTML = pendingGate(data, "detailComplete")
       ? `<div class="lu-empty">${esc(pendingText(data))}，暂不下结论。</div>`
       : '<div class="lu-empty">今日暂无明显强弱信号，可结合天梯查看。</div>';
     return;
   }
+  renderLead(highlights[0]);
   container.innerHTML = highlights.map((item) => `<div class="lu-highlight ${esc(item.tone || "")}">
     <b>${esc(item.title || "")}</b><span>${esc(item.detail || "")}</span>
   </div>`).join("");
