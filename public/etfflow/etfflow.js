@@ -27,9 +27,12 @@ restoreSnapshot('etfflow').then(data=>{
 function overview(){$('#ef-overview').innerHTML=etfOverviewMarkup(dashboard);}
 function groups(){
  const metric=$('#ef-metric').value;
- $('#ef-groups').innerHTML=dashboard.series.map(g=>{
+ const value=g=>metric==='amount'?g.points.find(p=>p.date===dashboard.date)?.amount:g.comparison[metric]?.delta;
+ const list=[...dashboard.series].sort((a,b)=>(valid(value(b))?value(b):-Infinity)-(valid(value(a))?value(a):-Infinity)),max=Math.max(.01,...list.map(g=>Math.abs(value(g)||0)));
+ $('#ef-groups').innerHTML=list.map((g,i)=>{
  const amount=g.points.find(p=>p.date===dashboard.date)?.amount,c=g.comparison[metric];
- return `<button type="button" class="ef-group" data-group="${esc(g.id)}" aria-pressed="${selected===g.id}"><h3>${esc(g.name)}</h3><strong class="${color(metric==='amount'?amount:c.delta)}" title="${metric==='amount'?'当日净流入（亿元）':esc(ratioTitle(c))}">${metric==='amount'?num(amount):ratio(c)}</strong><p>${g.fundCount} 只 ETF${valid(amount)?'':' · 当前数据缺失'}</p><div class="ef-ratios">${Object.entries(labels).map(([key,label])=>`<span title="${esc(ratioTitle(g.comparison[key]))}"><i>${label}${coverage(g.comparison[key])}</i><b class="${color(g.comparison[key].delta)}">${ratio(g.comparison[key])}</b></span>`).join('')}</div></button>`;
+ const width=(Math.abs(value(g)||0)/max*100).toFixed(1);
+ return `<button type="button" class="ef-group" data-group="${esc(g.id)}" aria-pressed="${selected===g.id}"><span class="ef-rank">${i+1}</span><span class="ef-name"><b>${esc(g.name)}</b><small>${g.fundCount} 只 ETF${valid(amount)?'':' · 当前数据缺失'}</small></span><span class="ef-bar" aria-hidden="true"><i class="${value(g)<0?'neg':'pos'}" style="width:${width}%"></i></span><strong class="${color(metric==='amount'?amount:c?.delta)}" title="${metric==='amount'?'当日净流入（亿元）':esc(ratioTitle(c))}">${metric==='amount'?`${num(amount)}<small>亿</small>`:ratio(c)}</strong><span class="ef-ratios">${Object.entries(labels).map(([key,label])=>`<span title="${esc(ratioTitle(g.comparison[key]))}">${label} <b class="${color(g.comparison[key]?.delta)}">${ratio(g.comparison[key])}</b>${coverage(g.comparison[key])}</span>`).join('')}</span></button>`;
  }).join('');
 }
 function heatmap(){

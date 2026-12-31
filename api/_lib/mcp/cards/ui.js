@@ -86,13 +86,13 @@ export const notes = (items) => items.length ? `<ul class="notes">${items.map(({
 /** 分数环：看板的情绪分组件。 */
 export const ring = (score, label) => `<div class="ring" style="--score:${isNum(score) ? Math.max(0, Math.min(100, Number(score))) : 0}" role="img" aria-label="${esc(label)} ${fmt(score, 0)}，满分 100"><span aria-hidden="true"><strong>${fmt(score, 0)}</strong><small>/ 100</small></span></div>`;
 
-/** 结论条：左侧大分数、右侧结论，色条表示好坏。 */
-export const verdictBar = (score, label, title, detail, tone) => `<div class="verdict${toneOf(tone)}"><p class="big"><b>${fmt(score, 0)}</b><small>${esc(label)}</small></p><div><p class="head">${esc(title)} ${chip(levelText(tone), tone)}</p>${detail ? `<p class="hint">${esc(detail)}</p>` : ""}</div></div>`;
+/** 结论区：左侧分数环、右侧结论，倾向用文字标出。 */
+export const verdictBar = (score, label, title, detail, tone) => `<div class="verdict">${ring(score, label)}<div><small>${esc(label)}</small><p class="head">${esc(title)} ${chip(levelText(tone), tone)}</p>${detail ? `<p class="hint">${esc(detail)}</p>` : ""}</div></div>`;
 
 /** 名次行：灰底、右侧大数字（看板的题材与指数列表）。 */
 export const rows = (items) => items.length ? `<ol class="rank">${items.map(({ title, note, value, extra }) => `<li><div><b>${title}</b>${note ? `<small>${note}</small>` : ""}${extra || ""}</div><strong>${value}</strong></li>`).join("")}</ol>` : empty();
 
-/** 个股标签：名称 | 说明，描边方框。 */
+/** 个股标签：名称 | 说明，浅底小块。 */
 export const stockTag = (name, note, lead = false) => `<span class="stock${lead ? " lead" : ""}">${text(name)}${note ? `<i>${note}</i>` : ""}</span>`;
 
 /** 当日资金曲线：配色、刻度、曲线画法与看板共用 public/shared/fund-flow.js。lines = [{ code, name, values }]。 */

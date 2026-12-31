@@ -80,9 +80,8 @@ function buyRow(item, i, dir, period) {
   return `<li><span class="ae-rank ae-num">${i + 1}</span>
     <div class="ae-focus-main"><span class="ae-stock"${stockAttrs(item.code, item.name)}>${esc(item.name)}<small>${esc(short(item.code))}</small></span>
       <div class="ae-breadth">${dots(item, dir)}<span class="ae-who">${head}</span></div>
-      ${time ? `<p class="ae-meta">${time}</p>` : ""}
       ${tags ? `<div class="ae-chips">${tags}</div>` : ""}
-      ${meta ? `<p class="ae-meta">${meta}</p>` : ""}</div>
+      ${time || meta ? `<p class="ae-meta">${[time, meta].filter(Boolean).join(" · ")}</p>` : ""}</div>
     <span class="ae-size ${dir === "up" ? "ae-up" : "ae-down"}">${sizeText(item, dir)}</span></li>`;
 }
 function buyingMarkup(period = bp, dir = side, limit = 15) {
