@@ -26,6 +26,7 @@
 .mcp-links .btn-secondary { display: flex; align-items: center; justify-content: center; height: 36px; font-size: var(--fs-2); text-decoration: none; }
 .mcp-pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); background: var(--panel); font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-1); line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
 
+.mcp-scope { display: grid; gap: 6px; margin: 0 0 12px; padding-left: 1.2em; font-size: var(--fs-3); line-height: 1.6; }
 [hidden] { display: none !important; }
 .mcp-wide { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 4px; text-decoration: none; }
 .mcp-wide + .mcp-note, .mcp-wide + .mcp-wide { margin-top: 10px; }

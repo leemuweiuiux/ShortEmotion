@@ -3,11 +3,11 @@ import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 // 整页须解锁（10 积分，12 小时内有效）：未解锁只显示 4 个免费数字与解锁卡片，接口也不返回明细。
 // 数据来自 /api/limitup（只读定时任务写入的快照）；「刷新」沿用短线情绪（/api/short-emotion action=refresh，扣 5 积分），
 // 同一次更新会重算涨停情绪。各区块的计算与展示原样取自 lfjDashboard「涨停事件工作台20261027」limit.js。
-import { toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=4";
+import { toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=5";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { renderAsof } from "/shared/local-time.js?v=2";
 import { setupLimitupShare } from "/limitup/share.js?v=3";
-import { updateNavPoints } from "/shared/nav-points.js?v=2";
+import { updateNavPoints } from "/shared/nav-points.js?v=4";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
 
 initAccountMenu();
@@ -145,16 +145,25 @@ function renderSummary(data) {
 }
 
 // 今日亮点：把「主线 / 负反馈 / 冰点 / 高位断板」压成几句话，页面先给结论
+// 结论区第一行：当天最重要的一条亮点，其余在「今日亮点」逐条列出
+function renderLead(item) {
+  const lead = $("#lu-lead");
+  lead.hidden = !item;
+  lead.innerHTML = item ? `<h2 class="tone-title">${esc(item.title || "")}</h2><p>${esc(item.detail || "")}</p>` : "";
+}
+
 function renderHighlights(data) {
   const highlights = Array.isArray(data.highlights) ? data.highlights : [];
   setText("#highlight-pill", highlights.length ? `${highlights.length} 条结论` : "无信号");
   const container = $("#highlights");
+  renderLead(null);
   if (!highlights.length) {
     container.innerHTML = pendingGate(data, "detailComplete")
       ? `<div class="lu-empty">${esc(pendingText(data))}，暂不下结论。</div>`
       : '<div class="lu-empty">今日暂无明显强弱信号，可结合天梯查看。</div>';
     return;
   }
+  renderLead(highlights[0]);
   container.innerHTML = highlights.map((item) => `<div class="lu-highlight ${esc(item.tone || "")}">
     <b>${esc(item.title || "")}</b><span>${esc(item.detail || "")}</span>
   </div>`).join("");

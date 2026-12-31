@@ -1,7 +1,7 @@
 // 主动ETF持仓 /activeetf（2026-12-14 先上 Exp）：读 /api/activeetf（已算好的快照，不调用 Wind）。
 // 概览、基金经理在买什么（今日 / 近5日 / 近20日 × 买入 / 卖出，疑似建仓）、风格动向、信号事后表现、
 // 各基金调仓明细、共同持有与个股反查；导出长图 / 小卡。页面不展示判断门槛。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { failed } from "/shared/skeleton.js";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
@@ -34,7 +34,8 @@ function overviewMarkup() {
   const d1 = data.periods.find((p) => p.key === "d1");
   const quant = data.funds.filter((f) => f.method === "量化").length;
   const c5 = data.buying?.d5?.counts || {};
-  return `<div class="ae-tiles">
+  const top = data.buying?.d5?.up?.[0];
+  return `${top ? `<div class="tone-lead"><span>近5日买得最一致</span><h2 class="tone-title">${esc(top.name)}</h2></div>` : ""}<div class="ae-tiles">
     <div><span>收录基金</span><b class="ae-num">${data.funds.length}<small>只${quant ? `，其中量化 ${quant}` : ""}</small></b></div>
     <div><span>今日有调仓</span><b class="ae-num">${d1?.active ?? 0}<small>只</small></b></div>
     <div><span>近5日多只基金在买</span><b class="ae-num">${c5.multiUp ?? "—"}<small>只股票</small></b></div>
@@ -221,13 +222,13 @@ $("ae-query").addEventListener("input", (event) => {
 // ── 导出（长图直接分享 / 下载，小卡先预览）──
 let exporting = false;
 const footer = () => exportFooter({ title: "Market Emotion · 主动ETF持仓", line: "看基金经理们每天在买什么、卖什么", note: "仅供研究，不构成投资建议。" });
-function exportSection(title, markup) {
+function exportSection(title, markup, tone = "") {
   const section = document.createElement("section");
-  section.className = "card";
+  section.className = `card${tone}`;
   section.innerHTML = `<h2 class="card-title">${esc(title)}</h2>${markup}`;
   return section;
 }
-const exportOverview = () => exportSection("主动ETF持仓", overviewMarkup());
+const exportOverview = () => exportSection("主动ETF持仓", overviewMarkup(), " tone-hero");
 const exportSignals = () => exportSection(`基金经理在买什么 · ${data.buying?.[bp]?.label || ""}`, buyingMarkup(bp, "up", 10));
 const exportCuts = () => exportSection(`基金经理在卖什么 · ${data.buying?.[bp]?.label || ""}`, buyingMarkup(bp, "down", 10));
 const exportFlows = () => exportSection("风格动向 · 近5日", flowsMarkup());

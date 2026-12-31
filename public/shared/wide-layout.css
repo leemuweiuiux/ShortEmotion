@@ -111,6 +111,10 @@
   .wide-article .mr-article { width: 100%; max-width: 760px; padding: 32px; }
   .wide-article > .app-shell > main > .legal { margin: 16px auto 0; }
 
+  /* 说明类页面（/ai、/ai/docs、/download）：顶栏与看板同宽，正文 960px，标题字级与看板卡片一致。 */
+  .wide-doc > nav.global-header.nav { max-width: 1360px; padding-inline: 24px; }
+  .wide-doc > .page { max-width: 960px; padding: 24px 24px calc(100px + env(safe-area-inset-bottom, 0px)); gap: 20px; }
+
   /* Account headers align with boards; the content width follows the task. */
   .wide-account > nav.subnav,
   .wide-login > nav.nav { width: 100%; max-width: none; }
@@ -181,6 +185,8 @@
   .wide-admin #tab-overview > .sub-card:first-of-type .admin-stats.three { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .wide-admin #tab-overview > .sub-card:first-of-type .admin-stats.three > .wide { grid-column: auto; }
 }
+
+.wide-doc > .page h2 { font-size: var(--fs-5); font-weight: 600; }
 
 /* Embedded dashboard instances stay compact even when the host screen is wide. */
 @media (min-width: 768px) {

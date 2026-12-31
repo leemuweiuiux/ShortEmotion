@@ -80,13 +80,20 @@ const MAIN_SPLITS = [
   { key: "深市主板", phrase: "深圳证券交易所主板A股", accept: (code) => /^00\d{4}\.SZ$/.test(code) }
 ];
 
-async function fetchLimitEventRows(day) {
-  const results = await Promise.all(SECTORS.map((sector) => fetchSectorRows(day, sector)));
+// 单次返回目标 50KB（2026-12-29）：主板涨停名单约为「全市场涨停家数 × 0.45KB」，沪市、深市各约一半。
+// 当天上一份快照已知家数会超过时，不先发那次大的，直接从更小的分段查起；各段仍按撞顶规则继续拆，名单不截断。
+const MAIN_PRESPLIT_COUNT = 95;
+const PREFIX_PRESPLIT_COUNT = 190;
+const DOWN_PRESPLIT_COUNT = 45; // 沪深跌停名单约为「跌停家数 × 1KB」（12/30 实测 67 家 63KB，并撞 100 行上限）
+async function fetchLimitEventRows(day, { expectedCount = 0 } = {}) {
+  const presplit = expectedCount >= MAIN_PRESPLIT_COUNT;
+  const results = await Promise.all(SECTORS.map((sector) => presplit && sector.key === "主板"
+    ? { rows: [], capped: true, error: null } : fetchSectorRows(day, sector)));
   const rows = results.flatMap((result) => result.rows);
   const cappedSectors = SECTORS.filter((_, index) => results[index].capped).map((sector) => sector.key);
   if (cappedSectors.includes("主板")) {
     const parts = await Promise.all(MAIN_SPLITS.map(async (split) => {
-      const part = await fetchSectorRows(day, split);
+      const part = expectedCount >= PREFIX_PRESPLIT_COUNT ? { rows: [], capped: true, error: null } : await fetchSectorRows(day, split);
       if (!part.capped) return { rows: part.rows.filter((row) => split.accept(String(row["Wind代码"] || "").toUpperCase())), complete: part.rows.length > 0 };
       const byPrefix = await fetchMainBoardByPrefix(split.key, (phrase, options) => fetchSectorRows(day, { key: split.key, phrase }, options));
       return { rows: [...part.rows.filter((row) => split.accept(String(row["Wind代码"] || "").toUpperCase())), ...byPrefix.rows], complete: byPrefix.complete };
@@ -247,7 +254,17 @@ async function fetchDownSector(day, sector, { isAggregate = false } = {}) {
   return { rows: [], capped: false, error: threw ? `${sector.key} ${lastError}` : null };
 }
 
-async function fetchLimitDownRows(day) {
+// expectedCount：当天上一份快照的跌停家数；countOf：全市场跌停家数（与本次同时取）。取较大者判断，尾盘跌停骤增时也能先分段。
+// 家数多时改查更小的分段，合计与全市场家数对得上才采用，否则退回原来的聚合 + 板块并集。
+async function fetchLimitDownRows(day, { expectedCount = 0, countOf = null } = {}) {
+  const total = countOf ? await countOf().catch(() => null) : null;
+  if (countOf && Math.max(expectedCount || 0, total || 0) >= DOWN_PRESPLIT_COUNT) {
+    const parts = await Promise.all([...MAIN_SPLITS, ...DOWN_SECTORS.slice(2)].map((sector) => fetchDownSector(day, sector)));
+    const byCode = new Map(parts.flatMap((part) => part.rows).filter((row) => row["Wind代码"]).map((row) => [row["Wind代码"], row]));
+    if (Number.isFinite(total) && total > 0 && byCode.size >= total - detailTolerance(total) && !parts.some((part) => part.capped || part.error)) {
+      return { rows: [...byCode.values()], cappedSectors: [], errors: [], complete: true };
+    }
+  }
   const results = await Promise.all(DOWN_SECTORS.map((sector, index) => fetchDownSector(day, sector, { isAggregate: index === 0 })));
   const byCode = new Map();
   // 同一只股票会因多个概念拆成多行，必须按代码去重（实测 10 行 → 5 只）
@@ -1272,7 +1289,7 @@ export function snapshotDayMismatch(quoteTime, expectedDay) {
 export async function loadLimitUpBoard(day = localDate(), { loadStoredDay = null, previousBoard = null, historical = false } = {}) {
   const errors = [];
   const [eventResult, historyResult] = await Promise.all([
-    fetchLimitEventRows(day),
+    fetchLimitEventRows(day, { expectedCount: previousBoard?.tradingDate === day ? previousBoard.summary?.limitUpCount : 0 }),
     loadLimitHistory(day).catch((error) => {
       errors.push(`涨停历史: ${String(error?.message || error)}`);
       return { sets: [], dates: [], complete: false };
@@ -1295,11 +1312,16 @@ export async function loadLimitUpBoard(day = localDate(), { loadStoredDay = null
     : eventResult.rows.map((row) => row["交易时间"]).filter(Boolean).sort().at(-1) || null;
   const dataDay = historical ? day : quoteDayOf(quoteTime) || day;
   // 跌停明细提前开始取：家数核对要用它判断汇总是否可信，后面照常复用同一份结果
-  const downPromise = fetchLimitDownRows(dataDay);
+  const countsPromise = loadMarketLimitCounts(dataDay);
+  countsPromise.catch(() => {});
+  const downPromise = fetchLimitDownRows(dataDay, {
+    expectedCount: previousBoard?.tradingDate === dataDay ? previousBoard.summary?.limitDownCount : 0,
+    countOf: () => countsPromise.then((counts) => counts.limitDown)
+  });
   downPromise.catch(() => {}); // 先挂上处理，避免等待其它取数期间被当成未处理的拒绝
   const baseTradingDate = historyResult.dates?.[0] || await previousTradingDate(day).catch(() => null);
   let [marketCounts, previousMarketCounts] = await Promise.all([
-    loadMarketLimitCounts(dataDay),
+    countsPromise,
     baseTradingDate ? loadMarketLimitCounts(baseTradingDate) : null
   ]);
   errors.push(...marketCounts.errors);

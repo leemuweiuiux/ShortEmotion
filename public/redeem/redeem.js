@@ -4,7 +4,7 @@
 //      登录回来自动领取一次，并从网址去掉 claim=1（刷新不会重复提交，数据库也只允许每人一次）。
 //   3. 手动输入：可粘贴整段领取文案，自动找出兑换码；输入邀请码（SE 开头）时提示去哪里填。
 //   公开预览不可用（例如数据库还没更新）时：已登录改用 redemption-info 预览，未登录只显示「登录后领取」。
-import { $, toast, setText } from "/account/common.js?v=11";
+import { $, toast, setText } from "/account/common.js?v=12";
 import { updateNavPoints } from "/shared/nav-points.js?v=4";
 import { displayCode, extractCode, ruleChips, normalizeCode, CODE_PATTERN, INVITE_PATTERN } from "/shared/redeem-code.js?v=1";
 

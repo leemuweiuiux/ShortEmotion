@@ -5,7 +5,7 @@ import { waitUntil } from "@vercel/functions";
 import { adminRpc } from "./admin.js";
 import { mailConfigured, sendTest, sendBroadcast } from "./mail.js";
 
-export const OPS_GET = ["insights-users", "insights-modules", "insights-paths", "insights-points", "banner-list", "changelog-list", "mail-counts"];
+export const OPS_GET = ["insights-users", "insights-modules", "insights-paths", "insights-points", "insights-mcp", "banner-list", "changelog-list", "mail-counts"];
 export const OPS_POST = ["banner-save", "banner-delete", "media-upload", "changelog-save", "changelog-delete", "mail-test", "mail-send"];
 
 const bad = (message) => Object.assign(new Error(message), { statusCode: 400, code: "bad_request" });
@@ -110,6 +110,7 @@ export async function adminOps(config, token, action, payload = {}, user = null)
     case "insights-users": return adminRpc(config, token, "admin_insights_users");
     case "insights-modules": return adminRpc(config, token, "admin_insights_modules");
     case "insights-paths": return adminRpc(config, token, "admin_insights_paths", { p_days: intIn(payload.days, 1, 30, 7), p_steps: intIn(payload.steps, 2, 6, 4) });
+    case "insights-mcp": return adminRpc(config, token, "admin_insights_mcp", { p_days: Number(payload.days) === 7 ? 7 : 30 });
     case "insights-points": return adminRpc(config, token, "admin_insights_points");
     case "banner-list": return { rows: await adminRpc(config, token, "admin_banner_list") };
     case "banner-save": return adminRpc(config, token, "admin_banner_save", { p: cleanBanner(payload) });

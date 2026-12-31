@@ -52,7 +52,7 @@ describe("每日看点：文章页", () => {
     expect(out.status).toBe(200);
     expect(out.cache).toMatch(/s-maxage=\d+/);
     const html = out.body;
-    expect(html).toContain('<html lang="zh-CN">');
+    expect(html).toContain('<html lang="zh-Hans">');
     expect(html).toContain("<title>10月30日午间看点｜医药产业链接棒点火 20261030-noon · Market Emotion</title>");
     expect(html).toContain("<h1>午间看点｜医药产业链接棒点火 20261030-noon</h1>");
     expect(html).toContain("第1段&lt;标题&gt;"); // 转义
@@ -67,11 +67,11 @@ describe("每日看点：文章页", () => {
     expect(html).not.toMatch(/noindex/);
   });
 
-  it("canonical、简繁互链、上一篇 / 下一篇", async () => {
+  it("canonical（只有简体，不输出 hreflang）、上一篇 / 下一篇", async () => {
     const html = (await page({ id: "20261030" })).body;
     expect(html).toContain(`<link rel="canonical" href="${SITE}/news/20261030">`);
-    expect(html).toContain(`hreflang="zh-Hant" href="${SITE}/zh-hant/news/20261030"`);
-    expect(html).toContain(`hreflang="x-default" href="${SITE}/news/20261030"`);
+    expect(html).not.toContain("hreflang");
+    expect(html).not.toContain("zh-hant");
     expect(html).toContain('<a rel="prev" href="/news/20261029-evening">');
     expect(html).toContain('<a rel="next" href="/news/20261030-noon">');
     // 早报：marketDate 是上一交易日，取当天收盘
@@ -87,7 +87,7 @@ describe("每日看点：文章页", () => {
       score: 58, scoreVersion: 5, phase: "修复", limitUp: 45, limitDown: 18
     }, true);
     const now = new Date("2026-12-28T00:00:00Z");
-    for (const [lang, marketHref] of [["hans", "/market/2026-12-25"], ["hant", "/zh-hant/market/2026-12-25"]]) {
+    for (const [lang, marketHref] of [["hans", "/market/2026-12-25"], ["hant", "/market/2026-12-25"]]) {
       const { status, body } = await renderNews(store, { id: a.id, lang }, now);
       expect(status).toBe(200);
       expect(body).toContain(`id="article-public-market" class="news-cta-btn" href="${marketHref}"`);
@@ -111,7 +111,7 @@ describe("每日看点：文章页", () => {
     await store.kvSet(articleKey(a.id), a);
     await store.kvSet(INDEX, [a]);
     const absent = (await page({ id: a.id, lang: "hant" })).body;
-    expect(absent).toContain('id="article-public-market" class="news-cta-btn" href="/zh-hant/market"');
+    expect(absent).toContain('id="article-public-market" class="news-cta-btn" href="/market"');
     expect(absent).not.toContain('class="news-data"');
     await store.historyUpsert({
       tradingDate: "20261028", capturedAt: "2026-10-28T07:00:03Z", quoteTime: "2026-10-28 15:00:03",
@@ -150,15 +150,14 @@ describe("每日看点：文章页", () => {
     expect(crumbs.itemListElement.map((i) => i.name)).toEqual(["Market Emotion", "每日看点", news.headline]);
   });
 
-  it("繁体：/zh-hant/news/<id> 全页转换，网址与语言标记对应", async () => {
+  it("只有简体（2026-12-11）：带 lang=hant 也输出简体页，canonical 指向简体网址", async () => {
     const html = (await page({ id: "20261030-noon", lang: "hant" })).body;
-    expect(html).toContain('<html lang="zh-Hant">');
-    expect(html).toContain(`<link rel="canonical" href="${SITE}/zh-hant/news/20261030-noon">`);
-    expect(html).toContain("每日看點");
-    expect(html).toContain("情緒分");
-    expect(html).not.toContain("每日看点");
-    expect(jsonLd(html)[0].inLanguage).toBe("zh-Hant");
-    expect(toHant("退出登录，软件")).toBe("登出，軟體"); // 与站内繁体切换同一套用语
+    expect(html).toContain('<html lang="zh-Hans">');
+    expect(html).toContain(`<link rel="canonical" href="${SITE}/news/20261030-noon">`);
+    expect(html).toContain("每日看点");
+    expect(html).not.toContain("每日看點");
+    expect(jsonLd(html)[0].inLanguage).toBe("zh-Hans");
+    expect(toHant("退出登录，软件")).toBe("登出，軟體"); // 转换函数保留，日后恢复繁体时使用
   });
 
   it("还没发布、不存在、格式不对：404 且不收录", async () => {
@@ -179,7 +178,7 @@ describe("每日看点：列表、站点地图、RSS", () => {
     expect(links).toEqual(["/news/20261030-noon", "/news/20261030", "/news/20261029-evening"]);
     expect(html).toContain(`<link rel="canonical" href="${SITE}/news">`);
     expect(jsonLd(html)[0]).toMatchObject({ "@type": "CollectionPage", mainEntity: { "@type": "ItemList" } });
-    expect((await page({ lang: "hant" })).body).toContain('href="/zh-hant/news/20261030"');
+    expect((await page({ lang: "hant" })).body).not.toContain("/zh-hant/");
   });
 
   it(`列表每页 ${PAGE_SIZE} 篇，翻页可被抓取`, async () => {
@@ -193,13 +192,15 @@ describe("每日看点：列表、站点地图、RSS", () => {
     expect([...second.matchAll(/class="mr-card"/g)]).toHaveLength(3);
   });
 
-  it("站点地图：介绍页、列表与每篇文章的简繁两版，互相标注语言", async () => {
+  it("站点地图：只有简体；公开页、看点列表与每篇文章带 lastmod，不列翻页", async () => {
     const out = await page({ view: "sitemap" });
     expect(out.type).toMatch(/xml/);
-    expect(out.body).toContain(`<loc>${SITE}/about</loc>`);
-    expect(out.body).toContain(`<loc>${SITE}/news/20261030-noon</loc>`);
-    expect(out.body).toContain(`<loc>${SITE}/zh-hant/news/20261030-noon</loc>`);
-    expect(out.body).toContain(`hreflang="zh-Hant" href="${SITE}/zh-hant/news/20261030"`);
+    for (const path of ["/about", "/ai", "/ai/docs", "/download", "/changelog"]) expect(out.body).toContain(`<loc>${SITE}${path}</loc>`);
+    expect(out.body).toMatch(new RegExp(`<loc>${SITE}/news/20261030-noon</loc><lastmod>[^<]+</lastmod>`));
+    expect(out.body).toMatch(new RegExp(`<loc>${SITE}/news</loc><lastmod>`));
+    expect(out.body).not.toContain("zh-hant");
+    expect(out.body).not.toContain("hreflang");
+    expect(out.body).not.toContain("?page=");
     expect(out.body).not.toContain("20261031");
   });
 
@@ -208,7 +209,7 @@ describe("每日看点：列表、站点地图、RSS", () => {
     expect(out.type).toMatch(/rss/);
     expect(out.body).toContain(`<atom:link href="${SITE}/news/feed.xml" rel="self"`);
     expect(out.body).toContain(`<guid isPermaLink="true">${SITE}/news/20261030-noon</guid>`);
-    expect((await page({ view: "rss", lang: "hant" })).body).toContain("每日看點");
+    expect((await page({ view: "rss", lang: "hant" })).body).toContain("每日看点");
   });
 
   it("介绍页用的最新几篇（JSON）", async () => {
@@ -230,13 +231,30 @@ describe("接口与部署", () => {
     expect(res.statusCode).toBe(405);
   });
 
-  it("vercel.json：/news、/zh-hant/news、/sitemap.xml、RSS 改写到 api/news（RSS 在 /news/:id 之前）", () => {
+  it("vercel.json：/news、/sitemap.xml、RSS 改写到 api/news（RSS 在 /news/:id 之前）", () => {
     const vercel = JSON.parse(readFileSync(resolve(root, "vercel.json"), "utf8"));
     const rules = vercel.rewrites.map((r) => `${r.source} -> ${r.destination}`);
-    for (const rule of ["/sitemap.xml -> /api/news?view=sitemap", "/news -> /api/news", "/news/:id -> /api/news?id=:id", "/zh-hant/news/:id -> /api/news?lang=hant&id=:id", "/news/feed.xml -> /api/news?view=rss"]) {
+    for (const rule of ["/sitemap.xml -> /api/news?view=sitemap", "/news -> /api/news", "/news/:id -> /api/news?id=:id", "/news/feed.xml -> /api/news?view=rss"]) {
       expect(rules).toContain(rule);
     }
     expect(rules.indexOf("/news/feed.xml -> /api/news?view=rss")).toBeLessThan(rules.indexOf("/news/:id -> /api/news?id=:id"));
+    expect(rules.some((rule) => rule.startsWith("/zh-hant"))).toBe(false);
+  });
+
+  it("vercel.json：繁体网址 301 到简体、首页 301 到介绍页、裸网域 301 到 www（/api 与 /mcp 除外）", () => {
+    const vercel = JSON.parse(readFileSync(resolve(root, "vercel.json"), "utf8"));
+    const find = (source, host) => vercel.redirects.find((r) => r.source === source && (!host || r.has?.some((h) => h.value === host)));
+    expect(find("/zh-hant/:path*")).toMatchObject({ destination: "/:path*", statusCode: 301 });
+    expect(find("/zh-hant/news/feed.xml")).toMatchObject({ destination: "/news/feed.xml", statusCode: 301 });
+    expect(find("/")).toMatchObject({ destination: "/about", statusCode: 301 });
+    const apex = find("/:path((?!api/|mcp).*)", "lfjmwl.com");
+    expect(apex).toMatchObject({ destination: "https://www.lfjmwl.com/:path", statusCode: 301 });
+    const pattern = /^\/((?!api\/|mcp).*)$/;
+    expect(pattern.test("/market/2026-12-10")).toBe(true);
+    expect(pattern.test("/")).toBe(true);
+    expect(pattern.test("/api/news")).toBe(false);
+    expect(pattern.test("/mcp")).toBe(false);
+    expect(vercel.redirects.indexOf(apex)).toBe(0);
   });
 
   it("robots.txt 指向站点地图、开放每日看点；llms.txt 列出主要页面", () => {
@@ -253,7 +271,8 @@ describe("接口与部署", () => {
     expect(html).toContain('<meta property="og:image" content="https://www.lfjmwl.com/about/img/pulse-light.webp">');
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
     expect(data.map((d) => d["@type"])).toEqual(["Organization", "WebSite"]);
-    expect(html).toContain('href="/news" data-hans-href="/news" data-hant-href="/zh-hant/news"');
+    expect(html).toContain('<a class="board-link" href="/news">');
+    expect(html).not.toContain("zh-hant");
   });
 });
 

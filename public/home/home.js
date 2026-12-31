@@ -1,3 +1,4 @@
+import { renderPicks } from "/shared/tactic-picks.js?v=1";
 import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
@@ -7,7 +8,7 @@ import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
 import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import { renderAsof } from "/shared/local-time.js?v=2";
-import { updateNavPoints } from "/shared/nav-points.js?v=2";
+import { updateNavPoints } from "/shared/nav-points.js?v=4";
 // 首页 /home（情绪大卡）与「市场」/funds、「题材」/themes 三个一级页面共用本脚本（2026-11-19 底部 Tab 重整；
 // 2026-12-02「资金」改为「市场」：涨停情绪、金价移到市场页，资金流向移到题材页），
 // 首页的板块速览小卡由 mini-cards.js 负责。
@@ -18,7 +19,7 @@ import { updateNavPoints } from "/shared/nav-points.js?v=2";
 //   5. 资金流向：今日累计净流入曲线，流入/流出各前三；与 /sectorflow 共用5积分解锁，12小时有效。
 //   6. 涨停情绪：涨停、跌停、最高板、晋级率 4 个数字免费；涨停天梯须解锁（−10 积分，12 小时，与 /limitup 整页共用），
 //      解锁后按板高列出个股。与题材异动的解锁分开计算。
-import { $, toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=4";
+import { $, toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=5";
 import { mountFundFlow } from "/shared/fund-flow.js?v=11";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
 
@@ -76,6 +77,21 @@ function renderDimensions(dimensions = {}) {
 }
 renderDimensions();
 
+function renderTactic(tactic) {
+  const box = $("#emotion-tactic");
+  if (!box) return;
+  box.hidden = !tactic;
+  $("#emotion-posture").parentElement.hidden = Boolean(tactic); // 有打法时以打法为准，不并列两个说法
+  if (!tactic) return;
+  $("#emotion-tactic-title").textContent = `短线打法：${tactic.name}`;
+  renderPicks($("#emotion-picks"), tactic);
+  const position = $("#emotion-position");
+  position.hidden = !tactic.position;
+  if (!tactic.position) return;
+  position.querySelector("b").textContent = tactic.position.range;
+  position.querySelector("small").textContent = `以决策总览为准（${tactic.position.date.slice(5)}）`;
+}
+
 async function loadEmotion() {
   try {
     const { response, payload } = await request("/api/short-emotion?market=cn&resource=emotion");
@@ -85,7 +101,10 @@ async function loadEmotion() {
     $("#emotion-ring").style.setProperty("--score", Number.isFinite(score) ? score : 0);
     $("#emotion-phase").textContent = payload.regime?.phase || "—";
     $("#emotion-posture").textContent = payload.regime?.posture ? `姿态 · ${payload.regime.posture}` : "—";
+    // 有打法结论时不再另写姿态，避免同一屏出现两种说法
+    $("#emotion-posture").hidden = Boolean(payload.tactic);
     $("#emotion-copy").textContent = payload.regime?.summary || "";
+    renderTactic(payload.tactic);
     renderAsof($("#emotion-time"), { at: payload.storedAt || payload.capturedAt || payload.quoteTime, closed: Boolean(payload.endOfDay || payload.offSession || /\s(1[5-9]|2\d):\d{2}/.test(String(payload.quoteTime || ""))), partial: payload.partial });
     renderDimensions(payload.dimensions);
     const market = payload.market || {};
@@ -467,14 +486,16 @@ async function loadGold() {
     $("#gold-home-au").textContent = num(payload.price?.au9999?.price, 2);
     // 周末取周五夜盘收盘价（周六 02:30）
     if ($("#gold-home-au").previousElementSibling) $("#gold-home-au").previousElementSibling.textContent = payload.price?.au9999?.session === "night" ? "Au9999 夜盘" : "Au9999";
-    $("#gold-home-week").textContent = span(payload.week?.band);
-    $("#gold-home-month").textContent = span(payload.month);
+    // 卡片显示核心区（2026-12-11）；旧摘要没有 core 时退回可能区
+    $("#gold-home-week").textContent = span(payload.week?.core || payload.week?.band);
+    $("#gold-home-month").textContent = span(payload.month?.core || payload.month);
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#gold-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
     const md = (day) => String(day || "").slice(5);
-    const status = { inside: "在", above: "高于", below: "低于" }[payload.month?.status];
-    $("#gold-home-note").textContent = payload.month ? `4 周预测 ${md(payload.month.targetDate)} 到期 · 当前${status}${status === "在" ? "预期范围内" : "预期范围"}` : "预测稍后发布";
+    const m = payload.month;
+    const where = m ? (m.inCore ? "在核心区" : { inside: "在可能区", above: "高于预期范围", below: "低于预期范围" }[m.status] || "在预期范围内") : "";
+    $("#gold-home-note").textContent = m ? `4 周预测 ${md(m.targetDate)} 到期 · 当前${where}` : "预测稍后发布";
   } catch (error) {
     $("#gold-home-pill").textContent = "—";
     $("#gold-home-note").textContent = error.message || "暂时无法读取金价";
@@ -489,14 +510,16 @@ async function loadDecision() {
     const s = payload.summary || {};
     $("#decision-home-score").textContent = Number.isFinite(Number(s.score)) ? `${s.score}` : "—";
     $("#decision-home-stance").textContent = s.title || "—";
+    $("#decision-home-position").textContent = s.position?.range || "—";
     const word = { ok: "偏暖", warn: "中性", danger: "偏弱" };
-    $("#decision-home-note").textContent = (s.layers || []).map((x) => `${x.name.replace("层", "")}${word[x.level] || "—"}`).join(" · ");
+    $("#decision-home-layers").innerHTML = (s.layers || []).map((x) => `<li data-level="${esc(x.level)}"><span>${esc(x.name.replace("层", ""))}</span><b>${word[x.level] || "—"}</b></li>`).join("");
     const at = payload.meta?.generatedAt ? new Date(payload.meta.generatedAt) : null;
     const parts = at && !Number.isNaN(at.getTime()) ? Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at).map(({ type, value }) => [type, value])) : null;
     $("#decision-home-pill").textContent = parts ? `更新 ${parts.month}-${parts.day} ${parts.hour}:${parts.minute}` : "—";
   } catch (error) {
     $("#decision-home-pill").textContent = "—";
-    for (const id of ["#decision-home-score", "#decision-home-stance"]) $(id).textContent = "—";
+    for (const id of ["#decision-home-score", "#decision-home-stance", "#decision-home-position"]) $(id).textContent = "—";
+    $("#decision-home-note").hidden = false;
     $("#decision-home-note").textContent = error.message || "暂时无法读取决策看板";
   }
 }

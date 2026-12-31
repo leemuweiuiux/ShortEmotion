@@ -1,4 +1,5 @@
 // 由 lfjDashboard「A股投资决策看板_20261215/index.html」移植：页面逻辑原样保留，在数据任务里渲染成 HTML（判断门槛不下发到浏览器）。
+import { positionOf } from "../../../api/_lib/decision/position.js";
 export default async function render(B, document, window) {
   const d = await B.load();
   const S = d.summary;
@@ -124,9 +125,9 @@ export default async function render(B, document, window) {
   const total = Math.round(macroScore * 0.25 + temp * 0.25 + (fundScore + rotScore) / 2 * 0.25 + (optScore + (100 - riskScore)) / 2 * 0.25);
   const stance = total >= 62 ? 'offensive' : total >= 45 ? 'neutral' : 'defensive';
   const stanceMap = {
-    offensive: { lv: 'ok', h: '四层共振，可以进攻', p: '四层同向偏暖，<em>最顺手的做多窗口</em>。仓位 6-8 成，回调即买点，重仓主线龙头。', score: total, unit: '综合分' },
-    neutral: { lv: 'warn', h: '结构分化，半仓应对', p: '四层信号不一致——<em>有支撑也有拖累</em>。最忌满仓赌方向，<em>半仓参与、挑票不追高</em>，等最弱一层修复再加。', score: total, unit: '综合分' },
-    defensive: { lv: 'danger', h: '风险占上风，先防守', p: '多层信号转弱，<em>保本优先于赚钱</em>。仓位压到 3-5 成，只做最强主线，严格止损。', score: total, unit: '综合分' },
+    offensive: { lv: 'ok', h: '四层共振，可以进攻', p: '四层同向偏暖，<em>最顺手的做多窗口</em>。总仓位 6-8 成，回调即买点，重仓主线龙头。', score: total, unit: '综合分' },
+    neutral: { lv: 'warn', h: '结构分化，半仓应对', p: '四层信号不一致——<em>有支撑也有拖累</em>。最忌满仓赌方向，<em>总仓位 5 成、挑票不追高</em>，等最弱一层修复再加。', score: total, unit: '综合分' },
+    defensive: { lv: 'danger', h: '风险占上风，先防守', p: '多层信号转弱，<em>保本优先于赚钱</em>。总仓位压到 3-5 成，只做最强主线，严格止损。', score: total, unit: '综合分' },
   }[stance];
 
   /* ===== 今日主标题：从四层里挑出今天最该先处理的一个矛盾，只说一句 =====
@@ -162,7 +163,7 @@ export default async function render(B, document, window) {
       lv: tempLv, metric: `温度 ${temp} · ${strongest.k}拉动/${weakest.k}拖累`,
       verdict: hot ? '情绪偏热，别在高潮里追' : cold ? '情绪偏冷，等冰点修复' : '情绪中性，结构为王',
       concl: `五维温度 <em>${temp}</em>（${temp >= 62 ? '偏热' : temp >= 42 ? '中性' : '偏冷'}），最强 <em>${strongest.k} ${strongest.v}</em>、最弱 <em>${weakest.k} ${weakest.v}</em>。涨跌比 ${S.upDownRatio}、成交 ${amtY.toFixed(2)} 万亿、距60日高点 ${dd > 0.5 ? '-' + dd.toFixed(1) + '%' : '接近高点'}。`,
-      act: hot ? '顺势但不追高，优先低吸' : cold ? '分批左侧建仓，不空仓也不满仓' : '按温度分执行仓位，聚焦强势结构' },
+      act: hot ? '顺势参与但不追高，优先低吸' : cold ? '分批左侧建仓，不空仓也不满仓' : '聚焦强势结构，不追高' },
     { no: 3, lbl: '执行层', t: '资金 · 轮动', q: '钱往哪去？', href: '看板04_板块轮动.html',
       lv: fundLv === 'danger' || rotLv === 'danger' ? 'danger' : fundLv === 'ok' && rotLv === 'ok' ? 'ok' : 'warn',
       metric: `${stageNm} · 资金${fundScore}分 · 轮动${rotScore}分`,
@@ -178,7 +179,7 @@ export default async function render(B, document, window) {
       metric: `风险 ${riskScore} · 期权 ${optScore} · PCR ${avgPcr}`,
       verdict: riskLv === 'danger' ? '风险集中，本金安全优先' : riskLv === 'warn' ? '局部风险抬升，收缩战线' : '风险可控，可正常持仓',
       concl: `风险三层：系统性<em>${sysLv === 'ok' ? '稳健' : sysLv === 'warn' ? '分化' : '双弱'}</em>、结构<em>${structLv === 'ok' ? '健康' : structLv === 'warn' ? '偏弱' : '恶化'}</em>、个股<em>${stockLv === 'ok' ? '无放量杀跌' : stockLv === 'warn' ? '局部放量杀跌' : '放量杀跌扩散'}</em>，风险分 <em>${riskScore}</em>。PCR 50ETF ${pcr['上证50ETF']} / 300ETF ${pcr['沪深300ETF']}，认购占比 ${bullBear.toFixed(0)}%。`,
-      act: riskLv === 'danger' ? '降仓至3成以下，只留最强主线' : riskLv === 'warn' ? '半仓分批，设好止损，等主线加仓' : '正常仓位，回调加仓' },
+      act: riskLv === 'danger' ? '减少新开仓，只留最强主线' : riskLv === 'warn' ? '分批参与，设好止损，等主线明确' : '正常持有，回调再加' },
   ];
 
   const stageHtml = stages.map(s => `<div class="stage">
@@ -210,6 +211,6 @@ export default async function render(B, document, window) {
 
     ${B.footer('决策链：①环境层定天花板 → ②情绪层定时机 → ③执行层定方向 → ④仓位层定多少。四层共振才重仓，分歧则轻仓。所有分数与结论由 6 个看板同源公式实时计算，基于历史数据实算有效性统计，仅作研究参考，不构成投资建议。')}
   </div>`;
-  B.summary = { score: total, stance, level: stanceMap.lv, title: stanceMap.h, layers: stages.map((x) => ({ name: x.lbl, level: x.lv, verdict: x.verdict })) };
+  B.summary = { score: total, stance, position: positionOf(stance), level: stanceMap.lv, title: stanceMap.h, layers: stages.map((x) => ({ name: x.lbl, level: x.lv, verdict: x.verdict })) };
   B.mount('index.html', body);
 }

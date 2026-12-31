@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { PAGES } from "../scripts/decision/pages/index.js";
 import { renderPage, linkRoutes } from "../api/_lib/decision/kit.js";
+import { POSITIONS, positionOf } from "../api/_lib/decision/position.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const db = () => ({ ...JSON.parse(read("tests/fixtures/decision-db.json")), validity: JSON.parse(read("scripts/decision/validity.json")) });
@@ -20,6 +21,20 @@ describe("A股投资决策：渲染", () => {
     expect(summary.layers.map((x) => x.name)).toEqual(["环境层", "情绪层", "执行层", "仓位层"]);
     expect(Number.isFinite(summary.score)).toBe(true);
     expect(html).toContain("美林时钟<em>复苏</em>");
+  });
+  it("总仓位只出自总览，各分页引用同一个数字", async () => {
+    const { html: overview, summary } = await renderPage(PAGES.overview.render, db());
+    expect(positionOf(summary.stance)).toEqual(summary.position);
+    expect(overview).toContain(`总仓位${summary.stance === "defensive" ? "压到" : ""} ${summary.position.range}`);
+    for (const position of Object.values(POSITIONS)) {
+      for (const [key, page] of Object.entries(PAGES)) {
+        if (key === "overview") continue;
+        const { html } = await renderPage(page.render, { ...db(), position });
+        const others = (html.replace(/<[^>]+>/g, "").match(/[1-9](?:-[1-9])? ?成(?!交|分|长|本|功|立|份)/g) || []).filter((text) => text !== position.range);
+        expect(others, key).toEqual([]);
+        if (["temperature", "funds", "rotation", "risk"].includes(key)) expect(html, key).toContain(position.range);
+      }
+    }
   });
   it("页面间链接改为站内路由，不出现数据来源", async () => {
     for (const page of Object.values(PAGES)) {
@@ -59,7 +74,7 @@ describe("A股投资决策：接线", () => {
 });
 
 describe("A股投资决策：Exp 与主站数据分开（2026-12-17）", () => {
-  it("Exp 先读 decision-exp-data，还没生成时退回 decision-data；主站只读 decision-data", async () => {
+  it("Exp 同时看 decision-exp-data 与 decision-data，前者没有时用后者；主站只读 decision-data", async () => {
     const { readDecision } = await import("../api/_lib/decision/handler.js?exp-branch");
     const asked = [];
     const fetchImpl = async (url) => {
@@ -73,8 +88,8 @@ describe("A股投资决策：Exp 与主站数据分开（2026-12-17）", () => {
     } finally {
       if (before === undefined) delete process.env.VERCEL_GIT_COMMIT_REF; else process.env.VERCEL_GIT_COMMIT_REF = before;
     }
-    expect(asked[0]).toContain("/decision-exp-data/pages.json");
-    expect(asked.at(-1)).toContain("/decision-data/pages.json");
+    expect(asked.some((url) => url.includes("/decision-exp-data/pages.json"))).toBe(true);
+    expect(asked.some((url) => url.includes("/decision-data/pages.json"))).toBe(true);
   });
   it("取数任务按分支写不同数据分支，定时只作后备且当天已生成则跳过", () => {
     const workflow = read(".github/workflows/decision.yml");

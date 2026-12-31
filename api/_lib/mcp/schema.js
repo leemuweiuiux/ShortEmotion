@@ -26,11 +26,44 @@ export const strs = (description) => z.array(z.string()).describe(description);
 
 /** 每个看板结果都会带上的字段。 */
 export const common = {
-  asOf: str("数据生成时间（北京时间）"),
-  timezone: str("时区，固定为 Asia/Shanghai"),
-  sourceUrl: str("网站上对应的看板页面"),
+  asOf: str("更新时间（北京时间）"),
+  timezone: str("时区"),
+  sourceUrl: str("看板网址"),
   points: obj({ charged: int("本次扣的积分"), balance: int("扣分后的剩余积分") }, "本次扣分（只有收费工具才有）")
 };
 
 /** 个股（代码、名称、涨跌幅）。 */
 export const stockShape = { code: str("标准代码，例如 600519.SH"), name: str("名称"), changePct: num("涨跌幅（%）") };
+
+/** 精简 JSON Schema 的写法（含义不变）：可为 null 的字段合并成 type 数组，省去默认值。 */
+export function compact(node) {
+  if (Array.isArray(node)) return node.map(compact);
+  if (!node || typeof node !== "object") return node;
+  const { anyOf, ...rest } = node;
+  if (anyOf?.length === 2 && anyOf[1].type === "null" && Object.keys(anyOf[1]).length === 1 && typeof anyOf[0].type === "string") {
+    return compact({ ...rest, ...anyOf[0], type: [anyOf[0].type, "null"] });
+  }
+  const out = Object.fromEntries(Object.entries(node).map(([key, value]) => [key, key === "properties" ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, compact(item)])) : compact(value)]));
+  if (out.additionalProperties && typeof out.additionalProperties === "object" && !Object.keys(out.additionalProperties).length) delete out.additionalProperties;
+  return out;
+}
+
+/** 同一个工具里，同名同说明的字段只在第一次出现时写说明（例如资金流向的五个榜单字段相同）。 */
+function dedupe(node, seen = new Set()) {
+  if (!node || typeof node !== "object") return node;
+  for (const [name, item] of Object.entries(node.properties || {})) {
+    const key = `${name}|${item.description}`;
+    if (item.description && seen.has(key)) delete item.description;
+    else seen.add(key);
+    dedupe(item, seen);
+  }
+  dedupe(node.items, seen);
+  return node;
+}
+
+/** 给 tools/list 用的格式：检查规则与原本相同，只是 JSON Schema 写得更短，让整份工具清单保持在 50KB 以内。 */
+export function wireSchema(schema) {
+  const standard = schema["~standard"];
+  const convert = (io) => (options) => { const { $schema, ...json } = standard.jsonSchema[io](options); return dedupe(compact(json)); };
+  return { "~standard": { version: 1, vendor: standard.vendor, validate: (value) => standard.validate(value), jsonSchema: { input: convert("input"), output: convert("output") } } };
+}

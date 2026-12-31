@@ -1,6 +1,7 @@
 // Orchestration for 短线情绪工作台 (A股):
 //   runScheduledRefresh — the only code path that calls Wind (GitHub Actions cron / manual trigger)
 //   readResource        — what page visitors get: stored snapshots, never a Wind call
+import { dedupeNews } from "./news-dedupe.js";
 import * as cnEngine from "./engine.js";
 import { normalizeAnomalies } from "./role-policy.js";
 import { resetWindCallStats, windCallStats } from "./wind-client.js";
@@ -10,13 +11,17 @@ import { loadPersistentCaches, savePersistentCaches } from "./persistent-cache.j
 // 每日 Wind 用量（调用次数与返回字节数，计费按返回数据量）：kv/wind-usage_YYYYMMDD.json，保留 30 天
 export const windUsageKey = (day) => `wind-usage:${day}`;
 export function mergeWindUsage(saved, stats, at) {
-  const usage = { runs: 0, calls: 0, bytes: 0, reused: 0, reusedBytes: 0, bytesByTool: {}, nearLimit: 0, ...(saved || {}) };
+  const usage = { runs: 0, calls: 0, bytes: 0, reused: 0, reusedBytes: 0, bytesByTool: {}, nearLimit: 0, failed: 0, failures: {}, overTarget: 0, ...(saved || {}) };
   usage.runs += 1;
   usage.calls += stats.total || 0;
   usage.bytes += stats.bytes || 0;
   usage.reused += stats.reused || 0;
   usage.reusedBytes += stats.reusedBytes || 0;
   usage.nearLimit += stats.nearLimit?.length || 0;
+  usage.failed += stats.failed || 0;
+  usage.overTarget += stats.overTarget || 0; // 单次超过 50KB 的次数
+  usage.failures = { ...usage.failures };
+  for (const [code, count] of Object.entries(stats.failures || {})) usage.failures[code] = (usage.failures[code] || 0) + count;
   usage.bytesByTool = { ...usage.bytesByTool };
   for (const [tool, bytes] of Object.entries(stats.bytesByTool || {})) usage.bytesByTool[tool] = (usage.bytesByTool[tool] || 0) + bytes;
   // 当日返回量最大的 10 次调用（跨轮合并）
@@ -60,7 +65,7 @@ const KEY = {
 const errorText = (error) => String(error?.message || error);
 const quoteDayOf = (snapshot) => String(snapshot?.quoteTime || "").replace(/\D/g, "").slice(0, 8);
 const quoteMinuteOf = (snapshot) => {
-  const match = String(snapshot?.quoteTime || "").match(/\s(\d{2}):(\d{2})/);
+  const match = String(snapshot?.quoteTime || "").match(/[T\s](\d{2}):(\d{2})/);
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 };
 const ALL_JOBS = { emotion: true, anomalies: true, limitup: true, news: true, cleanup: false };
@@ -199,7 +204,7 @@ export async function runScheduledRefresh({ force = false, now = new Date(), mar
       if (quoteDayOf(previous) === plan.day && previousMinute >= SCHEDULE.sessionStart &&
           (quoteDay !== plan.day || quoteMinuteOf(snapshot) == null || quoteMinuteOf(snapshot) < previousMinute)) {
         marketLive = false;
-        result.errors.push(`emotion: 行情时间回退或缺失，保留 ${previous.quoteTime} 快照`);
+        result.errors.push(`emotion: 行情时间回退或缺失（本次 ${snapshot.quoteTime || "无"}），保留 ${previous.quoteTime} 快照`);
       } else if (quoteDay === plan.day && SCHEDULE.sessionStart && quoteMinuteOf(snapshot) != null && quoteMinuteOf(snapshot) < SCHEDULE.sessionStart) {
         // 集合竞价（09:15–09:25）的行情：涨跌家数为 0、涨跌停是虚拟撮合价，不保存，保留上一份快照。
         marketLive = false;
@@ -357,6 +362,13 @@ const EMPTY_ANOMALIES = {
 
 export class NotReadyError extends Error {}
 
+/** 上一交易日最后一笔情绪记录（短线打法用来确认转强）。 */
+export async function readPreviousClose(tradingDate, market = "cn", { fresh = false } = {}) {
+  const store = getStore(normalizeMarket(market), { fresh });
+  const day = (await store.dailyHistory()).map((item) => item.tradingDate).filter((item) => item < tradingDate).sort().at(-1);
+  return day ? (await store.historyForDate(day)).at(-1) || null : null;
+}
+
 /** Stored data for page visitors. Never calls Wind. */
 export async function readResource(resource, market = "cn", { fresh = false } = {}) {
   market = normalizeMarket(market);
@@ -376,7 +388,7 @@ export async function readResource(resource, market = "cn", { fresh = false } = 
   }
   if (resource === "news") {
     const entry = await store.kvGet(KEY.news);
-    return { items: entry?.value?.items || [], asOf: entry?.value?.asOf || null, ...meta(entry) };
+    return { items: dedupeNews(entry?.value?.items), asOf: entry?.value?.asOf || null, ...meta(entry) };
   }
   if (resource === "history") {
     const latest = await store.kvGet(KEY.emotion);

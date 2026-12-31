@@ -70,7 +70,7 @@ export const MARKET_TOOLS = {
     category: "市场",
     description: "读取 A 股短线情绪分（0–100）、情绪阶段与各维度分；传入 tradingDate 可读取该交易日发布的结果。",
     input: { tradingDate: dateInput },
-    output: obj({ ...snapshotShape, dimensions: any("各维度分（维度 → 分数）"), timezone: common.timezone }),
+    output: obj({ ...snapshotShape, posture: str("当前姿态"), summary: str("阶段说明"), dimensions: any("各维度分（维度 → 分数）"), timezone: common.timezone }),
     handler: ({ site, store, readEmotion, toolOutput, unavailable }) => async ({ tradingDate }) => {
       if (tradingDate) {
         const [record] = await snapshots(store(), site, { tradingDate });
@@ -84,7 +84,7 @@ export const MARKET_TOOLS = {
       if (score == null || !asOf || !/^\d{8}$/.test(day)) return unavailable("目前没有可用的情绪结果。", "no_snapshot");
       return toolOutput({
         tradingDate: iso(day), asOf, timezone, snapshotType: "latest_published",
-        score, phase: summary.regime.phase, dimensions: summary.dimensions,
+        score, phase: summary.regime.phase, posture: summary.regime.posture, summary: summary.regime.summary, dimensions: summary.dimensions,
         scoreVersion: asNumber(payload.scoreVersion), sourceUrl: `${site}/about#market`
       });
     }

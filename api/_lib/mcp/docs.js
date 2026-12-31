@@ -10,7 +10,7 @@ function schemaOf(tool) {
 }
 
 function typeLabel(schema = {}) {
-  const types = (schema.anyOf || [schema]).map((item) => item.type === "array" ? `${typeLabel(item.items)}[]` : item.type).filter((type) => type && type !== "null");
+  const types = (schema.anyOf || [schema]).map((item) => Array.isArray(item.type) ? { ...item, type: item.type.find((type) => type !== "null") } : item).map((item) => item.type === "array" ? `${typeLabel(item.items)}[]` : item.type).filter((type) => type && type !== "null");
   if (!types.length) return "任意";
   return { string: "字符串", number: "数字", integer: "整数", boolean: "布尔", object: "对象" }[types[0]] || types[0].replace("string[]", "字符串[]").replace("object[]", "对象[]").replace("number[]", "数字[]");
 }
@@ -33,7 +33,7 @@ export function toolsCatalog() {
     tools: TOOLS.map((tool) => {
       const schema = schemaOf(tool);
       return { name: tool.name, title: tool.title, category: tool.category, access: tool.access, scope: tool.scope, writes: tool.writes,
-        price: tool.price, priceText: priceText(tool), description: tool.description, inputSchema: schema.input, outputSchema: schema.output };
+        card: tool.card, price: tool.price, priceText: priceText(tool), description: tool.description, inputSchema: schema.input, outputSchema: schema.output };
     }),
     errors: ERRORS,
     changelog: CHANGELOG
@@ -69,6 +69,7 @@ function toolSection(tool) {
         <div class="doc-badges">${badge(ACCESS[tool.access].label, ACCESS[tool.access].paid ? "paid" : "free")}${badge(tool.scope === "own" ? "本人数据" : "公共结果")}${tool.writes ? badge(tool.destructive ? "会删除数据" : "会修改数据", "write") : ""}</div>
         <p>${escape(tool.description)}</p>
         <p class="doc-price">${escape(priceText(tool))}</p>
+        ${tool.card ? `<p>卡片：${tool.card.widgets.map((widget) => escape(widget.title)).join("、")}</p>` : ""}
         <h4>参数</h4>
         ${params.length ? `<table class="doc-table"><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody>${params.map((p) => `<tr><td><code>${escape(p.name)}</code></td><td>${escape(p.type)}</td><td data-label="必填">${p.required ? "是" : "否"}</td><td>${escape(p.description)}</td></tr>`).join("")}</tbody></table>` : "<p class=\"doc-muted\">无参数</p>"}
         <h4>回传</h4>
@@ -77,12 +78,15 @@ function toolSection(tool) {
       </article>`;
 }
 
+// 主调样式必须最后载入，才能盖过各页自己的样式
+const TONE = /<link rel="stylesheet" href="\/shared\/tone\.css[^>]*>(?:<script defer src="\/shared\/theme\.js[^>]*><\/script>)?\n?/;
+
 /** /ai/docs 页面。shell = { head, nav }，取自 /ai 页面，保持全站版型一致。 */
 export function docsPage({ head, nav }) {
   const groups = CATEGORIES.map((category) => ({ category, tools: TOOLS.filter((tool) => tool.category === category) })).filter((group) => group.tools.length);
   const desc = "Market Emotion MCP 服务文档：接入地址、Key 认证、计费规则、数据范围、全部工具的参数与回传格式、错误码与更新日志。";
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -90,10 +94,12 @@ export function docsPage({ head, nav }) {
   <title>MCP 文档 · Market Emotion</title>
   <meta name="description" content="${desc}">
   <link rel="canonical" href="${SERVER.docs}">
-${head}  <link rel="stylesheet" href="/ai/docs.css?v=2">
+${head.replace(TONE, "")}  <link rel="stylesheet" href="/ai/docs.css?v=3">
+  ${head.match(TONE)?.[0].trim() || ""}
 </head>
-<body>
-${nav}  <main class="page">
+<body class="wide-page wide-doc">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+${nav.replace('<div class="nav-title">连接我的 AI</div>', '<div class="nav-title">MCP 文档</div>')}  <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">MCP</span><span class="hero-object">文档</span></h1>
       <p class="hero-lead">Market Emotion 的 MCP 服务说明。本页由工具注册表自动生成，与服务实际提供的工具一致（版本 ${escape(SERVER.version)}）。</p>
@@ -106,6 +112,7 @@ ${nav}  <main class="page">
         <li><b>地址</b><span><code>${escape(SERVER.endpoint)}</code>（Streamable HTTP）</span></li>
         <li><b>认证</b><span>请求头 <code>Authorization: Bearer &lt;MCP Key&gt;</code>，Key 以 <code>me_</code> 开头，登录后在 <a href="/account/mcp">我的 › MCP 接入</a> 生成，可随时撤销</span></li>
         <li><b>限制</b><span>每人最多 ${LIMITS.keysPerUser} 把 Key；每把 Key 每分钟 ${LIMITS.perKeyPerMinute} 次、每人每天 ${LIMITS.perUserPerDay} 次</span></li>
+        <li><b>卡片</b><span>支持 MCP Apps 的客户端会把结果显示为卡片；其他客户端照常收到文字与 JSON。看板工具可用 <code>widget</code> 参数只看一个小组件</span></li>
         <li><b>内容</b><span>与网站看板一致：我们的分析结果与看板展示的数据，不提供看板以外的原始行情数据</span></li>
       </ul>
     </section>

@@ -1,7 +1,7 @@
 // A股投资决策看板 /decision（2026-12-15 先上 Exp）：版面照 lfjDashboard「A股投资决策看板_20261215」，视觉用 Market Emotion。
 // 读 /api/decision?page=…（数据任务已用原页面逻辑渲染好 HTML，页面不取数、不含判断门槛），放进 #dc-root。
 // 子页：总览 /decision、温度、资金、轮动、期权、风险；宏观是 /macro。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { failed } from "/shared/skeleton.js";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
@@ -31,6 +31,30 @@ function timeLabel(value) {
 }
 const updatedLabel = () => (timeLabel(meta?.generatedAt) ? `更新 ${timeLabel(meta.generatedAt)}` : "—");
 
+// 数据里的版面是「标题 → 结论 → 依据」三块同样重。这里只调整主次，不改内容：
+// 结论放最前并标成本页唯一的主角；总览原来的大标题退为说明，页头的问题并进结论下方。
+function arrange(root, position) {
+  const verdict = root.querySelector(".verdict-hero, .verdict");
+  if (!verdict) return;
+  verdict.classList.add("tone-hero");
+  const intro = root.querySelector(".hero, .pagehead");
+  intro?.before(verdict);
+  intro?.classList.add("tone-intro");
+  root.querySelector(".hero .kicker")?.remove();
+  const title = verdict.querySelector(".h, .concl");
+  const heading = document.createElement("h2");
+  heading.className = title.className;
+  heading.append(...title.childNodes);
+  title.replaceWith(heading);
+  if (page === "overview" && position?.range) {
+    const line = document.createElement("p");
+    line.className = "tone-position";
+    line.innerHTML = "<span>总仓位</span> <b></b>";
+    line.querySelector("b").textContent = position.range;
+    heading.after(line);
+  }
+}
+
 async function load() {
   try {
     const response = await fetch(`/api/decision?page=${page}`, { credentials: "same-origin" });
@@ -40,6 +64,7 @@ async function load() {
     meta = payload.meta;
     $("dc-date").textContent = updatedLabel();
     $("dc-root").innerHTML = payload.html;
+    arrange($("dc-root"), payload.position);
     $("dc-export").disabled = false;
   } catch (error) {
     $("dc-date").textContent = "—";

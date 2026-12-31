@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>涨停情绪 · Market Emotion</title>
@@ -19,28 +19,30 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
   <link rel="stylesheet" href="/limitup/limitup.css?v=5">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=8">
-  <script defer src="/shared/usage.js?v=7"></script>
+  <script defer src="/shared/usage.js?v=8"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-limitup">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell">
     <nav class="nav">
       <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
-      <div class="nav-title">涨停情绪</div>
+      <div class="nav-title" role="heading" aria-level="1">涨停情绪</div>
       <button id="account" class="nav-btn" type="button" aria-label="账号" title="账号" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
@@ -58,7 +60,7 @@
       <button id="share-limitup" class="nav-btn tabs-action" type="button" aria-label="分享涨停情绪" title="分享" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </header>
 
-    <main>
+    <main id="se-main" tabindex="-1">
       <div class="status-bar">
         <span id="connection-dot" class="status-dot"></span>
         <div class="status-copy"><b id="connection" class="ds-await"></b><small id="quote-time"></small></div>
@@ -68,7 +70,7 @@
       <!-- 未解锁：只显示 4 个免费数字（与首页卡片相同）和解锁卡片 -->
       <div id="lu-locked" hidden>
         <section class="section">
-          <div class="lu-summary lu-free">
+          <div class="lu-summary lu-free tone-hero">
             <article class="lu-metric"><span>涨停家数</span><strong id="f-limitup" class="ds-await"></strong><small id="f-limitup-note">较昨日 —</small></article>
             <article class="lu-metric"><span>跌停家数</span><strong id="f-limitdown" class="ds-await"></strong><small id="f-limitdown-note">较昨日 —</small></article>
             <article class="lu-metric"><span>最高板</span><strong id="f-maxstreak" class="ds-await"></strong><small id="f-maxstreak-note">梯队深度 —</small></article>
@@ -86,7 +88,8 @@
       <!-- 已解锁：原版涨停事件工作台的全部区块 -->
       <div id="lu-content" hidden>
         <section id="lu-overview" class="section">
-          <div class="lu-summary">
+          <div class="lu-summary tone-hero">
+            <div id="lu-lead" class="tone-lead" hidden></div>
             <article class="lu-metric"><span>涨停家数</span><strong id="m-limitup" class="ds-await"></strong><small id="m-limitup-note">较昨日 —</small></article>
             <article class="lu-metric"><span>跌停家数</span><strong id="m-limitdown" class="ds-await"></strong><small id="m-limitdown-note">较昨日 —</small></article>
             <article class="lu-metric"><span>最高板</span><strong id="m-maxstreak" class="ds-await"></strong><small id="m-maxstreak-note">梯队深度 —</small></article>
@@ -158,8 +161,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/limitup/limitup.js?v=stock-sheet-1"></script>
-  <script type="module" src="/shared/nav-points.js?v=2"></script>
+  <script type="module" src="/limitup/limitup.js?v=tone-1"></script>
+  <script type="module" src="/shared/nav-points.js?v=4"></script>
   <script type="module" src="/shared/global-header.js?v=14"></script>
 </body>
 </html>

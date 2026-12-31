@@ -48,8 +48,8 @@ export default async function render(B, document, window) {
 
   const vm = {
     ok: ['系统性风险低，无明显杀跌信号', '可正常持仓，但保持止损纪律与仓位上限', 'ok'],
-    warn: ['局部风险抬升，需收缩战线', '降仓至 5-6 成，收紧止损，回避弱势与高位股', 'warn'],
-    danger: ['系统性风险集中，本金安全优先', '果断降仓至 3 成以下，只留最强主线或空仓', 'danger'],
+    warn: ['局部风险抬升，需收缩战线', '收紧止损，回避弱势与高位股', 'warn'],
+    danger: ['系统性风险集中，本金安全优先', '减少新开仓，只留最强主线', 'danger'],
   }[level];
   const lvC = (l) => l === 'ok' ? 'var(--ok)' : l === 'danger' ? 'var(--danger)' : 'var(--warn)';
   const cycTag = (t) => `<span style="position:absolute;top:11px;right:12px;font-size:9.5px;padding:1px 6px;border-radius:3px;background:var(--tint);color:var(--ink)">${t}</span>`;
@@ -176,7 +176,7 @@ export default async function render(B, document, window) {
   `);
 
   /* ===== 模块6：决策合成 ===== */
-  const pos = level === 'danger' ? '2-3 成' : level === 'warn' ? '5-6 成' : '7-8 成';
+  const pos = B.position; // 总仓位以总览为准，本页只给偏多／偏空
   const mod6 = B.module(6, '风险决策合成 · 仓位与动作', '结论', 'info', `
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
       <div style="padding:13px;background:var(--panel2);border-radius:9px">
@@ -185,9 +185,9 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">${level === 'danger' ? '高·防守' : level === 'warn' ? '中·收缩' : '低·正常'}</div>
       </div>
       <div style="padding:13px;background:var(--panel2);border-radius:9px">
-        <div style="font-size:11px;color:var(--sub2);margin-bottom:5px">建议仓位</div>
+        <div style="font-size:11px;color:var(--sub2);margin-bottom:5px">总仓位（以总览为准）</div>
         <div style="font-size:20px;font-weight:700;color:var(--ink)">${pos}</div>
-        <div style="font-size:11.5px;color:var(--sub);margin-top:4px">风险时钟：${clockNm}</div>
+        <div style="font-size:11.5px;color:var(--sub);margin-top:4px">风险信号：${B.signal(level)}</div>
       </div>
       <div style="padding:13px;background:var(--panel2);border-radius:9px">
         <div style="font-size:11px;color:var(--sub2);margin-bottom:5px">当前动作</div>

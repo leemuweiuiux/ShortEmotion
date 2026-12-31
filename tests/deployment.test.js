@@ -33,10 +33,10 @@ describe("网址：介绍页、登录页与看板", () => {
     const market = readFileSync(resolve(root, "public/funds/index.html"), "utf8");
     for (const id of ["anomaly-card", "sectorflow-card", "secondwave-card", "events-card"]) expect(themes).toContain(`id="${id}"`);
     for (const id of ["limitup-card", "gold-card"]) expect(themes).not.toContain(`id="${id}"`);
-    // 市场页卡片顺序（2026-12-10）：涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII；主动ETF持仓（2026-12-14，Exp）排最后
-    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["limitup-card", "etf-home-card", "global-linkage-card", "decision-card", "macro-card", "gold-card", "qdii-card", "active-etf-card"]);
+    // 市场页卡片顺序（2026-12-10）：决策结论（2026-12-31 提到最前）→ 涨停情绪 → 宽基ETF → 全球联动 → 宏观流动性 → 金价 → QDII；主动ETF持仓（2026-12-14，Exp）排最后
+    expect([...market.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1])).toEqual(["decision-card", "limitup-card", "etf-home-card", "global-linkage-card", "macro-card", "gold-card", "qdii-card", "active-etf-card"]);
     expect(market).not.toContain('id="sectorflow-card"');
-    expect(market).toContain('<div class="nav-title">市场</div>');
+    expect(market).toContain('<div class="nav-title" role="heading" aria-level="1">市场</div>');
   });
 
   it("左上角一律是 Logo：看板详情页的 Logo 回到所属一级页面，不用返回箭头（2026-12-11）", () => {
@@ -51,7 +51,7 @@ describe("网址：介绍页、登录页与看板", () => {
     expect(html).toMatch(/<a class="drawer-cta" href="\/login">登录<\/a>/);
   });
 
-  it("介绍页（2026-11-20 改版）：主视觉入口、四个看板卡、近期短线情绪，不提积分与更新频率", () => {
+  it("介绍页：保留个股查询、四个看板与公开入口，不提积分与更新频率", () => {
     const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     expect(html).toMatch(/<form class="ta-tile" action="\/technicalanalysis" method="get"/);
     for (const href of ["/home", "/themes", "/funds", "/watchlist", "/market", "/news"]) expect(html).toContain(`<a class="board-link" href="${href}"`);
@@ -61,14 +61,15 @@ describe("网址：介绍页、登录页与看板", () => {
     expect(html).not.toContain("更多看板陆续上线");
   });
 
-  it("介绍页轮换标题：动词与对象成对，对象都是 7 个字（切换时不换行）", () => {
+  it("介绍页固定主标题，公开行情和每日看点先于登录后功能，沿用首页布局", () => {
+    const html = readFileSync(resolve(root, "public/about/index.html"), "utf8");
     const code = readFileSync(resolve(root, "public/about/about.js"), "utf8");
-    const pairs = [...code.matchAll(/\["([^"]+)", "([^"]+)"\]/g)].map((m) => [m[1], m[2]]);
-    expect(pairs[0]).toEqual(["量化", "A股的短线情绪"]);
-    expect(pairs.some(([, object]) => object.startsWith("个股"))).toBe(true);
-    for (const [verb, object] of pairs) {
-      expect([...verb]).toHaveLength(2);
-      expect([...object]).toHaveLength(7);
+    expect(html).toContain("<h1>指数之外，看懂真正的市场。</h1>");
+    expect(code).not.toContain("setInterval(");
+    const order = ['id="market"', 'id="news"', 'id="features"', 'class="ta-tile"'].map(key => html.indexOf(key));
+    expect(order.every((at, i) => at >= 0 && (!i || at > order[i - 1]))).toBe(true);
+    for (const sheet of ["/short-emotion/twsvp.css", "/home/home.css", "/shared/wide-layout.css"]) {
+      expect(html).toContain('href="' + sheet);
     }
   });
 
@@ -191,7 +192,7 @@ describe("页面脚本", () => {
 
   it("中间件只拦介绍页以外的入口：/、/login、首页、看点、个股分析、板块资金、涨停情绪、个人页面、看板、管理后台", async () => {
     const { config } = await import("../middleware.js");
-    expect(config.matcher).toEqual(["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/gold", "/gold/", "/macro", "/macro/", "/decision", "/decision/", "/decision/:path*", "/activeetf", "/activeetf/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/shortemotion/:path*", "/admin", "/admin/:path*"]);
+    expect(config.matcher).toEqual(["/qdii/:path*", "/qdiitrend", "/qdiitrend/", "/watchlist", "/watchlist/:path*", "/themes", "/themes/", "/funds", "/funds/", "/secondwave", "/secondwave/", "/events", "/events/", "/gold", "/gold/", "/macro", "/macro/", "/decision", "/decision/", "/decision/:path*", "/activeetf", "/activeetf/", "/etfflow", "/etfflow/", "/etfflow/:path*", "/", "/login", "/login/", "/home", "/home/", "/kandian", "/kandian/", "/kandian/:path*", "/technicalanalysis", "/technicalanalysis/", "/sectorflow", "/sectorflow/", "/limitup", "/limitup/", "/account/:path*", "/oauth/authorize", "/oauth/authorize/", "/board", "/board/", "/shortemotion/:path*", "/admin", "/admin/:path*"]);
   });
 });
 

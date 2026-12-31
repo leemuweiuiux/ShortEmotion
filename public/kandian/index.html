@@ -1,24 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff">
   <title>看点 · Market Emotion</title>
   <link rel="icon" href="/short-emotion/logo.svg?v=2" type="image/svg+xml">
   <script>(function(){var t=localStorage.getItem('twsvp_theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';})();</script>
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=20">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
   <link rel="stylesheet" href="/shared/form.css?v=2">
-  <link rel="stylesheet" href="/kandian/kandian.css?v=6">
+  <link rel="stylesheet" href="/kandian/kandian.css?v=7">
 <link rel="stylesheet" href="/kandian/reports.css?v=6">
 <link rel="stylesheet" href="/shared/like.css?v=2">  <link rel="stylesheet" href="/shared/global-header.css?v=8">
-  <script defer src="/shared/usage.js?v=7"></script>
+  <script defer src="/shared/usage.js?v=8"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-kandian">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell kd-shell">
-    <nav class="nav"><a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a><div class="nav-title">看点</div></nav>
-    <main>
+    <nav class="nav"><a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a><div class="nav-title" role="heading" aria-level="1">看点</div></nav>
+    <main id="se-main" tabindex="-1">
       <div class="kd-toolbar">
       <nav class="mr-tabs" aria-label="内容类型"><a href="/kandian?tab=reports" id="reports-tab">要闻</a><a href="/kandian?tab=views" id="views-tab">观点</a></nav>
       <div class="kd-filters"><select id="kd-filter" aria-label="观点筛选"><option value="all">最新</option><option value="bullish">看涨</option><option value="bearish">看跌</option><option value="mine">我的</option></select></div>
@@ -45,6 +48,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/kandian/app.js?v=9"></script>
-<script>const reports=new URLSearchParams(location.search).get('tab')!=='views';document.querySelector('#reports-panel').hidden=!reports;document.querySelector('#views-panel').hidden=reports;document.querySelector('.kd-filters').hidden=reports;document.querySelector('.kd-publish-bar').hidden=reports;document.querySelector(reports?'#reports-tab':'#views-tab').setAttribute('aria-current','page');</script><script type="module" src="/kandian/reports.js?v=9"></script>  <script type="module" src="/shared/global-header.js?v=14"></script>
+<script>const reports=new URLSearchParams(location.search).get('tab')!=='views';document.querySelector('#reports-panel').hidden=!reports;document.querySelector('#views-panel').hidden=reports;document.querySelector('.kd-filters').hidden=reports;document.querySelector('.kd-publish-bar').hidden=reports;document.querySelector(reports?'#reports-tab':'#views-tab').setAttribute('aria-current','page');</script><script type="module" src="/kandian/reports.js?v=10"></script>  <script type="module" src="/shared/global-header.js?v=14"></script>
 </body>
 </html>

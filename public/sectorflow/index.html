@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <title>资金流向 · Market Emotion</title>
@@ -19,35 +19,45 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=5">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=19">
-  <link rel="stylesheet" href="/sectorflow/sectorflow.css?v=8">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=23">
+  <link rel="stylesheet" href="/sectorflow/sectorflow.css?v=7">
   <link rel="stylesheet" href="/shared/fund-flow.css?v=5">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=8">
-  <script defer src="/shared/usage.js?v=7"></script>
+  <script defer src="/shared/usage.js?v=8"></script>
   <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=1"><script defer src="/shared/theme.js?v=1"></script>
 </head>
 <body class="wide-page wide-sectorflow">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
   <div class="app-shell">
     <nav class="nav">
       <a class="nav-logo" href="/home" aria-label="首页"><img src="/short-emotion/logo.svg?v=2" alt="Market Emotion"></a>
-      <div class="nav-title">资金流向</div>
+      <div class="nav-title" role="heading" aria-level="1">资金流向</div>
       <button id="account" class="nav-btn" type="button" aria-label="账号" title="账号" aria-haspopup="menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </nav>
 
-    <main>
+    <main id="se-main" tabindex="-1">
+      <section id="sf-lead" class="card tone-hero sf-lead" aria-labelledby="sf-lead-title" hidden>
+        <h2 id="sf-lead-title" class="card-title">今天的钱去哪了</h2>
+        <div class="tone-figures">
+          <div><span>流入最多</span><b id="sf-in" class="up-text"></b><small id="sf-in-name"></small></div>
+          <div><span>流出最多</span><b id="sf-out" class="down-text"></b><small id="sf-out-name"></small></div>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">主力资金流向</h2>
@@ -78,10 +88,10 @@
   <script type="module" src="/sectorflow/etf-dock.js?v=2"></script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/sectorflow/sectorflow.js?v=12"></script>
+  <script type="module" src="/sectorflow/sectorflow.js?v=13"></script>
 
 
-  <script type="module" src="/shared/nav-points.js?v=2"></script>
+  <script type="module" src="/shared/nav-points.js?v=4"></script>
   <script type="module" src="/shared/global-header.js?v=14"></script>
 </body>
 </html>

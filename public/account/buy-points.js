@@ -1,4 +1,4 @@
-import { $, setText, toast } from "/account/common.js?v=11";
+import { $, setText, toast } from "/account/common.js?v=12";
 
 const choices = $("#purchase-packages");
 const status = $("#purchase-status");

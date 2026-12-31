@@ -1,7 +1,7 @@
 // 宏观流动性看板 /macro（2026-12-15 改版）：版面照 lfjDashboard「宏观流动性看板-20261215」，视觉用 Market Emotion 设计系统。
 // 读 /api/macro（服务端已算好各模块结论，页面不取数）；判断门槛与算法不在页面里。
 // 顺序：结论（健康分 + 仓位天花板）→ 周期判断 → 经济指标 → 跨看板提示 → 七个模块（库存、信用、美林、美联储、康波、国内流动性、中美联动）。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { failed } from "/shared/skeleton.js";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
@@ -177,13 +177,13 @@ window.addEventListener("resize", () => {
 // ── 导出（长图直接分享 / 下载，小卡先预览）──
 let exporting = false;
 const footer = () => exportFooter({ title: "Market Emotion · 宏观流动性", line: "周期阶段、外部流动性与宏观仓位天花板", note: "仅供研究，不构成投资建议。" });
-function exportSection(title, markup) {
+function exportSection(title, markup, tone = "") {
   const section = document.createElement("section");
-  section.className = "card";
+  section.className = `card${tone}`;
   section.innerHTML = `<h2 class="card-title">${esc(title)}</h2>${markup}`;
   return section;
 }
-const exportVerdict = () => exportSection("宏观结论", verdictMarkup());
+const exportVerdict = () => exportSection("宏观结论", verdictMarkup(), " tone-hero");
 const exportCycles = () => exportSection("周期判断", cyclesMarkup());
 const exportEcon = () => exportSection("经济指标", econMarkup());
 const exportModule = (m) => exportSection(m.title, moduleBody({ ...m, note: null }, EXPORT_WIDTH));

@@ -31,7 +31,8 @@
 .gd-legend .gd-l-mean { height: 0; background: none; border-top: 2px dashed var(--gold); }
 .gd-legend .gd-l-fit { height: 0; background: none; border-top: 2px dashed var(--ink); }
 .gd-legend .gd-l-week { height: 2px; background: var(--price-up, #e5483f); }
-.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.gd-legend .gd-l-core { height: 8px; background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.gd-legend .gd-l-band { height: 8px; background: color-mix(in srgb, var(--gold) 10%, transparent); }
 .gd-legend .gd-l-wcore { height: 8px; background: color-mix(in srgb, var(--price-up) 34%, transparent); }
 .gd-legend .gd-l-wband { height: 8px; background: color-mix(in srgb, var(--price-up) 14%, transparent); }
 .gd-legend .gd-l-au { background: var(--gold); }
@@ -60,7 +61,7 @@
 .gd-factors + .gd-sens-head, #gd-sens + .gd-sub { margin-top: 18px; }
 .gd-sens-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gd-seg { display: flex; gap: 4px; margin-left: auto; }
-.gd-seg button { min-height: 28px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-2); cursor: pointer; }
+.gd-seg button { border-radius: var(--radius-pill); min-height: 28px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-2); cursor: pointer; }
 .gd-seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .gd-scen { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 .gd-scen th, .gd-scen td { padding: 6px 4px; border-top: 1px solid var(--border); text-align: right; font-weight: 400; }
@@ -77,7 +78,6 @@
 .gd-export .gd-quotes + .gd-kpis { margin-top: 8px; }
 
 @media (min-width: 768px) {
-  .gd-page { max-width: 960px; margin-inline: auto; width: 100%; }
   .gd-quotes { grid-template-columns: 1.4fr 1fr 1fr; }
   .gd-quotes > div:first-child { grid-column: auto; }
 }

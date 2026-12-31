@@ -3,9 +3,9 @@ import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
 import {restoreSnapshot} from '/shared/request.js?v=1';
 import {renderAsof} from '/shared/local-time.js?v=2';
 import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
-import {setupEtfShare} from '/etfflow/share.js?v=5';
+import {setupEtfShare} from '/etfflow/share.js?v=6';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
-import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=4';
+import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=5';
 initAccountMenu();
 const $=s=>document.querySelector(s), valid=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -35,7 +35,7 @@ function groups(){
 function heatmap(){
  const cols=[dashboard.total,...dashboard.series],dates=dashboard.dates.slice().reverse();
  const max=cols.map(g=>Math.max(0,...g.points.filter(p=>dates.includes(p.date)&&valid(p.amount)).map(p=>Math.abs(p.amount))));
- $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'255,64,21':'118,187,64'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
+ $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'207,47,11':'44,122,47'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
  updateScrollButtons();
  $('#ef-missing').hidden=!cols.some(g=>dashboard.dates.some(d=>!valid(g.points.find(p=>p.date===d)?.amount)));
 }

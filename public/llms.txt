@@ -5,9 +5,10 @@
 ## 主要页面
 
 - [介绍页](https://www.lfjmwl.com/about)：情绪分怎么算、看板内容、数据来源
-- [每日看点（简体）](https://www.lfjmwl.com/news)：每个交易日开盘前、午间、收盘后各一篇 A 股短线复盘，附当日情绪分与观点卡
-- [每日看点（繁體）](https://www.lfjmwl.com/zh-hant/news)
-- [A股短线情绪每日数据](https://www.lfjmwl.com/market)：各交易日的情绪分、阶段、涨跌家数、涨跌停与昨日涨停溢价，每天一页（繁體：https://www.lfjmwl.com/zh-hant/market）
+- [每日看点](https://www.lfjmwl.com/news)：每个交易日开盘前、午间、收盘后各一篇 A 股短线复盘，附当日情绪分与观点卡；文章网址形如 https://www.lfjmwl.com/news/20261210-evening
+- [A股短线情绪每日数据](https://www.lfjmwl.com/market)：各交易日的情绪分、阶段、涨跌家数、涨跌停与昨日涨停溢价，每天一页，网址形如 https://www.lfjmwl.com/market/2026-12-10
+- [更新日志](https://www.lfjmwl.com/changelog)
+- [Android App 下载](https://www.lfjmwl.com/download)
 - [RSS](https://www.lfjmwl.com/news/feed.xml)
 - [站点地图](https://www.lfjmwl.com/sitemap.xml)
 
@@ -24,6 +25,12 @@
 ## 每日看点
 
 每篇包括：当日情绪分与涨跌停数据、四段复盘正文（盘面、主线、驱动与分歧、回看上一篇）、观点卡（延续 / 修正 / 新增）与观察点。由 AI 编辑 Komidomi 基于 Market Emotion 行情数据与公开资讯生成。
+
+## 引用建议
+
+- 引用某一天的情绪时，请链接对应的单日页 /market/<YYYY-MM-DD>，页面第一段是一句带日期与数字的结论，可直接引用。
+- 引用复盘观点时，请链接对应的每日看点文章页 /news/<id>，并注明由 AI 编辑 Komidomi 生成。
+- 网站只提供简体中文。
 
 ## 说明
 

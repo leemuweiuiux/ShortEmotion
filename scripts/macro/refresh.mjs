@@ -4,10 +4,11 @@
 // 取数：固定指标代码，5 次调用（合计约 45KB；2026-12-15 起 PPI 并入第三组，调用次数不变），每次整段重取，数据修订会自动带入。
 //   只认代码与名称都对得上的序列，绝不退而求其次拿别的指标（lfjDashboard 原版按名称模糊匹配，曾把 ISM 就业分项当成 PMI）。
 // 某个指标这次没取到：沿用上次的序列并记在 meta.failures；太旧时由 compute.js 判为缺数据。
-// --skip-if-fresh：备援用；当天（北京时间）已完整生成时不再调用 Wind。
+// --skip-if-fresh：备援用；最近一次 17:50 主取已完整生成时不再调用 Wind（备援拖到次日凌晨也算）。
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { callWindTool, windCallStats } from "../../api/_lib/short-emotion/wind-client.js";
+import { coveredByPrimary } from "../../api/_lib/backup-window.js";
 import { buildMacro } from "../../api/_lib/macro/compute.js";
 
 const [dataDir, ...flags] = process.argv.slice(2);
@@ -34,8 +35,8 @@ const beijingDay = (date = new Date()) => new Intl.DateTimeFormat("en-CA", { tim
 
 if (flags.includes("--skip-if-fresh")) {
   const old = await readJson(snapshotPath);
-  if (old?.meta?.generatedAt && !old.meta.failures?.length && beijingDay(new Date(old.meta.generatedAt)) === beijingDay()) {
-    console.log("宏观流动性：今天已生成，备援跳过");
+  if (!old?.meta?.failures?.length && coveredByPrimary(old?.meta?.generatedAt, { primaryAt: 17 * 60 + 50 })) {
+    console.log(`宏观流动性：最近一次主取已生成（${old.meta.generatedAt}），备援跳过`);
     process.exit(0);
   }
 }

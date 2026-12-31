@@ -1,6 +1,6 @@
 import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 import { etfflowRequest } from '/shared/etfflow-access.js?v=1';
-import { toast, goLogin } from '/shared/nav-account.js?v=4';
+import { toast, goLogin } from '/shared/nav-account.js?v=5';
 const button=document.querySelector('#sf-etf-action');
 let access=null,busy=false;
 function render(){

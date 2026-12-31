@@ -1,5 +1,5 @@
 // 每日市场数据 /market（2026-11-20）：只公开评分口径 v5 起的交易日，服务端输出可引用的一句话与 Dataset 结构化数据。
-import { listPage, dayPage, recentJson, sitemapUrls, daySentence, dayRecord } from "../api/_lib/market/pages.js";
+import { listPage, dayPage, recentJson, sitemapUrls, sitemapEntries, daySentence, dayRecord, datasetDescription, DATASET_LICENSE } from "../api/_lib/market/pages.js";
 
 const rows = {
   "20261118": [{ quoteTime: "2026-11-18T15:00:03.000+08:00", score: 44, phase: "分歧", up: 1200, down: 4000, limitUp: 40, limitDown: 30, premium: 0.5 }],
@@ -12,8 +12,8 @@ const rows = {
 const store = {
   dailyHistory: async () => [
     { tradingDate: "20261030", scoreVersion: 4 },
-    { tradingDate: "20261118", scoreVersion: 5 },
-    { tradingDate: "20261119", scoreVersion: 5 }
+    { tradingDate: "20261118", scoreVersion: 5, lastCapturedAt: "2026-11-18T15:00:03.000+08:00" },
+    { tradingDate: "20261119", scoreVersion: 5, lastCapturedAt: "2026-11-19T15:00:03.000+08:00" }
   ],
   historyForDate: async (day) => rows[day] || [],
   kvGet: async () => ({ value: [] })
@@ -46,10 +46,35 @@ describe("每日市场数据", () => {
   it("介绍页近期数据与站点地图", async () => {
     const { items } = JSON.parse((await recentJson(store)).body);
     expect(items[0]).toMatchObject({ date: "2026-11-19", score: 35, phase: "退潮", limitUp: 28, limitDown: 83, closed: true });
-    expect(await sitemapUrls(store)).toEqual(["/market", "/market/2026-11-19", "/market/2026-11-18", "/zh-hant/market", "/zh-hant/market/2026-11-19", "/zh-hant/market/2026-11-18"]);
-    const hant = await dayPage(store, { date: "2026-11-19", lang: "hant" });
-    expect(hant.body).toContain('<html lang="zh-Hant">');
-    expect(hant.body).toContain("情緒");
-    expect(hant.body).toContain('href="https://www.lfjmwl.com/zh-hant/market/2026-11-19"');
+    expect(await sitemapUrls(store)).toEqual(["/market", "/market/2026-11-19", "/market/2026-11-18"]);
+    expect(await sitemapEntries(store)).toEqual([
+      { path: "/market", lastmod: "2026-11-19T07:00:03.000Z" },
+      { path: "/market/2026-11-19", lastmod: "2026-11-19T07:00:03.000Z" },
+      { path: "/market/2026-11-18", lastmod: "2026-11-18T07:00:03.000Z" }
+    ]);
+  });
+
+  it("只有简体（2026-12-11）：html lang 为 zh-Hans，不输出 hreflang", async () => {
+    const { body } = await dayPage(store, { date: "2026-11-19" });
+    expect(body).toContain('<html lang="zh-Hans">');
+    expect(body).not.toContain("hreflang");
+    expect(body).not.toContain("zh-hant");
+  });
+
+  it("Dataset：description 与 meta description 一致且 50–5000 字，creator、url、语言、免费与日期齐全", async () => {
+    const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "Dataset");
+    const meta = (html) => html.match(/<meta name="description" content="([^"]*)">/)[1];
+    for (const { body } of [await listPage(store), await dayPage(store, { date: "2026-11-19" })]) {
+      const data = ld(body);
+      expect(data.description).toBe(meta(body));
+      expect([...data.description].length).toBeGreaterThanOrEqual(50);
+      expect([...data.description].length).toBeLessThanOrEqual(5000);
+      expect(data.creator).toEqual({ "@type": "Organization", name: "Market Emotion", url: "https://www.lfjmwl.com/about" });
+      expect(data.url).toBe(body.match(/<link rel="canonical" href="([^"]+)">/)[1]);
+      expect(data).toMatchObject({ inLanguage: "zh-Hans", isAccessibleForFree: true });
+      expect("license" in data).toBe(Boolean(DATASET_LICENSE));
+    }
+    expect(ld((await dayPage(store, { date: "2026-11-19" })).body).temporalCoverage).toBe("2026-11-19");
+    expect([...datasetDescription("短")].length).toBeGreaterThanOrEqual(50);
   });
 });

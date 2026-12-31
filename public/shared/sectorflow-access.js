@@ -1,5 +1,5 @@
 import {requestJSON} from '/shared/request.js?v=1';
-import {updateNavPoints} from '/shared/nav-points.js?v=2';
+import {updateNavPoints} from '/shared/nav-points.js?v=4';
 export async function sectorflowRequest(action='access'){
  const unlocking=action==='unlock';
  const {response,payload}=await requestJSON(`/api/sectorflow?${unlocking?'action=unlock':'resource=access'}`,{method:unlocking?'POST':'GET',ttl:3_000});

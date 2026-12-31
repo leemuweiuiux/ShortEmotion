@@ -1,6 +1,5 @@
 /* /ai/docs：MCP 服务文档（由 scripts/build-mcp-docs.mjs 生成，沿用 /about 版型） */
 /* 长字段和代码示例不能撑宽父网格。 */
-.nav, nav.global-header.nav, .page { max-width: 984px; }
 .page, .data-source { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .page > *, .source-list li, .doc-tool { min-width: 0; }
 .hero-lead { max-width: none; }
@@ -8,7 +7,7 @@
 .source-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .source-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .doc-section, .doc-tool { scroll-margin-top: calc(var(--nav-height) + 12px + env(safe-area-inset-top, 0px)); }
-.doc-section > h2 { margin: 0 0 12px; font-size: var(--fs-6); }
+.doc-section > h2 { margin: 0 0 12px; }
 .data-source > h2 { margin-bottom: 0; }
 .doc-muted { color: var(--muted, var(--subtle)); font-size: var(--fs-3); }
 .doc-toc { display: grid; gap: 10px; background: var(--surface); padding: 16px; border: 1px solid var(--border, #e5e5e5); }

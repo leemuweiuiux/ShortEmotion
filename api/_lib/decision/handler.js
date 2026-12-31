@@ -4,7 +4,7 @@
 import { DATA_RAW_BASE, githubToken } from "../short-emotion/github.js";
 import { requireSession } from "../session.js";
 
-// Exp 部署读 decision-exp-data（Exp 的取数任务写这里，不覆盖主站）；还没生成时退回主站数据（2026-12-17）
+// Exp 部署同时看 decision-exp-data（Exp 的取数任务写这里，不覆盖主站）与主站数据，取较新的一份（2026-12-31）
 const MAIN_BRANCH = "decision-data";
 const dataBranches = () => (process.env.VERCEL_GIT_COMMIT_REF === "exp" ? ["decision-exp-data", MAIN_BRANCH] : [MAIN_BRANCH]);
 export const PAGE_KEYS = ["overview", "temperature", "funds", "rotation", "options", "risk"];
@@ -13,13 +13,16 @@ let cachedUntil = 0;
 
 export async function readDecision({ fetchImpl = fetch } = {}) {
   if (Date.now() < cachedUntil) return cached;
-  for (const dataBranch of dataBranches()) {
-    const data = await readBranch(dataBranch, fetchImpl);
-    if (data) {
-      cached = data;
-      cachedUntil = Date.now() + 120_000;
-      return cached;
-    }
+  // 几个分支都有数据时用较新的一份：Exp 自己的数据可能停在旧日期，不该盖过主站刚更新的（2026-12-31）
+  const found = await Promise.all(dataBranches().map((dataBranch, index) => readBranch(dataBranch, fetchImpl).catch((error) => {
+    if (index === 0 && dataBranches().length === 1) throw error;
+    return null;
+  })));
+  const newest = found.filter(Boolean).sort((a, b) => String(b.meta?.generatedAt || "").localeCompare(String(a.meta?.generatedAt || "")))[0];
+  if (newest) {
+    cached = newest;
+    cachedUntil = Date.now() + 120_000;
+    return cached;
   }
   return null;
 }
@@ -60,7 +63,7 @@ export default async function decision(req, res) {
     if (req.query?.resource === "summary") return res.status(200).json({ meta: data.meta, summary: { ...data.summary, temperature: verdictOf(data.pages?.temperature), risk: verdictOf(data.pages?.risk) } });
     const page = PAGE_KEYS.includes(req.query?.page) ? req.query.page : "overview";
     if (!data.pages?.[page]) return res.status(404).json({ error: "这一页的数据还没准备好", code: "not_ready" });
-    return res.status(200).json({ meta: data.meta, page, html: data.pages[page] });
+    return res.status(200).json({ meta: data.meta, page, html: data.pages[page], position: data.summary?.position || null });
   } catch (error) {
     return res.status(error.statusCode || 503).json({ error: error.statusCode ? error.message : "决策看板数据暂时不可用" });
   }

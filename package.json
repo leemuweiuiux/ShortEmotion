@@ -13,6 +13,7 @@
     "build:hant-map": "node scripts/short-emotion/build-hant-map.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "happy-dom": "^21.0.4",
     "vitest": "4.0.17"
   },

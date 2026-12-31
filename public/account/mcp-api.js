@@ -1,5 +1,5 @@
 // MCP 接入页共用：调用 /api/auth 的 MCP 接口（保留错误代码与等待秒数）
-import { goLogin } from "/account/common.js?v=11";
+import { goLogin } from "/account/common.js?v=12";
 
 export const ENDPOINT = location.hostname === "exp.lfjmwl.com" ? "https://exp.lfjmwl.com/mcp" : "https://www.lfjmwl.com/mcp";
 export const SITE = new URL(ENDPOINT).origin;
