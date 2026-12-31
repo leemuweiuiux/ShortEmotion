@@ -26,11 +26,15 @@ describe("主调", () => {
     }
   });
 
-  it("主调不用渐变、光晕和圆角", () => {
-    const css = read("shared/tone.css");
-    expect(css).not.toMatch(/gradient\(/);
-    expect(css).not.toMatch(/box-shadow: (?!none)/);
-    expect(css).not.toMatch(/border-radius: (?!0)/);
+  it("颜色与外形取设计系统变量，亮版与暗版都有", () => {
+    const ds = read("shared/ds.css");
+    const dark = ds.slice(ds.indexOf(':root[data-theme="dark"] {'));
+    for (const name of ["--brand-soft", "--brand-text", "--amber-soft", "--green-soft", "--blue-soft", "--price-up", "--price-down"]) {
+      expect(ds.match(new RegExp(`${name}: `, "g")).length, name).toBeGreaterThanOrEqual(2);
+      expect(dark, name).toContain(`${name}: `);
+    }
+    // 看板与介绍页不再各自覆盖底色、圆角，否则换主调时会漏掉
+    for (const path of ["short-emotion/twsvp.css", "about/about.css"]) expect(read(path), path).not.toMatch(/^\s*--(bg|surface|panel|ink|border|radius-card):/m);
   });
 });
 

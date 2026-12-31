@@ -1,30 +1,17 @@
 /* 短线情绪 · 与 TWSVP 主站（src/assets/base.css、NewsView/FeedView）保持同一套视觉：
    600px 单列、白色顶栏 + Logo、下划线分栏、直角描边卡片、黑色强调、红涨绿跌可随用户设置切换、深色模式。 */
 :root {
-  --bg: #efefef;
-  --surface: #ffffff;
-  --card: #ffffff;
-  --panel: #f3f3f3;
-  --ink: #121417;
-  --border: #e0e0e0;
-  --accent: #121417;
-  --accent-soft: #f0f0f0;
+  --card: var(--surface);
+  --accent-soft: var(--panel);
   --positive: #167a3d;
   --negative: #b42318;
-  --radius-card: 0px;
   --nav-height: 64px;
   --tabs-height: 45px;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1115;
-  --surface: #151922;
-  --card: #151922;
-  --panel: #1b202c;
-  --ink: #f5f7fb;
-  --border: #2a3140;
-  --accent: #f5f7fb;
-  --accent-soft: #1f2532;
+  --card: var(--surface);
+  --accent-soft: var(--panel);
   --positive: #1f9d55;
   --negative: #ff6b6b;
 }

@@ -41,6 +41,11 @@ function arrange(root, position) {
   intro?.before(verdict);
   intro?.classList.add("tone-intro");
   root.querySelector(".hero .kicker")?.remove();
+  const gauge = verdict.querySelector(".big, .score");
+  if (gauge) {
+    gauge.classList.add("tone-ring");
+    gauge.style.setProperty("--score", Math.max(0, Math.min(100, parseFloat(gauge.textContent) || 0)));
+  }
   const title = verdict.querySelector(".h, .concl");
   const heading = document.createElement("h2");
   heading.className = title.className;
