@@ -72,7 +72,7 @@ function renderDimensions(dimensions = {}) {
   $("#emotion-dims").innerHTML = DIMENSIONS.map(([key, name]) => {
     const value = Number(dimensions?.[key]);
     const known = Number.isFinite(value);
-    return `<div class="dimension-item"><span>${name}</span><div class="dimension-track"><i style="width:${known ? Math.max(2, Math.min(100, value)) : 0}%"></i></div><b>${known ? Math.round(value) : "—"}</b></div>`;
+    return `<div class="dimension-item" data-level="${Number(value) >= 70 ? "high" : Number(value) >= 40 ? "mid" : "low"}"><span>${name}</span><div class="dimension-track"><i style="width:${known ? Math.max(2, Math.min(100, value)) : 0}%"></i></div><b>${known ? Math.round(value) : "—"}</b></div>`;
   }).join("");
 }
 renderDimensions();

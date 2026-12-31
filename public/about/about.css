@@ -2,24 +2,12 @@
    沿用 TWSVP 与看板的视觉：浅灰底、白色直角描边卡片、黑色强调、Noto Sans SC + Manrope。
    唯一放大的元素是主视觉里的「今日情绪」实时读数。 */
 :root {
-  --bg: #efefef;
-  --surface: #ffffff;
-  --panel: #f3f3f3;
-  --ink: #121417;
-  --muted: #5f6672;
-  --border: #e0e0e0;
   --heat: #ff4015;
   --nav-height: 64px;
   --drawer-height: 76px;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0f1115;
-  --surface: #151922;
-  --panel: #1b202c;
-  --ink: #f5f7fb;
-  --muted: #a3acba;
-  --border: #2a3140;
   color-scheme: dark;
 }
 

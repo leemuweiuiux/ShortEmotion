@@ -86,7 +86,7 @@ const stageBar = (stages, cls = "") => `<div class="mc-stages ${cls}">${stages.m
 // ── 结论 ──
 function verdictMarkup() {
   const v = data.verdict;
-  return `<div class="mc-verdict"${tone(v.level)}><div class="mc-score"><b>${esc(v.score)}</b><small>宏观健康分 / 100</small></div>
+  return `<div class="mc-verdict"${tone(v.level)}><div class="mc-score tone-ring" style="--score:${Number(v.score) || 0}"><b>${esc(v.score)}</b><small>宏观健康分</small></div>
     <div class="mc-verdict-text"><h2>${rich(v.title)}</h2><p>${rich(v.action)}</p></div></div>`;
 }
 // ── 周期判断 ──
