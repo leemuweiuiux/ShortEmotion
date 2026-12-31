@@ -164,8 +164,9 @@ function renderHighlights(data) {
     return;
   }
   renderLead(highlights[0]);
+  const TONE_TEXT = { up: "偏强", warn: "留意", down: "偏弱" };
   container.innerHTML = highlights.map((item) => `<div class="lu-highlight ${esc(item.tone || "")}">
-    <b>${esc(item.title || "")}</b><span>${esc(item.detail || "")}</span>
+    <b>${esc(item.title || "")}</b>${TONE_TEXT[item.tone] ? `<span class="lu-tone">${TONE_TEXT[item.tone]}</span>` : ""}<span>${esc(item.detail || "")}</span>
   </div>`).join("");
 }
 

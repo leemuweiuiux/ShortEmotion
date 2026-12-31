@@ -18,7 +18,7 @@ small, .hint, footer { font-size: var(--fs-2); color: var(--muted); font-weight:
 .lead { margin: var(--sp-2) 0; }
 .empty { padding: var(--sp-4) 0; color: var(--muted); }
 .quote { margin-top: var(--sp-1); } .quote b { font-size: var(--fs-8); }
-.pending { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: 10px; background: var(--amber-soft); font-size: var(--fs-3); }
+.pending { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-left: 4px solid var(--warn); border-radius: 10px; background: var(--panel); font-size: var(--fs-3); }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .chip { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone, var(--muted)) 7%, transparent); font-size: var(--fs-2); font-weight: var(--fw-medium); color: var(--muted); white-space: nowrap; }
 .chip.solid { background: var(--brand-soft); color: var(--brand-text); }
@@ -53,12 +53,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .meters li { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: var(--sp-3); padding: 6px 0; font-size: var(--fs-3); }
 .track { height: 8px; border-radius: 9px; background: var(--border); overflow: hidden; } .track i { display: block; height: 100%; border-radius: 9px; background: var(--level, var(--brand)); }
 
-.notes li { padding: 9px 11px; margin-bottom: 8px; border-radius: 12px; background: color-mix(in srgb, var(--tone, var(--muted)) 9%, transparent); }
-.notes b { margin-right: var(--sp-2); font-size: var(--fs-3); font-weight: 600; color: var(--tone-text, var(--ink)); } .notes p { font-size: var(--fs-2); color: var(--muted); }
+.notes li { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--border); border-left: 4px solid var(--tone, var(--border)); border-radius: 14px; background: var(--panel); } :is(.notes, .layers, .rank, .focus) .chip { background: var(--surface); }
+.notes b { margin-right: var(--sp-2); font-size: var(--fs-4); font-weight: 600; } .notes p { font-size: var(--fs-2); color: var(--muted); }
 .rows .row { display: grid; grid-template-columns: 76px 1fr; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); font-size: var(--fs-3); }
 .rows .row:last-child { border-bottom: 0; } .rows dt { font-weight: var(--fw-medium); } .rows dt small { display: block; }
 .tag { display: inline-block; margin: 0 var(--sp-3) var(--sp-1) 0; }
-.stocks { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; } .stock { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 9px; border-radius: 9px; background: var(--panel); font-size: var(--fs-2); font-weight: 600; } .stock.lead { background: var(--brand-soft); }
+.stocks { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; } .stock { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 9px; border-radius: 9px; background: var(--panel); font-size: var(--fs-2); font-weight: 600; } .stock.lead { margin: 0; box-shadow: inset 0 0 0 1px var(--brand); background: var(--surface); }
 .stock i { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--border); color: var(--muted); font-style: normal; font-weight: 400; } .more { align-self: center; font-size: var(--fs-2); color: var(--muted); }
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
 .steps li { padding: 2px 0; border-radius: 99px; white-space: nowrap; background: var(--surface); color: var(--muted); text-align: center; font-size: var(--fs-2); } .steps .on { background: var(--brand); color: #fff; font-weight: 600; }
@@ -71,7 +71,7 @@ a { color: inherit; text-underline-offset: 3px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border); } footer a { color: var(--ink); font-weight: var(--fw-medium); }
 
 /* 情绪总览：分数环 + 六维 */
-.pulse, .verdict { display: flex; align-items: center; gap: var(--sp-5); padding: 16px; border: 1px solid var(--brand-line); border-radius: 16px; background: linear-gradient(color-mix(in srgb, var(--brand) 6%, var(--surface)), var(--surface) 130px); }
+.pulse, .verdict { display: flex; align-items: center; gap: var(--sp-5); padding: 16px; border: 1px solid var(--brand-line); border-radius: 16px; background: linear-gradient(color-mix(in srgb, var(--brand-soft) 55%, var(--surface)), var(--surface) 130px); }
 .ring { flex: none; width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(closest-side, var(--surface) 88%, transparent 89%), conic-gradient(#f0582c calc(var(--score) * 1%), var(--border) 0); }
 .ring span { display: grid; text-align: center; } .ring strong { font-size: var(--fs-display); font-weight: 700; line-height: 1; }
 .phase { font-size: var(--fs-8); font-weight: 700; line-height: 1.4; } .phase .chip { vertical-align: middle; } .phase .hint { font-size: var(--fs-3); }

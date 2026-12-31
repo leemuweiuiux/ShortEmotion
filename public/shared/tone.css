@@ -90,10 +90,6 @@ span.pill.pill-solid { background: var(--brand-soft); color: var(--brand-text); 
 :is(.home-market, .extreme-grid, .gd-quotes, .gd-kpis, .mc-stats, .ae-tiles, .sw-bench, .ta-metrics, .ta-stats, .mk-cells) > div,
 .ef-stat, .lu-highlight { padding: 12px; border: 0; border-radius: var(--radius-sm); background: var(--panel); text-align: left; }
 .lu-highlights { margin-top: 12px; }
-.lu-highlight b { font-size: var(--fs-4); }
-.lu-highlight.up { background: var(--brand-soft); }
-.lu-highlight.warn { background: var(--amber-soft); }
-.lu-highlight.down { background: var(--green-soft); }
 
 /* 结论下方的四个行情数字：四张小卡 */
 .metric-strip article { padding: 16px; border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
@@ -110,7 +106,7 @@ span.pill.pill-solid { background: var(--brand-soft); color: var(--brand-text); 
 .lu-summary.tone-hero .tone-lead { grid-column: 1 / -1; padding-bottom: 14px; }
 .lu-summary.tone-hero .lu-metric { padding: 12px; border: 0; border-radius: var(--radius-sm); background: var(--panel); }
 .lu-summary.tone-hero .lu-metric > strong { font-size: var(--fs-8); }
-.lu-broken, .lu-alert { border-left: 0; }
+.lu-alert { border-left: 0; }
 
 /* 资金流向、宽基ETF：主数字放大 */
 .sf-lead { display: grid; gap: 14px; }
@@ -241,7 +237,7 @@ span.pill.pill-solid { background: var(--brand-soft); color: var(--brand-text); 
 .tail-balance { border-radius: 999px; background: var(--panel); }
 
 /* 文章导读、每日市场数据 */
-.mr-lead { padding: 18px 16px; border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--brand-soft); color: var(--ink); font-size: var(--fs-5); }
+.mr-lead { padding: 18px 16px; color: var(--ink); font-size: var(--fs-5); }
 .mk-card.tone-hero .mk-cells dd { font-size: var(--fs-8); }
 .mk-card.tone-hero .mk-lead { margin: 0 0 12px; }
 .mk-card.tone-hero .tone-figures + .mk-lead { margin: 14px 0 0; }
@@ -320,10 +316,8 @@ body { background: var(--bg); }
 .scale-stages i.on { background: var(--brand); color: #ffffff; }
 
 /* 当前结果用橙红浅底 */
-.lu-stock.is-lead { border-color: var(--brand-line); background: var(--brand-soft); }
 .anomaly-card.primary { border-left: 3px solid var(--brand); }
 .anomaly-score { border-radius: 10px; }
-.lu-broken { background: var(--amber-soft); }
 .lu-status, .sw-band, .ae-chip, .ev-type, .anomaly-status, .anomaly-chip { border-radius: 999px; }
 .lu-status, .sw-band { border-color: transparent; }
 .lu-status.up, .sw-band[data-band="已启动"] { background: var(--brand-soft); color: var(--brand-text); }
@@ -333,7 +327,7 @@ body { background: var(--bg); }
 .mc-callout { border-left: 3px solid var(--brand); }
 
 /* 看点：第一条是焦点卡 */
-:is(.news-list.has-lead, #morning-report-feed) > .mr-item:first-child { margin: 0 0 8px; padding: 0 16px 16px; border: 1px solid var(--brand-line); border-radius: 14px; background: var(--brand-soft); }
+:is(.news-list.has-lead, #morning-report-feed) > .mr-item:first-child { margin: 0 0 8px; padding: 0 16px 16px; }
 :is(.news-list.has-lead, #morning-report-feed) > .mr-item:first-child .mr-card { padding-bottom: 0; border-bottom: 0; }
 :is(.news-list.has-lead, #morning-report-feed) > .mr-item:first-child .mr-card:first-child { padding-top: 16px; }
 
@@ -389,7 +383,7 @@ html body .news-list.has-lead, #morning-report-feed:has(.mr-item):not(.x) { padd
 @media (min-width: 768px) {
   .wide-news .news-list > .mr-item, .wide-kandian #morning-report-feed > .mr-item { border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
   html body.wide-news .news-list.has-lead, .wide-kandian #morning-report-feed:has(.mr-item):not(.x) { padding: 0; box-shadow: none; border-color: transparent; }
-  .wide-news .news-list.has-lead > .mr-item:first-child, .wide-kandian #morning-report-feed > .mr-item:first-child { padding: 6px 22px 22px !important; border-color: var(--brand-line); background: var(--brand-soft); }
+  .wide-news .news-list.has-lead > .mr-item:first-child, .wide-kandian #morning-report-feed > .mr-item:first-child { padding: 6px 22px 22px !important; }
 }
 /* 个股分析与观点：结论标签、历史统计、发布条 */
 html body :is(.kd-card, .kd-compose) { border-radius: var(--radius-card); }
@@ -425,7 +419,7 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 .gl-detail summary::after { content: "展开"; margin-left: auto; }
 .gl-detail[open] summary::after { content: "收起"; }
 .gl-detail .gl-table { margin-bottom: 12px; border-radius: 10px; overflow: hidden; }
-.gl-brief { display: grid; gap: 6px; margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--brand-soft); }
+.gl-brief { display: grid; gap: 6px; margin: 10px 0 0; padding: 12px 14px; }
 .gl-brief div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 8px; }
 .gl-brief dt { color: var(--muted); }
 .gl-brief dd { margin: 0; color: var(--ink); }
@@ -435,7 +429,6 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 .ef-group { display: grid; grid-template-columns: 22px minmax(76px, 24%) minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 .ef-group:last-child { border-bottom: 0; }
 .ef-group:hover { background: var(--panel); }
-.ef-group[aria-pressed="true"] { border-radius: 12px; border-bottom-color: transparent; background: var(--brand-soft); }
 .ef-rank { color: var(--brand-text); font-family: "Manrope", sans-serif; font-size: var(--fs-3); font-weight: 700; }
 .ef-name { display: grid; min-width: 0; }
 .ef-name b { font-size: var(--fs-4); font-weight: 600; }
@@ -486,7 +479,7 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 .dc-root .q4 .cell .wr { position: static; display: block; font-size: var(--fs-7); order: 2; }
 .dc-root .q4 .cell { display: grid; gap: 2px; align-content: start; }
 .dc-root .q4 .cell .w { order: 3; }
-.dc-root .q4 .cell.on { --txt: var(--ink); --sub: var(--muted); --sub2: var(--muted); outline: 1px solid var(--brand); outline-offset: -1px; background: var(--brand-soft); color: var(--ink); }
+.dc-root .q4 .cell.on { --txt: var(--ink); --sub: var(--muted); --sub2: var(--muted); outline: 1px solid var(--brand); outline-offset: -1px; background: var(--surface); color: var(--ink); }
 .dc-root .q4 .cell.on > * { --ink: inherit; }
 .now-tag { float: right; padding: 0 7px; border-radius: 99px; background: var(--brand); color: #ffffff; font-size: var(--fs-1); font-weight: 600; line-height: 1.7; }
 .dc-root .funnel { gap: 0; }
@@ -512,8 +505,8 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 .ae-stock { font-weight: 600; }
 .lu-stock, .lu-broken-item { border-color: transparent; background: var(--panel); }
 .lu-broken .lu-broken-item { background: var(--surface); }
-.lu-stock.is-lead { border-color: var(--brand); background: var(--brand-soft); box-shadow: none; }
-.lu-down-stock { border-color: transparent; background: var(--green-soft); }
+.lu-stock.is-lead { border-color: var(--brand); background: var(--surface); box-shadow: none; }
+.lu-down-stock { border-color: transparent; background: var(--panel); }
 .lu-down-stock b { color: var(--green-text); }
 .lu-tier-bar { height: 8px; border-radius: 99px; overflow: hidden; }
 .lu-tier-bar i { height: 100%; border-radius: inherit; }
@@ -546,3 +539,30 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 /* 题材异动：分数改大字，状态改浅底标签 */
 html body .anomaly-score { width: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; color: var(--brand-text); font-size: var(--fs-8); font-weight: 700; line-height: 1.1; }
 html body .anomaly-status { border-color: transparent; background: var(--amber-soft); color: var(--amber-text); }
+
+/* ── 7. 竖条卡：浅灰底、左侧色条标明含义，不用整块底色 ── */
+html body :is(.lu-highlight, .lu-broken, .gl-brief, .mr-lead, .sw-cond, .news-list.has-lead > .mr-item:first-child, #morning-report-feed > .mr-item:first-child),
+.dc-root [style*="--tint-"]:not(.tone-hero *) {
+  border: 1px solid var(--border) !important; border-left: 4px solid var(--bar, var(--brand)) !important; border-radius: 14px !important; background: var(--panel) !important;
+}
+.dc-root [style*="--tint-"]:not(.tone-hero *) { background: var(--dc-grey) !important; }
+html body :is(.lu-highlight.warn, .lu-broken, .sw-cond), .dc-root [style*="--tint-warn"] { --bar: var(--gold); }
+html body .lu-highlight.down { --bar: var(--price-down); }
+html body .lu-highlight.up { --bar: var(--price-up); }
+.dc-root [style*="--tint-danger"] { --bar: var(--price-up); }
+.dc-root [style*="--tint-ok"] { --bar: var(--price-down); }
+.lu-highlight { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 10px; padding: 14px; }
+.lu-highlight b { grid-column: 1 / -1; font-size: var(--fs-5); }
+.lu-highlight:is(.up, .down, .warn) b { color: var(--ink); }
+.lu-highlight span { margin: 0; font-size: var(--fs-3); }
+.lu-highlight .lu-tone { padding: 1px 9px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: var(--fs-2); font-weight: 600; line-height: 1.7; }
+.lu-highlight.up .lu-tone { color: var(--price-up); }
+.lu-highlight.down .lu-tone { color: var(--price-down); }
+.lu-highlight.warn .lu-tone { color: var(--amber-text); }
+.lu-broken { padding: 12px 14px; }
+.lu-broken .lu-broken-item { background: var(--surface); }
+/* 宽基ETF：选中的一行用竖条标出 */
+.ef-group { border-left: 4px solid transparent; }
+.ef-group:hover { border-color: transparent transparent var(--border); }
+.ef-group[aria-pressed="true"] { border-color: transparent transparent transparent var(--brand); border-radius: 14px; background: var(--panel); }
+.ef-group[aria-pressed="true"] .ef-bar { background: var(--surface); }
