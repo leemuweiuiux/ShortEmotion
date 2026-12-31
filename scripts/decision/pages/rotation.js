@@ -123,13 +123,13 @@ export default async function render(B, document, window) {
   `);
 
   /* ===== 模块6：决策合成 ===== */
-  const pos = level === 'ok' ? '6-7 成' : level === 'warn' ? '4-5 成' : '2-3 成';
+  const pos = B.position; // 总仓位以总览为准，本页只给偏多／偏空
   const mainName = mainline[0]?.name || (pullback[0]?.name || top.name);
-  const mod6 = B.module(6, '轮动决策合成 · 仓位与方向', '结论', 'info', `
+  const mod6 = B.module(6, '轮动决策合成 · 信号与方向', '结论', 'info', `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div style="padding:13px;background:var(--panel2);border-radius:9px">
-        <div style="font-size:11px;color:var(--sub2);margin-bottom:5px">仓位（β）</div>
-        <div style="font-size:20px;font-weight:700;color:${lvC(level)}">${pos}</div>
+        <div style="font-size:11px;color:var(--sub2);margin-bottom:5px">轮动信号</div>
+        <div style="font-size:20px;font-weight:700;color:${lvC(level)}">${B.signal(level)}</div>
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">轮动强度分 ${score} · ${stageNm}</div>
       </div>
       <div style="padding:13px;background:var(--panel2);border-radius:9px">
@@ -138,7 +138,7 @@ export default async function render(B, document, window) {
         <div style="font-size:11.5px;color:var(--sub);margin-top:4px">${mainline.length ? '三周期共振主线' : '暂无共振主线·等信号'}</div>
       </div>
     </div>
-    <div class="kline"><span class="lb">一句话结论</span>「${stageNm}」（广度 ${breadth.toFixed(0)}%、集中度 ${top3Share.toFixed(0)}%、共振 ${resonance3} 个）。<br>操作：仓位 <b>${pos}</b>，${mainline.length ? `重点配置 <em>${mainName}</em> 等三周期共振主线，强势回调可低吸` : `缺中期共振，<em>精选超跌企稳板块、快进快出</em>，不重仓押单一方向`}；回避持续弱势，不追单日暴涨。</div>
+    <div class="kline"><span class="lb">一句话结论</span>「${stageNm}」（广度 ${breadth.toFixed(0)}%、集中度 ${top3Share.toFixed(0)}%、共振 ${resonance3} 个）。<br>操作：轮动信号${B.signal(level)}，总仓位以总览为准（<b>${pos}</b>）；${mainline.length ? `重点配置 <em>${mainName}</em> 等三周期共振主线，强势回调可低吸` : `缺中期共振，<em>精选超跌企稳板块、快进快出</em>，不重仓押单一方向`}；回避持续弱势，不追单日暴涨。</div>
   `);
 
   const resonance = `<div class="resonance"><div class="rt">⟡ 跨看板共振提示</div>

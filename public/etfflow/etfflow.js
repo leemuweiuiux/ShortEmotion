@@ -5,7 +5,7 @@ import {renderAsof} from '/shared/local-time.js?v=2';
 import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
 import {setupEtfShare} from '/etfflow/share.js?v=5';
 import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
-import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=4';
+import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=5';
 initAccountMenu();
 const $=s=>document.querySelector(s), valid=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

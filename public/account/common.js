@@ -84,7 +84,7 @@ export function askChoice({ title, actions }) {
   return new Promise((resolve) => {
     const backdrop = document.createElement("div");
     backdrop.className = "sheet-backdrop";
-    backdrop.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><p class="sheet-title"></p><div class="sheet-actions"></div></div>';
+    backdrop.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="se-confirm-title"><p class="sheet-title" id="se-confirm-title"></p><div class="sheet-actions"></div></div>';
     setText(backdrop.querySelector(".sheet-title"), title);
     const done = (value) => {
       document.removeEventListener("keydown", onKey);

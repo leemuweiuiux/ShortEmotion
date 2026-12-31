@@ -185,8 +185,11 @@ button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: tran
 .admin .tbl { width: 100%; max-width: 560px; overflow-x: auto; }
 .admin textarea { width: 100%; max-width: 560px; height: 120px; box-sizing: border-box; font: 11px/1.4 ui-monospace, Menlo, monospace; }
 </style>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
 <body>
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+<main id="se-main" tabindex="-1" class="se-study">
 
 <!-- 1. 输入受测编号 -->
 <section class="view" id="vId">
@@ -227,7 +230,7 @@ button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: tran
 </section>
 
 <!-- 6. 点赞卡片（与 study1 相同） -->
-<main class="stage" id="vCard" hidden>
+<section class="stage" id="vCard" hidden>
   <article class="card" id="card">
     <div class="p-head" aria-hidden="true"><div class="avatar"></div><div class="name"></div></div>
     <div class="media" aria-hidden="true"></div>
@@ -247,7 +250,7 @@ button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: tran
     </div>
   </article>
   <div class="esc" id="esc" aria-hidden="true"></div>
-</main>
+</section>
 
 <!-- 7. 点赞成功 4 秒后：清空页面，只留填问卷提示与「下一个」 -->
 <section class="view" id="vNext" hidden>
@@ -807,5 +810,6 @@ button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: tran
   show('vId');
 })();
 </script>
+</main>
 </body>
 </html>

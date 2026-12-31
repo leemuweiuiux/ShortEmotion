@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>团队成员 · Market Emotion</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/short-emotion/logo.svg?v=2">
+  <script>
+    // 与看板共用外观设置：深浅色跟随系统（或 twsvp_theme），语言：简体 / 繁体
+    (function () {
+      var root = document.documentElement;
+      var get = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      var theme = get("twsvp_theme");
+      if (theme !== "light" && theme !== "dark") theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.dataset.theme = theme;
+      if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
+      var lang = "hans"; // 仅提供简体
+      root.dataset.lang = lang;
+    })();
+  </script>
+<link rel="stylesheet" href="/shared/ds.css?v=4">
+<link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+<style>
+:root[data-theme="dark"] .letter{color:#292e37}
+#member{padding:0}
+#member .card{padding:0}
+
+
+.nav{max-width:1360px;margin:auto;box-shadow:none}
+a{text-decoration:none}#back{font-size:14px;color:var(--muted);padding:12px 0}
+#member{height:calc(100dvh - 64px - env(safe-area-inset-top));max-width:1360px;margin:auto;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+#member::-webkit-scrollbar{display:none}
+.stage{height:100%;scroll-snap-align:start;scroll-snap-stop:always;touch-action:pan-y pinch-zoom;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.head,.bottom{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:var(--fs-7);font-weight:700;margin:0}
+.count{font:13px monospace;letter-spacing:.06em;color:var(--muted)}
+.count b{color:var(--ink);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.portrait{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;container-type:size}
+.portrait :is(canvas,img,.opening){position:absolute;bottom:0;left:50%;translate:-50% 0;width:min(135cqw,94cqh);height:auto;aspect-ratio:1;mix-blend-mode:normal}
+.portrait :is(canvas,img,.opening){left:49%}.opening{background-size:100% 100%;background-position:left top;background-repeat:no-repeat}.portrait [hidden]{display:none!important}.letter{position:absolute;top:6%;text-align:center;width:100%;color:#eeeeee;font:900 min(37cqw,31cqh)/1 Arial,sans-serif;letter-spacing:-.07em;padding-right:.07em}
+.letter.long{font-size:min(31cqw,30cqh)}
+.bottom{border-top:1px solid var(--border);padding:22px 18px;position:relative}
+.name{font:700 clamp(38px,6vw,72px)/1 Arial;letter-spacing:-.045em}
+.eyebrow{font:600 11px Arial;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.progress{display:flex;gap:4px}.progress i{width:18px;height:3px;background:var(--border)}.progress i.current{background:#e6252b}
+@media(min-width:760px){.nav{padding-inline:32px}.stage{padding:24px 32px}.card{position:relative}.bottom{position:absolute;left:5%;bottom:8%;padding:0;border:0}.progress{display:none}h1{font-size:24px}.letter,.letter.long{top:12%;font-size:min(31cqw,56cqh)}}
+@media(max-height:550px){.stage{padding-block:6px;gap:4px}.bottom{padding:8px 14px}.name{font-size:24px}.eyebrow{display:none}}
+</style>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+<a class="se-skip" href="#member">跳到主要内容</a>
+<nav class="nav"><a href="/about" class="nav-logo" aria-label="关于 Market Emotion"><img src="/short-emotion/logo.svg?v=2" alt=""></a><div class="nav-title">Market Emotion</div><a id="back" href="/about">关于我们</a></nav>
+<main id="member" tabindex="0" aria-label="团队成员"></main><template id="slide">
+<section class="stage">
+<div class="head"><h1>团队成员</h1><div class="count"></div></div>
+<div class="card"><div class="portrait"><div aria-hidden="true" class="letter"></div><div class="opening" aria-hidden="true"></div><img width="416" height="416" hidden alt=""><canvas width="416" height="416" hidden aria-hidden="true"></canvas></div>
+<div class="bottom"><div class="title"><div class="eyebrow">MARKET EMOTION</div><div aria-live="polite" class="name"></div></div><div class="progress" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section></template>
+<script>
+const feed=document.querySelector('#member');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let active=-1, generation=0, raf=0;
+const slides=['LFJ','MWL','KOMI'].map((name,i)=>{
+ const stage=document.querySelector('#slide').content.firstElementChild.cloneNode(true);
+ const canvas=stage.querySelector('canvas'), poster=stage.querySelector('img');
+ const ctx=canvas.getContext('2d');
+ const opening=stage.querySelector('.opening');
+ opening.style.backgroundImage='url(/member/'+name+'-start.webp)';
+ stage.querySelector('.name').textContent=name;
+ stage.querySelector('.count').innerHTML='<b>0'+(i+1)+'</b> / 03';
+ const letter=stage.querySelector('.letter');
+ letter.textContent=name;
+ letter.classList.toggle('long',name.length>3);
+ stage.querySelectorAll('.progress i')[i].classList.add('current');
+ poster.src='/member/'+name+'2.webp';
+ poster.alt=name;
+ feed.append(stage);
+ // The lightweight opening matches tile 0 of the first strip. Only reveal the final pose after playback.
+ const finish=()=>{opening.hidden=true;canvas.hidden=true;poster.hidden=false};
+ let request, strips=[];
+ const release=()=>{
+   request?.abort();
+   request=null;
+   for(const image of strips)image?.close?.();
+   strips=[];
+ };
+ const reset=()=>{
+   release();
+   if(reduced.matches||!ctx){finish();return}
+   canvas.hidden=true;poster.hidden=true;opening.hidden=false;
+ };
+ async function play(token){
+   if(reduced.matches||!ctx)return;
+   const current=()=>token===generation&&!document.hidden;
+   request=new AbortController();
+   const {signal}=request;
+   const load=async part=>{
+     const url='/member/'+name+'-60-'+part+'.webp';
+     let image;
+     if(typeof createImageBitmap==='function'){
+       const response=await fetch(url,{signal});
+       if(!response.ok)throw Error('Member frames unavailable');
+       image=await createImageBitmap(await response.blob());
+     }else{
+       image=new Image();
+       image.src=url;
+       await image.decode();
+     }
+     if(!current()||signal.aborted){image.close?.();return}
+     strips[part]=image;
+     if(image.width!==2912||image.height!==2080)throw Error('Incomplete member animation');
+   };
+   // Decode all three strips before the first frame. No network or layout reads during motion.
+   try{await Promise.all([load(0),load(1),load(2)])}
+   catch(error){if(current()){release();finish()}return}
+   if(!current())return;
+   let elapsed=0,prev,frame=-1;
+   function tick(now){
+     if(!current())return;
+     if(prev!==undefined)elapsed+=Math.min(now-prev,65);
+     prev=now;
+     // The ease-out and arm timing are baked into the frames. Use the display clock,
+     // so 30/60/120 Hz displays all finish in the same time.
+     const next=Math.floor(Math.max(0,elapsed-120)*60/1000);
+     if(next>=104){release();finish();canvas.dataset.frame='104';return}
+     if(frame!==next){
+       frame=next;
+       ctx.clearRect(0,0,416,416);
+       const tile=frame%35;
+       ctx.drawImage(strips[Math.floor(frame/35)],(tile%7)*416,Math.floor(tile/7)*416,416,416,0,0,416,416);
+       canvas.dataset.frame=String(frame);
+       opening.hidden=true;canvas.hidden=false;poster.hidden=true;
+     }
+     raf=requestAnimationFrame(tick);
+   }
+   raf=requestAnimationFrame(tick);
+ }
+ return {play,reset};
+});
+let pending;
+function sync(force=false){
+ if(!feed.clientHeight)return;
+ const i=Math.max(0,Math.min(2,Math.round(feed.scrollTop/feed.clientHeight)));
+ if(!force&&active===i)return;
+ generation++;
+ clearTimeout(pending);
+ cancelAnimationFrame(raf);
+ slides.forEach(s=>s.reset());
+ active=i;
+ if(!document.hidden){
+   const token=generation;
+   pending=setTimeout(()=>{if(token===generation)slides[i].play(token)},token===1?0:90);
+ }
+}
+feed.addEventListener('scroll',()=>sync(),{passive:true});
+new ResizeObserver(()=>sync()).observe(feed);
+document.addEventListener('visibilitychange',()=>sync(true));
+window.addEventListener('pagehide',()=>{generation++;cancelAnimationFrame(raf);slides.forEach(s=>s.reset())});
+window.addEventListener('pageshow',e=>{if(e.persisted)sync(true)});
+reduced.addEventListener('change',()=>sync(true));
+document.addEventListener('keydown',e=>{
+ const delta={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];
+ if(delta){e.preventDefault();feed.scrollTo({top:feed.clientHeight*(active+delta),behavior:reduced.matches?'instant':'smooth'})}
+});
+sync();
+const scheme=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+ let pref;
+ try{pref=localStorage.getItem('twsvp_theme')}catch{}
+ const dark=pref==='dark'||(pref!=='light'&&scheme.matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#151922':'#ffffff';
+}
+scheme.addEventListener('change',applyTheme);
+window.addEventListener('storage',applyTheme);
+window.addEventListener('pageshow',applyTheme);
+</script></html>

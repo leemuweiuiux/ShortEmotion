@@ -1,7 +1,7 @@
 import { BALANCE_BUCKETS } from "/admin/overview.js?v=6";
 import { initRedemption } from "/admin/redemption.js?v=7";
 import { initEvents } from "/admin/events.js?v=1";
-import { initInsights } from "/admin/insights.js?v=1";
+import { initInsights } from "/admin/insights.js?v=2";
 import { initOps } from "/admin/ops.js?v=1";
 import { initDashboard } from "/admin/dashboard.js?v=3";
 import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=3";
@@ -12,7 +12,7 @@ import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const KIND_ORDER = ["signup", "signin", "invite_bonus", "invite_reward", "admin_grant", "admin_revoke", "redemption", "refresh", "unlock", "refund", "analysis", "analysis_refund", "unlock_limitup", "unlock_sectorflow", "unlock_etfflow", "mcp", "mcp_refund"];
-const TITLES = { overview: "总览", health: "看板更新", users: "用户与渠道", modules: "模块使用", paths: "用户路径", points: "积分收支", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记", banner: "首页 Banner", changelog: "更新日志", mail: "产品更新邮件" };
+const TITLES = { overview: "总览", health: "看板更新", users: "用户与渠道", modules: "模块使用", paths: "用户路径", mcp: "MCP 使用分析", points: "积分收支", ledger: "积分列表", grant: "积分发放", redemption: "兑换码管理", events: "事件登记", banner: "首页 Banner", changelog: "更新日志", mail: "产品更新邮件" };
 const REASONS = { recharge: "积分充值", campaign: "活动奖励" };
 let kinds = {};
 let limits = null; // 发放上限：只来自数据库（总览或发放的回应）
@@ -59,7 +59,7 @@ function confirmSheet(title, lines, confirmLabel) {
   return new Promise((resolve) => {
     const backdrop = document.createElement("div");
     backdrop.className = "sheet-backdrop";
-    backdrop.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><p class="sheet-title">${esc(title)}</p>${lines.length ? `<dl class="admin-confirm">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-value="yes">${esc(confirmLabel)}</button><button type="button" class="sheet-btn" data-value="no">取消</button></div></div>`;
+    backdrop.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="se-confirm-title"><p class="sheet-title" id="se-confirm-title">${esc(title)}</p>${lines.length ? `<dl class="admin-confirm">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}<div class="sheet-actions"><button type="button" class="sheet-btn primary" data-value="yes">${esc(confirmLabel)}</button><button type="button" class="sheet-btn" data-value="no">取消</button></div></div>`;
     const done = (value) => {
       document.removeEventListener("keydown", onKey);
       backdrop.remove();

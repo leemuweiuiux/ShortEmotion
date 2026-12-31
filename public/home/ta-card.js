@@ -2,7 +2,7 @@
 // 输入股票按「开始分析」→ 跳到 /technicalanalysis 并由那边发起分析（免费，每人每天 10 次）。
 import { readPoints } from "/shared/request.js?v=1";
 import { startAnalysisRefresh } from "/home/analysis-refresh.js?v=1";
-import { $, toast, readAnalysisConfig, setPendingAnalysis, validQuery, renderLatest } from "/shared/nav-account.js?v=4";
+import { $, toast, readAnalysisConfig, setPendingAnalysis, validQuery, renderLatest } from "/shared/nav-account.js?v=5";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
 
 const form = $("#ta-form");

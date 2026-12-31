@@ -3,11 +3,11 @@ import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
 // 整页须解锁（10 积分，12 小时内有效）：未解锁只显示 4 个免费数字与解锁卡片，接口也不返回明细。
 // 数据来自 /api/limitup（只读定时任务写入的快照）；「刷新」沿用短线情绪（/api/short-emotion action=refresh，扣 5 积分），
 // 同一次更新会重算涨停情绪。各区块的计算与展示原样取自 lfjDashboard「涨停事件工作台20261027」limit.js。
-import { toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=4";
+import { toast, goLogin, initAccountMenu } from "/shared/nav-account.js?v=5";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { renderAsof } from "/shared/local-time.js?v=2";
 import { setupLimitupShare } from "/limitup/share.js?v=3";
-import { updateNavPoints } from "/shared/nav-points.js?v=2";
+import { updateNavPoints } from "/shared/nav-points.js?v=4";
 import { showPointsShortage } from "/shared/points-shortage.js?v=1";
 
 initAccountMenu();

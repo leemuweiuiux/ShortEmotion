@@ -1,4 +1,4 @@
-import { readAndroidRelease } from './android-release.js?v=1';
+import { readAndroidRelease } from './android-release.js?v=2';
 
 if (typeof document !== 'undefined') {
   const link = document.getElementById('download');

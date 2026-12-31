@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { FEATURES } from '../api/_lib/usage.js';
 
 const usageJs = readFileSync('public/shared/usage.js', 'utf8');
-const migration = readFileSync('supabase/migrations/20261204120000_admin_insights_ops_legal.sql', 'utf8');
+const migration = readFileSync('supabase/migrations/20261229080000_usage_macro_decision_activeetf.sql', 'utf8');
 
 describe('功能统计白名单', () => {
   it('前端路由用到的功能都在服务器白名单里', () => {
@@ -16,6 +16,23 @@ describe('功能统计白名单', () => {
     expect([...list].sort()).toEqual([...FEATURES].sort());
   });
   it('新上线的一级页面都有路由', () => {
-    for (const path of ['/funds', '/themes', '/gold', '/events', '/secondwave', '/ai', '/account/mcp', '/changelog', '/cookies', '/refund']) expect(usageJs).toContain(`'${path}':`);
+    for (const path of ['/funds', '/themes', '/gold', '/events', '/secondwave', '/ai', '/account/mcp', '/changelog', '/cookies', '/refund', '/macro', '/decision', '/activeetf']) expect(usageJs).toContain(`'${path}':`);
+  });
+  it('宏观、决策（含子页）、主动ETF 会记录访问；选了「仅必要」则不记录', async () => {
+    const { runInNewContext } = await import('node:vm');
+    const { randomUUID } = await import('node:crypto');
+    const visit = (pathname, cookie = '') => {
+      const sent = [];
+      const document = { cookie, referrer: '', head: { append() {} }, querySelector: () => ({}), createElement: () => ({ dataset: {} }), addEventListener() {} };
+      runInNewContext(usageJs, { document, location: { pathname, search: '', protocol: 'https:' }, crypto: { randomUUID }, URL, URLSearchParams, addEventListener() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        fetch: (_url, options) => { sent.push(JSON.parse(options.body)); return Promise.resolve({ ok: true }); } });
+      return sent.map((e) => `${e.feature}/${e.action}`);
+    };
+    const pages = { '/macro': 'macro', '/activeetf/': 'activeetf', '/decision': 'decision' };
+    for (const page of ['temperature', 'funds', 'rotation', 'options', 'risk']) pages[`/decision/${page}`] = 'decision';
+    for (const [path, feature] of Object.entries(pages)) {
+      expect(visit(path), path).toEqual([`${feature}/page_view`]);
+      expect(visit(path, 'se_consent=necessary'), path).toEqual([]);
+    }
   });
 });

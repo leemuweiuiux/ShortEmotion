@@ -8,6 +8,7 @@
 //   * the Edge + PowerShell PNG exporter is dropped (the page exports in-browser);
 //   * per-day caches (concept membership, limit-up history, previous trading date)
 //     can be exported/imported so cron runs on cold instances don't refetch them.
+import { dedupeNews } from "./news-dedupe.js";
 import { callWindTool } from "./wind-client.js";
 import { conceptCache, loadStockProfileText, closeLimitListCache, marketKlineCache } from "./persistent-cache.js";
 import { fetchMainBoardByPrefix } from "./limit-split.js";
@@ -1596,8 +1597,15 @@ async function loadThemeAnomalies(force = false) {
   return anomalyInflight;
 }
 
-function latestQuoteTime(indexRow, themes) {
-  return [indexRow?.["交易时间"], ...themes.map((item) => item.tradeTime)].filter(Boolean).sort().at(-1) || null;
+// Wind 的交易时间有两种写法：「20261229 10:02:18」与「2026-12-29T10:02:18.000+08:00」。
+// 统一成前者再比较、保存；否则后一种会被当成「没有行情时间」，整次更新被丢弃。认不出的写法原样保留。
+export function normalizeQuoteTime(value) {
+  const text = String(value ?? "").trim();
+  const match = text.match(/^(\d{4})-?(\d{2})-?(\d{2})[T\s]+(\d{2}:\d{2})(:\d{2})?/);
+  return match ? `${match[1]}${match[2]}${match[3]} ${match[4]}${match[5] || ":00"}` : text || null;
+}
+export function latestQuoteTime(indexRow, themes) {
+  return [indexRow?.["交易时间"], ...themes.map((item) => item.tradeTime)].map(normalizeQuoteTime).filter(Boolean).sort().at(-1) || null;
 }
 
 function historyTradingMinute(item) {
@@ -1757,7 +1765,8 @@ async function loadEmotion(force = false, continuity = null) {
 
 // 消息（2026-11-13 合并）：题材异动的消息催化与「事件催化」卡共用同一句、同一次调用（同一轮内按参数去重）。
 // 旧的两句：题材利好 top_k=30（约 55KB，11/12 返回 20 篇里 16 篇过期）＋ 市场热点 top_k=5；探针中新句 12 篇全部当日、约 34KB。
-export const NEWS_TOP_K = 8;
+// 8 篇时 12/16 实测 55KB；单次返回目标 50KB，改为 6 篇（2026-12-29）。
+export const NEWS_TOP_K = 6;
 function newsParams(day = localDate()) {
   return { query: `${day.slice(0, 4)}年${Number(day.slice(4, 6))}月${Number(day.slice(6, 8))}日A股盘中题材异动与热点消息`, top_k: NEWS_TOP_K };
 }
@@ -1767,7 +1776,7 @@ async function loadNews() {
   const items = payload?.data?.items || payload?.data?.data?.items || [];
   // 卡片只放 5 条：当日的排前面
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
-  return [...items.filter((item) => String(item?.date || "").startsWith(today)), ...items.filter((item) => !String(item?.date || "").startsWith(today))].slice(0, 5);
+  return dedupeNews([...items.filter((item) => String(item?.date || "").startsWith(today)), ...items.filter((item) => !String(item?.date || "").startsWith(today))]).slice(0, 5);
 }
 
 function historyRecord(snapshot) {

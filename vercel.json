@@ -8,15 +8,21 @@
       "maxDuration": 60
     },
     "api/mcp.js": { "maxDuration": 60 },
+    "api/board.js": { "maxDuration": 60 },
     "api/admin.js": { "maxDuration": 60 },
     "api/technical-analysis.js": {
       "maxDuration": 60
     }
   },
   "redirects": [
+    {"source": "/:path((?!api/|mcp).*)", "has": [{"type": "host", "value": "lfjmwl.com"}], "destination": "https://www.lfjmwl.com/:path", "statusCode": 301},
+    {"source": "/zh-hant/news/feed.xml", "destination": "/news/feed.xml", "statusCode": 301},
+    {"source": "/zh-hant", "destination": "/news", "statusCode": 301},
+    {"source": "/zh-hant/", "destination": "/news", "statusCode": 301},
+    {"source": "/zh-hant/:path*", "destination": "/:path*", "statusCode": 301},
     {"source": "/qdii", "destination": "/qdiitrend", "permanent": false},
     {"source": "/qdii/", "destination": "/qdiitrend", "permanent": false},
-    {"source": "/", "missing": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/about", "permanent": false},
+    {"source": "/", "missing": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/about", "statusCode": 301},
     {"source": "/like", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/study1", "permanent": false},
     {"source": "/like/", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/study1", "permanent": false},
     {"source": "/shortemotion", "destination": "/shortemotion/cn", "permanent": false},
@@ -37,6 +43,8 @@
     {"source": "/shortemotion/hk/", "destination": "/shortemotion/cn", "permanent": false}
   ],
   "headers": [
+    {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]},
+    {"source": "/oauth/authorize/:path*", "headers": [{"key": "X-Frame-Options", "value": "DENY"}, {"key": "Content-Security-Policy", "value": "frame-ancestors 'none'"}, {"key": "Referrer-Policy", "value": "no-referrer"}]},
     {"source": "/download/android/:file(.*\\.apk)", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment"}, {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
     {"source": "/download/android/latest.json", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
   ],
@@ -44,6 +52,15 @@
     {"source": "/:name", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
     {"source": "/:name/", "has": [{"type": "host", "value": "demo.lfjmwl.com"}], "destination": "/demo/:name/index.html"},
     {"source": "/mcp", "destination": "/api/mcp"},
+    {"source": "/.well-known/oauth-protected-resource", "destination": "/api/auth?action=mcp-oauth&step=resource"},
+    {"source": "/.well-known/oauth-protected-resource/mcp", "destination": "/api/auth?action=mcp-oauth&step=resource"},
+    {"source": "/.well-known/oauth-authorization-server", "destination": "/api/auth?action=mcp-oauth&step=server"},
+    {"source": "/oauth/register", "destination": "/api/auth?action=mcp-oauth&step=register"},
+    {"source": "/oauth/token", "destination": "/api/auth?action=mcp-oauth&step=token"},
+    {"source": "/oauth/authorize", "destination": "/oauth/authorize/index.html"},
+    {"source": "/oauth/authorize/", "destination": "/oauth/authorize/index.html"},
+    {"source": "/board", "destination": "/api/board"},
+    {"source": "/board/", "destination": "/api/board"},
     {"source": "/ai/docs", "destination": "/ai/docs/index.html"},
     {"source": "/ai/docs/", "destination": "/ai/docs/index.html"},
     {"source": "/ai", "destination": "/ai/index.html"},
@@ -86,19 +103,12 @@
     {"source": "/kandian/article", "destination": "/kandian/article.html"},
     {"source": "/sitemap.xml", "destination": "/api/news?view=sitemap"},
     {"source": "/news/feed.xml", "destination": "/api/news?view=rss"},
-    {"source": "/zh-hant/news/feed.xml", "destination": "/api/news?view=rss&lang=hant"},
     {"source": "/news", "destination": "/api/news"},
     {"source": "/market", "destination": "/api/news?view=market"},
     {"source": "/market/", "destination": "/api/news?view=market"},
     {"source": "/market/:date", "destination": "/api/news?view=market&date=:date"},
-    {"source": "/zh-hant/market", "destination": "/api/news?view=market&lang=hant"},
-    {"source": "/zh-hant/market/", "destination": "/api/news?view=market&lang=hant"},
-    {"source": "/zh-hant/market/:date", "destination": "/api/news?view=market&lang=hant&date=:date"},
     {"source": "/news/", "destination": "/api/news"},
     {"source": "/news/:id", "destination": "/api/news?id=:id"},
-    {"source": "/zh-hant/news", "destination": "/api/news?lang=hant"},
-    {"source": "/zh-hant/news/", "destination": "/api/news?lang=hant"},
-    {"source": "/zh-hant/news/:id", "destination": "/api/news?lang=hant&id=:id"},
     {"source": "/about", "destination": "/about/index.html"},
     {"source": "/terms", "destination": "/terms/index.html"},
     {"source": "/terms/", "destination": "/terms/index.html"},
@@ -113,6 +123,8 @@
     {"source": "/account/delete", "destination": "/account/delete/index.html"},
     {"source": "/account/delete/", "destination": "/account/delete/index.html"},
     {"source": "/about/", "destination": "/about/index.html"},
+    {"source": "/member", "destination": "/member/index.html"},
+    {"source": "/member/", "destination": "/member/index.html"},
     {"source": "/login", "destination": "/login/index.html"},
     {"source": "/login/", "destination": "/login/index.html"},
     {"source": "/account", "destination": "/account/index.html"},
@@ -161,8 +173,5 @@
     {"source": "/limitup/", "destination": "/limitup/index.html"},
     {"source": "/shortemotion/cn", "destination": "/short-emotion/index.html"},
     {"source": "/shortemotion/cn/", "destination": "/short-emotion/index.html"}
-  ],
-  "headers": [
-    {"source": "/(.*)", "has": [{"type": "host", "value": "exp.lfjmwl.com"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}
   ]
 }

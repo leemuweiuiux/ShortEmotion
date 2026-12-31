@@ -1,7 +1,7 @@
 // 事件看板 /events（2026-12-01 自 lfjDashboard 事件看板20261130 移植，先上 Exp）：
 // 读 /api/events（每个交易日盘后的快照，不调用 Wind）。候选事件只在管理后台登记，这里只显示已登记的事件。
 // 与原版相比：去掉「刷新」与候选事件区；不显示取数口径说明；个股点名称可加自选 / 个股分析；加长图与小卡导出。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";

@@ -1,7 +1,7 @@
 // 邀请好友 /account/invite：我的邀请卡（昵称、邀请码、二维码）、分享邀请卡（生成图片）、复制邀请链接、邀请记录。
 // 邀请码只出现在这张邀请卡上；看板与个股分析的长图、小卡都不带邀请码。
 // 邀请链接 = 介绍页 /about?invite=SE…：朋友先看懂产品，登录页会自动填好邀请码。
-import { $, toast, authRequest, setText } from "/account/common.js?v=11";
+import { $, toast, authRequest, setText } from "/account/common.js?v=12";
 
 const shareButton = $("#share-card");
 const copyButton = $("#copy-link");
@@ -151,7 +151,7 @@ function showPreview(blob) {
   const url = URL.createObjectURL(blob);
   const backdrop = document.createElement("div");
   backdrop.className = "sheet-backdrop";
-  backdrop.innerHTML = '<div class="sheet invite-sheet" role="dialog" aria-modal="true"><img alt=""><p></p><div class="sheet-actions"><button type="button" class="sheet-btn primary" data-act="download"></button><button type="button" class="sheet-btn" data-act="close"></button></div></div>';
+  backdrop.innerHTML = '<div class="sheet invite-sheet" role="dialog" aria-modal="true" aria-label="邀请卡片"><img alt=""><p></p><div class="sheet-actions"><button type="button" class="sheet-btn primary" data-act="download"></button><button type="button" class="sheet-btn" data-act="close"></button></div></div>';
   backdrop.querySelector("img").src = url;
   setText(backdrop.querySelector("p"), "手机上长按图片即可保存到相册或发送给好友");
   setText(backdrop.querySelector('[data-act="download"]'), "下载图片");

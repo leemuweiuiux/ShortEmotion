@@ -109,7 +109,22 @@ inviteInput.addEventListener("input", () => { if (!inviteNote.hidden) renderInvi
   } catch {}
 })();
 
-function showError(message) {
+for (const input of [emailInput, inviteInput, codeInput]) {
+  input?.addEventListener("input", () => {
+    if (input.getAttribute("aria-describedby") === "login-error") showError("");
+  });
+}
+
+function showError(message, field) {
+  for (const input of [emailInput, inviteInput, codeInput]) {
+    if (input?.getAttribute("aria-describedby") !== "login-error") continue;
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  if (field && message) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", "login-error");
+  }
   const element = $("#login-error");
   if (!message) {
     element.hidden = true;
@@ -264,7 +279,7 @@ emailForm.addEventListener("submit", async (event) => {
   if (address !== email) codeInput.value = "";
   email = address;
   if (!EMAIL_PATTERN.test(email)) {
-    showError("请输入正确的邮箱地址。");
+    showError("请输入正确的邮箱地址。", emailInput);
     emailInput.focus();
     return;
   }
@@ -275,7 +290,7 @@ emailForm.addEventListener("submit", async (event) => {
   const code = cleanInvite(inviteInput.value);
   inviteInput.value = code;
   if (code && !INVITE_PATTERN.test(code)) {
-    showError("邀请码是 SE 开头加 6 位；没有邀请码可以留空。");
+    showError("邀请码是 SE 开头加 6 位；没有邀请码可以留空。", inviteInput);
     inviteInput.focus();
     return;
   }
@@ -289,7 +304,7 @@ emailForm.addEventListener("submit", async (event) => {
       try { result = await checkInvite(code); } catch {} // 检查不了时不挡登录，登录后再上报
       if (result) renderInviteNote(result);
       if (result && !result.valid) {
-        showError(`${result.message}。可以清空邀请码后继续登录。`);
+        showError(`${result.message}。可以清空邀请码后继续登录。`, inviteInput);
         inviteInput.focus();
         return;
       }
@@ -381,7 +396,7 @@ codeForm.addEventListener("submit", async (event) => {
   showError("");
   const token = codeInput.value.replace(/\D/g, "");
   if (token.length < 6) {
-    showError("请输入邮件里的完整验证码。");
+    showError("请输入邮件里的完整验证码。", codeInput);
     codeInput.focus();
     return;
   }
@@ -403,7 +418,7 @@ codeForm.addEventListener("submit", async (event) => {
     location.replace(NEXT);
   } catch (error) {
     noteFailure("verify", error);
-    showError(friendly(error, "verify"));
+    showError(friendly(error, "verify"), error.code === "otp_expired" ? codeInput : null);
     busy(verifyButton, "", "登录");
     verifying = false;
     $("#change-email").disabled = false;

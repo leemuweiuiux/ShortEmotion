@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>连接我的 AI · Market Emotion</title>
   <meta name="description" content="生成 Market Emotion MCP Key，把一段话贴给你的 AI Agent，就能在 Claude Code、Codex、Cursor 等工具里查看 A 股短线情绪分、历史趋势与每日看点。">
@@ -31,10 +31,13 @@
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="/shared/global-header.css?v=8">
-  <script defer src="/shared/usage.js?v=7"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
+  <script defer src="/shared/usage.js?v=8"></script>
+<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
 </head>
-<body>
-  <nav class="nav" data-account-actions="hidden">
+<body class="wide-page wide-doc">
+<a class="se-skip" href="#se-main">跳到主要内容</a>
+  <nav class="nav" aria-label="页面导航" data-account-actions="hidden">
     <a class="brand" href="/about" aria-label="Market Emotion 介绍">
       <img class="brand-logo" src="/short-emotion/logo.svg?v=2" alt="">
       <span class="brand-text">
@@ -42,13 +45,14 @@
         <small>看懂A股情绪与走势</small>
       </span>
     </a>
+    <div class="nav-title">连接我的 AI</div>
     <a class="app-download-link" href="/download">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
-      <span>android 下载</span>
+      <span>Android 下载</span>
     </a>
   </nav>
 
-  <main class="page">
+  <main id="se-main" tabindex="-1" class="page">
     <header class="hero">
       <h1 class="hero-title"><span class="hero-word">连接</span><span class="hero-object">你的 AI</span></h1>
       <p class="hero-lead">把 Market Emotion 的短线情绪分、各个看板、个股分析与关注预测接进你自己的 AI Agent。生成一把 Key，复制一段话贴给 Agent，它会自己完成设置。</p>
@@ -57,7 +61,7 @@
 
     <section class="steps-intro">
       <h2>三步接入</h2>
-      <p>支持 Claude Code、Codex、Cursor、VS Code 等可以添加 MCP 或安装 Skill 的 AI 工具。</p>
+      <p>支持 Claude Code、Codex、Cursor、VS Code 等可以添加 MCP 或安装 Skill 的 AI 工具。使用 ChatGPT 或 Claude 网页版，添加自定义连接器并填入 https://www.lfjmwl.com/mcp，登录并同意即可，不需要 Key。</p>
     </section>
 
     <section class="boards tab-cards">
@@ -84,11 +88,12 @@
     <section class="data-source">
       <h2>可以查什么、怎么计费</h2>
       <p>内容与网站看板一致：我们的分析结果与看板上展示的数据，不提供看板以外的原始行情数据。读取已发布的结果免费；深度分析与主动触发数据更新收费，先扣积分，失败或没有结果自动退回。</p>
+      <p>在支持卡片的 AI 工具里，结果会显示成与网站看板同样式的卡片；只问看板的某一部分，就只显示那个小组件。提出需求后，AI 会把相关的看板与小组件自动组装成一个看板页面；支持保存的工具可以存成 HTML 文件。</p>
       <ul class="source-list">
         <li><b>短线情绪分</b><span>最新情绪分、阶段与各维度分 · 免费</span></li>
         <li><b>情绪历史</b><span>最近 10 个交易日的情绪分与阶段 · 免费</span></li>
         <li><b>每日看点</b><span>早报、午间、收评的标题与摘要 · 免费</span></li>
-        <li><b>市场看板</b><span>涨停情绪、宽基 ETF、全球联动、QDII 温度计、金价 · 免费</span></li>
+        <li><b>市场看板</b><span>涨停情绪、宽基ETF、全球联动、QDII 温度计、金价、宏观、决策、主动ETF持仓 · 免费</span></li>
         <li><b>题材看板</b><span>题材异动、资金流向、题材二波、事件看板 · 免费</span></li>
         <li><b>个股分析</b><span>任意 A 股 · 新分析 10 积分，沿用当日报告 2 积分</span></li>
         <li><b>关注与预测</b><span>查看、加入、移除关注与每日预测 · 免费</span></li>

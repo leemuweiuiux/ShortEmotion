@@ -1,5 +1,6 @@
 import process from "node:process";
 import { Buffer } from "node:buffer";
+import { WIND_TARGET_BYTES, maxWindCalls, windTaskName, windUsageLine } from "./wind-limits.js";
 
 // Wind AI Fin Market MCP client for Vercel functions (短线情绪工作台).
 //
@@ -190,6 +191,7 @@ async function mcpRequest(serverType, method, params, options) {
     const slot = Math.max(Date.now(), requestSlots.get(options.apiKey) || 0);
     // Do not reserve a queue slot that cannot fit in this request's budget.
     if (slot >= options.deadline) throw timeoutError();
+    if (method === "tools/call") assertCallAllowed();
     requestSlots.set(options.apiKey, slot + 1100);
     await pause(slot - Date.now(), options);
     try {
@@ -270,7 +272,7 @@ export const WIND_RESPONSE_LIMIT_BYTES = 80 * 1024;
 export const WIND_RESPONSE_SOFT_LIMIT_BYTES = Math.floor(WIND_RESPONSE_LIMIT_BYTES * 0.9);
 // Wind 单次返回上限 100KB（2026-11-13 确认）；80KB 起拆分重查，留出余量。
 export const WIND_HARD_LIMIT_BYTES = 100 * 1024;
-const emptyStats = () => ({ total: 0, failed: 0, byTool: {}, byKey: {}, bytes: 0, bytesByTool: {}, maxBytes: null, topCalls: [], nearLimit: [], reused: 0, reusedBytes: 0 });
+const emptyStats = () => ({ total: 0, failed: 0, failures: {}, overTarget: 0, blocked: 0, byTool: {}, byKey: {}, bytes: 0, bytesByTool: {}, maxBytes: null, topCalls: [], nearLimit: [], reused: 0, reusedBytes: 0 });
 let callStats = emptyStats();
 export function resetWindCallStats() {
   callStats = emptyStats();
@@ -282,6 +284,7 @@ function paramsLabel(params) {
 function countBytes(serverType, toolName, bytes, params) {
   const tool = `${serverType}/${toolName}`;
   callStats.bytes += bytes;
+  if (bytes > WIND_TARGET_BYTES) callStats.overTarget += 1;
   callStats.bytesByTool[tool] = (callStats.bytesByTool[tool] || 0) + bytes;
   if (!callStats.maxBytes || bytes > callStats.maxBytes.bytes) callStats.maxBytes = { tool, bytes, params: paramsLabel(params) };
   // 每轮返回量最大的 5 次调用（问句、字节），用来找哪一句接近上限
@@ -293,7 +296,18 @@ function countBytes(serverType, toolName, bytes, params) {
 export function windCallStats() {
   return JSON.parse(JSON.stringify(callStats));
 }
+// 本次运行（进程）累计，不随 resetWindCallStats 清零：短线情绪一次运行会更新多个市场。
+let processCalls = 0;
+export function resetWindCallLimit() { processCalls = 0; }
+function assertCallAllowed() {
+  const limit = maxWindCalls();
+  if (processCalls < limit) return;
+  callStats.blocked += 1;
+  throw new WindError("CALL_LIMIT", `本次运行已调用 ${processCalls} 次，达到上限 ${limit}`);
+}
+if (windTaskName()) process.on("exit", () => { if (callStats.total) console.log(windUsageLine(callStats, maxWindCalls())); });
 function countCall(serverType, toolName, keyLabel) {
+  processCalls += 1;
   const tool = `${serverType}/${toolName}`;
   callStats.total += 1;
   callStats.byTool[tool] = (callStats.byTool[tool] || 0) + 1;
@@ -404,6 +418,8 @@ async function callWindToolOnce(serverType, toolName, params, { timeoutMs, signa
       }, { ...options, apiKey: account.key, keyLabel: account.label });
     } catch (error) {
       callStats.failed += 1;
+      const code = error instanceof QuotaExhaustedError ? "QUOTA_ERROR" : error.code || "UNKNOWN";
+      callStats.failures[code] = (callStats.failures[code] || 0) + 1;
       initialized.delete(session);
       if (!(error instanceof QuotaExhaustedError)) throw error;
       lastQuotaError = `${account.label}: ${error.message}`;

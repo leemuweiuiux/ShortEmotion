@@ -1,10 +1,11 @@
 // 题材二波形态详情页 /secondwave（2026-11-19 上 Exp；2026-11-20 补齐原版 lfjDashboard 题材二波看版20261119 的功能）：
 // 读 /api/second-wave（收盘后的日频结果，不调用 Wind）。只显示已启动与待确认，先已启动、再待确认，同档按总分。
 // 大盘基准、分档数字、缩量质量 × 抗跌度气泡图、列表（筛选、搜索、排序）、跟踪清单、单一指数详情（量能柱 + 涨跌线、计算明细）。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { asofLabel, renderAsof } from "/shared/local-time.js?v=2";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
+import { foldList } from "/shared/fold-list.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -66,6 +67,9 @@ function evidenceMarkup(d) {
 
 let data = null;
 const state = { band: "", q: "", sort: "band" };
+const PREVIEW = 6; // 指数列表与跟踪清单先显示 6 个，其余点开
+const expanded = { list: false, track: false };
+const fold = (id, key, noun) => foldList($(id), { limit: PREVIEW, noun, expanded: expanded[key], onToggle: (open) => { expanded[key] = open; } });
 
 // 颜色直接写进 SVG：导出截图时 SVG 里的 CSS 变量不会被解析
 const swAsof = (meta = {}) => ({ at: meta.generatedAt, day: meta.tradeDate, closed: true });
@@ -194,6 +198,7 @@ function renderList() {
   $("sw-filter").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.band === state.band)));
   $("sw-kpis").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.band === state.band)));
   $("sw-list").innerHTML = items.length ? items.map(row).join("") : '<li class="empty">没有符合条件的指数</li>';
+  fold("sw-list", "list", "指数");
 }
 
 // ── 跟踪清单：待确认标的的启动条件 ──
@@ -320,6 +325,7 @@ function render() {
   const counts = { 已启动: stats.started, 待确认: stats.watch };
   $("sw-filter").innerHTML = [["", `全部<span>${(counts.已启动 || 0) + (counts.待确认 || 0)}</span>`], ...BANDS.map((name) => [name, `${name}<span>${counts[name] ?? 0}</span>`])].map(([value, label]) => `<button type="button" data-band="${value}">${label}</button>`).join("");
   $("sw-track").innerHTML = trackMarkup();
+  fold("sw-track", "track", "待确认指数");
   renderList();
 }
 
@@ -329,7 +335,7 @@ $("sw-filter").addEventListener("click", (event) => { const button = pick(event)
 $("sw-search").addEventListener("input", (event) => { state.q = event.target.value; renderList(); });
 $("sw-sort").addEventListener("change", (event) => { state.sort = event.target.value; renderList(); });
 $("sw-list").addEventListener("click", (event) => { const item = event.target.closest(".sw-item"); if (item) openDetail(item.dataset.code); });
-$("sw-list").addEventListener("keydown", (event) => { if (event.key === "Enter") { const item = event.target.closest(".sw-item"); if (item) openDetail(item.dataset.code); } });
+$("sw-list").addEventListener("keydown", (event) => { if (["Enter", " "].includes(event.key) && event.target.matches(".sw-item")) { event.preventDefault(); openDetail(event.target.dataset.code); } });
 // ── 气泡图提示（2026-11-27）：点多、点小时按「离手指／鼠标最近的点」显示名称与得分；
 // 鼠标悬停显示、点击看详情；手指按住可左右滑动切换，松手时打开当前提示的那一个。
 const bubbleTip = Object.assign(document.createElement("div"), { className: "sw-tip", hidden: true });

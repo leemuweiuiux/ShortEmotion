@@ -2,7 +2,7 @@
 // + 历次触发（跟随所选交易日）+ 温度走势 + 全部公告 + 口径 + 导出小卡/长图。
 import { chartMarkup, esc, eventsMarkup, loadQdiiSnapshot, mountSignalBoard, noticesMarkup, thermoMarkup } from "/qdii/board.js?v=17";
 import { datesLine, setupQdiiShare } from "/qdii/share.js?v=13";
-import { toast } from "/shared/nav-account.js?v=4";
+import { toast } from "/shared/nav-account.js?v=5";
 import { renderAsof } from "/shared/local-time.js?v=2";
 
 const $ = (id) => document.getElementById(id);

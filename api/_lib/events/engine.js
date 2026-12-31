@@ -9,6 +9,7 @@
 // 不落库；落库由 scripts/events/build.mjs 负责。
 import { windCall, tables, objects, localDate } from "./wind.js";
 import { PHASES, EVENT_TYPES, ALL_EVENTS, findEvent, VAR_DIRECTIONS, VAR_STATUS } from "./config.js";
+import { advanceCloses, calendarOf, exportSeriesCache, loadSeriesCache, stockCloses, stockRatios } from "./series.js";
 import { scanThemeNews, scanThemes, discoverCandidates } from "./news.js";
 
 // 新闻自动发现的候选题材：不在已登记事件里，但有热度时作为「候选事件」提示
@@ -18,7 +19,7 @@ const DISCOVERY_KEYWORDS = [
 ];
 
 // 限流（RATE_LIMITED）可退避重试；额度耗尽 / 鉴权失效不可重试，继续调用只会浪费时间且必然失败
-const FATAL_QUOTA = /额度已用完|配额|quota|余额不足|未授权|unauthorized|invalid.*token/i;
+const FATAL_QUOTA = /额度已用完|CALL_LIMIT|配额|quota|余额不足|未授权|unauthorized|invalid.*token/i;
 const RATE_LIMITED = /RATE_LIMITED|QPS|请求频率|请求过于频繁|请求暂时受限|too.*frequent|too\s*many\s*requests/i;
 
 const waitFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -44,6 +45,23 @@ async function windCallRetry(serverType, toolName, params, attempts = 3) {
   }
   throw lastError;
 }
+
+// ── 指数日 K：行情、个股基准、交易日历共用一次调用 ─────────────────────
+const indexKlineMemo = new Map();
+function indexKline(indexCode, end) {
+  const key = `${indexCode}|${end}`;
+  const hit = indexKlineMemo.get(key);
+  if (hit && Date.now() - hit.at < ESTIMATE_TTL_MS) return hit.promise;
+  const promise = windCallRetry("index_data", "get_index_kline", {
+    windcode: indexCode, begin_date: klineBegin(end), end_date: end, question: "日K线收盘价成交量"
+  }).then((payload) => tables(payload).flatMap(objects));
+  indexKlineMemo.set(key, { at: Date.now(), promise });
+  promise.then((rows) => { if (!rows.length) indexKlineMemo.delete(key); }, () => indexKlineMemo.delete(key));
+  return promise;
+}
+const klineBegin = (end) => isoDay(Date.parse(`${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}`) - 140 * 86_400_000).replace(/-/g, "");
+/** 取不到指数日 K 时没有日历：个股照旧逐只取，只是不读写缓存。 */
+const calendarFor = (indexCode, end) => indexKline(indexCode, end).then((rows) => calendarOf(rows.map((row) => row.TIME)), () => calendarOf([]));
 
 // ── 估值：题材成分股 PE 分位 ───────────────────────────────────────────
 // 探测结论（20261130）：
@@ -100,6 +118,9 @@ const sampleMemo = new Map(); // indexCode -> Promise<{ codes, sample }>
 let sampleStore = {}; // indexCode -> { day, codes, sample }
 export function loadSampleCache(value) { sampleStore = value && typeof value === "object" ? { ...value } : {}; sampleMemo.clear(); }
 export function exportSampleCache() { return sampleStore; }
+/** 个股历史缓存：只留各题材市值前 30 里的股票。 */
+export function exportStockSeries() { return exportSeriesCache(Object.values(sampleStore).flatMap((item) => item?.sample || [])); }
+export { loadSeriesCache };
 const daysBetween = (a, b) => Math.abs(Date.parse(`${a.slice(0, 4)}-${a.slice(4, 6)}-${a.slice(6, 8)}`) - Date.parse(`${b.slice(0, 4)}-${b.slice(4, 6)}-${b.slice(6, 8)}`)) / 86_400_000;
 async function loadThemeSample(indexCode, end) {
   const hit = sampleStore[indexCode];
@@ -133,10 +154,10 @@ export async function fetchThemeValuation(indexCode, { day } = {}) {
   if (!codes.length) return { ok: false, reason: "成分股名单为空", indexCode, level: valuationLevel(null) };
   const sample = ranked.slice(0, VALUATION_SAMPLE);
 
-  // 3) 逐只取历史 PE 时序。
-  //    实测：多代码合并查询会被 Wind 100 行硬上限截断，且每行只返回一个 PE 值（不是完整序列），
-  //    无法还原单只股票的时序，因此必须逐只查询（单只 24 行，远低于上限）。
+  // 3) 历史 PE 时序：存在 series.json，每只每月取一次（Wind 只给到上月末，当月内不变）。
+  //    整段取必须逐只：多代码合并查询会被 Wind 100 行硬上限截断，且每行只返回一个 PE 值。
   const twoYearsAgo = isoDay(Date.now() - 730 * 86_400_000).replace(/-/g, "");
+  const source = { call: windCallRetry, calendar: await calendarFor(indexCode, end) };
   const percentiles = [];
   const latestPes = [];
   const failed = [];
@@ -144,18 +165,8 @@ export async function fetchThemeValuation(indexCode, { day } = {}) {
 
   for (const code of sample) {
     try {
-      const payload = await windCallRetry("analytics_data", "get_financial_data", {
-        question: `${code}${twoYearsAgo}至${end}每月的最后一个交易日市盈率PE`
-      });
-      const rows = tables(payload).flatMap(objects);
-      // 列名形如「2024年12月到2026年11月每月的最后一个交易日市盈率PE」，
-      // 同时存在「...市盈率PE时间」列，必须排除后者，否则会取到日期字符串。
-      const peKey = rows.length
-        ? Object.keys(rows[0]).find((key) => /市盈率PE$/.test(key) && !/时间$/.test(key))
-        : null;
-      if (!peKey) { failed.push(code); continue; }
-      // 返回按时间倒序，首个为最新值
-      const series = rows.map((row) => toNumber(row[peKey])).filter((pe) => pe != null);
+      const series = await stockRatios(code, { ...source, begin: twoYearsAgo, end });
+      if (!series) { failed.push(code); continue; }
       const latest = series[0];
       const positives = series.filter((pe) => pe > 0);
       if (latest == null || latest <= 0 || positives.length < 6) { failed.push(code); continue; }
@@ -200,13 +211,9 @@ export function valuationLevel(pct) {
 
 // ── 题材行情：指数近 60 日 K 线，算阶段强度指标 ────────────────────────
 export async function fetchThemeQuote(indexCode, { day } = {}) {
-  const end = day || localDate();  const begin = isoDay(Date.parse(`${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}`) - 140 * 86_400_000)
-    .replace(/-/g, "");
+  const end = day || localDate();
   try {
-    const payload = await windCallRetry("index_data", "get_index_kline", {
-      windcode: indexCode, begin_date: begin, end_date: end, question: "日K线收盘价成交量"
-    });
-    const rows = tables(payload).flatMap(objects);
+    const rows = await indexKline(indexCode, end);
     if (!rows.length) return { ok: false, reason: "K线为空", indexCode };
     const closes = rows.map((row) => toNumber(row.MATCH)).filter((v) => v != null);
     const volumes = rows.map((row) => toNumber(row.VOLUME)).filter((v) => v != null);
@@ -379,8 +386,7 @@ function stockRole(corr, beta) {
 
 export async function fetchThemeStocks(indexCode, { day } = {}) {
   const end = day || localDate();
-  const begin = isoDay(Date.parse(`${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}`) - 140 * 86_400_000)
-    .replace(/-/g, "");
+  const begin = klineBegin(end);
 
   // 1) 成分股名单
   let codes = [];
@@ -398,26 +404,21 @@ export async function fetchThemeStocks(indexCode, { day } = {}) {
   // 3) 指数基准收益率（用于个股相关性，与个股取同一区间）
   let benchmark = [];
   try {
-    const payload = await windCallRetry("index_data", "get_index_kline", {
-      windcode: indexCode, begin_date: begin, end_date: end, question: "日K线收盘价"
-    });
-    const closes = tables(payload).flatMap(objects).map((row) => toNumber(row.MATCH)).filter((v) => v != null);
+    const closes = (await indexKline(indexCode, end)).map((row) => toNumber(row.MATCH)).filter((v) => v != null);
     benchmark = returnsOf(closes);
   } catch (error) {
     return { ok: false, reason: `指数基准不可用：${String(error?.message || error).slice(0, 80)}`, stocks: [] };
   }
   if (benchmark.length < 10) return { ok: false, reason: "指数基准样本不足", stocks: [] };
 
-  // 4) 逐只取个股日K，算相关性 / Beta / 近期涨幅
+  // 4) 个股日K（存在 series.json，每天只批量补当天一根；缺的才逐只整段取），算相关性 / Beta / 近期涨幅
+  const source = { call: windCallRetry, calendar: await calendarFor(indexCode, end) };
+  await advanceCloses(sample, source).catch(() => {}); // 额度耗尽时由下面逐只取时判断
   const stocks = [];
   let quotaExhausted = false;
   for (const code of sample) {
     try {
-      const payload = await windCallRetry("stock_data", "get_stock_kline", {
-        windcode: code, begin_date: begin, end_date: end, question: "日K线收盘价成交量"
-      });
-      const rows = tables(payload).flatMap(objects);
-      const closes = rows.map((row) => toNumber(row.MATCH)).filter((v) => v != null);
+      const { name, closes } = await stockCloses(code, { ...source, begin, end });
       if (closes.length < 20) continue;
       const stockReturns = returnsOf(closes);
       const corr = correlation(stockReturns, benchmark);
@@ -445,7 +446,7 @@ export async function fetchThemeStocks(indexCode, { day } = {}) {
       const momentumScore = change5d == null ? 0 : Math.min(Math.max(change5d + 5, 0), 15) / 15 * 25;
       stocks.push({
         code,
-        name: rows[0]?.NAME || rows[0]?.["证券简称"] || code,
+        name,
         last: Math.round(last * 100) / 100,
         change5d,
         change20d,

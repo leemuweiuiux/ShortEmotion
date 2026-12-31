@@ -4,8 +4,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -47,6 +53,9 @@ public class MainActivity extends Activity {
     private View statusBarBackdrop;
     private ProgressBar progress;
     private LinearLayout errorPanel;
+    private TextView errorTitle, errorDescription;
+    private Button errorRetry, errorBrowser;
+    private boolean dark;
     private String retryUrl = START;
     private String nativeScript = "";
     private boolean failed;
@@ -99,11 +108,22 @@ public class MainActivity extends Activity {
         errorPanel.setGravity(Gravity.CENTER);
         errorPanel.setPadding(dp(32), dp(32), dp(32), dp(32));
         errorPanel.setBackgroundColor(Color.WHITE);
-        TextView title = new TextView(this); title.setText("暂时无法连接"); title.setTextSize(22); title.setTextColor(Color.BLACK);
-        TextView description = new TextView(this); description.setText("请检查网络后重试，或在浏览器中打开。\n实时行情和分析需要联网。"); description.setTextSize(15); description.setGravity(Gravity.CENTER); description.setPadding(0,dp(16),0,dp(24));
-        Button retry = new Button(this); retry.setText("重新连接"); retry.setOnClickListener(v -> web.loadUrl(retryUrl));
-        Button browser = new Button(this); browser.setText("在浏览器打开"); browser.setOnClickListener(v -> external(Uri.parse(retryUrl)));
-        errorPanel.addView(title); errorPanel.addView(description); errorPanel.addView(retry); errorPanel.addView(browser);
+        errorTitle = new TextView(this); errorTitle.setText("暂时无法连接"); errorTitle.setTextSize(24); errorTitle.setGravity(Gravity.CENTER);
+        // TalkBack announces the panel when it appears, without moving the user's focus.
+        if (Build.VERSION.SDK_INT >= 28) { errorTitle.setAccessibilityHeading(true); errorPanel.setAccessibilityPaneTitle("暂时无法连接"); }
+        else errorTitle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        TextView description = errorDescription = new TextView(this); description.setText("请检查网络后重试，或在浏览器中打开。\n实时行情和分析需要联网。"); description.setTextSize(15); description.setGravity(Gravity.CENTER); description.setPadding(0,dp(16),0,dp(24));
+        Button retry = errorRetry = new Button(this); retry.setText("重新连接"); retry.setOnClickListener(v -> web.loadUrl(retryUrl));
+        Button browser = errorBrowser = new Button(this); browser.setText("在浏览器打开"); browser.setOnClickListener(v -> external(Uri.parse(retryUrl)));
+        errorPanel.addView(errorTitle); errorPanel.addView(description);
+        for (Button button : new Button[]{retry, browser}) {
+            button.setAllCaps(false); button.setTextSize(14); button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); button.setMinHeight(dp(48)); button.setStateListAnimator(null);
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+            size.bottomMargin = dp(12);
+            errorPanel.addView(button, size);
+        }
+        // Until a page reports its theme, follow the system setting like the website does.
+        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         root.addView(errorPanel, new FrameLayout.LayoutParams(-1,-1)); errorPanel.setVisibility(View.GONE);
         setContentView(windowContent);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setStatusBarContrastEnforced(false);
@@ -124,7 +144,10 @@ public class MainActivity extends Activity {
             WebViewCompat.addWebMessageListener(web, "ShortEmotionTheme", Collections.singleton(ORIGIN), (view, message, source, mainFrame, reply) -> {
                 if (failed || !mainFrame || !trusted(source) || view.getUrl() == null || !trusted(Uri.parse(view.getUrl()))) return;
                 String color = message.getData();
-                if (color != null && color.matches("#[0-9a-fA-F]{6}")) setStatusBarBackground(Color.parseColor(color));
+                if (color == null || !color.matches("#[0-9a-fA-F]{6}")) return;
+                int background = Color.parseColor(color);
+                dark = Color.luminance(background) <= 0.179f;
+                setStatusBarBackground(background);
             });
             WebViewCompat.addWebMessageListener(web, "ShortEmotionFiles", Collections.singleton(ORIGIN), (view, message, source, mainFrame, reply) -> {
                 if (!mainFrame || !trusted(source) || !trusted(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) return;
@@ -147,7 +170,7 @@ public class MainActivity extends Activity {
                 external(uri); return true;
             }
             @Override public void onPageStarted(WebView view, String url, Bitmap icon) {
-                failed = false; errorPanel.setVisibility(View.GONE);
+                failed = false; errorPanel.setVisibility(View.GONE); web.setVisibility(View.VISIBLE);
                 if (trusted(Uri.parse(url))) retryUrl = appUrl(Uri.parse(url));
             }
             @Override public void onPageFinished(WebView view, String url) {
@@ -201,7 +224,33 @@ public class MainActivity extends Activity {
             decor.setSystemUiVisibility(darkIcons ? current | flag : current & ~flag);
         }
     }
-    private void showError() { failed = true; progress.setVisibility(View.GONE); errorPanel.setVisibility(View.VISIBLE); setStatusBarBackground(Color.WHITE); }
+    private void showError() {
+        failed = true;
+        progress.setVisibility(View.GONE);
+        styleErrorPanel();
+        errorPanel.setVisibility(View.VISIBLE);
+        // Keep the failed page out of the TalkBack and keyboard focus order.
+        web.setVisibility(View.INVISIBLE);
+    }
+    /** Colors mirror --surface, --ink, --muted and --border in public/shared/ds.css. */
+    private void styleErrorPanel() {
+        int surface = Color.parseColor(dark ? "#151922" : "#ffffff");
+        int ink = Color.parseColor(dark ? "#f5f7fb" : "#121417");
+        errorPanel.setBackgroundColor(surface);
+        errorTitle.setTextColor(ink);
+        errorDescription.setTextColor(Color.parseColor(dark ? "#9aa3b2" : "#6b7280"));
+        errorRetry.setTextColor(surface);
+        errorRetry.setBackground(buttonShape(ink, ink));
+        errorBrowser.setTextColor(ink);
+        errorBrowser.setBackground(buttonShape(surface, Color.parseColor(dark ? "#2a3140" : "#e0e0e0")));
+        setStatusBarBackground(surface);
+    }
+    private Drawable buttonShape(int fill, int border) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(fill); shape.setStroke(dp(1), border);
+        // The ripple also draws the pressed and keyboard-focused states.
+        return new RippleDrawable(ColorStateList.valueOf(0x558a8f98), shape, null);
+    }
     private void toast(String message) { runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show()); }
     private void external(Uri uri) {
         if (!java.util.Arrays.asList("https", "http", "mailto", "tel").contains(uri.getScheme() == null ? "" : uri.getScheme())) { toast("暂不支持打开此链接"); return; }

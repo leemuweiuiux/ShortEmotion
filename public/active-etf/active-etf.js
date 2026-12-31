@@ -1,7 +1,7 @@
 // 主动ETF持仓 /activeetf（2026-12-14 先上 Exp）：读 /api/activeetf（已算好的快照，不调用 Wind）。
 // 概览、基金经理在买什么（今日 / 近5日 / 近20日 × 买入 / 卖出，疑似建仓）、风格动向、信号事后表现、
 // 各基金调仓明细、共同持有与个股反查；导出长图 / 小卡。页面不展示判断门槛。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { failed } from "/shared/skeleton.js";
 import { stockAttrs } from "/shared/stock-actions.js?v=1";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";

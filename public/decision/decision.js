@@ -1,7 +1,7 @@
 // A股投资决策看板 /decision（2026-12-15 先上 Exp）：版面照 lfjDashboard「A股投资决策看板_20261215」，视觉用 Market Emotion。
 // 读 /api/decision?page=…（数据任务已用原页面逻辑渲染好 HTML，页面不取数、不含判断门槛），放进 #dc-root。
 // 子页：总览 /decision、温度、资金、轮动、期权、风险；宏观是 /macro。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=5";
 import { failed } from "/shared/skeleton.js";
 import { loadImageExporter } from "/shared/export-loader.js?v=2";
 import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
