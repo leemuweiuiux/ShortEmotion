@@ -60,6 +60,42 @@ function arrange(root, position) {
   }
 }
 
+// 依据区只改呈现：决策层补上倾向文字，象限标出当前，长说明默认收起。
+const LEANS = { "d-ok": "偏正面", "d-warn": "中性", "d-danger": "偏负面", "d-info": "中性" };
+function present(root) {
+  for (const stage of root.querySelectorAll(".flow .stage")) {
+    const dot = stage.querySelector(".top .dot");
+    const lean = Object.keys(LEANS).find((name) => dot?.classList.contains(name));
+    if (!lean) continue;
+    stage.dataset.lean = lean.slice(2);
+    const chip = document.createElement("span");
+    chip.className = "lean";
+    chip.textContent = LEANS[lean];
+    stage.querySelector(".top").append(chip);
+  }
+  for (const grid of root.querySelectorAll(".q4")) {
+    const now = grid.parentElement.textContent.match(/当前处于\s*(放量上涨|放量下跌|缩量上涨|缩量下跌)/)?.[1];
+    if (now && !grid.querySelector(".on")) [...grid.children].find((cell) => cell.querySelector(".h")?.textContent.trim() === now)?.classList.add("on");
+    // 胜率数字已从右上角移到标题下方，说明文字跟着改
+    const caption = grid.nextElementSibling;
+    if (caption?.firstChild?.nodeType === 3 || caption?.textContent.includes("右上角数字")) caption.innerHTML = caption.innerHTML.replace("右上角数字", "百分比");
+    const label = grid.querySelector(".on .h");
+    label?.insertAdjacentHTML("beforeend", '<span class="now-tag">当前</span>');
+  }
+  for (const note of root.querySelectorAll("div.howto")) {
+    const details = document.createElement("details");
+    details.className = "howto";
+    const summary = document.createElement("summary");
+    summary.textContent = note.querySelector(".lab")?.textContent || "怎么看";
+    note.querySelector(".lab")?.remove();
+    const body = document.createElement("div");
+    body.className = "howto-bd";
+    body.append(...note.childNodes);
+    details.append(summary, body);
+    note.replaceWith(details);
+  }
+}
+
 async function load() {
   try {
     const response = await fetch(`/api/decision?page=${page}`, { credentials: "same-origin" });
@@ -70,6 +106,7 @@ async function load() {
     $("dc-date").textContent = updatedLabel();
     $("dc-root").innerHTML = payload.html;
     arrange($("dc-root"), payload.position);
+    present($("dc-root"));
     $("dc-export").disabled = false;
   } catch (error) {
     $("dc-date").textContent = "—";
@@ -85,6 +122,7 @@ function exportBox(nodes) {
   const box = document.createElement("div");
   box.className = "dc-root dc-export-box";
   box.append(...nodes.map((node) => node.cloneNode(true)));
+  for (const details of box.querySelectorAll("details")) details.open = true; // 长图保留完整说明
   return box;
 }
 async function runExport(kind) {

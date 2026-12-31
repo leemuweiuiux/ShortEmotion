@@ -10,9 +10,9 @@ const stockLine = (label, items) => arr(items).length ? `<div class="row"><dt>${
 const SIGNALS = { limit: "涨停点火", news: "消息催化", surge: "批量拉升" };
 const pairs = (market) => ({ keys: ["groups"], pick: (data) => ({ groups: arr(data.groups).filter((group) => group.market === market) }),
   render: (data) => arr(data.groups).filter((group) => group.market === market).flatMap((group) => arr(group.themes)).map((theme) => {
-    const side = (key) => [...new Map(arr(theme.pairs).filter((pair) => pair[key]).map((pair) => [pair[key].code, pair[key]])).values()].map((s) => [named(s.name, `${{ aShare: "A股", overseas: market === "KR" ? "韩股" : "美股" }[key]} · ${s.code}`), delta(s.dayPct), delta(s.weekPct)]);
+    const half = (item, label) => `<div><small>${label} · 当日</small><b>${text(item?.name)}</b><strong>${delta(item?.dayPct)}</strong><small>周 ${delta(item?.weekPct)}</small></div>`;
     const sync = arr(theme.pairs).map((pair) => pair.syncRate).filter(isNum);
-    return `<section class="box"><h3>${text(theme.theme)}${sync.length ? `<small>同向率 ${ratio(Math.max(...sync))}</small>` : ""}</h3>${theme.pairs?.[0]?.relation ? `<p class="hint"><b>产业链关系</b> ${esc(theme.pairs[0].relation)}</p>` : ""}${table(`${theme.theme}个股表现`, ["名称", "#日收益", "#周收益"], [...side("aShare"), ...side("overseas")])}</section>`;
+    return `<section class="box"><h3>${text(theme.theme)}${sync.length ? `<small>同向率 ${ratio(Math.max(...sync))}</small>` : ""}</h3><ul class="pairs">${arr(theme.pairs).map((pair) => `<li>${half(pair.aShare, "A股")}<i aria-hidden="true">↔</i>${half(pair.overseas, market === "KR" ? "韩股" : "美股")}</li>`).join("")}</ul>${theme.pairs?.[0]?.relation ? `<p class="hint"><b>产业链关系</b> ${esc(theme.pairs[0].relation)}</p>` : ""}</section>`;
   }).join("") || empty() });
 const PHASES = ["预期形成", "催化落地", "发酵扩散", "兑现/证伪"];
 const track = (label) => { const at = PHASES.indexOf(label); return at < 0 ? "" : `<ol class="phases">${PHASES.map((name, i) => `<li class="${i < at ? "done" : i === at ? "now" : ""}"${i === at ? ' aria-current="step"' : ""}>${name}</li>`).join("")}</ol>`; };
@@ -29,7 +29,7 @@ export const CARDS = {
   ] },
   get_market_sentiment: { title: "A股短线情绪", stack: true, widgets: [
     { id: "score", title: "短线情绪", keys: ["score", "phase", "posture", "summary", "scoreVersion"], render: (d) => `<div class="pulse">${ring(d.score, "情绪分")}<div><small>情绪阶段</small><p class="phase">${text(d.phase)}${d.posture ? ` <span class="chip solid">姿态 · ${esc(d.posture)}</span>` : ""}</p>${d.summary ? `<p class="hint">${esc(d.summary)}</p>` : ""}</div></div>` },
-    { id: "dimensions", title: "各维度分", keys: ["dimensions"], render: (d) => `<ul class="dims">${Object.entries(d.dimensions || {}).map(([key, value]) => `<li><span>${esc(DIMENSIONS[key] || key)}</span><i class="track" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, Number(value) || 0))}%"></i></i><b>${fmt(value, 0)}</b></li>`).join("")}</ul>` }
+    { id: "dimensions", title: "各维度分", keys: ["dimensions"], render: (d) => `<ul class="dims">${Object.entries(d.dimensions || {}).map(([key, value]) => `<li><span>${esc(DIMENSIONS[key] || key)}</span><i class="track${value >= 70 ? "" : value >= 40 ? " m" : " l"}" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, Number(value) || 0))}%"></i></i><b>${fmt(value, 0)}</b></li>`).join("")}</ul>` }
   ] },
   get_market_sentiment_history: { title: "短线情绪历史", widgets: [
     { id: "trend", title: "走势", keys: ["items"], render: (d) => {
@@ -64,7 +64,7 @@ export const CARDS = {
   ] },
   get_etf_flows: { title: "宽基ETF", note: "单位：亿元", widgets: [
     { id: "total", title: "资金概览", keys: ["total"], render: ({ total: t }) => t ? kpis([["当日净流入", delta(t.latest, ""), `${fmt(t.fundCount, 0)} 只 ETF · 亿元`], ["近 5 日", delta(t.sum5d, ""), "亿元"], ["近 20 日", delta(t.sum20d, ""), "亿元"]]) : empty() },
-    { id: "groups", title: "各类宽基", keys: ["groups"], render: (d) => arr(d.groups).length ? `<ul class="tiles">${d.groups.map((g) => `<li><b>${text(g.name)}</b><strong>${delta(g.latest, "")}</strong><small>${fmt(g.fundCount, 0)} 只 ETF</small><dl>${[["近 5 日", g.sum5d], ["近 20 日", g.sum20d]].map(([name, value]) => `<div><dt>${name}</dt><dd>${delta(value, "")}</dd></div>`).join("")}</dl></li>`).join("")}</ul>` : empty() },
+    { id: "groups", title: "各类宽基", keys: ["groups"], render: (d) => { const list = [...arr(d.groups)].sort((a, b) => (b.latest ?? -Infinity) - (a.latest ?? -Infinity)), max = Math.max(...list.map((g) => Math.abs(g.latest) || 0), 0.01); return list.length ? `<ol class="etf">${list.map((g, i) => `<li><i aria-hidden="true">${i + 1}</i><b>${text(g.name)}</b><span class="track ${g.latest < 0 ? "down" : "up"}-bar" aria-hidden="true"><i style="width:${((Math.abs(g.latest) || 0) / max * 100).toFixed(1)}%"></i></span><strong>${delta(g.latest, "")}</strong><small>${fmt(g.fundCount, 0)} 只 · 近 5 日 ${delta(g.sum5d, "")} · 近 20 日 ${delta(g.sum20d, "")}</small></li>`).join("")}</ol>` : empty(); } },
     { id: "daily", title: "每日净流入", keys: ["daily"], render: (d) => `${heat("近 10 个交易日每日净流入（亿元）", arr(d.daily?.names), arr(d.daily?.rows))}<p class="hint">红：净申购，绿：净赎回；颜色深浅按各列相对大小。</p>` }
   ] },
   get_global_linkage: { title: "全球联动", widgets: [{ id: "us", title: "中美联动", ...pairs("US") }, { id: "kr", title: "中韩联动", ...pairs("KR") }] },
@@ -83,7 +83,7 @@ export const CARDS = {
   ] },
   get_second_wave: { title: "题材二波", stack: true, widgets: [
     { id: "counts", title: "题材二波形态", keys: ["counts"], render: ({ counts: c }) => c ? kpis([["参与评分", fmt(c.total, 0), "个题材指数"], ["已启动", `<span class="up">${fmt(c.started, 0)}</span>`, "再度放量上涨"], ["待确认", fmt(c.watch, 0), "缩量到位且抗跌"], ["观察", fmt(c.observe, 0), ""]]) : empty() },
-    { id: "candidates", title: "指数列表", keys: ["candidates"], render: (d) => rows(arr(d.candidates).slice(0, 10).map((c) => ({ title: `${text(c.name)} ${chip(c.band, c.band === "已启动" ? "up" : "warn")}`, note: `今日 ${delta(c.dayPct)} · 区间 ${delta(c.windowReturnPct)} · 回撤 ${isNum(c.drawdownPct) ? `${fmt(c.drawdownPct)}%` : DASH}`, value: fmt(c.score, 1) }))) }
+    { id: "candidates", title: "指数列表", keys: ["candidates"], render: (d) => rows(arr(d.candidates).slice(0, 10).map((c) => ({ title: `${text(c.name)} ${chip(c.band, c.band === "已启动" ? "up" : "warn")}`, note: `今日 ${delta(c.dayPct)} · 区间 ${delta(c.windowReturnPct)} · 回撤 ${isNum(c.drawdownPct) ? `${fmt(c.drawdownPct)}%` : DASH}`, extra: `<i class="track" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, c.score || 0))}%"></i></i>`, value: fmt(c.score, 1) }))) }
   ] },
   get_events: { title: "事件看板", widgets: [
     { id: "overview", title: "事件进程", keys: ["events", "upcoming"], pick: (d) => ({ upcoming: d.upcoming, ...only("events", ["id", "title", "type", "theme", "index", "startDate", "endDate", "phase", "indexPerformance", "valuation", "newsHeat"])(d) }),
@@ -94,13 +94,13 @@ export const CARDS = {
     { id: "stocks", title: "个股地图", keys: ["events"], pick: only("events", ["id", "title", "stocks"]), render: (d) => arr(d.events).filter((e) => arr(e.stocks).length).map((e) => `${heading(e.title)}${table(`${e.title}的相关个股`, ["代码", "角色", "#5 日", "#20 日", "#评分"], e.stocks.map((s) => [text(s.code), text(s.role), delta(s.d5Pct), delta(s.d20Pct), fmt(s.score, 0)]))}`).join("") || empty() }
   ] },
   get_macro_outlook: { title: "宏观看板", widgets: [
-    { id: "verdict", title: "宏观流动性", keys: ["verdict"], render: ({ verdict: v }) => v ? verdictBar(v.score, "宏观健康分 / 100", v.title, v.action, v.level) : empty() },
+    { id: "verdict", title: "宏观流动性", keys: ["verdict"], render: ({ verdict: v }) => v ? verdictBar(v.score, "宏观健康分", v.title, v.action, v.level) : empty() },
     { id: "cycles", title: "周期判断", keys: ["cycles"], render: (d) => arr(d.cycles).length ? `<ul class="cycles">${d.cycles.map((c) => `<li><p class="hint">${text(c.name)}<small>${text(c.horizon)}</small></p><strong class="${({ ok: "t-ok", warn: "t-warn", danger: "t-danger" })[c.tone] || ""}">${text(c.stage)}</strong><small>${text(c.note)}</small>${arr(c.stages).length ? steps(c.stages) : ""}</li>`).join("")}</ul>` : empty() },
     { id: "indicators", title: "经济指标", keys: ["indicators"], render: (d) => arr(d.indicators).length ? `<ul class="indicators">${d.indicators.map((item) => `<li><span>${text(item.name)}</span><b class="${({ ok: "t-ok", warn: "t-warn", danger: "t-danger" })[item.tone] || ""}">${text(item.value)}${item.unit ? `<small>${esc(item.unit)}</small>` : ""}</b>${line(arr(item.trend), { width: 160, height: 36 })}<small>${text(item.note)}</small></li>`).join("")}</ul>` : empty() }
   ] },
   get_decision_board: { title: "决策看板", stack: true, widgets: [
     { id: "verdict", title: "综合结论", keys: ["verdict"], render: ({ verdict: v }) => v ? verdictBar(v.score, "综合分", v.title, "", v.level) : empty() },
-    { id: "layers", title: "决策链条", keys: ["layers"], render: (d) => arr(d.layers).length ? `<ol class="layers">${d.layers.map((layer, i) => `<li><span class="no" aria-hidden="true">${i + 1}</span><div><p class="hint">${text(layer.name)} ${chip(levelText(layer.level), layer.level)}</p><b>${text(layer.verdict)}</b></div></li>`).join("")}</ol>` : empty() }
+    { id: "layers", title: "决策链条", keys: ["layers"], render: (d) => arr(d.layers).length ? `<ol class="layers">${d.layers.map((layer, i) => `<li class="t-${esc(layer.level)}"><p class="hint"><span>${i + 1} · ${text(layer.name)}</span>${chip(levelText(layer.level), layer.level)}</p><b>${text(layer.verdict)}</b></li>`).join("")}</ol>` : empty() }
   ] },
   get_active_etf: { title: "主动ETF持仓", widgets: [
     ...[["buying", "近5日买入", "up", "买"], ["selling", "近5日卖出", "down", "卖"]].map(([key, title, cls, verb]) => ({ id: key, title, keys: [key], render: (d) => arr(d[key]).length ? `<ol class="focus">${arr(d[key]).map((s, i) => `<li><span class="hint" aria-hidden="true">${i + 1}</span><div><b>${text(s.name)}</b> <small>${text(s.code)}</small><p class="who"><span class="dots" aria-hidden="true">${arr(s.actions).map((act) => `<i class="d-${({ buy: "buy", sell: "sell", hold: "hold" })[act] || "none"}"></i>`).join("")}</span><b class="${cls}">${fmt(s.fundCount, 0)} 只在${verb}</b>${s.quantCount ? `<small>（另有量化 ${fmt(s.quantCount, 0)} 只）</small>` : ""}</p><small>累计 ${fmt(s.days, 0)} 天 · 最长连续 ${fmt(s.streak, 0)} 天</small><p class="hint">${s.building ? `${chip("疑似建仓")} ` : ""}${isNum(s.relPct) ? `相对大盘 ${delta(s.relPct, "%", 1)} · ` : ""}${text(s.industry)}</p></div><b class="size ${cls}">${text(s.change)}</b></li>`).join("")}</ol><ul class="legend plainkey dots">${[["buy", "在买"], ["sell", "在卖"], ["hold", "持有未动"], ["none", "未持有"]].map(([id, name]) => `<li><i class="d-${id}" aria-hidden="true"></i><span>${name}</span></li>`).join("")}</ul>` : empty() })),
@@ -167,6 +167,6 @@ export function renderCard(tool, data, { prefix = "" } = {}) {
     : `<div class="tabs" role="tablist" aria-label="${esc(card.title)}小组件">${widgets.map((widget, i) => `<button type="button" role="tab" id="${prefix}tab-${widget.id}" aria-controls="${prefix}panel-${widget.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${esc(widget.title)}</button>`).join("")}</div>${
       widgets.map((widget, i) => `<section role="tabpanel" id="${prefix}panel-${widget.id}" aria-labelledby="${prefix}tab-${widget.id}" tabindex="0"${i ? " hidden" : ""}>${body(widget)}</section>`).join("")}`;
   const stamp = at ? `${state ? `${state === "收盘" ? "已收盘" : state} · ` : "更新 "}${at.slice(5)}` : state;
-  const inner = prefix ? content.replace(/<h([23])/g, (tag, level) => content.includes("<h2") ? `${tag} aria-level="${Number(level) + 1}"` : tag) : content;
+  const inner = prefix ? content.replace(/<h([23])/g, (tag, level) => content.includes("<h2") ? `${tag} aria-level="${Number(level) + 1}"` : tag) : content.includes("<h2") ? content : content.replaceAll("<h3", '<h3 aria-level="2"');
   return `<header><div class="bar">${prefix ? `<h2 id="${prefix}title">${esc(title)}</h2>` : `${LOGO}<h1 id="card-title">${esc(title)}</h1>`}${stamp ? `<span class="chip stamp">${esc(stamp)}</span>` : ""}</div>${alone || day || card.note ? `<p class="hint">${[alone && esc(tool === "analyze_stock" && data.name ? `${data.name} · ${card.title}` : card.title), day && `${esc(day)}（北京时间）`, card.note && esc(card.note)].filter(Boolean).join(" · ")}</p>` : ""}${quote}${data.dataPending ? `<p class="pending">${esc(data.dataPending)}</p>` : ""}</header>${inner}<footer>${data.sourceUrl ? link(data.sourceUrl, "在 Market Emotion 查看") : ""}${prefix ? "" : `<span>${NOTICE}</span>`}</footer>`;
 }

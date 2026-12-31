@@ -135,7 +135,7 @@ export function noticeCard(notice, through) {
   return `<article class="qdii-fund">
     <span class="qdii-fund-name">${esc(notice.name)}</span>
     <span class="qdii-fund-date">${esc(shortDate(notice.announced, through))} 公告</span>
-    <span class="qdii-fund-change"><span class="pill">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b></span>
+    <span class="qdii-fund-change"><span class="pill" data-direction="${notice.direction}">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b></span>
   </article>`;
 }
 
@@ -275,6 +275,6 @@ export function eventsMarkup(signal, indexId, horizon) {
 export function noticesMarkup(notices, withLinks = true) {
   return notices.map((notice) => `<article class="qdii-event">
     <div class="qdii-event-main"><span class="qdii-event-date">${esc(notice.announced)}</span><span class="qdii-notice-name">${esc(notice.name)}</span></div>
-    <div class="qdii-event-result"><span class="pill">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b>${withLinks ? external(notice.source, "公告") : ""}</div>
+    <div class="qdii-event-result"><span class="pill" data-direction="${notice.direction}">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b>${withLinks ? external(notice.source, "公告") : ""}</div>
   </article>`).join("");
 }

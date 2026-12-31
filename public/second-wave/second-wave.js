@@ -170,17 +170,14 @@ function shrinkBar(item) {
 }
 function row(item) {
   return `<li class="sw-item" data-code="${esc(item.code)}" tabindex="0" role="button" aria-label="查看${esc(item.name)}详情">
-    <div class="sw-item-head"><b>${esc(short(item.name))}<small>${esc(item.code)}</small></b><span class="sw-band" data-band="${esc(item.band)}">${esc(item.band)}${item.launchDay > 1 ? ` · 第 ${esc(item.launchDay)} 天` : ""}</span><strong>${fmt(item.score)}</strong></div>
+    <div class="sw-item-head"><b>${esc(short(item.name))}<small>${esc(item.code)}</small></b><span class="sw-band" data-band="${esc(item.band)}">${esc(item.band)}${item.launchDay > 1 ? ` · 第 ${esc(item.launchDay)} 天` : ""}</span><strong>${fmt(item.score)}<small class="${tone(item.chg)}">${signed(item.chg)}</small></strong></div>
     <dl class="sw-metrics">
-      <div><dt>当日涨跌</dt><dd class="${tone(item.chg)}">${signed(item.chg)}</dd></div>
-      <div><dt>缩量质量</dt><dd>${fmt(shrinkOf(item), 0)}${shrinkBar(item)}</dd></div>
       <div><dt>抗跌度</dt><dd class="${tone(item.resilience)}">${signed(item.resilience)}</dd></div>
       <div><dt>放量比</dt><dd>${fmt(item.ignition, 2)}</dd></div>
       <div><dt>成交额</dt><dd>${fmt(item.amt)}<small>亿</small></dd></div>
-      <div><dt>峰值</dt><dd>${fmt(item.amtMax)}<small>${esc(String(item.peakDate || "").slice(5))}</small></dd></div>
-      <div><dt>5日/前5日</dt><dd>${fmt(item.trend, 2)}${item.streak >= 3 ? `<small>↓${item.streak}日</small>` : ""}</dd></div>
       <div><dt>主力净流入</dt><dd class="${tone(item.mainNet)}">${signed(item.mainNet, 2, "")}<small>亿</small></dd></div>
     </dl>
+    <p class="sw-shrink"><span>缩量质量</span>${shrinkBar(item)}<b>${fmt(shrinkOf(item), 0)}</b></p>
     ${bars(item)}
     ${item.note ? `<p class="sw-item-note">${esc(item.note)}</p>` : ""}
   </li>`;

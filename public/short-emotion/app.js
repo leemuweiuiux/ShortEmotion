@@ -544,10 +544,9 @@ function glCardHead(theme) {
   const correlation = linkageCorrelationLabel(pairs);
   return `<h3 class="gl-card-name">${escapeHtml(theme.theme)}</h3>
     <div class="gl-card-heat">
-      <b class="gl-heat-value">${glHeatValue(average)}</b>
-      <span class="gl-heat-track"><i style="width:${width.toFixed(1)}%"></i></span>
-      <span class="gl-corr-label">相关性</span>
-      <b class="gl-corr-value">${correlation}</b>
+      ${average == null ? "" : `<span class="gl-corr-label">热度</span><b class="gl-heat-value">${glHeatValue(average)}</b>
+      <span class="gl-heat-track"><i style="width:${width.toFixed(1)}%"></i></span>`}
+      <span class="gl-corr">相关性 <b class="gl-corr-value">${correlation}</b></span>
     </div>`;
 }
 
@@ -597,6 +596,26 @@ function glStockRow(item, side) {
           </tr>`;
 }
 
+/** 核心映射：一组配对左右并排，先看 60 日涨跌是否同向；日、周收益在下方明细里。 */
+function glPair(pair, side) {
+  const half = (item, label) => `<span class="gl-half"><small>${label}</small><b>${escapeHtml(glName(item?.name))}</b><em class="${signClass(item?.changePct)}">${formatPct(item?.changePct)}</em></span>`;
+  return `<li>${half(pair.cn, "A股")}<i aria-hidden="true">↔</i>${half(pair.peer, side)}</li>`;
+}
+
+/** 今日速览：同向配对数与当日波动最大的股票，全部由已取回的收益计算。 */
+function glBrief(groups) {
+  const pairs = groups.flatMap((group) => group.themes.flatMap((theme) => theme.pairs));
+  const known = pairs.filter((pair) => Number.isFinite(pair.cn?.changePct) && Number.isFinite(pair.peer?.changePct));
+  const same = known.filter((pair) => Math.sign(pair.cn.changePct) === Math.sign(pair.peer.changePct)).length;
+  const top = pairs.flatMap((pair) => [pair.cn, pair.peer]).filter((item) => Number.isFinite(item?.perf?.day))
+    .sort((a, b) => Math.abs(b.perf.day) - Math.abs(a.perf.day))[0];
+  const rows = [
+    known.length ? ["60 日同向", `<b>${same} / ${known.length}</b> 组配对涨跌方向相同`] : null,
+    top ? ["日波动最大", `<b>${escapeHtml(glName(top.name))}</b> <span class="${signClass(top.perf.day)}">${formatPct(top.perf.day)}</span>`] : null
+  ].filter(Boolean);
+  return rows.length ? `<dl class="gl-brief">${rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>` : "";
+}
+
 function renderGlobalLinkage() {
   const root = $("#gl-groups");
   if (!root) return;
@@ -626,7 +645,10 @@ function renderGlobalLinkage() {
           const relation = glCardRelation(group.market, theme);
           return `<article class="gl-card">
           <header class="gl-card-head">${glCardHead(theme)}</header>
+          <p class="gl-pairs-head"><b>核心映射</b><span>近 60 日涨跌</span></p>
+          <ul class="gl-pairs">${theme.pairs.map((pair) => glPair(pair, side)).join("")}</ul>
           <p class="gl-relation"><b>产业链关系</b>${escapeHtml(relation || "—")}</p>
+          <details class="gl-detail"><summary><b>成分股明细</b><span>A股 ${cnStocks.length} 只 · ${side} ${peerStocks.length} 只</span></summary>
           <table class="gl-table">
             <colgroup><col><col class="gl-col-num"><col class="gl-col-num"><col class="gl-col-num"></colgroup>
             <thead><tr><th class="gl-col-name">名称</th><th>日收益</th><th>周收益</th><th>60日收益</th></tr></thead>
@@ -636,7 +658,7 @@ function renderGlobalLinkage() {
               <tr class="gl-group-row"><td colspan="4">${side}代表 · ${peerStocks.length} 只</td></tr>
               ${peerStocks.map((item) => glStockRow(item, side)).join("")}
             </tbody>
-          </table>
+          </table></details>
         </article>`;
         }).join("")}
       </div>
@@ -654,8 +676,8 @@ function renderGlobalLinkage() {
 function glSummary(groups, tradingDate) {
   const pairs = groups.flatMap((group) => group.themes.flatMap((theme) => theme.pairs));
   const missing = pairs.filter((pair) => !Number.isFinite(pair.heat?.average)).length;
-  const snapshotDate = tradingDate ? `<i class="gl-sep">·</i>${escapeHtml(glDate(tradingDate))}` : "";
-  return `<b>${pairs.length} 组配对</b><i class="gl-sep">·</i>按热度降序${missing ? `<i class="gl-sep">·</i>${missing} 组无热度置底` : ""}${snapshotDate}`;
+  const snapshotDate = tradingDate ? `<i class="gl-sep" aria-hidden="true">·</i>${escapeHtml(glDate(tradingDate))}` : "";
+  return `<b>${pairs.length} 组配对</b><i class="gl-sep" aria-hidden="true">·</i>按热度降序${missing ? `<i class="gl-sep" aria-hidden="true">·</i>${missing} 组无热度置底` : ""}${snapshotDate}${glBrief(groups)}`;
 }
 
 function glNoteText() {
