@@ -49,7 +49,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-co
 
 /* 历史同类结构 */
 .ta-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.ta-badges span { padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
+.ta-badges span { padding: 2px 8px; border: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .ta-history { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .ta-history > div { min-width: 0; padding: 10px; background: var(--panel); }
 .ta-history h4 { margin: 0; color: var(--muted); font-size: var(--fs-2); font-weight: 500; }
@@ -142,7 +142,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-co
 /* 最近分析（输入框下方）与「历史结果」条 */
 .ta-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 .ta-recent[hidden], .ta-history-bar[hidden] { display: none; }
-.ta-recent .ta-stock-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ta-recent .ta-stock-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 12px; border: 1px solid var(--border); border-radius: 0; background: var(--surface); color: var(--ink); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .ta-recent .ta-stock-pill:hover { border-color: var(--ink); background: var(--panel); }
 .ta-recent .ta-stock-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ta-history-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 8px 10px; background: var(--panel); color: var(--muted); font-size: var(--fs-2); }

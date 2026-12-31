@@ -15,7 +15,7 @@
 
 #reports-panel[hidden],#views-panel[hidden],.kd-publish-bar[hidden]{display:none!important}
 
-.mr-article-nav .mr-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin-left:-8px;color:var(--ink);text-decoration:none;border-radius:8px}.mr-back svg{display:block;width:24px;height:24px}.mr-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.mr-article-nav .mr-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin-left:-8px;color:var(--ink);text-decoration:none;border-radius:0}.mr-back svg{display:block;width:24px;height:24px}.mr-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* 分享全文 / 小卡（导出图片用，见 kandian/share.js） */
 .mr-share:disabled{opacity:.35;cursor:default}

@@ -61,7 +61,7 @@ h2, h3, p { margin: 0; }
   height: 32px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
@@ -104,7 +104,7 @@ h2, h3, p { margin: 0; }
 }
 .tab-btn.active { color: var(--ink); border-color: var(--ink); }
 /* 分栏右侧的导出按钮（长图 / 小卡） */
-.tabs-action { flex: none; width: 30px; height: 30px; margin-top: 6px; border-radius: 8px; }
+.tabs-action { flex: none; width: 30px; height: 30px; margin-top: 6px; border-radius: 0; }
 .tabs-action svg { width: 16px; height: 16px; }
 .tabs-wrap .export-menu { top: calc(100% + 4px); }
 
@@ -148,7 +148,7 @@ main {
   min-height: 32px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-3);
@@ -166,7 +166,7 @@ main {
   flex: none;
   padding: 2px 8px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--ink);
   font-size: var(--fs-2);
   line-height: 1.5;
@@ -276,7 +276,7 @@ main {
 
 /* 题材异动 */
 .anomaly-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.anomaly-summary span { padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--fs-2); }
+.anomaly-summary span { padding: 2px 8px; border: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: var(--fs-2); }
 .anomaly-toolbar { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
 .anomaly-toolbar::-webkit-scrollbar { display: none; }
 .anomaly-filter, .timeline-toggle {
@@ -284,7 +284,7 @@ main {
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--ink);
   font-size: var(--fs-3);
@@ -323,9 +323,9 @@ main {
   font-size: var(--fs-5);
   font-weight: 700;
 }
-.anomaly-status { display: inline-block; margin: 10px 0 8px; padding: 2px 8px; border: 1px solid var(--ink); border-radius: 999px; font-size: var(--fs-2); font-weight: 600; }
+.anomaly-status { display: inline-block; margin: 10px 0 8px; padding: 2px 8px; border: 1px solid var(--ink); border-radius: 0; font-size: var(--fs-2); font-weight: 600; }
 .anomaly-evidence { display: flex; flex-wrap: wrap; gap: 6px; }
-.anomaly-chip { padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: var(--fs-2); }
+.anomaly-chip { padding: 2px 8px; border-radius: 0; background: var(--panel); color: var(--muted); font-size: var(--fs-2); }
 .anomaly-chip.limit { color: var(--price-up); }
 .anomaly-chip.ladder { color: var(--ink); font-weight: 600; }
 .anomaly-detail { margin-top: 8px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
@@ -339,7 +339,7 @@ main {
 .catalyst-news p { margin-top: 6px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 .catalyst-news p strong { margin-right: 6px; color: var(--ink); font-size: var(--fs-2); font-weight: 600; }
 .catalyst-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.catalyst-keywords i { padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: var(--fs-2); font-style: normal; }
+.catalyst-keywords i { padding: 1px 7px; border: 1px solid var(--border); border-radius: 0; background: var(--surface); color: var(--muted); font-size: var(--fs-2); font-style: normal; }
 .catalyst-keywords em { margin-left: auto; color: var(--muted); font-size: var(--fs-2); font-style: normal; }
 
 /* 个股分层：默认收起（同主站卡片内的折叠交互） */
@@ -379,7 +379,7 @@ main {
 .stock-evidence { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.5; overflow-wrap: anywhere; }
 .stock-evidence strong { margin-right: 6px; color: var(--ink); font-weight: 600; }
 .role-stock-metric { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.streak-badge { padding: 1px 7px; border: 1px solid var(--price-up); border-radius: 999px; color: var(--price-up); font-size: var(--fs-2); font-style: normal; white-space: nowrap; }
+.streak-badge { padding: 1px 7px; border: 1px solid var(--price-up); border-radius: 0; color: var(--price-up); font-size: var(--fs-2); font-style: normal; white-space: nowrap; }
 .candidate-rules { grid-column: 1 / -1; display: grid; gap: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--border); }
 .candidate-rules p { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; color: var(--muted); font-size: var(--fs-2); line-height: 1.55; }
 .candidate-rules strong { color: var(--ink); font-weight: 600; }
@@ -445,7 +445,7 @@ main {
   z-index: 9999;
   max-width: calc(100vw - 48px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--bg);
   font-size: var(--fs-3);
@@ -488,7 +488,7 @@ main {
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: 0 8px 24px rgba(15, 20, 25, 0.12);
 }
 .export-menu button {
@@ -496,7 +496,7 @@ main {
   gap: 2px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -543,8 +543,8 @@ body.gallery-open { overflow: hidden; }
 .gallery-grid figure { margin: 0; background: var(--surface); border: 1px solid var(--border); }
 .gallery-grid img { display: block; width: 100%; height: auto; }
 .gallery-grid figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); font-size: var(--fs-3); }
-.gallery-save { min-height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--ink); font-size: var(--fs-3); cursor: pointer; }
-.export-filter-marker { padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: var(--fs-2); font-weight: 600; }
+.gallery-save { min-height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); color: var(--ink); font-size: var(--fs-3); cursor: pointer; }
+.export-filter-marker { padding: 2px 8px; border-radius: 0; background: var(--ink); color: var(--surface); font-size: var(--fs-2); font-weight: 600; }
 .export-footer { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--border); }
 .export-footer-text { flex: 1; display: grid; gap: 3px; min-width: 0; }
 .export-footer-text b { font-size: var(--fs-4); font-weight: 600; line-height: 1.4; }
@@ -605,7 +605,7 @@ body.gallery-open { overflow: hidden; }
 }
 
 /* 账号（顶栏下拉，沿用导出选项的样式） */
-.account-who { position: relative; display: grid; gap: 2px; padding: 10px 28px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; border-radius: 8px 8px 0 0; color: var(--ink); text-decoration: none; }
+.account-who { position: relative; display: grid; gap: 2px; padding: 10px 28px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; border-radius: 0; color: var(--ink); text-decoration: none; }
 .account-who::after { content: "›"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: var(--fs-6); }
 .account-who:hover, .account-who:focus-visible { background: var(--panel); outline: none; }
 .account-who b { font-size: var(--fs-4); font-weight: 600; word-break: break-all; }
@@ -644,7 +644,7 @@ body.gallery-open { overflow: hidden; }
 #anomaly-unlock { font-variant-numeric: tabular-nums; }
 
 .anomaly-summary .anomaly-num { color: var(--accent, #e64d3a); margin-left: 2px; font-size: var(--fs-2); font-weight: 400; }
-.role-badge { display:inline-block; margin:0 8px 0 0; padding:1px 6px; border-radius:8px; font-size:var(--fs-1); font-weight:600; line-height:1.5; vertical-align:1px; }
+.role-badge { display:inline-block; margin:0 8px 0 0; padding:1px 6px; border-radius:0; font-size:var(--fs-1); font-weight:600; line-height:1.5; vertical-align:1px; }
 .role-badge.lead { color:#fff; background:#d97706; }
 .role-badge.leader { color:#fff; background:#dc2626; }
 .role-badge.mid { color:#fff; background:#2563eb; }

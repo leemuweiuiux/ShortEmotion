@@ -55,7 +55,7 @@ a { color: inherit; }
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--ink);
   font-size: var(--fs-3);
@@ -146,7 +146,7 @@ section, .hero { background: var(--surface); border: 1px solid var(--border); pa
   flex: none;
   padding: 2px 8px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-2);
@@ -247,7 +247,7 @@ h3 { font-size: var(--fs-5); font-weight: 700; line-height: 1.4; }
   flex: 1;
   padding: 10px 0;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   font-size: var(--fs-4);
   font-weight: 600;
@@ -281,7 +281,7 @@ h3 { font-size: var(--fs-5); font-weight: 700; line-height: 1.4; }
 .drawer-cta {
   flex: none;
   padding: 12px 20px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-4);
