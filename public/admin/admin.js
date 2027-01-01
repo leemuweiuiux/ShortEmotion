@@ -1,13 +1,13 @@
-import { BALANCE_BUCKETS } from "/admin/overview.js?v=6";
-import { initRedemption } from "/admin/redemption.js?v=7";
-import { initEvents } from "/admin/events.js?v=1";
-import { initInsights } from "/admin/insights.js?v=2";
-import { initOps } from "/admin/ops.js?v=1";
-import { initDashboard } from "/admin/dashboard.js?v=3";
-import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=3";
+import { BALANCE_BUCKETS } from "/admin/overview.js?v=7";
+import { initRedemption } from "/admin/redemption.js?v=8";
+import { initEvents } from "/admin/events.js?v=2";
+import { initInsights } from "/admin/insights.js?v=3";
+import { initOps } from "/admin/ops.js?v=2";
+import { initDashboard } from "/admin/dashboard.js?v=4";
+import { buildUsageTree, usageRowsHtml } from "/admin/usage-tree.js?v=4";
 // 管理后台 /admin（只给管理员）：概览、积分流水、直接发放、兑换码管理。
 // 流水沿用匿名代号；兑换码详情仅管理员可查看邮箱与名单。接口见 api/admin.js。
-import { openDateRange, rangeLabel } from "/shared/date-range.js?v=1";
+import { openDateRange, rangeLabel } from "/shared/date-range.js?v=2";
 
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));

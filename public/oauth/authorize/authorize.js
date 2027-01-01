@@ -1,7 +1,7 @@
 // 登录授权的同意页面（/oauth/authorize）：ChatGPT、Claude 等客户端把用户带到这里，登录并同意后带着授权码返回。
 // 连接请求由服务器检查；10 分钟内没验证过邮箱时，先发验证码再同意（与生成 Key 相同）。
-import { $ } from "/account/common.js?v=11";
-import { mcpApi } from "/account/mcp-api.js?v=2";
+import { $ } from "/account/common.js?v=13";
+import { mcpApi } from "/account/mcp-api.js?v=3";
 
 const request = Object.fromEntries(new URLSearchParams(location.search));
 let resendTimer = null;

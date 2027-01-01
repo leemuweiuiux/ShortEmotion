@@ -3,7 +3,7 @@
 .signin-page {
   --sign: #d92d0b;
   --on-sign: #ffffff;
-  --sign-text: #c42a0a;
+  --sign-text: #b92508;
   --sign-soft: rgba(255, 64, 21, 0.08);
   --sign-tint: rgba(217, 45, 11, 0.12);
 }
@@ -52,7 +52,7 @@
 .calendar-head { display: flex; align-items: center; gap: 8px; }
 .calendar-head h2 { font-size: var(--fs-5); font-weight: 600; }
 .calendar-count { margin-right: auto; color: var(--muted); font-size: var(--fs-2); }
-.calendar-nav { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.calendar-nav { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
 .calendar-nav svg { width: 16px; height: 16px; }
 .calendar-nav:disabled { color: var(--border); cursor: default; }
 .calendar-nav:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

@@ -19,23 +19,23 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=10">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=28">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=6">
-  <script defer src="/shared/usage.js?v=7"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
-  <link rel="stylesheet" href="/qdii/board.css?v=13">
-  <link rel="stylesheet" href="/qdii/qdii.css?v=10">
-<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=10">
+  <script defer src="/shared/usage.js?v=9"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=10">
+  <link rel="stylesheet" href="/qdii/board.css?v=15">
+  <link rel="stylesheet" href="/qdii/qdii.css?v=12">
+<link rel="stylesheet" href="/shared/accessibility.css?v=2"><script defer src="/shared/accessibility.js?v=2"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=9"><script defer src="/shared/theme.js?v=2"></script>
 </head>
 <body class="wide-page wide-qdii">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -45,7 +45,7 @@
       <div class="nav-title">美股 QDII 温度计</div>
     </nav>
     <main id="se-main" tabindex="-1" class="qdii-page">
-      <section class="card qdii-board-card" aria-labelledby="qdii-title">
+      <section class="card qdii-board-card tone-hero" aria-labelledby="qdii-title">
         <div class="card-head"><h1 id="qdii-title" class="card-title">美股 QDII 温度计</h1><span id="qdii-asof" class="pill"></span><div class="qdii-share-wrap"><button id="qdii-share" class="nav-btn" type="button" aria-label="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
         <p id="qdii-dates" class="qdii-time"></p>
         <div id="qdii-status" class="ds-skel ds-skel-tiles" role="status" aria-label="加载中"><i></i><i></i></div>
@@ -83,7 +83,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="/shared/global-header.js?v=13"></script>
-  <script type="module" src="/qdii/qdii.js?v=23"></script>
+  <script type="module" src="/shared/global-header.js?v=16"></script>
+  <script type="module" src="/qdii/qdii.js?v=24"></script>
 </body>
 </html>

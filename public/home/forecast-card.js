@@ -1,5 +1,5 @@
 // 首页「每日预测」（2026-11-27）：只显示关注股最新一期的看涨／看跌预测与结算结果，数据与「个股」页同一个接口。
-import { forecastTiming } from "/watchlist/forecast-empty.js?v=1";
+import { forecastTiming } from "/watchlist/forecast-empty.js?v=2";
 
 const body = document.getElementById("home-forecast-body");
 const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));

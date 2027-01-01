@@ -42,7 +42,7 @@ export default async function decision(req, res) {
     if (req.query?.resource === "summary") return res.status(200).json({ meta: data.meta, summary: data.summary });
     const page = PAGE_KEYS.includes(req.query?.page) ? req.query.page : "overview";
     if (!data.pages?.[page]) return res.status(404).json({ error: "这一页的数据还没准备好", code: "not_ready" });
-    return res.status(200).json({ meta: data.meta, page, html: data.pages[page] });
+    return res.status(200).json({ meta: data.meta, page, html: data.pages[page], position: data.summary?.position || null });
   } catch (error) {
     return res.status(error.statusCode || 503).json({ error: error.statusCode ? error.message : "决策看板数据暂时不可用" });
   }

@@ -1,6 +1,6 @@
 // 设置 /account/settings（个人中心右上角进入）：外观、隐私与通知（产品更新邮件、使用统计）、积分流水、法律文件、退出登录、注销账号。
-import { $ } from "/account/common.js?v=11";
-import { installedAndroidVersion, isNewerVersion, needsReinstall, readAndroidRelease } from "/download/android-release.js?v=2";
+import { $ } from "/account/common.js?v=13";
+import { installedAndroidVersion, isNewerVersion, needsReinstall, readAndroidRelease } from "/download/android-release.js?v=3";
 
 // 外观：浅色 / 深色 / 跟随系统。记在这台设备的浏览器（localStorage「twsvp_theme」，各页面打开时读取；没有设置 = 自适应）。
 const THEME_KEY = "twsvp_theme";

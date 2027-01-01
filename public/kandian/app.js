@@ -1,5 +1,5 @@
-import { HORIZONS, LOGIC_TAGS, cardHtml, escapeHtml } from "./data.js?v=5";
-import { toast, goLogin } from "/shared/nav-account.js?v=2";
+import { HORIZONS, LOGIC_TAGS, cardHtml, escapeHtml } from "./data.js?v=6";
+import { toast, goLogin } from "/shared/nav-account.js?v=6";
 import { initLikes } from "/shared/like.js";
 
 initLikes(); // 观点卡片底部的点赞

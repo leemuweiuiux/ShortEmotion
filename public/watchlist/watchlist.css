@@ -7,7 +7,7 @@
 [hidden] { display: none !important; }
 .watch-meta { font-size: var(--fs-2); color: var(--muted); margin: 8px 0; }
 .watch-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(48px, 1fr); overflow-x: auto; gap: 5px; min-block-size: 40px; margin: 15px 0 12px; }
-.watch-days button, .watch-table button { font: inherit; cursor: pointer; color: var(--ink); border: 1px solid var(--border); background: var(--panel); border-radius: 0; padding: 7px 10px; }
+.watch-days button, .watch-table button { font: inherit; cursor: pointer; color: var(--ink); border: 1px solid var(--border); background: var(--panel); border-radius: var(--radius-sm); padding: 7px 10px; }
 .watch-page button:disabled { opacity: .5; cursor: default; }
 .watch-days button { padding: 6px 2px; min-height: 40px; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 .watch-days button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 700; }
@@ -36,13 +36,13 @@
 .watch-empty > strong { display: block; color: var(--ink); font-weight: 600; }
 .watch-empty p { margin: 8px 0; line-height: 1.6; }
 .watch-empty > small { display: block; font-size: var(--fs-1); line-height: 1.6; }
-.watch-empty-action { margin-top: 5px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+.watch-empty-action { margin-top: 5px; padding: 7px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
 .watch-clock { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 15px auto 12px; }
 .watch-clock-unit { display: grid; gap: 5px; }
 .watch-clock-unit > small { font-size: var(--fs-1); color: var(--muted); }
 .watch-clock-pair { display: flex; gap: 3px; }
 .watch-clock-colon { color: var(--muted); font-size: var(--fs-8); line-height: 44px; }
-.watch-digit { position: relative; width: 29px; height: 44px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); color: var(--ink); font: 600 29px/42px Manrope, sans-serif; font-variant-numeric: tabular-nums; perspective: 180px; }
+.watch-digit { position: relative; width: 29px; height: 44px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); color: var(--ink); font: 600 29px/42px Manrope, sans-serif; font-variant-numeric: tabular-nums; perspective: 180px; }
 .watch-digit::after { content: ''; position: absolute; z-index: 3; inset: 50% 0 auto; height: 1px; background: var(--border); }
 .watch-digit-value, .watch-digit-top, .watch-digit-bottom { position: absolute; inset: 0; background: var(--panel); border-radius: inherit; }
 .watch-digit-top, .watch-digit-bottom { display: none; backface-visibility: hidden; }

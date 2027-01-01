@@ -1,6 +1,6 @@
 // 个人中心 › MCP 接入（/account/mcp）：我的 Key 列表、撤销（底部确认框）；生成在 /account/mcp/new。
-import { $, toast, askChoice } from "/account/common.js?v=11";
-import { mcpApi, MAX_KEYS } from "/account/mcp-api.js?v=2";
+import { $, toast, askChoice } from "/account/common.js?v=13";
+import { mcpApi, MAX_KEYS } from "/account/mcp-api.js?v=3";
 
 const dateLabel = (value) => {
   const date = new Date(value);

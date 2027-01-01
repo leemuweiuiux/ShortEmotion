@@ -12,7 +12,7 @@
 .about-intro h1 { margin: 0; font-size: var(--fs-8); line-height: 1.45; text-wrap: balance; }
 .about-intro p, .invite-banner-copy, .board-link p { margin-top: var(--sp-1); font-size: var(--fs-3); color: var(--muted); line-height: 1.65; }
 .invite-banner { padding: var(--sp-4); border: 1px solid var(--ink); background: var(--surface); overflow-wrap: anywhere; font-size: var(--fs-4); }
-.app-download-link { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; padding: 0 10px; min-height: 34px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; font-size: var(--fs-3); text-decoration: none; }
+.app-download-link { display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; padding: 0 10px; min-height: 34px; background: var(--panel); border: 1px solid var(--border); border-radius: 0; font-size: var(--fs-3); text-decoration: none; }
 .app-download-link:hover { border-color: var(--ink); }
 .live-tile { display: grid; gap: var(--sp-2); }
 .live-breadth { font-size: var(--fs-3); font-variant-numeric: tabular-nums; padding: var(--sp-2) var(--sp-3); background: var(--panel); }

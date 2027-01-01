@@ -78,6 +78,9 @@ function toolSection(tool) {
       </article>`;
 }
 
+// 主调样式必须最后载入，才能盖过各页自己的样式
+const TONE = /<link rel="stylesheet" href="\/shared\/tone\.css[^>]*>(?:<script defer src="\/shared\/theme\.js[^>]*><\/script>)?\n?/;
+
 /** /ai/docs 页面。shell = { head, nav }，取自 /ai 页面，保持全站版型一致。 */
 export function docsPage({ head, nav }) {
   const groups = CATEGORIES.map((category) => ({ category, tools: TOOLS.filter((tool) => tool.category === category) })).filter((group) => group.tools.length);
@@ -91,7 +94,8 @@ export function docsPage({ head, nav }) {
   <title>MCP 文档 · Market Emotion</title>
   <meta name="description" content="${desc}">
   <link rel="canonical" href="${SERVER.docs}">
-${head}  <link rel="stylesheet" href="/ai/docs.css?v=3">
+${head.replace(TONE, "")}  <link rel="stylesheet" href="/ai/docs.css?v=4">
+  ${head.match(TONE)?.[0].trim() || ""}
 </head>
 <body class="wide-page wide-doc">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -151,7 +155,7 @@ ${CHANGELOG.map((item) => `        <li><b>${escape(item.version)} · ${escape(it
     </footer>
   </main>
 
-  <script type="module" src="/shared/global-header.js?v=13"></script>
+  <script type="module" src="/shared/global-header.js?v=16"></script>
 </body>
 </html>
 `;

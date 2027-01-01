@@ -6,7 +6,7 @@
   min-height: 36px;
   padding: 0 14px 0 12px;
   border: 1px solid var(--border);
-  border-radius: 0; /* 全站按钮直角（/shared/form.css） */
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--muted);
   font: inherit;

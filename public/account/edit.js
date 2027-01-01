@@ -1,7 +1,7 @@
 // 编辑个人信息 /account/edit：昵称、邮箱（只读）、电话区号与手机号（不做验证码）。
 // 昵称由系统随机分配：「换一个」出随机候选（只是预览），按右上角「保存」才生效；每 30 天可以换一次（2026-10-26 与产品确认）。
 // 右上角「保存」；有未保存的修改时点返回，先问是否保存。
-import { $, setText, toast, readProfile, saveProfile, askChoice } from "/account/common.js?v=11";
+import { $, setText, toast, readProfile, saveProfile, askChoice } from "/account/common.js?v=13";
 
 const form = $("#profile-form");
 const saveButton = $("#save");

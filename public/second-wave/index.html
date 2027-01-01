@@ -19,23 +19,23 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=10">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=28">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=6">
-  <script defer src="/shared/usage.js?v=7"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
-  <link rel="stylesheet" href="/shared/fold-list.css?v=1">
-  <link rel="stylesheet" href="/second-wave/second-wave.css?v=7">
-<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=10">
+  <script defer src="/shared/usage.js?v=9"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=10">
+  <link rel="stylesheet" href="/shared/fold-list.css?v=2">
+  <link rel="stylesheet" href="/second-wave/second-wave.css?v=10">
+<link rel="stylesheet" href="/shared/accessibility.css?v=2"><script defer src="/shared/accessibility.js?v=2"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=9"><script defer src="/shared/theme.js?v=2"></script>
 </head>
 <body class="wide-page wide-second-wave">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -45,12 +45,12 @@
       <div class="nav-title">题材二波</div>
     </nav>
     <main id="se-main" tabindex="-1" class="sw-page">
-      <section class="card" aria-labelledby="sw-title">
+      <section class="card tone-hero" aria-labelledby="sw-title">
         <div class="card-head"><h1 id="sw-title" class="card-title">题材二波形态</h1><div class="sw-head-actions"><span id="sw-date" class="pill ds-await"></span><div class="sw-share-wrap"><button id="sw-export" class="nav-btn" type="button" aria-label="导出分享" title="导出分享" aria-haspopup="menu" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
         <p class="card-desc">从热门概念指数里找「第一波放量后缩量、跌得比大盘少、再度放量」的题材。</p>
+        <div id="sw-kpis" class="sw-kpis" role="group" aria-label="按分档筛选"></div>
         <p id="sw-meta" class="sw-market"></p>
         <div role="group" id="sw-bench" class="sw-bench" aria-label="大盘基准"></div>
-        <div id="sw-kpis" class="sw-kpis" role="group" aria-label="按分档筛选"></div>
         <p id="sw-note" class="sw-note" hidden></p>
       </section>
       <section class="card" aria-labelledby="sw-bubble-title">
@@ -98,7 +98,7 @@
     </section>
   </div>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="/shared/global-header.js?v=13"></script>
-  <script type="module" src="/second-wave/second-wave.js?v=8"></script>
+  <script type="module" src="/shared/global-header.js?v=16"></script>
+  <script type="module" src="/second-wave/second-wave.js?v=13"></script>
 </body>
 </html>

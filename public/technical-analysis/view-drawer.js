@@ -1,4 +1,4 @@
-import { HORIZONS, LOGIC_TAGS, escapeHtml } from '../kandian/data.js?v=6';
+import { HORIZONS, LOGIC_TAGS, escapeHtml } from '../kandian/data.js?v=7';
 
 // The stock comes only from the displayed report; the server fetches a fresh quote on publish.
 export function initViewDrawer({ root = document, request = fetch, goLogin, onPublished = () => {} } = {}) {

@@ -1,7 +1,7 @@
-import {loadImageExporter} from '/shared/export-loader.js?v=2';
+import {loadImageExporter} from '/shared/export-loader.js?v=3';
 // 涨停情绪：只导出当前已解锁且已显示的数据，不另行请求或刷新。
-import { exportHeader, exportFooter, renderImage, prepareExportAssets, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
-import { toast } from "/shared/nav-account.js?v=4";
+import { exportHeader, exportFooter, renderImage, prepareExportAssets, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=4";
+import { toast } from "/shared/nav-account.js?v=6";
 
 const $ = (selector) => document.querySelector(selector);
 const footer = () => exportFooter({ title: "Market Emotion · 涨停情绪", line: "查看市场情绪与涨停结构", note: "仅用于研究与情绪观察，不构成投资建议" });
