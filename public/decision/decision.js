@@ -20,6 +20,7 @@ for (const link of document.querySelectorAll(".dc-subnav a")) if (link.dataset.p
   if (nav && current) nav.scrollLeft += current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2;
 }
 document.querySelector(".nav-title").textContent = TITLES[page];
+document.body.dataset.decision = page; // 风险页的颜色规则不同，见 tone.css 第 10 节
 document.title = `${TITLES[page]} · Market Emotion`;
 
 function timeLabel(value) {
@@ -75,6 +76,28 @@ function present(root) {
     chip.className = "lean";
     chip.textContent = LEANS[lean];
     stage.querySelector(".top").append(chip);
+  }
+  // 情绪分按「逆向买点」上色（冰点算好），与红强绿弱相反；这里改按冷热：冰点绿、过热红
+  for (const label of root.querySelectorAll("div")) {
+    if (label.children.length || label.textContent.trim() !== "情绪分") continue;
+    const score = label.previousElementSibling;
+    const swap = /--ok/.test(score?.style.color) ? "var(--down)" : /--danger/.test(score?.style.color) ? "var(--up)" : "";
+    if (!swap) continue;
+    score.style.color = swap;
+    const zone = label.parentElement.nextElementSibling?.firstElementChild;
+    if (zone) zone.style.color = swap;
+  }
+  // 名单里写死成绿色的涨幅改回红色；文字写「中性」的不用强弱色
+  for (const cell of root.querySelectorAll("td.down, td.up")) {
+    const value = cell.textContent.trim();
+    if (/^\+\d/.test(value)) cell.classList.replace("down", "up");
+    else if (/^[-−]\d/.test(value)) cell.classList.replace("up", "down");
+  }
+  const isNeutral = (node) => /^中性/.test(node?.textContent.trim() || "");
+  for (const node of root.querySelectorAll('.card .sub span[style*="--danger"], .card .sub span[style*="--ok"]')) if (isNeutral(node)) node.style.color = "var(--warn)";
+  for (const layer of root.querySelectorAll(".funnel .lv")) {
+    const value = layer.querySelector(".val");
+    if (value && [...layer.children].some((node) => node !== value && isNeutral(node))) value.style.color = "var(--warn)";
   }
   for (const grid of root.querySelectorAll(".q4")) {
     const now = grid.parentElement.textContent.match(/当前处于\s*(放量上涨|放量下跌|缩量上涨|缩量下跌)/)?.[1];
