@@ -9,7 +9,7 @@
 .home-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .home-card .home-more { display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; gap: 3px; min-height: 32px; font-size: var(--fs-2); font-weight: 500; white-space: nowrap; }
 .home-more svg { width: 14px; height: 14px; flex-shrink: 0; }
-.home-preview-link { display: block; min-width: 0; color: var(--ink); text-decoration: none; border-radius: 6px; }
+.home-preview-link { display: block; min-width: 0; color: var(--ink); text-decoration: none; border-radius: 0; }
 .home-card :is(a,button):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .home-card :is(.home-more,.card-title a):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .home-preview-link:hover { background: var(--panel); }
@@ -98,7 +98,7 @@
 .home-card .ta-latest .ta-stock-pill { flex: 0 0 auto; padding: 3px 6px; }
 
 /* 文章预览使用相同内容层，去掉列表页专用的分隔线和底部二次入口。 */
-.home-card.mr-home .mr-card { display: grid; gap: 10px; padding: 10px; border: 0; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.home-card.mr-home .mr-card { display: grid; gap: 10px; padding: 10px; border: 0; border-radius: 0; color: var(--ink); text-decoration: none; }
 .home-card.mr-home .mr-card:hover { background: var(--panel); }
 .home-card.mr-home .mr-card:active { background: var(--panel); opacity: .8; }
 .home-card.mr-home .mr-card h3 { margin: 0; font-size: var(--fs-5); font-weight: 600; line-height: 1.6; }
@@ -140,7 +140,7 @@
   gap: 4px;
   padding: 9px 11px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--panel);
   white-space: nowrap;
 }
@@ -155,7 +155,7 @@
 .home-forecast-note { margin: 0; color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .home-forecast-guide { margin: 0; color: var(--ink); font-size: var(--fs-4); line-height: 1.6; }
 .home-forecast-rows { display: grid; gap: 6px; }
-.home-forecast-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; background: var(--panel); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.home-forecast-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; background: var(--panel); border-radius: 0; color: var(--ink); text-decoration: none; }
 a.home-forecast-row:hover { opacity: .85; }
 .home-forecast-dir { font-size: var(--fs-3); font-weight: 700; }
 .home-forecast-dir.is-up { color: var(--price-up); }
@@ -164,7 +164,7 @@ a.home-forecast-row:hover { opacity: .85; }
 .home-forecast-row small { color: var(--muted); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 .home-forecast-result { text-align: right; font-size: var(--fs-2); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .home-forecast-result strong { display: block; font-family: "Manrope", sans-serif; font-size: var(--fs-5); }
-.home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: var(--fs-3); font-weight: 600; text-decoration: none; }
+.home-forecast-action { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 0; color: var(--ink); font-size: var(--fs-3); font-weight: 600; text-decoration: none; }
 .home-forecast-action:hover { background: var(--panel); }
 @media (min-width: 768px) {
   .wide-home-grid > #home-forecast { grid-column: 1 / -1; order: 1; }

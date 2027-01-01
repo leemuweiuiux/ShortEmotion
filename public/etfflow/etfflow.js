@@ -1,11 +1,11 @@
-import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
-import {etfflowRequest} from '/shared/etfflow-access.js?v=1';
-import {restoreSnapshot} from '/shared/request.js?v=1';
-import {renderAsof} from '/shared/local-time.js?v=2';
-import {etfOverviewMarkup} from '/shared/etf-overview.js?v=2';
-import {setupEtfShare} from '/etfflow/share.js?v=5';
-import {sectorflowRequest} from '/shared/sectorflow-access.js?v=1';
-import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=4';
+import { showUnlockSuccess } from "/shared/unlock-toast.js?v=2";
+import {etfflowRequest} from '/shared/etfflow-access.js?v=2';
+import {restoreSnapshot} from '/shared/request.js?v=2';
+import {renderAsof} from '/shared/local-time.js?v=3';
+import {etfOverviewMarkup} from '/shared/etf-overview.js?v=3';
+import {setupEtfShare} from '/etfflow/share.js?v=9';
+import {sectorflowRequest} from '/shared/sectorflow-access.js?v=2';
+import { toast, goLogin, initAccountMenu } from '/shared/nav-account.js?v=6';
 initAccountMenu();
 const $=s=>document.querySelector(s), valid=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,15 +27,18 @@ restoreSnapshot('etfflow').then(data=>{
 function overview(){$('#ef-overview').innerHTML=etfOverviewMarkup(dashboard);}
 function groups(){
  const metric=$('#ef-metric').value;
- $('#ef-groups').innerHTML=dashboard.series.map(g=>{
+ const value=g=>metric==='amount'?g.points.find(p=>p.date===dashboard.date)?.amount:g.comparison[metric]?.delta;
+ const list=[...dashboard.series].sort((a,b)=>(valid(value(b))?value(b):-Infinity)-(valid(value(a))?value(a):-Infinity)),max=Math.max(.01,...list.map(g=>Math.abs(value(g)||0)));
+ $('#ef-groups').innerHTML=list.map((g,i)=>{
  const amount=g.points.find(p=>p.date===dashboard.date)?.amount,c=g.comparison[metric];
- return `<button type="button" class="ef-group" data-group="${esc(g.id)}" aria-pressed="${selected===g.id}"><h3>${esc(g.name)}</h3><strong class="${color(metric==='amount'?amount:c.delta)}" title="${metric==='amount'?'当日净流入（亿元）':esc(ratioTitle(c))}">${metric==='amount'?num(amount):ratio(c)}</strong><p>${g.fundCount} 只 ETF${valid(amount)?'':' · 当前数据缺失'}</p><div class="ef-ratios">${Object.entries(labels).map(([key,label])=>`<span title="${esc(ratioTitle(g.comparison[key]))}"><i>${label}${coverage(g.comparison[key])}</i><b class="${color(g.comparison[key].delta)}">${ratio(g.comparison[key])}</b></span>`).join('')}</div></button>`;
+ const width=(Math.abs(value(g)||0)/max*100).toFixed(1);
+ return `<button type="button" class="ef-group" data-group="${esc(g.id)}" aria-pressed="${selected===g.id}"><span class="ef-rank">${i+1}</span><span class="ef-name"><b>${esc(g.name)}</b><small>${g.fundCount} 只 ETF${valid(amount)?'':' · 当前数据缺失'}</small></span><span class="ef-bar" aria-hidden="true"><i class="${value(g)<0?'neg':'pos'}" style="width:${width}%"></i></span><strong class="${color(metric==='amount'?amount:c?.delta)}" title="${metric==='amount'?'当日净流入（亿元）':esc(ratioTitle(c))}">${metric==='amount'?`${num(amount)}<small>亿</small>`:ratio(c)}</strong><span class="ef-ratios">${Object.entries(labels).map(([key,label])=>`<span title="${esc(ratioTitle(g.comparison[key]))}">${label} <b class="${color(g.comparison[key]?.delta)}">${ratio(g.comparison[key])}</b>${coverage(g.comparison[key])}</span>`).join('')}</span></button>`;
  }).join('');
 }
 function heatmap(){
  const cols=[dashboard.total,...dashboard.series],dates=dashboard.dates.slice().reverse();
  const max=cols.map(g=>Math.max(0,...g.points.filter(p=>dates.includes(p.date)&&valid(p.amount)).map(p=>Math.abs(p.amount))));
- $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'255,64,21':'118,187,64'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
+ $('#ef-table').innerHTML=`<caption>最近22个交易日，颜色深浅按各列相对大小 · 单位：亿元</caption><thead><tr><th scope="col">日期</th>${cols.map(g=>`<th scope="col">${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${dates.map(d=>`<tr><th scope="row" title="${date(d)}">${date(d).slice(5)}</th>${cols.map((g,i)=>{const p=g.points.find(p=>p.date===d),n=p?.amount;const bg=valid(n)&&n!==0?`background:rgba(${n>0?'207,42,32':'10,122,82'},${(.08+Math.abs(n)/max[i]*.47).toFixed(3)})`:'';return `<td style="${bg}" title="${esc(g.name)} ${date(d)}：${num(n)} 亿元${p?.expected?`；已覆盖 ${p.covered}/${p.expected} 只`:''}">${num(n)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
  updateScrollButtons();
  $('#ef-missing').hidden=!cols.some(g=>dashboard.dates.some(d=>!valid(g.points.find(p=>p.date===d)?.amount)));
 }

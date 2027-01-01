@@ -1,5 +1,5 @@
 // 公开市场概览：复用现有摘要、每日看点与最近交易日数据。
-import { initLanguage, setText, setAttributeText } from "/shared/lang.js?v=20";
+import { initLanguage, setText, setAttributeText } from "/shared/lang.js?v=21";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];

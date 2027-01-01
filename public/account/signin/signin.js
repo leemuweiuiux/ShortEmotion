@@ -1,7 +1,7 @@
 // 每日签到 /account/signin：连签天数、本周打卡、月历、累计统计、签到成就（只记录不加分）、积分用途。
 // 数据：/api/auth?action=points（余额、今天是否已签到、是否不限额）+ /api/auth?action=signin-calendar（签到过的日子）。
-import { $, authRequest, readPoints, signin, toast, setText } from "/account/common.js?v=12";
-import { badges, hintText, monthCells, shanghaiToday, shiftMonth, summarize, weekCells } from "/account/signin/calendar.js?v=1";
+import { $, authRequest, readPoints, signin, toast, setText } from "/account/common.js?v=13";
+import { badges, hintText, monthCells, shanghaiToday, shiftMonth, summarize, weekCells } from "/account/signin/calendar.js?v=2";
 
 const button = $("#signin-submit");
 const status = $("#signin-status");

@@ -1,7 +1,7 @@
 // 页面文字工具：现在只提供简体（简繁切换已移除）；转换函数保留给 /zh-hant 公开页面使用。
 // 动态文字用 setText / setAttributeText 写入。
 // 用法：initLanguage() 收集页面文字；动态文字用 setText / setAttributeText 写入，切换语言时会一起转换。
-import { HANT, HANT_FIXES } from "/short-emotion/hant-map.js?v=24";
+import { HANT, HANT_FIXES } from "/short-emotion/hant-map.js?v=25";
 
 const root = document.documentElement;
 const HANS = Object.fromEntries(Object.entries(HANT).map(([hans, hant]) => [hant, hans]));

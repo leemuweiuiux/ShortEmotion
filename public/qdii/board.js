@@ -1,7 +1,7 @@
 // 美股 QDII 限额温度计：首页模块与 /qdiitrend 详情页共用。
 // 五级（由拥挤到宽松）：过热、偏热、正常、布局、进场；分级门槛只在数据管线里，页面与快照都不公开。
 // 过热、偏热看跌，布局、进场看涨；正常只统计之后的涨跌。
-import { expectedDirection } from "./signal-direction.js?v=1";
+import { expectedDirection } from "./signal-direction.js?v=2";
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const number = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
@@ -135,7 +135,7 @@ export function noticeCard(notice, through) {
   return `<article class="qdii-fund">
     <span class="qdii-fund-name">${esc(notice.name)}</span>
     <span class="qdii-fund-date">${esc(shortDate(notice.announced, through))} 公告</span>
-    <span class="qdii-fund-change"><span class="pill">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b></span>
+    <span class="qdii-fund-change"><span class="pill" data-direction="${notice.direction}">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b></span>
   </article>`;
 }
 
@@ -275,6 +275,6 @@ export function eventsMarkup(signal, indexId, horizon) {
 export function noticesMarkup(notices, withLinks = true) {
   return notices.map((notice) => `<article class="qdii-event">
     <div class="qdii-event-main"><span class="qdii-event-date">${esc(notice.announced)}</span><span class="qdii-notice-name">${esc(notice.name)}</span></div>
-    <div class="qdii-event-result"><span class="pill">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b>${withLinks ? external(notice.source, "公告") : ""}</div>
+    <div class="qdii-event-result"><span class="pill" data-direction="${notice.direction}">${directionLabel[notice.direction]}</span><b>${capLabel(notice.previous)} → ${capLabel(notice.cap)}</b>${withLinks ? external(notice.source, "公告") : ""}</div>
   </article>`).join("");
 }

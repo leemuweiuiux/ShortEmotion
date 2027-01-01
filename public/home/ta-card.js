@@ -1,9 +1,9 @@
 // 个股分析输入卡（2026-11-19 从首页移到「个股」Tab /watchlist 顶部）：
 // 输入股票按「开始分析」→ 跳到 /technicalanalysis 并由那边发起分析（免费，每人每天 10 次）。
-import { readPoints } from "/shared/request.js?v=1";
-import { startAnalysisRefresh } from "/home/analysis-refresh.js?v=1";
-import { $, toast, readAnalysisConfig, setPendingAnalysis, validQuery, renderLatest } from "/shared/nav-account.js?v=4";
-import { showPointsShortage } from "/shared/points-shortage.js?v=1";
+import { readPoints } from "/shared/request.js?v=2";
+import { startAnalysisRefresh } from "/home/analysis-refresh.js?v=2";
+import { $, toast, readAnalysisConfig, setPendingAnalysis, validQuery, renderLatest } from "/shared/nav-account.js?v=6";
+import { showPointsShortage } from "/shared/points-shortage.js?v=2";
 
 const form = $("#ta-form");
 if (form) {

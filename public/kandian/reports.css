@@ -9,13 +9,13 @@
 .mr-article section p{margin:0 0 12px;font-size:var(--fs-5);line-height:1.9;white-space:pre-wrap}
 .mr-lead{margin:0;padding:14px 16px;background:var(--panel);border:1px solid var(--border);color:var(--ink);font-size:var(--fs-4);line-height:1.85}
 .mr-sources{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);overflow-wrap:anywhere}.mr-sources p{margin:0}
-#morning-report-more{display:block;min-height:36px;margin:24px auto;padding:0 16px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--ink);font:inherit;font-size:var(--fs-4);cursor:pointer}#morning-report-more[hidden]{display:none}
+#morning-report-more{display:block;min-height:36px;margin:24px auto;padding:0 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:var(--fs-4);cursor:pointer}#morning-report-more[hidden]{display:none}
 .mr-home .mr-card{border:0;padding-bottom:0}
 @media(max-width:480px){.mr-article{padding:18px 16px}.mr-article h1{font-size:var(--fs-7)}}
 
 #reports-panel[hidden],#views-panel[hidden],.kd-publish-bar[hidden]{display:none!important}
 
-.mr-article-nav .mr-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin-left:-8px;color:var(--ink);text-decoration:none;border-radius:8px}.mr-back svg{display:block;width:24px;height:24px}.mr-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.mr-article-nav .mr-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin-left:-8px;color:var(--ink);text-decoration:none;border-radius:0}.mr-back svg{display:block;width:24px;height:24px}.mr-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 /* 分享全文 / 小卡（导出图片用，见 kandian/share.js） */
 .mr-share:disabled{opacity:.35;cursor:default}

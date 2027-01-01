@@ -25,7 +25,7 @@ body.sub-page { background: var(--bg); }
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -83,7 +83,7 @@ body.sub-page { background: var(--bg); }
   z-index: 50;
   max-width: calc(100vw - 48px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-3);
@@ -133,22 +133,22 @@ body.sub-page { background: var(--bg); }
 .info-list dd.empty { color: var(--muted); }
 
 /* 二级页右上角「保存」 */
-.subnav-save { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface); font: inherit; font-size: var(--fs-4); font-weight: 600; cursor: pointer; }
+.subnav-save { padding: 6px 14px; border: 0; border-radius: 0; background: var(--ink); color: var(--surface); font: inherit; font-size: var(--fs-4); font-weight: 600; cursor: pointer; }
 .subnav-save:disabled { opacity: .5; cursor: default; }
 
 /* 页面内选择框（返回时「是否保存修改？」） */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; padding: 16px; background: rgba(15, 20, 25, .45); }
-.sheet { width: min(100%, 420px); padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 20, 25, .18); margin-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet { width: min(100%, 420px); padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 0; box-shadow: 0 12px 32px rgba(15, 20, 25, .18); margin-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-title { margin: 0 0 14px; font-size: var(--fs-5); font-weight: 600; text-align: center; }
 .sheet-actions { display: grid; gap: 8px; }
-.sheet-btn { min-height: 44px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-4); cursor: pointer; }
+.sheet-btn { min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-4); cursor: pointer; }
 .sheet-btn.primary { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
 @media (min-width: 600px) { .sheet-backdrop { place-items: center; } }
 .points-head [hidden] { display: none; }
 
 /* 外观：白版 / 黑版 / 自适应（分段按钮） */
-.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); }
-.theme-switch button { min-height: 36px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-4); cursor: pointer; }
+.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); }
+.theme-switch button { min-height: 36px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-4); cursor: pointer; }
 .theme-switch button[aria-checked="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(15, 20, 25, 0.12); }
 .theme-switch button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 /* 个人页面：外观按钮放在标题右侧 */
@@ -199,7 +199,7 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 .ic-reward { margin: 0; color: var(--muted); font-size: var(--fs-4); line-height: 1.6; }
 .ic-reward em { color: var(--heat, var(--price-up)); font-family: "Manrope", sans-serif; font-size: var(--fs-6); font-style: normal; font-weight: 700; }
 .ic-features { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ic-features li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); font-size: var(--fs-2); line-height: 1.5; white-space: nowrap; }
+.ic-features li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); font-size: var(--fs-2); line-height: 1.5; white-space: nowrap; }
 .ic-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--border); }
 .ic-code-text { display: grid; gap: 4px; min-width: 0; }
 .ic-code-text span { color: var(--muted); font-size: var(--fs-2); }
@@ -217,7 +217,7 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 .invite-stats div { display: grid; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
 .invite-stats span { color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .invite-stats strong { font-family: "Manrope", sans-serif; font-size: var(--fs-7); font-weight: 700; font-variant-numeric: tabular-nums; }
-.friend-status { flex: none; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
+.friend-status { flex: none; padding: 2px 10px; border: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .friend-status.done { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .invite-rules { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-3); line-height: 1.6; }
 
@@ -242,7 +242,6 @@ a.invite-entry:hover .row-link, a.invite-entry:focus-visible .row-link { color: 
 
 /* ── 个人中心（2026-10-26）：基本信息、我发布的观点；设置页列表 ── */
 /* 观点卡片（沿用看点的 /kandian/kandian.css）用到的颜色：默认红涨绿跌；页面开头按「绿涨红跌」设置覆盖 */
-:root { --price-up: var(--price-up); --price-down: var(--price-down); --radius-card: 0px; }
 
 /* 基本信息：昵称头像 + 昵称（系统分配，不可修改） */
 .profile-head { display: flex; align-items: center; gap: 12px; }

@@ -5,13 +5,13 @@ nav.global-header .nav-logo img, nav.global-header .brand .brand-logo {width:28p
 nav.global-header .brand-text {display:none;}
 nav.global-header .global-header-title {margin:0!important;min-width:0;font-size:var(--fs-7);font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 nav.global-header .global-header-space {flex:1;min-width:4px;}
-nav.global-header .global-header-signin {flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;box-sizing:border-box;padding:6px 12px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--surface);font:inherit;font-size:var(--fs-3);font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;}
+nav.global-header .global-header-signin {flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;box-sizing:border-box;padding:6px 12px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--surface);font:inherit;font-size:var(--fs-3);font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;}
 nav.global-header .global-header-signin svg {width:16px;height:16px;}
 nav.global-header .global-header-signin:disabled {opacity:.56;cursor:default;}
 nav.global-header .global-header-points {display:inline-flex;flex:none;align-items:center;gap:4px;color:var(--ink);text-decoration:none;font-size:var(--fs-3);font-variant-numeric:tabular-nums;white-space:nowrap;}
 nav.global-header .global-header-points svg {width:19px;height:19px;}
 nav.global-header #account {flex:none;margin:0!important;}
-nav.global-header .nav-btn {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;}
+nav.global-header .nav-btn {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--ink);cursor:pointer;}
 nav.global-header .nav-btn svg {width:18px;height:18px;}
 nav.global-header .nav-btn[hidden] {display:none;}
 nav.global-header .global-header-signin[hidden],nav.global-header .global-header-points[hidden] {display:none!important;}

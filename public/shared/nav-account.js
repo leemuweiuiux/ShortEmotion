@@ -1,4 +1,4 @@
-import { requestJSON, readAccount, clearRequestCache } from '/shared/request.js?v=1';
+import { requestJSON, readAccount, clearRequestCache } from '/shared/request.js?v=2';
 // 首页 /home、个股技术分析 /technicalanalysis 共用：顶栏右侧的账号按钮（邮箱 → 个人页面、退出登录）与底部轻提示。
 // 样式沿用看板的 twsvp.css（.nav、.export-menu.account-menu、.toast）。看板 app.js 里有同样的一份，行为保持一致。
 export const $ = (selector, root = document) => root.querySelector(selector);

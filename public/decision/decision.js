@@ -1,10 +1,10 @@
 // A股投资决策看板 /decision（2026-12-15 先上 Exp）：版面照 lfjDashboard「A股投资决策看板_20261215」，视觉用 Market Emotion。
 // 读 /api/decision?page=…（数据任务已用原页面逻辑渲染好 HTML，页面不取数、不含判断门槛），放进 #dc-root。
 // 子页：总览 /decision、温度、资金、轮动、期权、风险；宏观是 /macro。
-import { goLogin, toast } from "/shared/nav-account.js?v=4";
+import { goLogin, toast } from "/shared/nav-account.js?v=6";
 import { failed } from "/shared/skeleton.js";
-import { loadImageExporter } from "/shared/export-loader.js?v=2";
-import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=3";
+import { loadImageExporter } from "/shared/export-loader.js?v=3";
+import { exportHeader, exportFooter, prepareExportAssets, renderImage, shareOrDownload, showGallery, closeGallery, withTimeout } from "/shared/export-image.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const PAGES = { "": "overview", temperature: "temperature", funds: "funds", rotation: "rotation", options: "options", risk: "risk" };
@@ -31,6 +31,74 @@ function timeLabel(value) {
 }
 const updatedLabel = () => (timeLabel(meta?.generatedAt) ? `更新 ${timeLabel(meta.generatedAt)}` : "—");
 
+// 数据里的版面是「标题 → 结论 → 依据」三块同样重。这里只调整主次，不改内容：
+// 结论放最前并标成本页唯一的主角；总览原来的大标题退为说明，页头的问题并进结论下方。
+function arrange(root, position) {
+  const verdict = root.querySelector(".verdict-hero, .verdict");
+  if (!verdict) return;
+  verdict.classList.add("tone-hero");
+  const intro = root.querySelector(".hero, .pagehead");
+  intro?.before(verdict);
+  intro?.classList.add("tone-intro");
+  root.querySelector(".hero .kicker")?.remove();
+  const gauge = verdict.querySelector(".big, .score");
+  if (gauge) {
+    gauge.classList.add("tone-ring");
+    // 环内只放得下短标签，「市场温度 / 100」去掉满分
+    const unit = gauge.querySelector(".u");
+    if (unit) unit.textContent = unit.textContent.replace(/\s*\/\s*100\s*$/, "");
+    gauge.style.setProperty("--score", Math.max(0, Math.min(100, parseFloat(gauge.textContent) || 0)));
+  }
+  const title = verdict.querySelector(".h, .concl");
+  const heading = document.createElement("h2");
+  heading.className = title.className;
+  heading.append(...title.childNodes);
+  title.replaceWith(heading);
+  if (page === "overview" && position?.range) {
+    const line = document.createElement("p");
+    line.className = "tone-position";
+    line.innerHTML = "<span>总仓位</span> <b></b>";
+    line.querySelector("b").textContent = position.range;
+    heading.after(line);
+  }
+}
+
+// 依据区只改呈现：决策层补上倾向文字，象限标出当前，长说明默认收起。
+const LEANS = { "d-ok": "偏正面", "d-warn": "中性", "d-danger": "偏负面", "d-info": "中性" };
+function present(root) {
+  for (const stage of root.querySelectorAll(".flow .stage")) {
+    const dot = stage.querySelector(".top .dot");
+    const lean = Object.keys(LEANS).find((name) => dot?.classList.contains(name));
+    if (!lean) continue;
+    stage.dataset.lean = lean.slice(2);
+    const chip = document.createElement("span");
+    chip.className = "lean";
+    chip.textContent = LEANS[lean];
+    stage.querySelector(".top").append(chip);
+  }
+  for (const grid of root.querySelectorAll(".q4")) {
+    const now = grid.parentElement.textContent.match(/当前处于\s*(放量上涨|放量下跌|缩量上涨|缩量下跌)/)?.[1];
+    if (now && !grid.querySelector(".on")) [...grid.children].find((cell) => cell.querySelector(".h")?.textContent.trim() === now)?.classList.add("on");
+    // 胜率数字已从右上角移到标题下方，说明文字跟着改
+    const caption = grid.nextElementSibling;
+    if (caption?.firstChild?.nodeType === 3 || caption?.textContent.includes("右上角数字")) caption.innerHTML = caption.innerHTML.replace("右上角数字", "百分比");
+    const label = grid.querySelector(".on .h");
+    label?.insertAdjacentHTML("beforeend", '<span class="now-tag">当前</span>');
+  }
+  for (const note of root.querySelectorAll("div.howto")) {
+    const details = document.createElement("details");
+    details.className = "howto";
+    const summary = document.createElement("summary");
+    summary.textContent = note.querySelector(".lab")?.textContent || "怎么看";
+    note.querySelector(".lab")?.remove();
+    const body = document.createElement("div");
+    body.className = "howto-bd";
+    body.append(...note.childNodes);
+    details.append(summary, body);
+    note.replaceWith(details);
+  }
+}
+
 async function load() {
   try {
     const response = await fetch(`/api/decision?page=${page}`, { credentials: "same-origin" });
@@ -40,6 +108,8 @@ async function load() {
     meta = payload.meta;
     $("dc-date").textContent = updatedLabel();
     $("dc-root").innerHTML = payload.html;
+    arrange($("dc-root"), payload.position);
+    present($("dc-root"));
     $("dc-export").disabled = false;
   } catch (error) {
     $("dc-date").textContent = "—";
@@ -55,6 +125,7 @@ function exportBox(nodes) {
   const box = document.createElement("div");
   box.className = "dc-root dc-export-box";
   box.append(...nodes.map((node) => node.cloneNode(true)));
+  for (const details of box.querySelectorAll("details")) details.open = true; // 长图保留完整说明
   return box;
 }
 async function runExport(kind) {

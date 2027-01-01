@@ -1,6 +1,6 @@
 // 管理后台数据页：用户与渠道、模块使用、用户路径、积分收支（接口见 api/_lib/admin-ops.js）。
 // 明细只保留 30 天；累计注册由账号建立时间推算，覆盖全部历史。统计排除管理员与不限额账号。
-import { miniChart, sparkline, sankey, shortDay, fmt, esc } from "/admin/charts.js?v=1";
+import { miniChart, sparkline, sankey, shortDay, fmt, esc } from "/admin/charts.js?v=2";
 
 export const FEATURE_LABELS = {
   about: "产品介绍", home: "首页", login: "登录", shortemotion: "短线情绪", anomalies: "题材异动", technicalanalysis: "个股分析",

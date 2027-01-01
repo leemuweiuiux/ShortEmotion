@@ -1,6 +1,6 @@
 // 管理后台 · 兑换码管理：生成（短码 / 自定义口令、领取对象、截止快捷选项、发放上限提示）、
 // 分享（卡片图片、领取文案、领取链接、兑换码）、列表、详情与停用；总览的「兑换码」卡片也在这里读取。
-import { displayCode, redeemLink, shareText, ruleChips, dateText, copyText, qrSvg, AUDIENCE } from "/shared/redeem-code.js?v=1";
+import { displayCode, redeemLink, shareText, ruleChips, dateText, copyText, qrSvg, AUDIENCE } from "/shared/redeem-code.js?v=2";
 
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

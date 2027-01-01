@@ -1,8 +1,8 @@
 // 个人中心 › MCP 接入 › 生成 Key（/account/mcp/new）
 // 第一步：名称 + 向自己的邮箱发验证码并填入（10 分钟内验证过邮箱才能生成）；
 // 第二步：完整 Key 只显示这一次——主推「复制给我的 Agent」，手动设置收起在下面。按「完成」回到列表。
-import { $, toast, askChoice } from "/account/common.js?v=11";
-import { mcpApi, connectionTexts, MAX_KEYS } from "/account/mcp-api.js?v=2";
+import { $, toast, askChoice } from "/account/common.js?v=13";
+import { mcpApi, connectionTexts, MAX_KEYS } from "/account/mcp-api.js?v=3";
 
 let texts = null;
 let copied = false;

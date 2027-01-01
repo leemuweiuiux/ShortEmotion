@@ -1,12 +1,13 @@
-import { showUnlockSuccess } from "/shared/unlock-toast.js?v=1";
-import { stockAttrs } from "/shared/stock-actions.js?v=1";
-import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=1";
-import {loadImageExporter} from '/shared/export-loader.js?v=2';
-import { localTimeLabel, asofLabel, renderAsof } from "/shared/local-time.js?v=2";
-import { updateNavPoints } from "/shared/nav-points.js?v=2";
-import { showPointsShortage } from "/shared/points-shortage.js?v=1";
-import { foldList, unfoldForExport } from "/shared/fold-list.js?v=1";
-import { prepareTimelineForExport } from "./export-svg.js?v=2";
+import { renderPicks } from "/shared/tactic-picks.js?v=2";
+import { showUnlockSuccess } from "/shared/unlock-toast.js?v=2";
+import { stockAttrs } from "/shared/stock-actions.js?v=2";
+import { linkageCorrelationLabel } from "/shared/linkage-correlation.js?v=2";
+import {loadImageExporter} from '/shared/export-loader.js?v=3';
+import { localTimeLabel, asofLabel, renderAsof } from "/shared/local-time.js?v=3";
+import { updateNavPoints } from "/shared/nav-points.js?v=5";
+import { showPointsShortage } from "/shared/points-shortage.js?v=2";
+import { foldList, unfoldForExport } from "/shared/fold-list.js?v=2";
+import { prepareTimelineForExport } from "./export-svg.js?v=3";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -172,8 +173,8 @@ function renderPulse() {
   setText("#score", data.score);
   setText("#phase", data.regime.phase);
   setText("#posture", `姿态 · ${data.regime.posture}`);
+  $("#posture").hidden = Boolean(data.tactic); // 有打法时以打法为准，不并列两个说法
   setText("#summary", data.regime.summary);
-  setText("#phase-badge", data.regime.phase);
   $("#score-ring").style.setProperty("--score", data.score);
   const titles = {
     冰點: "先观察风险释放，不急于左侧抢修复",
@@ -187,6 +188,7 @@ function renderPulse() {
     高潮: "去弱留强，防范次日一致转分歧"
   };
   const tactic = data.tactic; // 由服务端给出；读不到时退回阶段提示
+  renderPicks($("#action-picks"), tactic);
   setText("#action-title", tactic ? `短线打法：${tactic.name}` : titles[data.regime.phase] || "等待市场结构进一步确认");
   setText("#action-copy", tactic?.copy || "");
   $("#action-copy").hidden = !tactic;
@@ -200,7 +202,7 @@ function renderPulse() {
   setText("#confirm-signal", data.score >= 57 ? "核心强势延续、后排不出现批量掉队" : "跌停与大跌收缩、昨日强势股溢价转正");
   setText("#risk-signal", data.score >= 70 ? "炸板上升、昨日涨停溢价快速转负" : "跌停扩散、高位股负反馈加剧");
   const names = dimensionNames;
-  $("#dimension-bars").innerHTML = Object.entries(data.dimensions).map(([key, value]) => `<div class="dimension-item"><span>${escapeHtml(names[key] || key)}</span><div class="dimension-track"><i style="width:${Math.max(2, Number(value))}%"></i></div><b>${formatNumber(value)}</b></div>`).join("");
+  $("#dimension-bars").innerHTML = Object.entries(data.dimensions).map(([key, value]) => `<div class="dimension-item" data-level="${Number(value) >= 70 ? "high" : Number(value) >= 40 ? "mid" : "low"}"><span>${escapeHtml(names[key] || key)}</span><div class="dimension-track"><i style="width:${Math.max(2, Number(value))}%"></i></div><b>${formatNumber(value)}</b></div>`).join("");
 }
 
 function renderMetrics() {
@@ -325,7 +327,7 @@ function renderAnomalies() {
     const coreCount = coreStocks.length;
     const coreCodes = new Set(coreStocks.map((stock) => String(stock.code).split(".")[0]));
     const ignitionStocks = (item.ignition ?? item.limitStocks ?? []).filter((stock) => !coreCodes.has(String(stock.code).split(".")[0]));
-    return `<article class="anomaly-card filter-${anomalyFilter}${index < 3 ? " primary" : ""}"><div class="anomaly-card-head"><div><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.code || "概念板块")}</small>${rankingMetric ? `<em class="anomaly-rank-metric">${rankingMetric}</em>` : ""}</div><span class="anomaly-score">${activeScore}</span></div><span class="anomaly-status">${escapeHtml(displayStatus)}</span><div class="anomaly-evidence">${chips}${limitChip}${highBoardChip}${fullLadderChip}</div><p class="anomaly-detail" title="${escapeHtml(detail)}">${escapeHtml(detail)}</p>${newsCards}<details class="stock-details" data-theme="${escapeHtml(item.name)}"${stockDetailsOpen(item.name) ? " open" : ""}><summary>个股分层 <small>${coreCount ? `核心 ${coreCount} · ` : ""}点火 ${ignitionStocks.length} · 跟风 ${(item.followers || []).length} · 候选 ${(item.rideable || []).length}</small></summary><div class="stock-layers"><section class="role-section ignition"><h4>点火个股 <small>率先封板</small></h4>${stockItems(ignitionStocks, "ignition")}</section>${coreCount ? `<section class="role-section core"><h4>核心梯队 <small>领涨 · 龙头 · 中军</small></h4>${stockItems(coreStocks, "core")}</section>` : ""}<section class="role-section follower"><h4>跟风个股 <small>同步走强未封板</small></h4>${stockItems(item.followers || [], "follower")}</section><section class="role-section ride"><h4>候选上车 <small>需等待触发</small></h4>${stockItems(item.rideable || [], "ride")}</section></div></details></article>`;
+    return `<article class="anomaly-card filter-${anomalyFilter}${index < 3 ? " primary" : ""}"><div class="anomaly-card-head"><div><b>${escapeHtml(item.name)}</b><small>${escapeHtml(item.code || "概念板块")}</small>${rankingMetric ? `<em class="anomaly-rank-metric">${rankingMetric}</em>` : ""}</div><span class="anomaly-score">${activeScore}</span></div><span class="anomaly-status">${escapeHtml(displayStatus)}</span><div class="anomaly-evidence">${chips}${limitChip}${highBoardChip}${fullLadderChip}</div><p class="anomaly-detail" title="${escapeHtml(detail)}">${escapeHtml(detail)}</p>${newsCards}<details class="stock-details" data-theme="${escapeHtml(item.name)}"${stockDetailsOpen(item.name) ? " open" : ""}><summary>个股分层 <small>${coreCount ? `核心 ${coreCount} · ` : ""}点火 ${ignitionStocks.length} · 跟风 ${(item.followers || []).length} · 候选 ${(item.rideable || []).length}</small></summary><div class="stock-layers"><section class="role-section ignition"><h3>点火个股 <small>率先封板</small></h3>${stockItems(ignitionStocks, "ignition")}</section>${coreCount ? `<section class="role-section core"><h3>核心梯队 <small>领涨 · 龙头 · 中军</small></h3>${stockItems(coreStocks, "core")}</section>` : ""}<section class="role-section follower"><h3>跟风个股 <small>同步走强未封板</small></h3>${stockItems(item.followers || [], "follower")}</section><section class="role-section ride"><h3>候选上车 <small>需等待触发</small></h3>${stockItems(item.rideable || [], "ride")}</section></div></details></article>`;
   }).join("");
   // 首页的具体题材进入该题材内容；标题和更多入口仍进入整个模块。
   if (requestedTheme) {
@@ -542,10 +544,9 @@ function glCardHead(theme) {
   const correlation = linkageCorrelationLabel(pairs);
   return `<h3 class="gl-card-name">${escapeHtml(theme.theme)}</h3>
     <div class="gl-card-heat">
-      <b class="gl-heat-value">${glHeatValue(average)}</b>
-      <span class="gl-heat-track"><i style="width:${width.toFixed(1)}%"></i></span>
-      <span class="gl-corr-label">相关性</span>
-      <b class="gl-corr-value">${correlation}</b>
+      ${average == null ? "" : `<span class="gl-corr-label">热度</span><b class="gl-heat-value">${glHeatValue(average)}</b>
+      <span class="gl-heat-track"><i style="width:${width.toFixed(1)}%"></i></span>`}
+      <span class="gl-corr">相关性 <b class="gl-corr-value">${correlation}</b></span>
     </div>`;
 }
 
@@ -595,6 +596,26 @@ function glStockRow(item, side) {
           </tr>`;
 }
 
+/** 核心映射：一组配对左右并排，先看 60 日涨跌是否同向；日、周收益在下方明细里。 */
+function glPair(pair, side) {
+  const half = (item, label) => `<span class="gl-half"><small>${label}</small><b>${escapeHtml(glName(item?.name))}</b><em class="${signClass(item?.changePct)}">${formatPct(item?.changePct)}</em></span>`;
+  return `<li>${half(pair.cn, "A股")}<i aria-hidden="true">↔</i>${half(pair.peer, side)}</li>`;
+}
+
+/** 今日速览：同向配对数与当日波动最大的股票，全部由已取回的收益计算。 */
+function glBrief(groups) {
+  const pairs = groups.flatMap((group) => group.themes.flatMap((theme) => theme.pairs));
+  const known = pairs.filter((pair) => Number.isFinite(pair.cn?.changePct) && Number.isFinite(pair.peer?.changePct));
+  const same = known.filter((pair) => Math.sign(pair.cn.changePct) === Math.sign(pair.peer.changePct)).length;
+  const top = pairs.flatMap((pair) => [pair.cn, pair.peer]).filter((item) => Number.isFinite(item?.perf?.day))
+    .sort((a, b) => Math.abs(b.perf.day) - Math.abs(a.perf.day))[0];
+  const rows = [
+    known.length ? ["60 日同向", `<b>${same} / ${known.length}</b> 组配对涨跌方向相同`] : null,
+    top ? ["日波动最大", `<b>${escapeHtml(glName(top.name))}</b> <span class="${signClass(top.perf.day)}">${formatPct(top.perf.day)}</span>`] : null
+  ].filter(Boolean);
+  return rows.length ? `<dl class="gl-brief">${rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>` : "";
+}
+
 function renderGlobalLinkage() {
   const root = $("#gl-groups");
   if (!root) return;
@@ -624,7 +645,10 @@ function renderGlobalLinkage() {
           const relation = glCardRelation(group.market, theme);
           return `<article class="gl-card">
           <header class="gl-card-head">${glCardHead(theme)}</header>
+          <p class="gl-pairs-head"><b>核心映射</b><span>近 60 日涨跌</span></p>
+          <ul class="gl-pairs">${theme.pairs.map((pair) => glPair(pair, side)).join("")}</ul>
           <p class="gl-relation"><b>产业链关系</b>${escapeHtml(relation || "—")}</p>
+          <details class="gl-detail"><summary><b>成分股明细</b><span>A股 ${cnStocks.length} 只 · ${side} ${peerStocks.length} 只</span></summary>
           <table class="gl-table">
             <colgroup><col><col class="gl-col-num"><col class="gl-col-num"><col class="gl-col-num"></colgroup>
             <thead><tr><th class="gl-col-name">名称</th><th>日收益</th><th>周收益</th><th>60日收益</th></tr></thead>
@@ -634,7 +658,7 @@ function renderGlobalLinkage() {
               <tr class="gl-group-row"><td colspan="4">${side}代表 · ${peerStocks.length} 只</td></tr>
               ${peerStocks.map((item) => glStockRow(item, side)).join("")}
             </tbody>
-          </table>
+          </table></details>
         </article>`;
         }).join("")}
       </div>
@@ -652,8 +676,8 @@ function renderGlobalLinkage() {
 function glSummary(groups, tradingDate) {
   const pairs = groups.flatMap((group) => group.themes.flatMap((theme) => theme.pairs));
   const missing = pairs.filter((pair) => !Number.isFinite(pair.heat?.average)).length;
-  const snapshotDate = tradingDate ? `<i class="gl-sep">·</i>${escapeHtml(glDate(tradingDate))}` : "";
-  return `<b>${pairs.length} 组配对</b><i class="gl-sep">·</i>按热度降序${missing ? `<i class="gl-sep">·</i>${missing} 组无热度置底` : ""}${snapshotDate}`;
+  const snapshotDate = tradingDate ? `<i class="gl-sep" aria-hidden="true">·</i>${escapeHtml(glDate(tradingDate))}` : "";
+  return `<b>${pairs.length} 组配对</b><i class="gl-sep" aria-hidden="true">·</i>按热度降序${missing ? `<i class="gl-sep" aria-hidden="true">·</i>${missing} 组无热度置底` : ""}${snapshotDate}${glBrief(groups)}`;
 }
 
 function glNoteText() {
@@ -812,8 +836,7 @@ function exportCardSources() {
   const title = (node, fallback) => node?.querySelector(".card-title")?.textContent?.trim() || fallback;
   const sources = [];
   const add = (node, name, options) => { if (node && node.offsetParent !== null) sources.push({ node, name: title(node, name), ...options }); };
-  add($(".pulse-card"), "情绪温度");
-  add($(".signal-card"), "交易姿态");
+  add($(".pulse-card"), "情绪与打法");
   const metrics = $(".metric-strip");
   if (metrics) sources.push({ node: metrics, name: "核心指标" });
   $$("#breadth .card").forEach((card) => add(card, "广度"));

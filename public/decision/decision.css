@@ -60,7 +60,7 @@
 .dc-root .module > .hd { display: flex; align-items: center; gap: 8px; padding: 14px 12px 0; }
 .dc-root .module > .hd .idx { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; background: var(--dc-grey); color: var(--muted); font-size: var(--fs-1); font-weight: 600; }
 .dc-root .module > .hd .t { font-size: var(--fs-4); font-weight: 600; line-height: 1.45; }
-.dc-root .module > .hd .badge { margin-left: auto; flex: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); font-size: var(--fs-2); white-space: nowrap; background: none; }
+.dc-root .module > .hd .badge { margin-left: auto; flex: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 0; color: var(--ink); font-size: var(--fs-2); white-space: nowrap; background: none; }
 .dc-root .module > .bd { padding: 12px; }
 
 .dc-root .table-wrap { overflow-x: auto; }
@@ -81,7 +81,7 @@
 .dc-root table.grid th { color: var(--muted); font-weight: 400; background: var(--surface); }
 .dc-root table.grid th:first-child, .dc-root table.grid td:first-child { text-align: left; }
 .dc-root .up { color: var(--up); } .dc-root .down { color: var(--down); } .dc-root .flat { color: var(--flat); }
-.dc-root .tag { display: inline-block; padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--fs-1); line-height: 1.7; }
+.dc-root .tag { display: inline-block; padding: 0 7px; border: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: var(--fs-1); line-height: 1.7; }
 .dc-root .tag.up { color: var(--up); } .dc-root .tag.down { color: var(--down); } .dc-root .tag.warn { color: var(--warn); }
 
 .dc-root .bar { position: relative; min-width: 60px; height: 6px; background: var(--dc-grey); overflow: hidden; }

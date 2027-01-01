@@ -1,15 +1,15 @@
-import { requestJSON } from "/shared/request.js?v=1";
-import {loadImageExporter} from '/shared/export-loader.js?v=2';
-import { updateNavPoints } from "/shared/nav-points.js?v=2";
+import { requestJSON } from "/shared/request.js?v=2";
+import {loadImageExporter} from '/shared/export-loader.js?v=3';
+import { updateNavPoints } from "/shared/nav-points.js?v=5";
 // 个股技术分析 /technicalanalysis
 // 输入六位代码或准确简称 → POST /api/technical-analysis（2026-11-19 起免费，每人每天 10 次；认不出股票或分析失败不占次数）。
 // 版面与图表沿用 lfjDashboard「个股技术分析助手」，改成本站的单列卡片样式；页面不标注数据来源。
-import { $, toast, goLogin, initAccountMenu, readAnalysisConfig, takePendingAnalysis, validQuery, renderRecent, readAnalysisResult } from "/shared/nav-account.js?v=5";
-import { compositeCharts } from "./chart-export.js?v=1";
-import { asofLabel } from "/shared/local-time.js?v=2";
+import { $, toast, goLogin, initAccountMenu, readAnalysisConfig, takePendingAnalysis, validQuery, renderRecent, readAnalysisResult } from "/shared/nav-account.js?v=6";
+import { compositeCharts } from "./chart-export.js?v=2";
+import { asofLabel } from "/shared/local-time.js?v=3";
 
-import { initViewDrawer } from "./view-drawer.js?v=3";
-import { analysisEntry } from "./analysis-entry.js?v=1";
+import { initViewDrawer } from "./view-drawer.js?v=4";
+import { analysisEntry } from "./analysis-entry.js?v=2";
 
 const viewDrawer = initViewDrawer({ goLogin });
 

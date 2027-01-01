@@ -13,7 +13,7 @@
 .qdii-board-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 4px; }
 .qdii-board-title { min-width: 0; font-size: var(--fs-3); font-weight: 600; }
 .qdii-seg { display: flex; gap: 6px; }
-.qdii-seg button { min-height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
+.qdii-seg button { min-height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 0; background: var(--panel); color: var(--ink); font: inherit; font-size: var(--fs-3); cursor: pointer; }
 .qdii-seg button.active { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
 .qdii-table-wrap { min-width: 0; overflow-x: auto; }
 .qdii-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-3); font-variant-numeric: tabular-nums; }
@@ -67,8 +67,8 @@
 .qdii-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-top: 10px; }
 .qdii-scale-cell { position: relative; display: grid; gap: 6px; text-align: center; }
 .qdii-scale-cell i { display: block; height: 8px; background: var(--level); opacity: .35; }
-.qdii-scale-cell:first-child i { border-radius: 999px 0 0 999px; }
-.qdii-scale-cell:last-child i { border-radius: 0 999px 999px 0; }
+.qdii-scale-cell:first-child i { border-radius: 0; }
+.qdii-scale-cell:last-child i { border-radius: 0; }
 .qdii-scale-cell span { color: var(--muted); font-size: var(--fs-2); }
 .qdii-scale-cell.is-current i { opacity: 1; }
 .qdii-scale-cell.is-current span { color: var(--ink); font-weight: 700; }

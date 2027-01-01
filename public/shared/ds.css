@@ -5,31 +5,39 @@
 /* ── Tokens ─────────────────────────────────────────────── */
 :root {
   /* 颜色：基础 */
-  --bg: #efefef;
+  --bg: #eef2f8;
   --surface: #ffffff;
-  --panel: #f3f3f3;
-  --ink: #121417;
-  --muted: #6b7280;
-  --subtle: #8a8f98;
-  --border: #e0e0e0;
+  --panel: #f3f6fa;
+  --ink: #101828;
+  --muted: #535d70;
+  --subtle: #5f697c;
+  --border: #e2e7ef;
   /* 颜色：语义（涨跌沿用 A 股红涨绿跌） */
-  --price-up: #ff4015;
-  --price-down: #76bb40;
-  --warn: #c98a12;
-  --danger: #d92d20;
-  --accent: #121417;
+  /* 白底上的涨跌色对比度都在 4.5 以上；深色与结论区另取较亮的一组 */
+  --price-up: #c8271d;
+  --price-down: #0a7a52;
+  --warn: #8a5a00;
+  --danger: #c5281b;
+  --accent: #101828;
+  /* 品牌色与四个分类色（各配一个浅底） */
+  --brand: #d43f1a; --brand-soft: #ffeee7; --brand-line: #ffd0bf; --brand-text: #b83210;
+  --amber-soft: #fff2d3; --amber-text: #855500;
+  --green-soft: #ddf5ea; --green-text: #0a6b48;
+  --blue-soft: #e4edff; --blue-text: #1f55c0;
+  --violet-soft: #efe8ff; --violet-text: #6440b5;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 4%); --shadow-hero: 0 2px 6px rgb(16 24 40 / 5%), 0 16px 36px rgb(16 24 40 / 9%);
   --gold: #d9a32b;
   /* 图表序列色（按顺序取用，第 1 色留给重点线） */
-  --chart-1: #ff4015;
-  --chart-2: #3e6a8f;
-  --chart-3: #c9862f;
-  --chart-4: #2f7c74;
-  --chart-5: #8a5fa8;
+  --chart-1: #e4491f;
+  --chart-2: #2f6fde;
+  --chart-3: #d08a12;
+  --chart-4: #12805c;
+  --chart-5: #7a56c9;
   --chart-6: #6aa84f;
   --chart-7: #b5533f;
   --chart-8: #8a93a3;
-  --chart-grid: #ececec;
-  --chart-axis: #8a8f98;
+  --chart-grid: #e8ecf3;
+  --chart-axis: #5f697c;
   --chart-line: 1.5px;
   --chart-line-strong: 2px;
   /* 字级（9 级 + 主视觉）：页面样式只取这里的值，不写其他字号 */
@@ -57,12 +65,12 @@
   --sp-8: 32px;
   --card-pad: 16px;
   --card-pad-compact: 12px;
-  /* 圆角：卡片直角，胶囊全圆 */
+  /* 全站直角：卡片、小块、按钮、标签都是 0；只有分数环、圆点、滑块用 50% */
   --radius-card: 0px;
-  --radius-sm: 2px;
-  --radius-pill: 999px;
+  --radius-sm: 0px;
+  --radius-pill: 0px;
   /* 骨架 */
-  --skeleton: #ececec;
+  --skeleton: #e8ecf3;
   --skeleton-hi: rgb(255 255 255 / 70%);
   /* 动效 */
   --dur-1: 150ms;
@@ -71,18 +79,29 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1115;
-  --surface: #151922;
-  --panel: #1b202c;
-  --ink: #f5f7fb;
-  --muted: #9aa3b2;
-  --subtle: #7c8595;
-  --border: #2a3140;
+  --bg: #0b101a;
+  --surface: #141b29;
+  --panel: #1c2536;
+  --ink: #f4f7fc;
+  --muted: #a9b3c4;
+  --subtle: #929eb2;
+  --price-up: #ff7565;
+  --price-down: #3ccb93;
+  --warn: #f2b84b;
+  --danger: #ff7a6b;
+  --chart-1: #ff5c38;
+  --border: #283349;
   --accent: #f5f7fb;
-  --chart-grid: #232a37;
-  --chart-axis: #7c8595;
-  --skeleton: #202634;
+  --chart-grid: #222c3f;
+  --chart-axis: #929eb2;
+  --skeleton: #1f2940;
   --skeleton-hi: rgb(255 255 255 / 6%);
+  --brand: #d43f1a; --brand-soft: #3a2019; --brand-line: #6d3323; --brand-text: #ff9a7c;
+  --amber-soft: #352a14; --amber-text: #f5c463;
+  --green-soft: #12332a; --green-text: #5fdcab;
+  --blue-soft: #1a2c50; --blue-text: #94b9ff;
+  --violet-soft: #2b2247; --violet-text: #c3abff;
+  --shadow-card: none; --shadow-hero: none;
 }
 
 /* ── Atom：骨架（加载占位，形状与真实内容一致） ─────────────
@@ -219,3 +238,7 @@ nav.global-header { view-transition-name: site-header; }
 .ds-help[open] summary::after { transform: rotate(-135deg); }
 .ds-help ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-3); line-height: 1.7; }
 .ds-help b { color: var(--ink); font-weight: var(--fw-semibold); }
+
+/* 绿涨红跌（旧设置）：两个颜色对调 */
+:root[data-price="green_up"] { --price-up: #0a7a52; --price-down: #c8271d; }
+:root[data-price="green_up"][data-theme="dark"] { --price-up: #3ccb93; --price-down: #ff7565; }

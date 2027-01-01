@@ -6,7 +6,7 @@
 }
 .dc-subnav { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .dc-subnav::-webkit-scrollbar { display: none; }
-.dc-subnav a { flex: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); background: var(--surface); color: var(--muted); font-size: var(--fs-3); text-decoration: none; white-space: nowrap; }
+.dc-subnav a { flex: none; padding: 4px 12px; border: 1px solid var(--border); border-radius: 0; background: var(--surface); color: var(--muted); font-size: var(--fs-3); text-decoration: none; white-space: nowrap; }
 .dc-subnav a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
 @media (min-width: 768px) { .dc-tabs { margin: -24px -24px 0; padding: 12px 24px; } }
 @media (min-width: 1440px) { .dc-tabs { margin-inline: -32px; padding-inline: 32px; } }

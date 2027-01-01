@@ -2,24 +2,12 @@
    沿用 TWSVP 与看板的视觉：浅灰底、白色直角描边卡片、黑色强调、Noto Sans SC + Manrope。
    唯一放大的元素是主视觉里的「今日情绪」实时读数。 */
 :root {
-  --bg: #efefef;
-  --surface: #ffffff;
-  --panel: #f3f3f3;
-  --ink: #121417;
-  --muted: #6b7280;
-  --border: #e0e0e0;
   --heat: #ff4015;
   --nav-height: 64px;
   --drawer-height: 76px;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0f1115;
-  --surface: #151922;
-  --panel: #1b202c;
-  --ink: #f5f7fb;
-  --muted: #9aa3b2;
-  --border: #2a3140;
   color-scheme: dark;
 }
 
@@ -67,7 +55,7 @@ a { color: inherit; }
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--ink);
   font-size: var(--fs-3);
@@ -158,7 +146,7 @@ section, .hero { background: var(--surface); border: 1px solid var(--border); pa
   flex: none;
   padding: 2px 8px;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-2);
@@ -259,7 +247,7 @@ h3 { font-size: var(--fs-5); font-weight: 700; line-height: 1.4; }
   flex: 1;
   padding: 10px 0;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   font-size: var(--fs-4);
   font-weight: 600;
@@ -293,7 +281,7 @@ h3 { font-size: var(--fs-5); font-weight: 700; line-height: 1.4; }
 .drawer-cta {
   flex: none;
   padding: 12px 20px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ink);
   color: var(--surface);
   font-size: var(--fs-4);

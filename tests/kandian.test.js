@@ -62,7 +62,7 @@ it('发布页：看跌｜看涨、逻辑按方向分组、没有补充说明与 
   expect(html).not.toMatch(/kd-note|补充说明|kd-categories|[↗↘→◈＋×]/u);
   expect(html).toContain('/shared/form.css');
   const css=readFileSync(new URL('../public/kandian/kandian.css',import.meta.url),'utf8');
-  expect(css.match(/border-radius:(?!0|var\(--radius-card\)|50%)[^;}]+/g)).toBeNull();
+  expect(css.match(/border-radius:(?!0|var\(--radius-(?:card|sm)\)|50%)[^;}]+/g)).toBeNull();
 });
 
 describe('点赞',()=>{

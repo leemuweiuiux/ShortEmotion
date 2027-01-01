@@ -1,4 +1,4 @@
-/* 全站表单统一样式（2026-10-22 与产品确认：方案 B · 直角，与卡片同一形状）
+/* 全站表单统一样式（2026-10-22 与产品确认：2026-12-31 与卡片一致，直角）
    用在：登录、介绍页、首页、个股分析、个人页面（含编辑资料、邀请好友）、管理后台。
    规则：高度 44px（框内按钮 36px）· 浅灰底，聚焦黑框白底 · 错误红框 · 停用半透明
          字一律 16px：小于 16px 时 iPhone 聚焦输入框会放大页面
@@ -21,7 +21,7 @@
   margin: 0;
   padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background-color: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -65,7 +65,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   height: 44px;
   padding: 0 3px 0 14px;
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--panel);
 }
 .se-bar:focus-within { border-color: var(--ink); background: var(--surface); }
@@ -79,7 +79,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -99,7 +99,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   margin: 0;
   padding: 0 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--surface);
   font: inherit;
@@ -119,7 +119,7 @@ input[type="number"].se-input::-webkit-outer-spin-button { -webkit-appearance: n
   min-height: 44px;
   margin: 0;
   padding: 0 16px;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--fs-4);
   font-weight: 600;

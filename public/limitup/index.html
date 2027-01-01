@@ -19,23 +19,23 @@
       root.dataset.theme = theme;
       if (theme === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#151922");
       if (get("twsvp_price_scheme") === "green_up") {
-        root.style.setProperty("--price-up", "#76BB40");
-        root.style.setProperty("--price-down", "#FF4015");
+        root.dataset.price = "green_up";
       }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/shared/ds.css?v=4">
+  <link rel="stylesheet" href="/shared/ds.css?v=10">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=22">
-  <link rel="stylesheet" href="/limitup/limitup.css?v=5">
+  <link rel="stylesheet" href="/short-emotion/twsvp.css?v=28">
+  <link rel="stylesheet" href="/limitup/limitup.css?v=6">
   <!-- Vercel Web Analytics：只记页面浏览量（不用 cookie），在 Vercel 项目的 Analytics 里查看 -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <link rel="stylesheet" href="/shared/global-header.css?v=6">
-  <script defer src="/shared/usage.js?v=7"></script>
-  <link rel="stylesheet" href="/shared/wide-layout.css?v=9">
-<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script>
+  <link rel="stylesheet" href="/shared/global-header.css?v=10">
+  <script defer src="/shared/usage.js?v=9"></script>
+  <link rel="stylesheet" href="/shared/wide-layout.css?v=10">
+<link rel="stylesheet" href="/shared/accessibility.css?v=2"><script defer src="/shared/accessibility.js?v=2"></script>
+<link rel="stylesheet" href="/shared/tone.css?v=9"><script defer src="/shared/theme.js?v=2"></script>
 </head>
 <body class="wide-page wide-limitup">
 <a class="se-skip" href="#se-main">跳到主要内容</a>
@@ -70,7 +70,7 @@
       <!-- 未解锁：只显示 4 个免费数字（与首页卡片相同）和解锁卡片 -->
       <div id="lu-locked" hidden>
         <section class="section">
-          <div class="lu-summary lu-free">
+          <div class="lu-summary lu-free tone-hero">
             <article class="lu-metric"><span>涨停家数</span><strong id="f-limitup" class="ds-await"></strong><small id="f-limitup-note">较昨日 —</small></article>
             <article class="lu-metric"><span>跌停家数</span><strong id="f-limitdown" class="ds-await"></strong><small id="f-limitdown-note">较昨日 —</small></article>
             <article class="lu-metric"><span>最高板</span><strong id="f-maxstreak" class="ds-await"></strong><small id="f-maxstreak-note">梯队深度 —</small></article>
@@ -88,7 +88,8 @@
       <!-- 已解锁：原版涨停事件工作台的全部区块 -->
       <div id="lu-content" hidden>
         <section id="lu-overview" class="section">
-          <div class="lu-summary">
+          <div class="lu-summary tone-hero">
+            <div id="lu-lead" class="tone-lead" hidden></div>
             <article class="lu-metric"><span>涨停家数</span><strong id="m-limitup" class="ds-await"></strong><small id="m-limitup-note">较昨日 —</small></article>
             <article class="lu-metric"><span>跌停家数</span><strong id="m-limitdown" class="ds-await"></strong><small id="m-limitdown-note">较昨日 —</small></article>
             <article class="lu-metric"><span>最高板</span><strong id="m-maxstreak" class="ds-await"></strong><small id="m-maxstreak-note">梯队深度 —</small></article>
@@ -160,8 +161,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/limitup/limitup.js?v=stock-sheet-1"></script>
-  <script type="module" src="/shared/nav-points.js?v=2"></script>
-  <script type="module" src="/shared/global-header.js?v=13"></script>
+  <script type="module" src="/limitup/limitup.js?v=tone-2"></script>
+  <script type="module" src="/shared/nav-points.js?v=5"></script>
+  <script type="module" src="/shared/global-header.js?v=16"></script>
 </body>
 </html>
