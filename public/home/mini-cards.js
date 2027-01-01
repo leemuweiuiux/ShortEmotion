@@ -107,7 +107,7 @@ async function loadQdii() {
 
 // ── 首页「市场刻度」（2026-12-16）：宏观阶段条、温度与风险度进度条，各点进对应看板 ──
 const TEMP_BANDS = [[78, "过热", "var(--price-up)"], [62, "偏热", "var(--price-up)"], [48, "中性", "var(--gold)"], [34, "偏冷", "var(--price-down)"], [-Infinity, "冰点", "var(--price-down)"]];
-const RISK = { ok: ["低风险", "var(--price-down)"], warn: ["中等风险", "var(--gold)"], danger: ["高风险", "var(--price-up)"] };
+const RISK = { ok: ["低风险", "var(--ink)"], warn: ["中等风险", "var(--gold)"], danger: ["高风险", "var(--gold)"] }; // 风险高低不是强弱，不用红绿
 
 function scale(id, { score, color, note }) {
   const row = $(id);

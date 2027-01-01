@@ -54,3 +54,19 @@ describe("Exp 的决策数据", () => {
     expect(asked).toHaveLength(2);
   });
 });
+
+describe("红强绿弱", () => {
+  const css = readFileSync("public/shared/tone.css", "utf8");
+  const card = readFileSync("api/_lib/mcp/cards/card.css", "utf8");
+  it("决策、宏观与 MCP 卡片的强弱色都跟随涨跌色", () => {
+    for (const name of ["mc", "dc"]) {
+      expect(css).toContain(`--${name}-ok: var(--price-up)`);
+      expect(css).toContain(`--${name}-danger: var(--price-down)`);
+    }
+    expect(card).toContain(".t-ok { --tone: var(--price-up)");
+    expect(card).toContain(".t-danger { --tone: var(--price-down)");
+  });
+  it("风险高低不用红绿", () => {
+    expect(css).toMatch(/body\[data-decision="risk"\] \.dc-root \{ --ok: var\(--ink\); --danger: var\(--warn\); \}/);
+  });
+});
