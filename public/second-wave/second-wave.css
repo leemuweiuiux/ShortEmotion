@@ -94,7 +94,7 @@
 .sw-titem-head span { color: var(--muted); font-size: var(--fs-2); white-space: nowrap; }
 .sw-titem p { color: var(--muted); font-size: var(--fs-2); line-height: 1.6; }
 .sw-cond { padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); color: var(--ink) !important; font-size: var(--fs-2); line-height: 1.6; }
-.sw-cond b { color: #b7861d; }
+.sw-cond b { color: var(--amber-text); }
 .sw-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .sw-sheet[hidden] { display: none !important; }
 .sw-sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); }

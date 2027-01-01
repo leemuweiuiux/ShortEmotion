@@ -361,8 +361,8 @@ main {
 .stock-details[open] > summary::after { content: "收起"; }
 .stock-layers { display: grid; gap: 8px; padding-top: 4px; }
 .role-section { padding: 10px; background: var(--panel); }
-.role-section h4 { margin: 0 0 4px; font-size: var(--fs-3); font-weight: 600; }
-.role-section h4 small { margin-left: 6px; color: var(--muted); font-size: var(--fs-2); font-weight: 400; }
+.role-section h3 { margin: 0 0 4px; font-size: var(--fs-3); font-weight: 600; }
+.role-section h3 small { margin-left: 6px; color: var(--muted); font-size: var(--fs-2); font-weight: 400; }
 .role-stock {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

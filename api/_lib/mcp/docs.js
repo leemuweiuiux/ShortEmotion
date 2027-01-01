@@ -155,7 +155,7 @@ ${CHANGELOG.map((item) => `        <li><b>${escape(item.version)} · ${escape(it
     </footer>
   </main>
 
-  <script type="module" src="/shared/global-header.js?v=14"></script>
+  <script type="module" src="/shared/global-header.js?v=15"></script>
 </body>
 </html>
 `;

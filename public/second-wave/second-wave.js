@@ -110,7 +110,9 @@ const quantile = (values, q) => {
 export function bubbleSvg(list) {
   if (!list.length) return '<p class="empty">当前没有已启动 / 待确认的指数</p>';
   const colors = palette();
-  const W = 520, H = 340, pad = { l: 46, r: 16, t: 14, b: 36 };
+  // 画布跟着屏幕走：手机用窄画布，图内文字不会缩到看不清
+  const narrow = typeof innerWidth === "number" && innerWidth < 600;
+  const W = narrow ? 340 : 720, H = narrow ? 320 : 400, pad = { l: 46, r: 16, t: 14, b: 36 };
   const ys = list.map((d) => d.resilience).filter(Number.isFinite);
   const yLo = ys.length >= 30 ? quantile(ys, 0.03) : Math.min(...ys);
   const yHi = ys.length >= 30 ? quantile(ys, 0.97) : Math.max(...ys);
@@ -128,7 +130,7 @@ export function bubbleSvg(list) {
   const sx = (v) => pad.l + (clampX(v) - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
   const sy = (v) => H - pad.b - (clampY(v) - yMin) / (yMax - yMin) * (H - pad.t - pad.b);
   const amtRef = Math.max(1, quantile(list.map((d) => d.amt), 0.90));
-  const text = (x, y, value, anchor = "middle", size = 10, extra = "") => `<text x="${x}" y="${y}" fill="${colors.muted}" font-size="${size}" text-anchor="${anchor}" ${extra}>${value}</text>`;
+  const text = (x, y, value, anchor = "middle", size = 11, extra = "") => `<text x="${x}" y="${y}" fill="${colors.muted}" font-size="${size}" text-anchor="${anchor}" ${extra}>${value}</text>`;
   let g = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="缩量质量与抗跌度气泡图">`;
   const step = xMax - xMin <= 30 ? 5 : xMax - xMin <= 60 ? 10 : 20;
   const ticks = new Set();
@@ -137,18 +139,29 @@ export function bubbleSvg(list) {
   g += text(pad.l - 8, pad.t + 8, `${yMax}%`, "end") + text(pad.l - 8, H - pad.b, `${yMin}%`, "end");
   g += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="${colors.muted}"/><line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="${colors.muted}"/>`;
   g += text((W + pad.l) / 2, H - 6, "缩量质量分（越右越缩量到位）");
-  g += text(12, (H - pad.b + pad.t) / 2, "抗跌度", "middle", 10, `transform="rotate(-90 12 ${(H - pad.b + pad.t) / 2})"`);
+  g += text(12, (H - pad.b + pad.t) / 2, "抗跌度", "middle", 11, `transform="rotate(-90 12 ${(H - pad.b + pad.t) / 2})"`);
   // 大的先画，小气泡不被盖住
   [...list].sort((a, b) => b.amt - a.amt).forEach((d) => {
     const r = Math.min(2.5 + Math.sqrt(d.amt / amtRef) * 7, 11);
     const c = bandColor(d.band, colors);
     g += `<circle cx="${sx(shrinkOf(d))}" cy="${sy(d.resilience)}" r="${r}" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1.4" data-code="${esc(d.code)}"/>`;
   });
+  // 名称依次试右、左、上、下四个位置；都会压到别的名称或出框时不标，点圆点仍可看
+  const placed = [];
   list.slice(0, 8).forEach((d) => {
-    g += `<text x="${sx(shrinkOf(d)) + 9}" y="${sy(d.resilience) - 6}" fill="${colors.ink}" font-size="11">${esc(short(d.name))}</text>`;
+    const name = short(d.name);
+    const width = [...name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 11.5 : 7.5), 0);
+    const cx = sx(shrinkOf(d)), cy = sy(d.resilience);
+    const gap = Math.min(2.5 + Math.sqrt(d.amt / amtRef) * 7, 11) + 3;
+    const spot = [[cx + gap, cy + 4], [cx - gap - width, cy + 4], [cx - width / 2, cy - gap - 1], [cx - width / 2, cy + gap + 10]]
+      .find(([x, y]) => x >= pad.l + 2 && x + width <= W - 2 && y >= 12 && y <= H - pad.b - 3
+        && placed.every((p) => x + width + 2 < p.x || p.x + p.w + 2 < x || Math.abs(p.y - y) > 13));
+    if (!spot) return;
+    placed.push({ x: spot[0], y: spot[1], w: width });
+    g += `<text x="${spot[0]}" y="${spot[1]}" fill="${colors.ink}" font-size="11">${esc(name)}</text>`;
   });
   if (list.some((d) => d.resilience > yMax || d.resilience < yMin || shrinkOf(d) > xMax || shrinkOf(d) < xMin)) {
-    g += text(W - pad.r, pad.t + 9, "坐标轴已裁剪，贴边点为超范围值", "end", 9);
+    g += text(W - pad.r, pad.t + 9, "坐标轴已裁剪，贴边点为超范围值", "end", 11);
   }
   return `${g}</svg>`;
 }

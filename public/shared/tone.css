@@ -569,3 +569,41 @@ html body .lu-highlight.up { --bar: var(--price-up); }
 
 /* ── 8. 直角：正文内联样式与序号一并改直角 ── */
 .dc-root [style*="border-radius"]:not([style*="50%"]) { border-radius: 0 !important; }
+
+/* ── 9. 上主站前的检查：主次、对齐、点按尺寸 ── */
+/* 分数环：标签不压环线，数字统一用墨色 */
+.dc-root .tone-hero .tone-ring, .tone-hero .mc-score.tone-ring { width: 104px; height: 104px; }
+.dc-root .verdict.tone-hero .score.tone-ring .n, .dc-root .tone-hero .tone-ring :is(.n, .v), .tone-hero .mc-score.tone-ring b { font-size: 32px; }
+.tone-hero.tone-hero.tone-hero .tone-ring :is(.n, .v, b) { color: var(--ink) !important; }
+/* 首页板块速览：按数量铺满一行 */
+@media (min-width: 768px) { .wide-home-grid > .home-minis { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
+/* 平板：一级页面单栏，不留半边空白 */
+@media (min-width: 768px) and (max-width: 1023px) { .wide-home-grid { grid-template-columns: minmax(0, 1fr); } }
+/* 卡片标题右侧的时间与按钮靠右成组 */
+.card-head > .pill:not(:last-child) { margin-left: auto; }
+/* 折叠说明：全站同一种写法，整行可点 */
+.ds-help summary { min-height: 44px; margin: -12px 0; }
+.ds-help[open] summary { margin-bottom: 0; }
+.dc-root .howto { padding: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+.dc-root .howto summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--ink); font-size: var(--fs-3); font-weight: 600; line-height: 1.5; list-style: none; }
+.dc-root .howto summary::-webkit-details-marker { display: none; }
+.dc-root .howto summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+.dc-root .howto[open] summary::after { transform: rotate(-135deg); }
+.dc-root .howto-bd { padding-bottom: 12px; }
+.ff-picker summary, .doc-example summary, .guide summary, .dimensions summary { padding-block: 11px; }
+/* 点按尺寸 */
+.dc-tabs a { display: inline-flex; align-items: center; min-height: 36px; }
+.qdii-row-pick { min-height: 36px; margin-block: -9px; }
+.row-link { min-height: 36px; margin-block: -8px; }
+span[data-stock-code] { min-height: 24px; }
+/* 接入页：唯一的主操作用实心按钮，三个步骤并排 */
+.hero .board-links .board-link { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+@media (min-width: 768px) { .steps-intro + .boards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero .board-links .board-link { flex: 0 1 280px; } }
+.steps-intro + .boards .board { align-items: start; align-content: start; }
+/* 事件卡：手机上标题与日期占满一行 */
+@media (max-width: 480px) { .ev-card-head { flex-wrap: wrap; } .ev-card-title { flex: 1 0 100%; } }
+/* 刻度：圆形标记在两端不出框 */
+.dc-root .pcrscale { margin-inline: 8px; }
+.dc-root .pcrscale .tr { left: -8px; right: -8px; }
+nav.global-header .global-header-points { min-height: 36px; }
+.mk-table a { display: inline-block; padding: 6px 0; margin: -6px 0; }
