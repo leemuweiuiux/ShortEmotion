@@ -1,6 +1,6 @@
 /* A股投资决策看板 /decision（2026-12-15，先上 Exp）。
    页面 HTML 由数据任务用 lfjDashboard 原版逻辑渲染，类名照原版；这里把原版样式改用 Market Emotion 的字级、颜色与卡片。
-   原版变量（--panel / --line / --sub …）在 .dc-root 内映射到站内 token；好 / 中性 / 差用青、琥珀、红。 */
+   原版变量（--panel / --line / --sub …）在 .dc-root 内映射到站内 token；好 / 中性 / 差用红、琥珀、绿（红强绿弱，见 tone.css 第 10 节）。 */
 :root { --dc-grey: var(--panel); --dc-ok: var(--chart-4); }
 :root[data-theme="dark"] { --dc-ok: #55b3a8; }
 .dc-root {

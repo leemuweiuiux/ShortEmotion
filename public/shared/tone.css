@@ -3,10 +3,9 @@
      1. 结论区 .tone-hero：一页一块，字最大、阴影最明显，今天的选择用橙红实心块点亮；
      2. 依据：白色直角卡片；
      3. 明细：卡片内用浅底小块或细线分行。
-   颜色分工：红绿只表示涨跌；橙红是品牌与「当前」；琥珀、绿、蓝、紫只区分类别，并且一定配文字。
+   颜色分工：红绿只表示涨跌与强弱（红强绿弱）；橙红是品牌与「当前」；琥珀、绿、蓝、紫只区分类别，并且一定配文字。
    本文件最后载入。变量在 ds.css。 */
 :root { --heat: var(--brand-text); }
-:root:not([data-theme="dark"]) { --mc-ok: #0a6b48; --dc-ok: #0a6b48; }
 
 /* ── 1. 结论区 ── */
 /* 亮版沿用全站颜色，只加浅橙顶色；暗版比其他卡片稍亮一层 */
@@ -20,7 +19,7 @@
   --amber-soft: #3a3226; --amber-text: #f5c463; --green-soft: #17393a; --green-text: #5fdcab; --blue-soft: #223763; --blue-text: #a3c2ff;
   --price-up: #ff8069; --price-down: #45d39c; --warn: #f0b445; --danger: #ff7a6b; --gold: #f0b445;
   --positive: #45d39c; --negative: #ff8069;
-  --mc-ok: #45d39c; --mc-warn: #f0b445; --mc-danger: #ff7a6b; --dc-ok: #45d39c; --dc-grey: #202b42;
+  --mc-ok: var(--price-up); --mc-warn: #f0b445; --mc-danger: var(--price-down); --dc-ok: var(--price-up); --dc-danger: var(--price-down); --dc-grey: #202b42;
   --chart-grid: #2a3650; --chart-axis: #9daac0; --skeleton: #202b42; --skeleton-hi: rgb(255 255 255 / 8%);
 }
 :root[data-theme="dark"] :is(.card, .sub-card, .mk-card, .lu-summary, .dc-root *).tone-hero { border-color: #3a4a6b; }
@@ -71,7 +70,7 @@
 .tone-layers li { position: relative; display: grid; gap: 2px; padding-top: 14px; border-top: 1px solid var(--subtle); }
 .tone-layers li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 0; background: #e0a030; }
 .tone-layers li[data-level="ok"]::before { background: var(--mc-ok); }
-.tone-layers li[data-level="danger"]::before { background: var(--danger); }
+.tone-layers li[data-level="danger"]::before { background: var(--mc-danger); }
 .tone-layers li:last-child { border-top-color: transparent; }
 .tone-layers span { color: var(--muted); font-size: var(--fs-2); }
 .tone-layers b { font-size: var(--fs-4); font-weight: 600; }
@@ -311,7 +310,7 @@ body { background: var(--bg); }
 /* 首页速览：类别标签各用一色 */
 .home-mini-title > span { padding: 2px 8px; border-radius: 0; background: var(--c-soft, var(--brand-soft)); color: var(--c-text, var(--brand-text)); }
 :is(#mini-anomaly, #mini-gold) { --c-soft: var(--amber-soft); --c-text: var(--amber-text); }
-:is(#mini-sectorflow, #mini-etf) { --c-soft: var(--green-soft); --c-text: var(--green-text); }
+:is(#mini-sectorflow, #mini-etf) { --c-soft: var(--violet-soft); --c-text: var(--violet-text); }
 :is(#mini-activeetf, #mini-linkage) { --c-soft: var(--blue-soft); --c-text: var(--blue-text); }
 .scale-stages i.on { background: var(--brand); color: #ffffff; }
 
@@ -459,8 +458,8 @@ html body :is(.kd-choice button, .kd-publish, .ta-view-bar button) { border-radi
 /* 决策：四层各一块，左边色条与文字标明倾向 */
 .dc-root .flow { display: grid; gap: 10px; padding: 0; background: none; box-shadow: none; }
 .dc-root .flow .stage { --lean: #d08a12; --lean-soft: var(--amber-soft); --lean-text: var(--amber-text); display: block; padding: 16px; border-left: 4px solid var(--lean); border-radius: 0; background: var(--surface); box-shadow: var(--shadow-card); }
-.dc-root .flow .stage[data-lean="ok"] { --lean: var(--chart-4); --lean-soft: var(--green-soft); --lean-text: var(--green-text); }
-.dc-root .flow .stage[data-lean="danger"] { --lean: var(--brand); --lean-soft: var(--brand-soft); --lean-text: var(--brand-text); }
+.dc-root .flow .stage[data-lean="ok"] { --lean: var(--price-up); --lean-soft: color-mix(in srgb, var(--price-up) 10%, var(--surface)); --lean-text: var(--price-up); }
+.dc-root .flow .stage[data-lean="danger"] { --lean: var(--price-down); --lean-soft: color-mix(in srgb, var(--price-down) 10%, var(--surface)); --lean-text: var(--price-down); }
 .dc-root .flow .stage:not(:last-child)::before { display: none; }
 .dc-root .flow .stage .rail { float: left; margin: -2px 10px 0 0; padding: 0; }
 .dc-root .flow .stage .rail .num { width: 26px; height: 26px; background: var(--panel); color: var(--ink); font-size: var(--fs-3); }
@@ -549,8 +548,9 @@ html body :is(.lu-highlight, .lu-broken, .gl-brief, .mr-lead, .sw-cond, .news-li
 html body :is(.lu-highlight.warn, .lu-broken, .sw-cond), .dc-root [style*="--tint-warn"] { --bar: var(--gold); }
 html body .lu-highlight.down { --bar: var(--price-down); }
 html body .lu-highlight.up { --bar: var(--price-up); }
-.dc-root [style*="--tint-danger"] { --bar: var(--price-up); }
-.dc-root [style*="--tint-ok"] { --bar: var(--price-down); }
+/* 内联写明竖条颜色的按原意；其余是弱势名单，一律绿色 */
+.dc-root [style*="--tint-danger"][style*="border-left"] { --bar: var(--price-up); }
+.dc-root [style*="--tint-ok"][style*="border-left"], .dc-root :is([style*="--tint-danger"], [style*="--tint-ok"]):not([style*="border-left"]) { --bar: var(--price-down); }
 .lu-highlight { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 10px; padding: 14px; }
 .lu-highlight b { grid-column: 1 / -1; font-size: var(--fs-5); }
 .lu-highlight:is(.up, .down, .warn) b { color: var(--ink); }
@@ -607,3 +607,9 @@ span[data-stock-code] { min-height: 24px; }
 .dc-root .pcrscale .tr { left: -8px; right: -8px; }
 nav.global-header .global-header-points { min-height: 36px; }
 .mk-table a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+
+/* ── 10. 红强绿弱：全站同一套含义（偏正面红、偏负面绿、中性黄，随「绿涨红跌」设置一起反转） ──
+   风险高低不是强弱：低风险用墨色，中高风险用黄色，不占用红绿 */
+:root, :root[data-theme="dark"] { --mc-ok: var(--price-up); --mc-danger: var(--price-down); --dc-ok: var(--price-up); --dc-danger: var(--price-down); }
+.dc-root { --ok: var(--dc-ok); --danger: var(--dc-danger); --tint-danger: color-mix(in srgb, var(--dc-danger) 10%, transparent); }
+body[data-decision="risk"] .dc-root { --ok: var(--ink); --danger: var(--warn); }

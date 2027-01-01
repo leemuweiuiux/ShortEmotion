@@ -46,7 +46,7 @@ export function delta(value, unit = "%", digits = 2) {
   return `<span class="${v > 0 ? "up" : v < 0 ? "down" : "flat"}">${v > 0 ? "+" : ""}${fmt(v, digits)}${unit}</span>`;
 }
 
-/** 语气：up / down 是涨跌（红 / 绿），ok / warn / danger 是好坏（青 / 黄 / 红），与看板一致。 */
+/** 语气：up / down 是涨跌（红 / 绿），ok / warn / danger 是强弱（红 / 黄 / 绿），与看板一致。 */
 const TONES = { up: "up", down: "down", ok: "ok", warn: "warn", danger: "danger" };
 const toneOf = (tone) => TONES[tone] ? ` t-${TONES[tone]}` : "";
 export const chip = (label, tone) => label === null || label === undefined || label === "" ? "" : `<span class="chip${toneOf(tone)}">${esc(label)}</span>`;

@@ -145,7 +145,7 @@ const cta = `<aside class="news-cta"><div><b>看今天的实时短线情绪</b><
 const legal = `<footer class="legal">仅用于研究与市场观察，不构成投资建议。© 2026 ${SITE_NAME}</footer>`;
 
 function document_({ lang, headHtml, navHtml, main, reading = false }) {
-  const html = `<!doctype html><html lang="${htmlLang(lang)}">${headHtml.replace("</head>", '<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script><link rel="stylesheet" href="/shared/tone.css?v=8"><script defer src="/shared/theme.js?v=1"></script></head>')}<body class="wide-page ${reading ? 'wide-article' : 'wide-news'}"><a class="se-skip" href="#se-main">跳到主要内容</a><div class="app-shell news-shell">${navHtml}<main id="se-main" tabindex="-1" class="news-main">${main}</main></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="${ASSETS.headerJs}"></script></body></html>`;
+  const html = `<!doctype html><html lang="${htmlLang(lang)}">${headHtml.replace("</head>", '<link rel="stylesheet" href="/shared/accessibility.css?v=1"><script defer src="/shared/accessibility.js?v=1"></script><link rel="stylesheet" href="/shared/tone.css?v=9"><script defer src="/shared/theme.js?v=1"></script></head>')}<body class="wide-page ${reading ? 'wide-article' : 'wide-news'}"><a class="se-skip" href="#se-main">跳到主要内容</a><div class="app-shell news-shell">${navHtml}<main id="se-main" tabindex="-1" class="news-main">${main}</main></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="${ASSETS.headerJs}"></script></body></html>`;
   return localize(lang, html);
 }
 
@@ -231,7 +231,7 @@ export async function listPage(store, { lang = "hans", page = 1, now = new Date(
 
 export function notFoundPage(lang = "hans") {
   const main = `<header class="news-head"><h1>文章不存在或尚未发布</h1><p><a href="${newsPath(lang)}">查看全部每日看点</a></p></header>${legal}`;
-  const headHtml = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>文章不存在 · ${SITE_NAME}</title>${THEME_SCRIPT}<link rel="stylesheet" href="${ASSETS.ds}"><link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}"><link rel="stylesheet" href="/shared/tone.css?v=8"><script defer src="/shared/theme.js?v=1"></script></head>`;
+  const headHtml = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>文章不存在 · ${SITE_NAME}</title>${THEME_SCRIPT}<link rel="stylesheet" href="${ASSETS.ds}"><link rel="stylesheet" href="${ASSETS.twsvp}"><link rel="stylesheet" href="${ASSETS.reports}"><link rel="stylesheet" href="${ASSETS.news}"><link rel="stylesheet" href="${ASSETS.header}"><link rel="stylesheet" href="${ASSETS.wide}"><link rel="stylesheet" href="/shared/tone.css?v=9"><script defer src="/shared/theme.js?v=1"></script></head>`;
   return { status: 404, type: "text/html; charset=utf-8", cache: "public, max-age=0, s-maxage=60", body: document_({ lang, headHtml, navHtml: nav(lang), main }) };
 }
 
