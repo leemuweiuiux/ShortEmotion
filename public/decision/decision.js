@@ -44,6 +44,9 @@ function arrange(root, position) {
   const gauge = verdict.querySelector(".big, .score");
   if (gauge) {
     gauge.classList.add("tone-ring");
+    // 环内只放得下短标签，「市场温度 / 100」去掉满分
+    const unit = gauge.querySelector(".u");
+    if (unit) unit.textContent = unit.textContent.replace(/\s*\/\s*100\s*$/, "");
     gauge.style.setProperty("--score", Math.max(0, Math.min(100, parseFloat(gauge.textContent) || 0)));
   }
   const title = verdict.querySelector(".h, .concl");
