@@ -23,7 +23,7 @@ small, .hint, footer { font-size: var(--fs-2); color: var(--muted); font-weight:
 .chip { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone, var(--muted)) 7%, transparent); font-size: var(--fs-2); font-weight: var(--fw-medium); color: var(--muted); white-space: nowrap; }
 .chip.solid { background: var(--brand-soft); color: var(--brand-text); }
 .t-up { --tone: var(--price-up); --tone-text: var(--price-up); } .t-down { --tone: var(--price-down); --tone-text: var(--price-down); } .t-warn { --tone: var(--warn); --tone-text: var(--warn); }
-.t-ok { --tone: var(--green-text); --tone-text: var(--green-text); } .t-danger { --tone: var(--danger); --tone-text: var(--danger); }
+.t-ok { --tone: var(--price-up); --tone-text: var(--price-up); } .t-danger { --tone: var(--price-down); --tone-text: var(--price-down); }
 .chip[class*="t-"], strong[class*="t-"], b[class*="t-"] { color: var(--tone-text); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
